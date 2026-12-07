@@ -1,0 +1,92 @@
+import { LeadGenProspectModel, LeadGenDailyLogModel } from '@/models/leadGen';
+import { IOutreachRecipient } from '@/models/outreach';
+
+function todayIsoDate(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
+async function incrementDailyLogField(
+  field: 'emailsSent' | 'bounced' | 'replies' | 'positiveReplies',
+  amount = 1
+) {
+  const date = todayIsoDate();
+  const existing = await LeadGenDailyLogModel.findOne({ date });
+  if (existing) {
+    await LeadGenDailyLogModel.updateOne({ _id: existing._id }, { $inc: { [field]: amount } });
+  } else {
+    await LeadGenDailyLogModel.create({
+      id: `log-${date}-${Date.now()}`,
+      date,
+      emailsSent: field === 'emailsSent' ? amount : 0,
+      bounced: field === 'bounced' ? amount : 0,
+      replies: field === 'replies' ? amount : 0,
+      positiveReplies: field === 'positiveReplies' ? amount : 0,
+      auditsSent: 0,
+      callsBooked: 0,
+      note: 'Auto-synced from Outreach Hub',
+    });
+  }
+}
+
+/**
+ * Syncs outreach sending/reply/bounce/unsubscribe events back to LeadGenProspect
+ * and LeadGenDailyLog whenever the recipient originates from Lead Gen Engine.
+ */
+export async function syncOutreachToLeadGen(params: {
+  recipient: Pick<IOutreachRecipient, 'sourceType' | 'sourceId' | 'email'>;
+  eventType: 'sent' | 'replied' | 'bounced' | 'unsubscribed';
+  stepNumber?: number;
+  nextFollowUpDate?: string;
+}) {
+  const { recipient, eventType, stepNumber = 1, nextFollowUpDate } = params;
+  if (recipient.sourceType !== 'lead_gen_prospect') return;
+
+  try {
+    const query = recipient.sourceId
+      ? { id: recipient.sourceId }
+      : { businessEmail: new RegExp(`^${recipient.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') };
+
+    const today = todayIsoDate();
+
+    if (eventType === 'sent') {
+      const nextStatus =
+        stepNumber <= 1 ? 'Email 1 sent' : stepNumber === 2 ? 'Follow-up 1' : 'Follow-up 2';
+      await LeadGenProspectModel.updateOne(query, {
+        $set: {
+          status: nextStatus,
+          lastContact: today,
+          ...(nextFollowUpDate ? { nextFollowUp: nextFollowUpDate } : {}),
+        },
+      });
+      await incrementDailyLogField('emailsSent', 1);
+    } else if (eventType === 'replied') {
+      await LeadGenProspectModel.updateOne(query, {
+        $set: {
+          status: 'Reply received',
+          lastContact: today,
+          nextFollowUp: '',
+        },
+      });
+      await incrementDailyLogField('replies', 1);
+    } else if (eventType === 'bounced') {
+      await LeadGenProspectModel.updateOne(query, {
+        $set: {
+          emailVerified: 'No',
+          status: 'Suppressed',
+          nextFollowUp: '',
+        },
+      });
+      await incrementDailyLogField('bounced', 1);
+    } else if (eventType === 'unsubscribed') {
+      await LeadGenProspectModel.updateOne(query, {
+        $set: {
+          status: 'Suppressed',
+          replyTag: 'Unsubscribe',
+          nextFollowUp: '',
+        },
+      });
+    }
+  } catch (err) {
+    console.error('[Outreach->LeadGen Sync] Error:', err);
+  }
+}

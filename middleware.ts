@@ -29,7 +29,11 @@ export async function middleware(request: NextRequest) {
     (pathname.startsWith('/requirements/') && !pathname.startsWith('/requirements/create') && !pathname.includes('/edit')) ||
     pathname.startsWith('/requirement/') ||
     (pathname.startsWith('/seo/') && !pathname.startsWith('/seo/create') && !pathname.includes('/manage') && !pathname.includes('/edit')) ||
-    pathname === '/api/mobile/auth/login';
+    pathname === '/api/mobile/auth/login' ||
+    pathname.startsWith('/api/outreach/track/') ||
+    pathname.startsWith('/api/outreach/unsubscribe/') ||
+    pathname.startsWith('/api/outreach/cron/') ||
+    pathname.startsWith('/api/outreach/webhooks/');
 
   // Extract the user token from request cookies or Authorization header
   let token = request.cookies.get('user_token')?.value;

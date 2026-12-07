@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
 import { 
   LayoutDashboard, Users, Briefcase, DollarSign, Settings, Wallet, 
-  Map, Clock, Globe, CheckSquare, Sparkles, Command, Moon, Sun, Monitor, FileText, ClipboardList, TrendingUp
+  Map, Clock, Globe, CheckSquare, Sparkles, Command, Moon, Sun, Monitor, FileText, ClipboardList, TrendingUp, Send
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useUser } from './UserContext';
@@ -30,6 +30,7 @@ const navItems: DockItemProps[] = [
   { name: 'Proposals', href: '/proposals', icon: FileText, category: 'Operations' },
   { name: 'Requirements', href: '/requirements', icon: ClipboardList, category: 'Operations' },
   { name: 'SEO & Reports', href: '/seo', icon: TrendingUp, category: 'Operations' },
+  { name: 'Outreach Hub', href: '/outreach', icon: Send, category: 'Operations' },
   { name: 'Tasks', href: '/tasks', icon: CheckSquare, category: 'Operations' },
   { name: 'Roadmap', href: '/roadmap', icon: Map, category: 'Operations' },
   { name: 'Timesheets', href: '/timesheets', icon: Clock, category: 'Operations' },
@@ -194,12 +195,12 @@ export default function AppleDock() {
     }
     
     if (user.role === 'editor') {
-      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/tasks', '/roadmap', '/timesheets'];
+      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/outreach', '/tasks', '/roadmap', '/timesheets'];
       return allowed.includes(item.href);
     }
 
     if (user.role === 'marketplace_team') {
-      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/tasks'];
+      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/outreach', '/tasks'];
       return allowed.includes(item.href);
     }
     

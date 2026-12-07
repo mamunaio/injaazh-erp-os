@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
-  LayoutDashboard, Users, Briefcase, DollarSign, Settings, X, Wallet, Map, Clock, Globe, Sparkles, CheckSquare, Flame, FileText, ClipboardList, TrendingUp 
+  LayoutDashboard, Users, Briefcase, DollarSign, Settings, X, Wallet, Map, Clock, Globe, Sparkles, CheckSquare, Flame, FileText, ClipboardList, TrendingUp, Send
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import { useSidebar } from './SidebarContext';
@@ -15,6 +15,7 @@ import { useUser } from './UserContext';
 const navItems = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, category: 'Overview' },
   { name: 'Lead Gen Engine', href: '/lead-gen/dashboard', icon: Flame, category: 'Operations' },
+  { name: 'Outreach Hub', href: '/outreach', icon: Send, category: 'Operations' },
   { name: 'Marketplace', href: '/marketplace', icon: Globe, category: 'Marketplace' },
   { name: 'Clients', href: '/marketplace/clients', icon: Users, category: 'Marketplace' },
   { name: 'Projects', href: '/projects', icon: Briefcase, category: 'Operations' },
@@ -47,12 +48,12 @@ export default function Sidebar() {
     }
     
     if (user.role === 'editor') {
-      const allowed = ['/dashboard', '/lead-gen', '/lead-gen/dashboard', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/tasks', '/roadmap', '/timesheets', '/team-logs'];
+      const allowed = ['/dashboard', '/lead-gen', '/lead-gen/dashboard', '/outreach', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/tasks', '/roadmap', '/timesheets', '/team-logs'];
       return allowed.includes(item.href);
     }
 
     if (user.role === 'marketplace_team') {
-      const allowed = ['/dashboard', '/lead-gen', '/lead-gen/dashboard', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/tasks', '/team-logs'];
+      const allowed = ['/dashboard', '/lead-gen', '/lead-gen/dashboard', '/outreach', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/tasks', '/team-logs'];
       return allowed.includes(item.href);
     }
     

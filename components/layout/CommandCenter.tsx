@@ -56,6 +56,7 @@ export default function CommandCenter() {
     // Navigation
     { id: 'nav-dashboard', name: 'Go to Dashboard & Insights', category: 'Navigation', icon: Layers, path: '/dashboard', color: 'text-cyan-500 bg-cyan-500/10' },
     { id: 'nav-lead-gen', name: 'Lead Gen Engine (Main)', category: 'Navigation', icon: Flame, path: '/lead-gen/dashboard', color: 'text-amber-500 bg-amber-500/10' },
+    { id: 'nav-outreach', name: 'Email & Outreach Hub (Campaigns, Senders, DNS)', category: 'Navigation', icon: Mail, path: '/outreach', color: 'text-violet-500 bg-violet-500/10' },
     { id: 'nav-lead-gen-prospects', name: 'Lead Gen: HVAC Prospects Pipeline', category: 'Navigation', icon: Users, path: '/lead-gen/prospects', color: 'text-amber-500 bg-amber-500/10' },
     { id: 'nav-lead-gen-daily', name: 'Lead Gen: Daily Outreach Logs', category: 'Navigation', icon: Mail, path: '/lead-gen/daily-outreach', color: 'text-indigo-500 bg-indigo-500/10' },
     { id: 'nav-lead-gen-clients', name: 'Lead Gen: Retainer Clients & MRR', category: 'Navigation', icon: Briefcase, path: '/lead-gen/clients', color: 'text-emerald-500 bg-emerald-500/10' },
@@ -98,6 +99,7 @@ export default function CommandCenter() {
       const allowed = [
         '/dashboard',
         '/lead-gen',
+        '/outreach',
         '/marketplace',
         '/projects',
         '/proposals',
@@ -115,6 +117,7 @@ export default function CommandCenter() {
       const allowed = [
         '/dashboard',
         '/lead-gen',
+        '/outreach',
         '/marketplace',
         '/proposals',
         '/requirements',
