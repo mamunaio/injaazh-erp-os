@@ -612,48 +612,59 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
       autoStatus = 'Completed';
     }
 
-    const payload = {
-      ...formData,
+    const payload: Record<string, any> = {
+      title: formData.title.trim(),
+      description: formData.description ?? '',
+      clientName: formData.clientName || clientSearch || '',
       status: autoStatus,
-      clientName: formData.clientName || clientSearch || undefined,
+      priority: formData.priority || 'Medium',
+      progress: Number(formData.progress ?? 0),
       assignees: Array.isArray(formData.assignees)
         ? formData.assignees
         : (formData.assignees || '').split(',').map((s: string) => s.trim()).filter(Boolean),
       techStack: Array.isArray(formData.techStack)
         ? formData.techStack
         : (formData.techStack || '').split(',').map((s: string) => s.trim()).filter(Boolean),
-      budget: formData.budget ? Number(formData.budget) : undefined
+      startDate: formData.startDate === '' ? null : (formData.startDate ?? null),
+      deadline: formData.deadline === '' ? null : (formData.deadline ?? null),
     };
 
-    if (payload.platform === '') delete payload.platform;
-    if (payload.deadline === '') payload.deadline = null;
-    if (payload.startDate === '') payload.startDate = null;
+    if (formData.platform && formData.platform !== '') {
+      payload.platform = formData.platform;
+    }
+    if (formData.budget !== undefined && formData.budget !== '' && formData.budget !== null) {
+      payload.budget = Number(formData.budget);
+    }
+    if (formData.hourlyRate !== undefined && formData.hourlyRate !== '' && formData.hourlyRate !== null) {
+      payload.hourlyRate = Number(formData.hourlyRate);
+    }
+    if (Array.isArray(formData.tags)) {
+      payload.tags = formData.tags;
+    }
 
     try {
       if (selectedProject && !isAddOpen) {
-        notify.edit('Project updated successfully');
         const res = await updateProject(selectedProject._id, payload);
         if (res.success && res.data) {
           setProjects(prev => prev.map(p => p._id === selectedProject._id ? res.data : p));
-          setSelectedProject(res.data);
+          setSelectedProject(null);
+          notify.edit('Project updated successfully');
         } else {
-          notify.error('Error updating project');
+          notify.error(res.error || 'Error updating project');
         }
       } else {
-        // 🚀 0ms Instant Feedback
-        notify.instant({
-          type: 'system',
-          sound: 'success',
-          message: `Project "${payload.title || 'New Project'}" was created.`,
-          link: '/projects'
-        });
-        setIsAddOpen(false);
-
         const res = await createProject(payload);
         if (res.success && res.data) {
           setProjects(prev => [res.data, ...prev]);
+          setIsAddOpen(false);
+          notify.instant({
+            type: 'system',
+            sound: 'success',
+            message: `Project "${payload.title || 'New Project'}" was created.`,
+            link: '/projects'
+          });
         } else {
-          notify.error('Error creating project');
+          notify.error(res.error || 'Error creating project');
         }
       }
     } catch {
