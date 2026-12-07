@@ -8,17 +8,18 @@ export const dynamic = 'force-dynamic';
 export default async function InvoiceBuilderPage({
   searchParams
 }: {
-  searchParams: { edit?: string }
+  searchParams: Promise<{ edit?: string }>
 }) {
   const authUser = await getAuthUser();
   if (!authUser || authUser.role === 'team_member') {
     redirect('/dashboard');
   }
 
+  const resolvedParams = await searchParams;
   let initialData = null;
 
-  if (searchParams.edit) {
-    const result = await getInvoice(searchParams.edit);
+  if (resolvedParams?.edit) {
+    const result = await getInvoice(resolvedParams.edit);
     if (result.success) {
       initialData = result.data;
     }
