@@ -8,10 +8,38 @@ import crypto from 'crypto';
 import Session from '@/models/Session';
 import bcrypt from 'bcryptjs';
 import { sendPasswordResetEmail } from '@/lib/emailService';
+import { headers } from 'next/headers';
+import {
+  hitRateLimit,
+  checkRateLimit,
+  clearRateLimit,
+  getClientIpFromHeaders,
+  formatRetryAfter,
+  LOGIN_LIMITS,
+} from '@/lib/rateLimit';
+
+async function getClientIp(): Promise<string> {
+  try {
+    return getClientIpFromHeaders(await headers());
+  } catch {
+    // headers() is only available inside a request (not in scripts or tests).
+    return 'unknown';
+  }
+}
+
+function tooManyAttempts(retryAfterSec: number) {
+  return {
+    success: false,
+    message: `Too many attempts. Please try again in ${formatRetryAfter(retryAfterSec)}.`,
+  };
+}
 
 export async function registerUser(formData: FormData) {
   try {
     await connectToDatabase();
+
+    const ipLimit = await hitRateLimit(`register:ip:${await getClientIp()}`, 5, 60 * 60);
+    if (!ipLimit.allowed) return tooManyAttempts(ipLimit.retryAfterSec);
 
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
@@ -73,6 +101,14 @@ export async function loginUser(formData: FormData) {
       return { success: false, message: 'Email and password are required' };
     }
 
+    // Brute-force protection: cap attempts per IP, and lock an account after repeated failures.
+    const ipLimit = await hitRateLimit(`login:ip:${await getClientIp()}`, LOGIN_LIMITS.attemptsPerIp, LOGIN_LIMITS.windowSec);
+    if (!ipLimit.allowed) return tooManyAttempts(ipLimit.retryAfterSec);
+
+    const emailKey = `login:email:${email}`;
+    const emailLimit = await checkRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail);
+    if (!emailLimit.allowed) return tooManyAttempts(emailLimit.retryAfterSec);
+
     let user = await User.findOne({ email }).select('+password');
 
     // Auto-provision demo user if requested
@@ -87,13 +123,17 @@ export async function loginUser(formData: FormData) {
     }
 
     if (!user) {
+      await hitRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail, LOGIN_LIMITS.windowSec);
       return { success: false, message: 'Invalid credentials' };
     }
 
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
+      await hitRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail, LOGIN_LIMITS.windowSec);
       return { success: false, message: 'Invalid credentials' };
     }
+
+    await clearRateLimit(emailKey);
 
     if (user.twoFactorEnabled) {
       const tempToken = await generate2FATempToken(user._id.toString());
@@ -166,6 +206,11 @@ export async function verifyTwoFactorLogin(tempToken: string, code: string, reme
     // Verify the temporary token and extract userId
     const userId = await verify2FATempToken(tempToken);
 
+    // A 6-digit code has only 1,000,000 values: cap guesses per account.
+    const twoFactorKey = `2fa:user:${userId}`;
+    const twoFactorLimit = await checkRateLimit(twoFactorKey, 5);
+    if (!twoFactorLimit.allowed) return tooManyAttempts(twoFactorLimit.retryAfterSec);
+
     const user = await User.findById(userId).select('+twoFactorSecret');
     if (!user || !user.twoFactorSecret) {
       return { success: false, message: '2FA setup not found for this user' };
@@ -177,8 +222,11 @@ export async function verifyTwoFactorLogin(tempToken: string, code: string, reme
     });
 
     if (!result.valid) {
+      await hitRateLimit(twoFactorKey, 5, 15 * 60);
       return { success: false, message: 'Invalid verification code' };
     }
+
+    await clearRateLimit(twoFactorKey);
 
     const sessionId = await createDbSession(user._id.toString());
 
@@ -220,6 +268,15 @@ export async function requestPasswordReset(formData: FormData) {
     const email = (formData.get('email') as string || '').toLowerCase().trim();
     if (!email) {
       return { success: false, message: 'Email is required' };
+    }
+
+    const ipLimit = await hitRateLimit(`pwreset:ip:${await getClientIp()}`, 10, 60 * 60);
+    if (!ipLimit.allowed) return tooManyAttempts(ipLimit.retryAfterSec);
+
+    // Per-email cap stops reset-email flooding. The reply stays generic so it does not reveal accounts.
+    const emailLimit = await hitRateLimit(`pwreset:email:${email}`, 3, 60 * 60);
+    if (!emailLimit.allowed) {
+      return { success: true, message: 'If that email is registered, we have sent a reset link.' };
     }
 
     const user = await User.findOne({ email });
@@ -284,6 +341,9 @@ export async function resetPassword(formData: FormData, token: string) {
     }
 
     await connectToDatabase();
+
+    const ipLimit = await hitRateLimit(`pwreset-confirm:ip:${await getClientIp()}`, 10, 60 * 60);
+    if (!ipLimit.allowed) return tooManyAttempts(ipLimit.retryAfterSec);
 
     // 2. Hash the token from the URL to match against stored SHA-256 hash
     const hashedToken = crypto

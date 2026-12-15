@@ -547,7 +547,8 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 <div className="p-3 rounded-xl bg-[#6324FC]/5 border border-[#6324FC]/20">
                   <div className="font-bold text-[#6324FC] dark:text-[#00E5FF]">3. Hostinger hPanel Cron URLs</div>
                   <p className="text-[11px] text-slate-500 mt-1">
-                    Set <code className="font-mono">CRON_SECRET</code> in env, then schedule every 2–5 min:
+                    Set <code className="font-mono">CRON_SECRET</code> in env, then schedule every 5 min with the header{' '}
+                    <code className="font-mono">Authorization: Bearer &lt;CRON_SECRET&gt;</code>:
                   </p>
                   <code className="block mt-1.5 p-2 rounded-lg bg-black/5 dark:bg-black/40 text-[10px] font-mono break-all">
                     POST /api/outreach/cron/send

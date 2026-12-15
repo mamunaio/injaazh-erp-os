@@ -4,6 +4,21 @@ import User from '@/models/User';
 import bcrypt from 'bcryptjs';
 import { generateAuthToken, createDbSession } from '@/lib/auth';
 import { getMobileCorsHeaders } from '@/lib/cors';
+import {
+  hitRateLimit,
+  checkRateLimit,
+  clearRateLimit,
+  getClientIpFromHeaders,
+  formatRetryAfter,
+  LOGIN_LIMITS,
+} from '@/lib/rateLimit';
+
+function tooManyAttemptsResponse(retryAfterSec: number, corsHeaders: Record<string, string>) {
+  return NextResponse.json(
+    { success: false, error: `Too many attempts. Please try again in ${formatRetryAfter(retryAfterSec)}.` },
+    { status: 429, headers: { ...corsHeaders, 'Retry-After': String(retryAfterSec) } }
+  );
+}
 
 export async function OPTIONS(req: Request) {
   return new NextResponse(null, {
@@ -25,12 +40,33 @@ export async function POST(req: Request) {
       );
     }
 
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return NextResponse.json(
+        { success: false, error: 'Email and password are required' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
     const normalizedEmail = email.toLowerCase().trim();
 
     await connectToDatabase();
+
+    // Same brute-force limits as the web login (the account lock is shared between both).
+    const ipLimit = await hitRateLimit(
+      `login:ip:${getClientIpFromHeaders(req.headers)}`,
+      LOGIN_LIMITS.attemptsPerIp,
+      LOGIN_LIMITS.windowSec
+    );
+    if (!ipLimit.allowed) return tooManyAttemptsResponse(ipLimit.retryAfterSec, corsHeaders);
+
+    const emailKey = `login:email:${normalizedEmail}`;
+    const emailLimit = await checkRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail);
+    if (!emailLimit.allowed) return tooManyAttemptsResponse(emailLimit.retryAfterSec, corsHeaders);
+
     const user = await User.findOne({ email: normalizedEmail }).select('+password');
 
     if (!user || !user.password) {
+      await hitRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail, LOGIN_LIMITS.windowSec);
       return NextResponse.json(
         { success: false, error: 'Invalid email or password' },
         { status: 401, headers: corsHeaders }
@@ -39,11 +75,14 @@ export async function POST(req: Request) {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
+      await hitRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail, LOGIN_LIMITS.windowSec);
       return NextResponse.json(
         { success: false, error: 'Invalid email or password' },
         { status: 401, headers: corsHeaders }
       );
     }
+
+    await clearRateLimit(emailKey);
 
     // Create DB Session and sign real 30-day JWT token
     const sessionId = await createDbSession(user._id.toString(), req);

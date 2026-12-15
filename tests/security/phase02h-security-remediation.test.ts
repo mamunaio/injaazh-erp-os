@@ -321,7 +321,7 @@ async function runTests() {
       throw new Error(`Expected 200 for clean large CSV, got ${res.status}: ${JSON.stringify(err)}`);
     }
     const json = await res.json();
-    if (!json.success || !json.url.startsWith('/uploads/') || !json.url.endsWith('.csv')) {
+    if (!json.success || !/^\/api\/files\/[a-f0-9]{24}$/.test(json.url)) {
       throw new Error(`Unexpected response payload: ${JSON.stringify(json)}`);
     }
   });

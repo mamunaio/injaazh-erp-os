@@ -12,7 +12,19 @@ const mockMongooseConn = { readyState: 1 };
 import Session from '../../models/Session';
 import User from '../../models/User';
 import { PersonalDebt } from '../../models/PersonalDebt';
-import { LeadGenClientModel, LeadGenProspectModel, LeadGenDailyLogModel } from '../../models/leadGen';
+import {
+  LeadGenClientModel,
+  LeadGenProspectModel,
+  LeadGenDailyLogModel,
+  LeadGenTimeLogModel,
+  LeadGenTeamTaskModel,
+  LeadGenDeliveryItemModel,
+  LeadGenInvoiceModel,
+  LeadGenExpenseModel,
+  LeadGenSettingsModel,
+} from '../../models/leadGen';
+import RateLimit from '../../models/RateLimit';
+import mongoose from 'mongoose';
 
 export const mockSessionStore: Record<string, { sessionId: string; isValid: boolean; userId?: string }> = {
   'session_mock_valid_123': { sessionId: 'session_mock_valid_123', isValid: true, userId: 'user_mock_001' },
@@ -233,3 +245,95 @@ LeadGenDailyLogModel.find = ((query?: any) => {
     then: (resolve: any, reject: any) => Promise.resolve([]).then(resolve, reject),
   };
 }) as any;
+
+
+// -------------------------------------------------------------------------
+// Remaining Lead Gen collections (MongoDB is the only store; no file fallback)
+// -------------------------------------------------------------------------
+const emptyQuery = () => ({
+  exec: async () => [],
+  lean: () => ({
+    exec: async () => [],
+    then: (resolve: any, reject: any) => Promise.resolve([]).then(resolve, reject),
+  }),
+  then: (resolve: any, reject: any) => Promise.resolve([]).then(resolve, reject),
+});
+for (const model of [
+  LeadGenTimeLogModel,
+  LeadGenTeamTaskModel,
+  LeadGenDeliveryItemModel,
+  LeadGenInvoiceModel,
+  LeadGenExpenseModel,
+] as any[]) {
+  model.find = (() => emptyQuery()) as any;
+}
+const mockLeadGenSettings = { mongoConnected: true };
+LeadGenSettingsModel.findOne = (() => ({
+  exec: async () => mockLeadGenSettings,
+  lean: () => ({
+    exec: async () => mockLeadGenSettings,
+    then: (resolve: any, reject: any) => Promise.resolve(mockLeadGenSettings).then(resolve, reject),
+  }),
+  then: (resolve: any, reject: any) => Promise.resolve(mockLeadGenSettings).then(resolve, reject),
+})) as any;
+
+// -------------------------------------------------------------------------
+// In-memory rate limiter collection (lib/rateLimit.ts)
+// -------------------------------------------------------------------------
+export const mockRateLimitStore: Record<string, { key: string; count: number; expiresAt: Date }> = {};
+const leanResult = (value: any) => ({
+  exec: async () => value,
+  lean: () => ({
+    exec: async () => value,
+    then: (resolve: any, reject: any) => Promise.resolve(value).then(resolve, reject),
+  }),
+  then: (resolve: any, reject: any) => Promise.resolve(value).then(resolve, reject),
+});
+(RateLimit as any).updateOne = async (filter: any, update: any) => {
+  const doc = mockRateLimitStore[filter.key];
+  if (doc && filter.expiresAt?.$lte && doc.expiresAt <= filter.expiresAt.$lte) {
+    Object.assign(doc, update.$set);
+    return { modifiedCount: 1 };
+  }
+  return { modifiedCount: 0 };
+};
+(RateLimit as any).findOneAndUpdate = (filter: any, update: any) => {
+  let doc = mockRateLimitStore[filter.key];
+  if (!doc) {
+    doc = mockRateLimitStore[filter.key] = { key: filter.key, count: 0, ...(update.$setOnInsert || {}) };
+  }
+  doc.count += update.$inc?.count || 0;
+  return leanResult({ ...doc });
+};
+(RateLimit as any).findOne = (filter: any) => {
+  const doc = mockRateLimitStore[filter.key];
+  const valid = doc && (!filter.expiresAt?.$gt || doc.expiresAt > filter.expiresAt.$gt);
+  return leanResult(valid ? { ...doc } : null);
+};
+(RateLimit as any).deleteOne = async (filter: any) => {
+  const existed = Boolean(mockRateLimitStore[filter.key]);
+  delete mockRateLimitStore[filter.key];
+  return { deletedCount: existed ? 1 : 0 };
+};
+
+// -------------------------------------------------------------------------
+// In-memory GridFS bucket for uploads (lib/fileStorage.ts)
+// -------------------------------------------------------------------------
+export const storedUploads: Array<{ id: string; filename: string; size: number; metadata: any }> = [];
+(globalThis as any).__TEST_GRIDFS_BUCKET__ = {
+  openUploadStream(filename: string, options: { metadata?: any } = {}) {
+    const id = new mongoose.Types.ObjectId();
+    const listeners: Record<string, () => void> = {};
+    return {
+      id,
+      once(event: string, cb: () => void) {
+        listeners[event] = cb;
+        return this;
+      },
+      end(buffer: Buffer) {
+        storedUploads.push({ id: id.toString(), filename, size: buffer.length, metadata: options.metadata });
+        setImmediate(() => listeners['finish']?.());
+      },
+    };
+  },
+};
