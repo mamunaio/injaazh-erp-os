@@ -5,7 +5,7 @@ import connectDB from '@/lib/mongodb';
 import { Project } from '@/models/Project';
 import MarketplaceProject from '@/models/MarketplaceProject';
 import { Transaction } from '@/models/Transaction';
-import { hitRateLimit, formatRetryAfter } from '@/lib/rateLimit';
+import { checkAiRateLimit } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
   try {
@@ -21,11 +21,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Each request is a paid AI call: cap it per user (30 messages per 10 minutes).
-    const aiLimit = await hitRateLimit(`ai-chat:user:${user.id}`, 30, 10 * 60);
+    // Each request is a paid AI call: shared per-user AI budget (see lib/rateLimit.ts).
+    const aiLimit = await checkAiRateLimit(user.id);
     if (!aiLimit.allowed) {
       return NextResponse.json(
-        { error: `AI message limit reached. Please try again in ${formatRetryAfter(aiLimit.retryAfterSec)}.` },
+        { error: aiLimit.message },
         { status: 429, headers: { 'Retry-After': String(aiLimit.retryAfterSec) } }
       );
     }

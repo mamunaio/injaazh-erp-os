@@ -15,6 +15,8 @@ value is missing (see `lib/env.ts`).
 | `NEXT_PUBLIC_APP_URL` | recommended | Same domain (outreach tracking links). |
 | `CRON_SECRET` | yes | 32+ random characters, see below. |
 | `ENCRYPTION_KEY` | recommended | 32+ characters; falls back to `JWT_SECRET`. |
+| `NEXT_PUBLIC_SENTRY_DSN` | recommended | Sentry error monitoring; off when empty. Needs a rebuild after changing. |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | optional | Upload source maps to Sentry during the build. |
 | `GEMINI_API_KEY`, `SMTP_*`, `MAX_UPLOAD_SIZE` | optional | See `.env.example`. |
 
 Generate a secret:
@@ -55,3 +57,15 @@ redeploys. Keep an eye on Atlas storage: every uploaded file counts toward it.
 Login, 2FA, password-reset, registration, mobile login and AI chat are rate limited
 through the `ratelimits` MongoDB collection (entries expire on their own via a TTL index).
 Client IPs come from `X-Forwarded-For`, which Hostinger's proxy sets.
+
+## 5. Error monitoring (Sentry)
+
+1. Create a free account at sentry.io and a new **Next.js** project.
+2. Copy the project's DSN into `NEXT_PUBLIC_SENTRY_DSN` and rebuild.
+3. Only error details and stack traces are sent: user info, cookies, headers, query strings and
+   request bodies are switched off in `sentry.server.config.ts` and `instrumentation-client.ts`.
+
+## 6. Accounts
+
+Public self-registration is disabled. Owners and admins create team members in
+Settings → Team; `/register` redirects to `/login`.

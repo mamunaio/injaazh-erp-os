@@ -51,6 +51,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@google/genai": "^2.8.0",
+    "@sentry/nextjs": "^11.27.0",
     "@tailwindcss/typography": "^0.5.19",
     "@tiptap/extension-highlight": "^3.27.1",
     "@tiptap/extension-link": "^3.27.1",

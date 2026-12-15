@@ -9,11 +9,11 @@ const getJwtSecretKey = () => {
   return secret;
 };
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Allow unauthenticated OPTIONS preflight requests for mobile API routes to reach their CORS handlers.
-  // We do NOT blindly bypass middleware for all OPTIONS requests.
+  // We do NOT blindly bypass the proxy for all OPTIONS requests.
   if (request.method === 'OPTIONS' && pathname.startsWith('/api/mobile/')) {
     return NextResponse.next();
   }
@@ -21,7 +21,6 @@ export async function middleware(request: NextRequest) {
   // Define public paths that do not require authentication
   const isPublicPath =
     pathname === '/login' ||
-    pathname === '/register' ||
     pathname === '/forgot-password' ||
     pathname.startsWith('/reset-password') ||
     pathname === '/proposal' ||
@@ -68,7 +67,7 @@ export async function middleware(request: NextRequest) {
 
   // Handle redirects / responses:
   // 1. If user has a valid token and tries to access auth pages, redirect to dashboard
-  if (hasValidToken && (pathname === '/login' || pathname === '/register' || pathname === '/forgot-password')) {
+  if (hasValidToken && (pathname === '/login' || pathname === '/forgot-password')) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
@@ -93,7 +92,7 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Configuration to filter which paths the middleware runs on
+// Configuration to filter which paths the proxy runs on
 export const config = {
   matcher: [
     /*

@@ -33,6 +33,12 @@ export async function generateTwoFactorSecret() {
       return { success: false, message: 'User not found' };
     }
 
+    // Never replace the secret of an active 2FA setup: that would silently break the
+    // user's authenticator app. 2FA must be disabled (with a valid code) first.
+    if (user.twoFactorEnabled) {
+      return { success: false, message: 'Two-Factor Authentication is already enabled. Disable it first to set up a new authenticator.' };
+    }
+
     // Generate a new secret
     const secret = generateSecret();
     const otpauth = generateURI({ label: user.email, issuer: 'Injaazh ERP', secret });

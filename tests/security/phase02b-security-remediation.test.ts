@@ -13,7 +13,7 @@
 import './test-env';
 
 import { NextRequest } from 'next/server';
-import { middleware } from '../../middleware';
+import { proxy as middleware } from '../../proxy';
 import { generateAuthToken } from '../../lib/auth';
 import { GET as getFullState } from '../../app/api/lead-gen/full-state/route';
 import { GET as getExportExcel } from '../../app/api/lead-gen/export-excel/route';

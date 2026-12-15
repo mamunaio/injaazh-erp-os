@@ -571,17 +571,11 @@ export default function LoginPage() {
             )}
           </div>
 
-          {/* Registration Redirect Link */}
+          {/* Accounts are created by an administrator (public registration is disabled) */}
           <div className="mt-6 text-center">
             {!requires2FA && (
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Don&apos;t have an executive workspace?{' '}
-                <Link 
-                  href="/register" 
-                  className="font-heading font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline transition-colors ml-1"
-                >
-                  Register Account &rarr;
-                </Link>
+                Need access? Ask your workspace administrator to create an account for you.
               </p>
             )}
           </div>

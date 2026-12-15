@@ -39,6 +39,7 @@ const RULES: EnvRule[] = [
   { name: 'NEXT_PUBLIC_APP_URL', required: 'optional', description: 'public URL used in outreach tracking links', validate: isUrl },
   { name: 'CRON_SECRET', required: 'production', description: 'shared secret for /api/outreach/cron/*', validate: minLength(32) },
   { name: 'ENCRYPTION_KEY', required: 'optional', description: 'settings encryption key', validate: minLength(32) },
+  { name: 'NEXT_PUBLIC_SENTRY_DSN', required: 'optional', description: 'Sentry error monitoring DSN', validate: isUrl },
 ];
 
 export function validateEnv(): void {
