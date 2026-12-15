@@ -1,8 +1,26 @@
-/** Shared E2E test data. These accounts exist only in the throwaway E2E database. */
+import { readFileSync } from 'fs';
+
+/**
+ * Shared E2E test data. These accounts exist only in the throwaway E2E database.
+ * Passwords are generated fresh by seed.ts on every run (never stored in git)
+ * and handed to the browser tests through a gitignored file.
+ */
 export const E2E_USERS = {
-  editor: { name: 'E2E Editor', email: 'e2e-editor@injaazh.test', password: 'E2e-Editor-Pass-2026!', role: 'editor' },
-  viewer: { name: 'E2E Viewer', email: 'e2e-viewer@injaazh.test', password: 'E2e-Viewer-Pass-2026!', role: 'viewer' },
+  editor: { name: 'E2E Editor', email: 'e2e-editor@injaazh.test', role: 'editor' },
+  viewer: { name: 'E2E Viewer', email: 'e2e-viewer@injaazh.test', role: 'viewer' },
 } as const;
+
+export type E2ERole = keyof typeof E2E_USERS;
+
+export const CREDENTIALS_FILE = 'tests/e2e/.auth/credentials.json';
+
+export function readSeededPasswords(): Record<E2ERole, string> {
+  try {
+    return JSON.parse(readFileSync(CREDENTIALS_FILE, 'utf8'));
+  } catch {
+    throw new Error(`${CREDENTIALS_FILE} not found. Run "npm run test:e2e:seed" first.`);
+  }
+}
 
 export const E2E_PROSPECT = {
   id: 'E2E-PROSPECT-1',

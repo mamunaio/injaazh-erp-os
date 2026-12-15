@@ -6,8 +6,11 @@
  *
  * Usage: MONGODB_URI=mongodb://127.0.0.1:27017/injaazh_e2e npm run test:e2e:seed
  */
+import crypto from 'crypto';
+import { mkdirSync, writeFileSync } from 'fs';
+import { dirname } from 'path';
 import mongoose from 'mongoose';
-import { E2E_PROSPECT, E2E_USERS, assertLocalDatabase } from './fixtures';
+import { CREDENTIALS_FILE, E2E_PROSPECT, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
 
 async function main() {
   assertLocalDatabase(process.env.MONGODB_URI);
@@ -20,9 +23,14 @@ async function main() {
   await connectToDatabase();
   await mongoose.connection.db!.dropDatabase();
 
-  for (const u of Object.values(E2E_USERS)) {
-    await User.create({ name: u.name, email: u.email, password: u.password, role: u.role });
+  // Fresh random passwords on every run, shared with the browser tests via a gitignored file.
+  const passwords = {} as Record<E2ERole, string>;
+  for (const [role, u] of Object.entries(E2E_USERS) as [E2ERole, (typeof E2E_USERS)[E2ERole]][]) {
+    passwords[role] = crypto.randomBytes(18).toString('base64url');
+    await User.create({ name: u.name, email: u.email, password: passwords[role], role: u.role });
   }
+  mkdirSync(dirname(CREDENTIALS_FILE), { recursive: true });
+  writeFileSync(CREDENTIALS_FILE, JSON.stringify(passwords), { mode: 0o600 });
 
   // Initialise Lead Gen defaults, then add a known prospect.
   await getLeadGenFullState();

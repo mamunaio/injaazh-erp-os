@@ -15,7 +15,7 @@ test.describe('Authentication & access', () => {
   test('wrong password is rejected', async ({ page }) => {
     await page.goto('/login');
     await page.getByPlaceholder('name@company.com').fill(E2E_USERS.viewer.email);
-    await page.locator('input[name="password"]').fill('not-the-password');
+    await page.locator('input[name="password"]').fill(`wrong-${Date.now()}`);
     await page.getByRole('button', { name: /Sign In to Workspace/i }).click();
     await expect(page.getByText('Invalid credentials')).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
