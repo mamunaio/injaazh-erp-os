@@ -34,59 +34,17 @@ function tooManyAttempts(retryAfterSec: number) {
   };
 }
 
+/**
+ * Public self-registration is disabled: this is an internal ERP, and accounts are created
+ * by an owner/admin in Settings → Team (createTeamMember in teamActions.ts).
+ * Kept as an exported action so older clients get a clear message instead of an error.
+ */
 export async function registerUser(formData: FormData) {
-  try {
-    await connectToDatabase();
-
-    const ipLimit = await hitRateLimit(`register:ip:${await getClientIp()}`, 5, 60 * 60);
-    if (!ipLimit.allowed) return tooManyAttempts(ipLimit.retryAfterSec);
-
-    const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
-    const confirmPassword = formData.get('confirmPassword') as string;
-
-    if (!name || !email || !password) {
-      return { success: false, message: 'All fields are required' };
-    }
-
-    if (password !== confirmPassword) {
-      return { success: false, message: 'Passwords do not match' };
-    }
-
-    if (password.length < 8) {
-      return { success: false, message: 'Password must be at least 8 characters long' };
-    }
-
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return { success: false, message: 'User with this email already exists' };
-    }
-
-    const newUser = await User.create({
-      name,
-      email,
-      password,
-      role: 'user'
-    });
-
-    const sessionId = await createDbSession(newUser._id.toString());
-
-    const token = await generateAuthToken({
-      id: newUser._id.toString(),
-      email: newUser.email,
-      role: newUser.role,
-      sessionId,
-      tokenVersion: newUser.tokenVersion ?? 0,
-    });
-
-    await setAuthCookie(token);
-
-    return { success: true, message: 'Registration successful' };
-  } catch (error: any) {
-    console.error('Registration error:', error);
-    return { success: false, message: error.message || 'Something went wrong during registration' };
-  }
+  void formData;
+  return {
+    success: false,
+    message: 'Public registration is disabled. Please ask an administrator to create your account.',
+  };
 }
 
 export async function loginUser(formData: FormData) {

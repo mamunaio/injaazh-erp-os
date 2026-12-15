@@ -65,17 +65,10 @@ export default function WelcomeClient() {
           className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
         >
           <Link 
-            href="/register"
+            href="/login"
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-[#6324FC] to-[#8B5CF6] hover:brightness-110 text-white font-heading font-bold rounded-2xl transition-all shadow-[0_0_20px_rgba(99,36,252,0.4)]"
           >
-            Get Started <ArrowRight size={18} strokeWidth={2.5} />
-          </Link>
-          
-          <Link 
-            href="/login"
-            className="w-full sm:w-auto flex items-center justify-center px-8 py-3.5 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/50 text-slate-900 dark:text-white font-heading font-bold rounded-2xl transition-all shadow-sm"
-          >
-            Sign In
+            Sign In <ArrowRight size={18} strokeWidth={2.5} />
           </Link>
         </motion.div>
       </div>

@@ -9,6 +9,7 @@ import {
   OutreachSender,
 } from '@/models/outreach';
 import { syncOutreachToLeadGen } from './leadGenSync';
+import { addSuppression } from './suppression';
 
 const BOUNCE_SENDER_REGEX = /mailer-daemon|postmaster|mail delivery|noreply@.*bounce/i;
 const BOUNCE_SUBJECT_REGEX =
@@ -131,6 +132,7 @@ export async function syncSenderImapReplies(sender: IOutreachSender): Promise<Im
       if (isBounce) {
         recipient.status = 'bounced';
         recipient.bouncedAt = new Date();
+        await addSuppression(recipient.email, 'bounced', { source: recipient.campaignId });
         recipient.nextSendAt = undefined;
         recipient.lastError = subject.slice(0, 200);
         await recipient.save();

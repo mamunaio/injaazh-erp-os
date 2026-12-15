@@ -127,3 +127,16 @@ export const LOGIN_LIMITS = {
   attemptsPerIp: 20,
   windowSec: 15 * 60,
 } as const;
+
+/**
+ * Every AI request is a paid provider call. All AI features (chat and AI actions)
+ * share one budget per user: 30 requests per 10 minutes.
+ */
+export async function checkAiRateLimit(userId: string): Promise<{ allowed: boolean; retryAfterSec: number; message: string }> {
+  const result = await hitRateLimit(`ai:user:${userId}`, 30, 10 * 60);
+  return {
+    allowed: result.allowed,
+    retryAfterSec: result.retryAfterSec,
+    message: result.allowed ? '' : `AI request limit reached. Please try again in ${formatRetryAfter(result.retryAfterSec)}.`,
+  };
+}

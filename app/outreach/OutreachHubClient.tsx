@@ -26,6 +26,7 @@ import {
   Zap,
   Globe,
   Search,
+  Ban,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -53,6 +54,8 @@ import {
   updateCampaignStatus,
 } from '@/app/actions/outreachActions';
 import CampaignWizardModal from './CampaignWizardModal';
+import QuickSendModal from './QuickSendModal';
+import SuppressionPanel from './SuppressionPanel';
 
 interface OutreachHubData {
   senders: any[];
@@ -69,9 +72,18 @@ interface OutreachHubData {
     bounced: number;
     unsubscribed: number;
   };
+  suppressionCount?: number;
+  quickSendStats?: { sent: number; total: number } | null;
 }
 
-type OutreachTab = 'overview' | 'campaigns' | 'templates' | 'senders' | 'deliverability' | 'activity';
+type OutreachTab =
+  | 'overview'
+  | 'campaigns'
+  | 'templates'
+  | 'senders'
+  | 'deliverability'
+  | 'suppression'
+  | 'activity';
 
 export default function OutreachHubClient({ initialData }: { initialData: OutreachHubData }) {
   const [data, setData] = useState<OutreachHubData>(initialData);
@@ -82,6 +94,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
 
   // Modals
   const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
+  const [isQuickSendOpen, setIsQuickSendOpen] = useState(false);
   const [isSenderModalOpen, setIsSenderModalOpen] = useState(false);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [viewingCampaign, setViewingCampaign] = useState<any | null>(null);
@@ -376,6 +389,14 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
 
           <button
             type="button"
+            onClick={() => setIsQuickSendOpen(true)}
+            className="h-9 px-4 rounded-xl bg-white dark:bg-white/5 border border-[#6324FC]/40 text-[#6324FC] dark:text-[#b3a6ff] text-xs font-bold flex items-center gap-1.5 hover:border-[#6324FC] cursor-pointer"
+          >
+            <Zap size={14} /> Quick Send
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsCampaignModalOpen(true)}
             className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#00B4D8] text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-[#6324FC]/25 hover:opacity-95 cursor-pointer"
           >
@@ -392,6 +413,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
           { id: 'templates', label: `Templates (${data.templates.length})`, icon: FileText },
           { id: 'senders', label: `Senders (${data.senders.length})`, icon: Server },
           { id: 'deliverability', label: 'Deliverability & Verify', icon: ShieldCheck },
+          { id: 'suppression', label: `Suppression (${data.suppressionCount ?? 0})`, icon: Ban },
           { id: 'activity', label: 'Activity Logs', icon: Activity },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -1103,6 +1125,8 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {/* ================================================================= */}
       {/* TAB 6: ACTIVITY LOGS                                              */}
       {/* ================================================================= */}
+      {activeTab === 'suppression' && <SuppressionPanel onChanged={reloadData} />}
+
       {activeTab === 'activity' && (
         <div className="p-5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1193,6 +1217,14 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {/* ================================================================= */}
       {/* MODAL: CAMPAIGN WIZARD                                            */}
       {/* ================================================================= */}
+      <QuickSendModal
+        isOpen={isQuickSendOpen}
+        onClose={() => setIsQuickSendOpen(false)}
+        senders={data.senders}
+        templates={data.templates}
+        onSent={reloadData}
+      />
+
       <CampaignWizardModal
         isOpen={isCampaignModalOpen}
         onClose={() => setIsCampaignModalOpen(false)}

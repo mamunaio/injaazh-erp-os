@@ -160,6 +160,8 @@ export interface IOutreachCampaign extends Document {
   trackClicks: boolean;
   stopOnReply: boolean;
   includeUnsubscribe: boolean;
+  /** System campaign that holds one-off Quick Send emails (never processed by the queue). */
+  isQuickSend?: boolean;
   stats: {
     total: number;
     sent: number;
@@ -213,6 +215,7 @@ const OutreachCampaignSchema = new Schema<IOutreachCampaign>(
     trackClicks: { type: Boolean, default: true },
     stopOnReply: { type: Boolean, default: true },
     includeUnsubscribe: { type: Boolean, default: true },
+    isQuickSend: { type: Boolean, default: false, index: true },
     stats: {
       total: { type: Number, default: 0 },
       sent: { type: Number, default: 0 },
@@ -243,6 +246,7 @@ export type RecipientStatus =
   | 'replied'
   | 'bounced'
   | 'unsubscribed'
+  | 'suppressed'
   | 'failed';
 
 export interface IOutreachRecipient extends Document {
@@ -265,6 +269,10 @@ export interface IOutreachRecipient extends Document {
   bouncedAt?: Date;
   unsubscribedAt?: Date;
   lastError?: string;
+  /** Delivery attempts for the current step (reset after a successful send). */
+  attempts: number;
+  /** Claim lock so two queue runs never send the same step twice. */
+  lockedUntil?: Date | null;
   trackingToken: string;
   createdAt: Date;
   updatedAt: Date;
@@ -286,7 +294,7 @@ const OutreachRecipientSchema = new Schema<IOutreachRecipient>(
     currentStep: { type: Number, default: 0 },
     status: {
       type: String,
-      enum: ['pending', 'scheduled', 'sent', 'replied', 'bounced', 'unsubscribed', 'failed'],
+      enum: ['pending', 'scheduled', 'sent', 'replied', 'bounced', 'unsubscribed', 'suppressed', 'failed'],
       default: 'pending',
     },
     nextSendAt: { type: Date },
@@ -299,6 +307,8 @@ const OutreachRecipientSchema = new Schema<IOutreachRecipient>(
     bouncedAt: { type: Date },
     unsubscribedAt: { type: Date },
     lastError: { type: String, default: '' },
+    attempts: { type: Number, default: 0, min: 0 },
+    lockedUntil: { type: Date, default: null },
     trackingToken: { type: String, required: true, unique: true },
   },
   { timestamps: true }
@@ -354,6 +364,34 @@ const OutreachEventSchema = new Schema<IOutreachEvent>(
 
 OutreachEventSchema.index({ type: 1, timestamp: -1 });
 
+// ============================================================================
+// 6. GLOBAL SUPPRESSION LIST (never email these addresses again)
+// ============================================================================
+export type SuppressionReason = 'unsubscribed' | 'bounced' | 'complaint' | 'manual';
+export interface IOutreachSuppression extends Document {
+  email: string;
+  reason: SuppressionReason;
+  source?: string; // e.g. campaign id, "quick_send", "manual"
+  note?: string;
+  createdBy?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+const OutreachSuppressionSchema = new Schema<IOutreachSuppression>(
+  {
+    email: { type: String, required: true, trim: true, lowercase: true, unique: true },
+    reason: {
+      type: String,
+      enum: ['unsubscribed', 'bounced', 'complaint', 'manual'],
+      required: true,
+    },
+    source: { type: String, default: '' },
+    note: { type: String, default: '' },
+    createdBy: { type: String, default: '' },
+  },
+  { timestamps: true }
+);
+OutreachSuppressionSchema.index({ createdAt: -1 });
 export const OutreachSender: Model<IOutreachSender> =
   mongoose.models.OutreachSender ||
   mongoose.model<IOutreachSender>('OutreachSender', OutreachSenderSchema, 'outreach_senders');
@@ -373,3 +411,6 @@ export const OutreachRecipient: Model<IOutreachRecipient> =
 export const OutreachEvent: Model<IOutreachEvent> =
   mongoose.models.OutreachEvent ||
   mongoose.model<IOutreachEvent>('OutreachEvent', OutreachEventSchema, 'outreach_events');
+export const OutreachSuppression: Model<IOutreachSuppression> =
+  mongoose.models.OutreachSuppression ||
+  mongoose.model<IOutreachSuppression>('OutreachSuppression', OutreachSuppressionSchema, 'outreach_suppressions');

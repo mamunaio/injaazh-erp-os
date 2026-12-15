@@ -15,7 +15,7 @@ import './test-env';
 import { dbMutationCalls, mockSessionStore } from './test-env';
 
 import { NextRequest } from 'next/server';
-import { middleware } from '../../middleware';
+import { proxy as middleware } from '../../proxy';
 import {
   authenticateApiRequest,
   generateAuthToken,

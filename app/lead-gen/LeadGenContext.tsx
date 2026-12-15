@@ -39,6 +39,7 @@ interface LeadGenContextType {
   handleDeleteProspect: (id: string) => Promise<void>;
   handleUpdateStatus: (id: string, newStatus: ProspectStatus) => Promise<void>;
   handleUpdateReplyTag: (id: string, newTag: ReplyTag) => Promise<void>;
+  handleUpdateProspect: (id: string, patch: Partial<Prospect>) => Promise<boolean>;
 
   handleAddDailyLog: (logData: Omit<DailyLog, 'id'>) => Promise<void>;
   handleUpdateDailyLog: (id: string, patch: Partial<DailyLog>) => Promise<void>;
@@ -234,6 +235,31 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ replyTag: newTag }),
     });
+  };
+
+  // Generic partial update (used by the dashboard quick actions). Rolls back on failure.
+  const handleUpdateProspect = async (id: string, patch: Partial<Prospect>): Promise<boolean> => {
+    const previous = data?.prospects.find((p) => p.id === id);
+    setData((prev) =>
+      prev ? { ...prev, prospects: prev.prospects.map((p) => (p.id === id ? { ...p, ...patch } : p)) } : null
+    );
+    try {
+      const res = await fetch(`/api/lead-gen/prospects/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error || 'Update failed');
+      return true;
+    } catch (err) {
+      if (previous) {
+        setData((prev) =>
+          prev ? { ...prev, prospects: prev.prospects.map((p) => (p.id === id ? previous : p)) } : null
+        );
+      }
+      notify.error((err as Error).message || 'Could not update prospect');
+      return false;
+    }
   };
 
   // Daily Log Handlers
@@ -696,6 +722,7 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
         handleDeleteProspect,
         handleUpdateStatus,
         handleUpdateReplyTag,
+        handleUpdateProspect,
         handleAddDailyLog,
         handleUpdateDailyLog,
         handleDeleteDailyLog,

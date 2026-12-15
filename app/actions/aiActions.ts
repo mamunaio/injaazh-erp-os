@@ -6,6 +6,7 @@ import MarketplaceProject from '@/models/MarketplaceProject';
 import { Transaction } from '@/models/Transaction';
 import { generateAIContent } from '@/lib/aiProvider';
 import { getAuthUser } from '@/lib/auth';
+import { checkAiRateLimit } from '@/lib/rateLimit';
 
 /**
  * Generate Project Sprint Task Breakdown
@@ -18,6 +19,9 @@ export async function generateProjectTaskChecklist(params: {
   try {
     const user = await getAuthUser();
     if (!user) return { success: false, error: 'Unauthorized' };
+
+    const aiLimit = await checkAiRateLimit(user.id);
+    if (!aiLimit.allowed) return { success: false, error: aiLimit.message };
 
     const prompt = `You are a Technical Project Manager.
 Break down the following project into 5-8 actionable sprint tasks:
@@ -57,6 +61,9 @@ export async function getRealtimeAiExecutiveBriefing() {
   try {
     const user = await getAuthUser();
     if (!user) return { success: false, error: 'Unauthorized' };
+
+    const aiLimit = await checkAiRateLimit(user.id);
+    if (!aiLimit.allowed) return { success: false, error: aiLimit.message };
 
     await connectToDatabase();
     const [projects, marketplaceProjects, transactions] = await Promise.all([
@@ -120,6 +127,9 @@ export async function analyzeFinancialHealth(params: {
     const user = await getAuthUser();
     if (!user) return { success: false, error: 'Unauthorized' };
 
+    const aiLimit = await checkAiRateLimit(user.id);
+    if (!aiLimit.allowed) return { success: false, error: aiLimit.message };
+
     const prompt = `You are a Fractional CFO and AI Financial Strategist for a fast-growing digital agency/consultancy (Injaazh Global).
 Analyze the following financial snapshot and provide an executive diagnostic report:
 
@@ -172,6 +182,9 @@ export async function generateMarketplaceProjectScope(params: {
   try {
     const user = await getAuthUser();
     if (!user) return { success: false, error: 'Unauthorized' };
+
+    const aiLimit = await checkAiRateLimit(user.id);
+    if (!aiLimit.allowed) return { success: false, error: aiLimit.message };
 
     const prompt = `You are an elite Digital Agency Delivery Director and Senior Project Manager.
 Analyze this project title, client, and parameters, and generate an executive-quality Project Scope Statement and Sprint Delivery Milestones:
