@@ -23,6 +23,11 @@ import { POST as postMobileLogin } from '../../app/api/mobile/auth/login/route';
 import { generateAuthToken, generate2FATempToken } from '../../lib/auth';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import { storedUploads } from './test-env';
+
+// Uploads go to GridFS (lib/fileStorage.ts); test-env provides an in-memory bucket.
+const isFileApiUrl = (url: string) => /^\/api\/files\/[a-f0-9]{24}$/.test(url);
+const lastStoredUpload = () => storedUploads[storedUploads.length - 1];
 
 class TestRunner {
   private passed = 0;
@@ -275,7 +280,7 @@ runner.test('SEC-04: POST /api/upload accepts valid PNG with authentic magic byt
     throw new Error(`Expected 200 for valid PNG upload, got ${res.status}`);
   }
   const body = await res.json();
-  if (!body.success || !body.url.startsWith('/uploads/') || !body.url.endsWith('.png')) {
+  if (!body.success || !isFileApiUrl(body.url) || !lastStoredUpload().filename.endsWith('.png')) {
     throw new Error(`Invalid URL returned: ${JSON.stringify(body)}`);
   }
 });
@@ -306,7 +311,7 @@ runner.test('SEC-04: POST /api/upload accepts valid PDF with authentic %PDF head
     throw new Error(`Expected 200 for valid PDF upload, got ${res.status}`);
   }
   const body = await res.json();
-  if (!body.success || !body.url.startsWith('/uploads/') || !body.url.endsWith('.pdf')) {
+  if (!body.success || !isFileApiUrl(body.url) || !lastStoredUpload().filename.endsWith('.pdf')) {
     throw new Error(`Invalid URL returned: ${JSON.stringify(body)}`);
   }
 });
@@ -339,9 +344,10 @@ runner.test('SEC-04: POST /api/upload neutralizes path traversal in filenames', 
     throw new Error(`Expected 200 for sanitized upload, got ${res.status}`);
   }
   const body = await res.json();
-  // Filename must NOT contain '..' or directory separators
-  if (body.url.includes('..') || body.url.includes('/') && !body.url.startsWith('/uploads/')) {
-    throw new Error(`Path traversal was preserved in filename! URL: ${body.url}`);
+  // Neither the returned URL nor the stored filename may carry '..' or directory separators
+  const storedName = lastStoredUpload().filename;
+  if (!isFileApiUrl(body.url) || storedName.includes('..') || storedName.includes('/') || storedName.includes('\\')) {
+    throw new Error(`Path traversal was preserved! URL: ${body.url}, stored filename: ${storedName}`);
   }
 });
 

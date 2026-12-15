@@ -1,22 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAuthorizedCronRequest } from '@/lib/cronAuth';
 import { processOutreachQueue } from '@/lib/outreach/queueProcessor';
 
-function isAuthorizedCron(req: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) {
-    // Allow local dev testing if CRON_SECRET isn't set yet, block in production
-    return process.env.NODE_ENV !== 'production';
-  }
-  const authHeader = req.headers.get('authorization') || '';
-  const bearer = authHeader.toLowerCase().startsWith('bearer ')
-    ? authHeader.slice(7).trim()
-    : '';
-  const querySecret = req.nextUrl.searchParams.get('secret') || '';
-  return bearer === secret || querySecret === secret;
-}
-
 async function handleCronSend(req: NextRequest) {
-  if (!isAuthorizedCron(req)) {
+  if (!isAuthorizedCronRequest(req)) {
     return NextResponse.json({ success: false, error: 'Unauthorized cron request' }, { status: 401 });
   }
 

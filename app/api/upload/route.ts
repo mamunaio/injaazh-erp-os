@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
-import { writeFile } from 'fs/promises';
-import { join, extname, basename } from 'path';
-import { existsSync, mkdirSync } from 'fs';
-import crypto from 'crypto';
+import { extname, basename } from 'path';
 import { requireApiWriteAuth } from '@/lib/auth';
+import { saveFile } from '@/lib/fileStorage';
 
 // 10MB default size limit (configurable via environment variable)
 const MAX_UPLOAD_SIZE = parseInt(process.env.MAX_UPLOAD_SIZE || '10485760', 10);
@@ -15,6 +13,23 @@ const ALLOWED_EXTENSIONS = new Set([
   // Documents / Invoices / Spreadsheets / Archives
   'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'zip'
 ]);
+
+// Content types used when serving stored files
+const MIME_TYPES: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  csv: 'text/csv',
+  txt: 'text/plain',
+  zip: 'application/zip',
+};
 
 // Explicit blocklist of executable or active content extensions (defense-in-depth)
 const DANGEROUS_EXTENSIONS = new Set([
@@ -203,33 +218,22 @@ export async function POST(request: Request) {
       );
     }
 
-    // 6. Safe filename generation and directory path traversal prevention
-    const uploadDir = join(process.cwd(), 'public', 'uploads');
-    if (!existsSync(uploadDir)) {
-      mkdirSync(uploadDir, { recursive: true });
-    }
-
-    const randomSuffix = crypto.randomBytes(16).toString('hex');
+    // 6. Store the file in MongoDB GridFS (persistent across redeploys, host independent).
+    //    The original name is only kept as sanitized metadata; it never becomes a filesystem path.
     const sanitizedBase = basename(rawFileName, '.' + ext)
       .replace(/[^a-zA-Z0-9_-]/g, '_')
-      .substring(0, 40);
+      .substring(0, 40) || 'file';
+    const safeFilename = `${sanitizedBase}.${ext}`;
 
-    const safeFilename = `${Date.now()}-${randomSuffix}-${sanitizedBase}.${ext}`;
-    const targetPath = join(uploadDir, safeFilename);
-
-    // Verify resolved path does not traverse out of uploadDir
-    if (!targetPath.startsWith(uploadDir)) {
-      return NextResponse.json(
-        { success: false, error: 'Illegal path traversal detected' },
-        { status: 400 }
-      );
-    }
-
-    await writeFile(targetPath, buffer);
+    const stored = await saveFile(buffer, safeFilename, MIME_TYPES[ext] || 'application/octet-stream', {
+      uploadedBy: String(auth.user.id ?? ''),
+      originalName: rawFileName.substring(0, 200),
+    });
 
     return NextResponse.json({
       success: true,
-      url: `/uploads/${safeFilename}`,
+      url: `/api/files/${stored.id}`,
+      fileId: stored.id,
     });
   } catch (error: any) {
     console.error('Error uploading file:', error);

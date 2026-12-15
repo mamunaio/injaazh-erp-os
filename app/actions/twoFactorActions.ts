@@ -5,6 +5,20 @@ import QRCode from 'qrcode';
 import connectToDatabase from '@/lib/mongodb';
 import User from '@/models/User';
 import { getAuthUser } from '@/lib/auth';
+import { hitRateLimit, checkRateLimit, clearRateLimit, formatRetryAfter } from '@/lib/rateLimit';
+
+// Shared with the 2FA login step: 5 wrong codes per 15 minutes per account.
+const TWO_FACTOR_MAX_FAILURES = 5;
+const TWO_FACTOR_WINDOW_SEC = 15 * 60;
+
+async function checkTwoFactorAttempts(userId: string) {
+  const limit = await checkRateLimit(`2fa:user:${userId}`, TWO_FACTOR_MAX_FAILURES);
+  if (limit.allowed) return null;
+  return {
+    success: false,
+    message: `Too many invalid codes. Please try again in ${formatRetryAfter(limit.retryAfterSec)}.`,
+  };
+}
 
 export async function generateTwoFactorSecret() {
   try {
@@ -57,6 +71,9 @@ export async function verifyAndEnableTwoFactor(token: string) {
       return { success: false, message: 'No 2FA setup found' };
     }
 
+    const blocked = await checkTwoFactorAttempts(authUser.id);
+    if (blocked) return blocked;
+
     // Verify token
     const result = verifySync({
       token,
@@ -64,8 +81,10 @@ export async function verifyAndEnableTwoFactor(token: string) {
     });
 
     if (!result.valid) {
+      await hitRateLimit(`2fa:user:${authUser.id}`, TWO_FACTOR_MAX_FAILURES, TWO_FACTOR_WINDOW_SEC);
       return { success: false, message: 'Invalid verification code' };
     }
+    await clearRateLimit(`2fa:user:${authUser.id}`);
 
     // Enable 2FA
     user.twoFactorEnabled = true;
@@ -91,6 +110,9 @@ export async function disableTwoFactor(token: string) {
       return { success: false, message: '2FA is not enabled' };
     }
 
+    const blocked = await checkTwoFactorAttempts(authUser.id);
+    if (blocked) return blocked;
+
     // Verify token to allow disabling
     const result = verifySync({
       token,
@@ -98,8 +120,10 @@ export async function disableTwoFactor(token: string) {
     });
 
     if (!result.valid) {
+      await hitRateLimit(`2fa:user:${authUser.id}`, TWO_FACTOR_MAX_FAILURES, TWO_FACTOR_WINDOW_SEC);
       return { success: false, message: 'Invalid verification code' };
     }
+    await clearRateLimit(`2fa:user:${authUser.id}`);
 
     // Disable 2FA
     user.twoFactorEnabled = false;

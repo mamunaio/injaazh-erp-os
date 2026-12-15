@@ -92,7 +92,7 @@
     "react-markdown": "^10.1.0",
     "recharts": "^3.9.2",
     "remark-gfm": "^4.0.1",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@jest/globals": "^30.4.1",
@@ -116,5 +116,11 @@
     "tsx": "^4.22.3",
     "typescript": "^5",
     "wait-on": "^9.0.10"
+  },
+  "overrides": {
+    "utf7": {
+      "semver": "^5.7.2"
+    },
+    "postcss-selector-parser": "^6.1.5"
   }
 }
