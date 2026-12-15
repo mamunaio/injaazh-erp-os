@@ -58,3 +58,6 @@ mobile/.expo/
 
 # uploads
 public/uploads/
+tests/e2e/.auth/
+playwright-report/
+test-results/
