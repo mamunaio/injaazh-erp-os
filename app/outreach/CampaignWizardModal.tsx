@@ -21,6 +21,7 @@ import {
   createOutreachCampaign,
   getAvailableAudienceSources,
 } from '@/app/actions/outreachActions';
+import { parseRecipientCsv } from '@/lib/outreach/csvRecipients';
 
 interface CampaignWizardModalProps {
   isOpen: boolean;
@@ -112,31 +113,8 @@ export default function CampaignWizardModal({
     return prospects.filter((p) => p.status === prospectFilter);
   }, [prospects, prospectFilter]);
 
-  const csvRecipients = useMemo(() => {
-    if (!csvText.trim()) return [];
-    const lines = csvText
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-    const out: any[] = [];
-    for (const line of lines) {
-      const parts = line.split(',').map((p) => p.trim());
-      const email = parts[0]?.toLowerCase();
-      if (!email || !email.includes('@')) continue;
-      out.push({
-        sourceType: 'csv_import',
-        email,
-        name: parts[1] || '',
-        company: parts[2] || '',
-        variables: {
-          name: parts[1] || '',
-          company: parts[2] || '',
-          city: parts[3] || '',
-        },
-      });
-    }
-    return out;
-  }, [csvText]);
+  const csvParse = useMemo(() => parseRecipientCsv(csvText), [csvText]);
+  const csvRecipients = csvParse.recipients;
 
   const totalSelectedRecipients = useMemo(() => {
     const map = new Map<string, any>();
@@ -441,15 +419,60 @@ export default function CampaignWizardModal({
                   ) : audienceTab === 'csv' ? (
                     <div className="space-y-2">
                       <p className="text-xs text-slate-500">
-                        Paste one contact per line: <code className="font-mono">email, name, company, city</code>
+                        Paste from Excel/Sheets or CSV. With a header row (e.g.{' '}
+                        <code className="font-mono">email,name,company,website</code>) every column becomes a{' '}
+                        <code className="font-mono">{'{{variable}}'}</code>; without one, columns are read as{' '}
+                        <code className="font-mono">email, name, company, city</code>.
                       </p>
                       <textarea
                         rows={7}
                         value={csvText}
                         onChange={(e) => setCsvText(e.target.value)}
-                        placeholder={'john@acmehvac.com, John Doe, Acme HVAC, Newark\nsarah@brightdental.com, Sarah, Bright Dental, Jersey City'}
+                        placeholder={'email,name,company,city,website\njohn@acmehvac.com,John Doe,"Acme HVAC, Inc.",Newark,acmehvac.com\nsarah@brightdental.com,Sarah,Bright Dental,Jersey City,'}
                         className="w-full p-3 rounded-xl bg-slate-50 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-[#6324FC]"
                       />
+                      {csvText.trim() && (
+                        <div className="mt-2 space-y-1 text-[11px]">
+                          <p className="text-slate-600 dark:text-slate-300">
+                            <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                              {csvParse.recipients.length} valid
+                            </span>
+                            {csvParse.skipped.length > 0 && (
+                              <span className="font-bold text-amber-600 dark:text-amber-400">
+                                {' '}· {csvParse.skipped.length} skipped
+                              </span>
+                            )}
+                            {' '}·{' '}
+                            {csvParse.headers ? (
+                              <>
+                                header detected, variables:{' '}
+                                <span className="font-mono">
+                                  {Array.from(
+                                    new Set(csvParse.recipients.flatMap((r) => Object.keys(r.variables)))
+                                  )
+                                    .map((v) => `{{${v}}}`)
+                                    .join(' ')}
+                                </span>
+                              </>
+                            ) : (
+                              <>no header: columns read as email, name, company, city</>
+                            )}
+                          </p>
+                          {csvParse.skipped.slice(0, 5).map((sk) => (
+                            <p key={`${sk.line}-${sk.value}`} className="font-mono text-amber-700 dark:text-amber-300 truncate">
+                              Line {sk.line}:{' '}
+                              {sk.reason === 'duplicate'
+                                ? `duplicate ${sk.value}`
+                                : sk.reason === 'empty'
+                                  ? 'no email'
+                                  : `invalid email "${sk.value}"`}
+                            </p>
+                          ))}
+                          {csvParse.skipped.length > 5 && (
+                            <p className="text-slate-500">…and {csvParse.skipped.length - 5} more</p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="divide-y divide-black/5 dark:divide-white/5">
