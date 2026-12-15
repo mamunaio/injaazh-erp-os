@@ -1,0 +1,31 @@
+# End-to-end tests (Playwright)
+
+These tests drive a production build in Chromium against a **throwaway local MongoDB**.
+They never touch the real database: `tests/e2e/fixtures.ts` refuses any URI that is
+not local (`localhost`/`127.0.0.1`) or whose database name lacks `e2e`/`test`.
+
+In CI they run automatically (`.github/workflows/ci.yml`, job `e2e`).
+
+## Run locally
+
+Needs Docker (for MongoDB).
+
+```bash
+docker run -d --name injaazh-e2e-mongo -p 27017:27017 mongo:7
+```
+
+```powershell
+$env:MONGODB_URI = "mongodb://127.0.0.1:27017/injaazh_e2e"
+$env:NEXTAUTH_URL = "http://localhost:3100"
+npm run build
+npm run test:e2e:seed
+npm run test:e2e
+```
+
+Shell variables take priority over `.env`, so the app under test uses the local database.
+
+| Spec | Covers |
+| --- | --- |
+| `auth.spec.ts` | registration closed, login redirect, wrong password, security headers |
+| `leadgen-dashboard.spec.ts` | dashboard panels, period filter, SOP saved, viewer read-only |
+| `outreach.spec.ts` | Quick Send needs a sender, suppression list blocks an address |

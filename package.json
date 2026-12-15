@@ -12,7 +12,13 @@
     "lint": "eslint",
     "clean": "node -e \"fs.rmSync('.next', { recursive: true, force: true })\"",
     "electron:dev": "concurrently \"npm run dev\" \"wait-on tcp:3000 && electron .\"",
-    "electron:build": "electron-builder -w"
+    "electron:build": "electron-builder -w",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:seed": "tsx tests/e2e/seed.ts",
+    "test:integration": "tsx tests/integration/marketplace-integration/run-e2e-tests.ts",
+    "ci": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "build": {
     "appId": "com.injaazherp.app",
@@ -97,6 +103,7 @@
   },
   "devDependencies": {
     "@jest/globals": "^30.4.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/canvas-confetti": "^1.9.0",
