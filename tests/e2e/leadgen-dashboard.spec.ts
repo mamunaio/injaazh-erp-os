@@ -18,7 +18,7 @@ test.describe('Lead Gen dashboard (editor)', () => {
 
   test('Daily SOP checklist is saved across reloads', async ({ page }) => {
     await page.goto('/lead-gen/dashboard');
-    const step = page.getByRole('button', { name: /Log team hours/ });
+    const step = page.getByRole('button', { name: /^Log team hours/ });
     await expect(step).toHaveAttribute('aria-pressed', 'false');
 
     const saved = page.waitForResponse((r) => r.url().includes('/api/lead-gen/sop') && r.request().method() === 'PUT');
@@ -27,7 +27,7 @@ test.describe('Lead Gen dashboard (editor)', () => {
     await expect(step).toHaveAttribute('aria-pressed', 'true');
 
     await page.reload();
-    await expect(page.getByRole('button', { name: /Log team hours/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: /^Log team hours/ })).toHaveAttribute('aria-pressed', 'true');
   });
 });
 
@@ -38,6 +38,6 @@ test.describe('Lead Gen dashboard (viewer)', () => {
     await page.goto('/lead-gen/dashboard');
     await expect(page.getByRole('heading', { name: 'Action Center' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Log today’s stats/ })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /Log team hours/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Log team hours/ })).toBeDisabled();
   });
 });
