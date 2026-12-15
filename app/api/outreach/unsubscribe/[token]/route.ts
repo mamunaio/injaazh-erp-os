@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/mongodb';
 import { OutreachCampaign, OutreachEvent, OutreachRecipient } from '@/models/outreach';
 import { syncOutreachToLeadGen } from '@/lib/outreach/leadGenSync';
+import { addSuppression } from '@/lib/outreach/suppression';
 
 async function processUnsubscribe(token: string) {
   await connectToDatabase();
   const recipient = await OutreachRecipient.findOne({ trackingToken: token });
   if (!recipient) return null;
+
+  // Global list: this address must never be emailed again by any campaign or Quick Send.
+  await addSuppression(recipient.email, 'unsubscribed', { source: recipient.campaignId });
 
   if (recipient.status !== 'unsubscribed') {
     recipient.status = 'unsubscribed';

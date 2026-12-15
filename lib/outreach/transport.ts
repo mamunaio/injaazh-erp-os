@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import { decrypt } from '@/lib/encryption';
 import { IOutreachSender } from '@/models/outreach';
+import { isTransientHttpStatus, isTransientSmtpError } from './retryPolicy';
 
 export interface DispatchEmailPayload {
   to: string;
@@ -19,6 +20,8 @@ export interface DispatchEmailResult {
   messageId?: string;
   error?: string;
   isBounce?: boolean;
+  /** Temporary failure that is worth retrying later. */
+  isTransient?: boolean;
 }
 
 function generateMessageId(senderEmail: string): string {
@@ -123,6 +126,7 @@ export async function dispatchOutreachEmail(
         return {
           success: false,
           error: data?.message || data?.error || `Resend API error (${res.status})`,
+          isTransient: isTransientHttpStatus(res.status),
         };
       }
       return { success: true, messageId: data?.id || customMessageId };
@@ -156,6 +160,7 @@ export async function dispatchOutreachEmail(
         return {
           success: false,
           error: data?.message || `Brevo API error (${res.status})`,
+          isTransient: isTransientHttpStatus(res.status),
         };
       }
       return { success: true, messageId: data?.messageId || customMessageId };
@@ -195,6 +200,7 @@ export async function dispatchOutreachEmail(
         return {
           success: false,
           error: errText || `SendGrid API error (${res.status})`,
+          isTransient: isTransientHttpStatus(res.status),
         };
       }
       const sgMessageId = res.headers.get('x-message-id') || customMessageId;
@@ -209,7 +215,7 @@ export async function dispatchOutreachEmail(
       err?.responseCode === 551 ||
       err?.responseCode === 553 ||
       /user unknown|mailbox unavailable|does not exist|invalid recipient/i.test(msg);
-    return { success: false, error: msg, isBounce };
+    return { success: false, error: msg, isBounce, isTransient: !isBounce && isTransientSmtpError(err) };
   }
 }
 

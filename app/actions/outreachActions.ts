@@ -3,7 +3,8 @@
 import crypto from 'crypto';
 import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/mongodb';
-import { getAuthUser, requireWriteAuth } from '@/lib/auth';
+import { getAuthUser, requireAdminOrOwnerAuth, requireWriteAuth } from '@/lib/auth';
+import { hitRateLimit, formatRetryAfter } from '@/lib/rateLimit';
 import { encrypt } from '@/lib/encryption';
 import { isValidEmail } from '@/lib/emailService';
 import {
@@ -12,6 +13,7 @@ import {
   OutreachRecipient,
   OutreachSender,
   OutreachTemplate,
+  OutreachSuppression,
   SenderProviderType,
   SenderUsageMode,
   TemplateCategory,
@@ -25,6 +27,11 @@ import { extractTemplateVariables } from '@/lib/outreach/templateEngine';
 import { dispatchOutreachEmail, verifySmtpConnection } from '@/lib/outreach/transport';
 import { processOutreachQueue } from '@/lib/outreach/queueProcessor';
 import { syncSenderImapReplies } from '@/lib/outreach/imapSync';
+import { addSuppression, findSuppressed } from '@/lib/outreach/suppression';
+import { sendQuickEmail, type QuickSendInput } from '@/lib/outreach/quickSend';
+
+/** Quick Send budget per user: protects sender reputation from accidental loops. */
+const QUICK_SEND_LIMIT = { perHour: 60, windowSec: 3600 };
 
 function serializeDoc<T>(doc: T): T {
   return JSON.parse(JSON.stringify(doc));
@@ -53,7 +60,7 @@ export async function getOutreachWorkspaceData() {
 
     await connectToDatabase();
 
-    const [senders, templates, campaigns, recentEvents, dailyEvents] = await Promise.all([
+    const [senders, templates, allCampaigns, recentEvents, dailyEvents, suppressionCount] = await Promise.all([
       OutreachSender.find().sort({ createdAt: -1 }).lean(),
       OutreachTemplate.find().sort({ updatedAt: -1 }).lean(),
       OutreachCampaign.find().sort({ createdAt: -1 }).lean(),
@@ -74,7 +81,12 @@ export async function getOutreachWorkspaceData() {
           },
         },
       ]),
+      OutreachSuppression.countDocuments(),
     ]);
+
+    // The Quick Send system campaign counts in totals but is not listed as a campaign.
+    const campaigns = allCampaigns.filter((c: any) => !c.isQuickSend);
+    const quickCampaign: any = allCampaigns.find((c: any) => c.isQuickSend);
 
     // Build 14-day chart series
     const chartMap = new Map<
@@ -93,7 +105,7 @@ export async function getOutreachWorkspaceData() {
       }
     }
 
-    const totals = campaigns.reduce(
+    const totals = allCampaigns.reduce(
       (acc, c: any) => {
         acc.totalRecipients += c.stats?.total || 0;
         acc.sent += c.stats?.sent || 0;
@@ -124,6 +136,8 @@ export async function getOutreachWorkspaceData() {
         recentEvents: serializeDoc(recentEvents),
         chartData: Array.from(chartMap.values()),
         totals,
+        suppressionCount,
+        quickSendStats: serializeDoc(quickCampaign?.stats || null),
       },
     };
   } catch (err: any) {
@@ -396,11 +410,18 @@ export async function getAvailableAudienceSources() {
         },
       }));
 
+    const suppressed = await findSuppressed([
+      ...mappedProspects.map((p) => p.email),
+      ...mappedClients.map((c) => c.email),
+    ]);
+    const flag = <T extends { email: string }>(rows: T[]) =>
+      rows.map((r) => ({ ...r, suppressed: suppressed.has(r.email) }));
+
     return {
       success: true,
       data: {
-        prospects: serializeDoc(mappedProspects),
-        clients: serializeDoc(mappedClients),
+        prospects: serializeDoc(flag(mappedProspects)),
+        clients: serializeDoc(flag(mappedClients)),
       },
     };
   } catch (err: any) {
@@ -458,9 +479,15 @@ export async function createOutreachCampaign(input: {
         uniqueRecipientsMap.set(email, { ...r, email });
       }
     }
-    const validRecipients = Array.from(uniqueRecipientsMap.values());
+    const suppressedEmails = await findSuppressed(Array.from(uniqueRecipientsMap.keys()));
+    const validRecipients = Array.from(uniqueRecipientsMap.values()).filter((r) => !suppressedEmails.has(r.email));
     if (validRecipients.length === 0) {
-      return { success: false, error: 'Add at least one valid recipient email.' };
+      return {
+        success: false,
+        error: suppressedEmails.size
+          ? 'Every recipient is on the suppression list (unsubscribed or bounced).'
+          : 'Add at least one valid recipient email.',
+      };
     }
 
     const normalizedSteps = input.steps.map((s, idx) => ({
@@ -524,7 +551,9 @@ export async function createOutreachCampaign(input: {
     return {
       success: true,
       data: serializeDoc(campaign),
-      message: `Campaign "${campaign.name}" created with ${validRecipients.length} recipients.`,
+      message: `Campaign "${campaign.name}" created with ${validRecipients.length} recipients.${
+        suppressedEmails.size ? ` ${suppressedEmails.size} suppressed address(es) were left out.` : ''
+      }`,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to create campaign' };
@@ -608,7 +637,9 @@ export async function triggerManualQueueRun(campaignId?: string) {
     return {
       success: true,
       data: summary,
-      message: `Processed ${summary.processed}: ${summary.sent} sent, ${summary.failed} failed, ${summary.bounced} bounced.`,
+      message: `Processed ${summary.processed}: ${summary.sent} sent, ${summary.failed} failed, ${summary.bounced} bounced${
+        summary.retried ? `, ${summary.retried} will retry` : ''
+      }${summary.suppressed ? `, ${summary.suppressed} skipped (suppressed)` : ''}.`,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Queue processing failed' };
@@ -696,5 +727,106 @@ export async function runBulkEmailVerification(rawEmailsText: string) {
     return { success: true, data: results };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Email verification failed' };
+  }
+}
+
+// ============================================================================
+// QUICK SEND (one-off email to one person)
+// ============================================================================
+export async function sendOutreachQuickEmail(input: QuickSendInput) {
+  try {
+    const user = await requireWriteAuth();
+
+    const limit = await hitRateLimit(`outreach:quick:${user.id}`, QUICK_SEND_LIMIT.perHour, QUICK_SEND_LIMIT.windowSec);
+    if (!limit.allowed) {
+      return {
+        success: false,
+        error: `Quick Send limit reached (${QUICK_SEND_LIMIT.perHour} per hour). Try again in ${formatRetryAfter(limit.retryAfterSec)}.`,
+      };
+    }
+
+    const result = await sendQuickEmail(input, {
+      userEmail: user.email,
+      baseUrl: process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'http://localhost:3000',
+    });
+    revalidatePath('/outreach');
+    return result;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Quick Send failed' };
+  }
+}
+
+// ============================================================================
+// GLOBAL SUPPRESSION LIST
+// ============================================================================
+export async function getSuppressionList(search?: string) {
+  try {
+    const user = await getAuthUser();
+    if (!user) return { success: false, error: 'Not authenticated' };
+    await connectToDatabase();
+
+    const term = (search || '').trim().toLowerCase().slice(0, 100);
+    const query = term ? { email: { $regex: term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') } } : {};
+    const [rows, total] = await Promise.all([
+      OutreachSuppression.find(query).sort({ createdAt: -1 }).limit(500).lean(),
+      OutreachSuppression.countDocuments(),
+    ]);
+    return { success: true, data: { rows: serializeDoc(rows), total } };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to load suppression list' };
+  }
+}
+
+export async function addSuppressionEntries(rawText: string, note?: string) {
+  try {
+    const user = await requireWriteAuth();
+    await connectToDatabase();
+
+    const emails = Array.from(
+      new Set(
+        (rawText || '')
+          .split(/[\s,;]+/)
+          .map((e) => e.trim().toLowerCase())
+          .filter((e) => isValidEmail(e))
+      )
+    ).slice(0, 5000);
+    if (emails.length === 0) return { success: false, error: 'No valid email addresses found.' };
+
+    for (const email of emails) {
+      await addSuppression(email, 'manual', { source: 'manual', note: (note || '').slice(0, 300), createdBy: user.email });
+    }
+    // Stop anything already queued for these addresses.
+    const stopped = await OutreachRecipient.updateMany(
+      { email: { $in: emails }, status: { $in: ['pending', 'scheduled'] } },
+      { $set: { status: 'suppressed', lastError: 'Added to the suppression list' }, $unset: { nextSendAt: 1 } }
+    );
+
+    revalidatePath('/outreach');
+    return {
+      success: true,
+      message: `${emails.length} address(es) suppressed${stopped.modifiedCount ? `, ${stopped.modifiedCount} queued email(s) stopped` : ''}.`,
+    };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to update suppression list' };
+  }
+}
+
+/** Only manual entries and bounces can be removed; unsubscribes and complaints are permanent. */
+export async function removeSuppressionEntry(email: string) {
+  try {
+    await requireAdminOrOwnerAuth();
+    await connectToDatabase();
+
+    const value = (email || '').trim().toLowerCase();
+    const row: any = await OutreachSuppression.findOne({ email: value }).lean();
+    if (!row) return { success: false, error: 'Address is not on the list.' };
+    if (row.reason === 'unsubscribed' || row.reason === 'complaint') {
+      return { success: false, error: 'This person unsubscribed or complained. The entry cannot be removed.' };
+    }
+    await OutreachSuppression.deleteOne({ email: value });
+    revalidatePath('/outreach');
+    return { success: true, message: `${value} removed from the suppression list.` };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to remove entry' };
   }
 }

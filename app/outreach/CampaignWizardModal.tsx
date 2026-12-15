@@ -148,6 +148,7 @@ export default function CampaignWizardModal({
   }, [selectedEmails, csvRecipients]);
 
   const toggleRecipient = (item: any) => {
+    if (item.suppressed) return;
     setSelectedEmails((prev) => {
       const next = { ...prev };
       if (next[item.email]) {
@@ -163,7 +164,7 @@ export default function CampaignWizardModal({
     setSelectedEmails((prev) => {
       const next = { ...prev };
       list.forEach((item) => {
-        next[item.email] = item;
+        if (!item.suppressed) next[item.email] = item;
       });
       return next;
     });
@@ -457,12 +458,16 @@ export default function CampaignWizardModal({
                         return (
                           <label
                             key={`${item.sourceId}-${item.email}`}
-                            className="flex items-center justify-between gap-3 py-2 px-2 rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.03] cursor-pointer"
+                            title={item.suppressed ? 'On the suppression list (unsubscribed or bounced)' : undefined}
+                            className={`flex items-center justify-between gap-3 py-2 px-2 rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.03] ${
+                              item.suppressed ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                            }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <input
                                 type="checkbox"
                                 checked={checked}
+                                disabled={item.suppressed}
                                 onChange={() => toggleRecipient(item)}
                                 className="rounded border-slate-400 accent-[#6324FC]"
                               />
@@ -475,8 +480,14 @@ export default function CampaignWizardModal({
                                 </div>
                               </div>
                             </div>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 shrink-0">
-                              {item.status}
+                            <span
+                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                                item.suppressed
+                                  ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                  : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                              }`}
+                            >
+                              {item.suppressed ? 'Suppressed' : item.status}
                             </span>
                           </label>
                         );

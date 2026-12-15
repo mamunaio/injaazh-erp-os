@@ -37,8 +37,10 @@ export async function syncOutreachToLeadGen(params: {
   eventType: 'sent' | 'replied' | 'bounced' | 'unsubscribed';
   stepNumber?: number;
   nextFollowUpDate?: string;
+  /** One-off email: record the contact but never move the prospect backwards in the pipeline. */
+  quickSend?: boolean;
 }) {
-  const { recipient, eventType, stepNumber = 1, nextFollowUpDate } = params;
+  const { recipient, eventType, stepNumber = 1, nextFollowUpDate, quickSend } = params;
   if (recipient.sourceType !== 'lead_gen_prospect') return;
 
   try {
@@ -48,7 +50,14 @@ export async function syncOutreachToLeadGen(params: {
 
     const today = todayIsoDate();
 
-    if (eventType === 'sent') {
+    if (eventType === 'sent' && quickSend) {
+      await LeadGenProspectModel.updateOne(query, { $set: { lastContact: today } });
+      await LeadGenProspectModel.updateOne(
+        { ...query, status: { $in: ['New', 'Verified'] } },
+        { $set: { status: 'Email 1 sent' } }
+      );
+      await incrementDailyLogField('emailsSent', 1);
+    } else if (eventType === 'sent') {
       const nextStatus =
         stepNumber <= 1 ? 'Email 1 sent' : stepNumber === 2 ? 'Follow-up 1' : 'Follow-up 2';
       await LeadGenProspectModel.updateOne(query, {
