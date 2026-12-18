@@ -58,7 +58,9 @@ export async function syncSenderImapReplies(sender: IOutreachSender): Promise<Im
         port: Number(sender.imapPort || 993),
         tls: sender.imapSecure !== false,
         authTimeout: 12000,
-        tlsOptions: { rejectUnauthorized: false },
+        // Verify the mail server's certificate (and its hostname) so a man-in-the-middle
+        // cannot read the mailbox password or messages.
+        tlsOptions: { rejectUnauthorized: true, servername: sender.imapHost },
       },
     });
 
