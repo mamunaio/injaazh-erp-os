@@ -63,6 +63,13 @@ export function validateEnv(): void {
     }
   }
 
+  // Disables certificate checks for every outgoing HTTPS/TLS connection (MongoDB, email APIs, AI).
+  // Warn rather than fail so production keeps running, but it should never be set.
+  if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
+    warnings.push(
+      'NODE_TLS_REJECT_UNAUTHORIZED=0 turns off TLS certificate checks for all outgoing connections; remove it'
+    );
+  }
   // Allowed so a production build can be tested locally, but reset links would point to localhost.
   if (isProduction && /localhost|127\.0\.0\.1/.test(process.env.NEXTAUTH_URL || '')) {
     warnings.push('NEXTAUTH_URL points to localhost; password-reset links will not work for real users');

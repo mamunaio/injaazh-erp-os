@@ -230,4 +230,25 @@ runner.test('4.1: Production env validation fails on missing CRON_SECRET / NEXTA
   }
 });
 
+runner.test('4.2: NODE_TLS_REJECT_UNAUTHORIZED=0 is reported as a warning without stopping the app', async () => {
+  const saved = { ...process.env };
+  const originalWarn = console.warn;
+  const warnings: string[] = [];
+  console.warn = (msg: any) => warnings.push(String(msg));
+  try {
+    (process.env as any).NODE_ENV = 'production';
+    process.env.MONGODB_URI = 'mongodb+srv://u:p@cluster.example.net/db';
+    process.env.JWT_SECRET = 'x'.repeat(40);
+    process.env.NEXTAUTH_URL = 'https://erp.example.com';
+    process.env.CRON_SECRET = 'y'.repeat(40);
+    process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+    validateEnv(); // must not throw
+    if (!warnings.some((w) => w.includes('NODE_TLS_REJECT_UNAUTHORIZED'))) throw new Error('TLS bypass not warned');
+  } finally {
+    console.warn = originalWarn;
+    for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
+    Object.assign(process.env, saved);
+  }
+});
+
 runner.run();
