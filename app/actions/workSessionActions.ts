@@ -87,7 +87,6 @@ export async function getTeamWorkLogs(dateString?: string) {
   try {
     const authRes = await getCurrentUser();
     if (!authRes.success || !authRes.data) return { success: false, error: 'Unauthorized' };
-    const user = authRes.data;
 
     await connectToDatabase();
 
@@ -113,7 +112,6 @@ export async function updateWorkLog(sessionId: string, newTotalSeconds: number) 
     if (!authRes.success || !authRes.data || authRes.data.role !== 'owner') {
       return { success: false, error: 'Unauthorized. Only Owner can edit time.' };
     }
-    const user = authRes.data;
 
     await connectToDatabase();
 

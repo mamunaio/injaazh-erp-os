@@ -1,17 +1,9 @@
 'use client';
 
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  TrendingUp, Plus, Search, Trash2, Edit2, ExternalLink, 
-  Send, Copy, Check, Clock, CheckCircle2, AlertCircle,
-  Globe, ShieldCheck, Gauge, CheckSquare, RefreshCw,
-  MoreVertical, Eye, Sparkles, Loader2, ArrowUpRight,
-  Activity, Calendar, MapPin, Building2, User, Mail,
-  Link as LinkIcon, Filter, X, ChevronRight, FileText
-} from 'lucide-react';
-import { format } from 'date-fns';
+import { TrendingUp, Plus, Search, Trash2, Edit2, ExternalLink, Copy, Check, CheckCircle2, AlertCircle, Globe, Gauge, CheckSquare, RefreshCw, Eye, Sparkles, Loader2, Activity, MapPin, X, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { 
   createSeoProject, 
@@ -56,8 +48,7 @@ const TABS = [
 ];
 
 export default function SeoManagerClient({ 
-  initialProjects, 
-  userRole 
+  initialProjects,
 }: { 
   initialProjects: any[]; 
   userRole?: string; 
@@ -71,7 +62,7 @@ export default function SeoManagerClient({
   const [isSeeding, setIsSeeding] = useState(false);
 
   // Active Dropdown Menu
-  const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
+  const [, setOpenActionMenuId] = useState<string | null>(null);
 
   // Modals
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -654,13 +645,10 @@ export default function SeoManagerClient({
           ) : (
             filteredProjects.map((project: any) => {
               const tasks = Array.isArray(project.tasks) ? project.tasks : [];
-              const reports = Array.isArray(project.reports) ? project.reports : [];
               const totalTasks = tasks.length;
               const verifiedCount = tasks.filter((t: any) => t.status === 'Verified').length;
               const pendingApprovalCount = tasks.filter((t: any) => t.status === 'Needs Approval').length;
-              const inProgressCount = tasks.filter((t: any) => t.status === 'In Progress').length;
               const isAuditingThis = auditingId === project._id;
-              const isMenuOpen = openActionMenuId === project._id;
 
               return (
                 <div

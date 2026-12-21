@@ -1,13 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
-import Link from 'next/link';
-import { 
-  FileText, Download, CheckCircle2, XCircle, Clock, 
-  Calendar, Building2, User, Mail, Globe, MapPin, 
-  Phone, ArrowRight, ShieldCheck, Printer, Copy, Check,
-  Sparkles, AlertCircle, Loader2, Send
-} from 'lucide-react';
+import { FileText, Download, CheckCircle2, XCircle, Clock, Building2, User, Mail, Globe, MapPin, Phone, ShieldCheck, Printer, Copy, Check, Sparkles, AlertCircle, Loader2, Send } from 'lucide-react';
 import { format } from 'date-fns';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas-pro';

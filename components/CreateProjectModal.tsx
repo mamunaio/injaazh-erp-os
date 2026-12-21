@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { X, Calendar, DollarSign, Briefcase, User, Sparkles, Layers, Users as UsersIcon, Percent, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useScrollLock } from '@/lib/useScrollLock';
 

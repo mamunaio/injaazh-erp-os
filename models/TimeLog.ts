@@ -55,6 +55,9 @@ const timeLogSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
+// Timesheet list and totals are always loaded per user, newest first.
+timeLogSchema.index({ userId: 1, date: -1, createdAt: -1 });
+
 const TimeLog = mongoose.models.TimeLog || mongoose.model('TimeLog', timeLogSchema);
 
 export default TimeLog;

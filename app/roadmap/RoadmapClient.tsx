@@ -3,12 +3,7 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Compass, Plus, Search, Filter, Loader2, PlayCircle, Clock, FileText, CheckCircle,
-  Columns, AlignLeft, X, Trash2, Calendar, Target, LayoutList,
-  ChevronDown, ChevronRight, Layers, Check, Sparkles, Flame, Zap, TrendingUp,
-  Activity, RotateCcw, AlertCircle, ArrowUpRight, CheckCircle2, ShieldCheck
-} from 'lucide-react';
+import { Compass, Plus, Search, PlayCircle, Clock, Columns, AlignLeft, X, Trash2, Calendar, Target, LayoutList, ChevronDown, ChevronRight, Layers, Check, Sparkles, Flame, Zap, TrendingUp, Activity, RotateCcw, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -21,11 +16,7 @@ import {
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
-import { 
-  createRoadmapProject, updateProjectStatus, updateRoadmapProject, deleteRoadmapProject,
-  addProjectLog, toggleLogCompletion, deleteProjectLog, resetRoadmapToCurated
-} from '@/app/actions/roadmapActions';
-import { roadmapData } from './data';
+import { createRoadmapProject, updateProjectStatus, deleteRoadmapProject, addProjectLog, toggleLogCompletion, deleteProjectLog, resetRoadmapToCurated } from '@/app/actions/roadmapActions';
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 export interface RoadmapLog {

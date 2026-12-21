@@ -33,6 +33,8 @@ export default function AppLayoutWrapper({ children, initialUser }: { children: 
     // force clear the cookie so middleware catches it properly.
     if (!isAuthPage && !initialUser) {
       logoutUser().then(() => {
+        // Full page load on purpose, so no stale client state survives the logout.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = '/login';
       });
     }
@@ -63,7 +65,7 @@ export default function AppLayoutWrapper({ children, initialUser }: { children: 
   );
 }
 
-function AppContent({ children, initialUser }: { children: React.ReactNode, initialUser?: any }) {
+function AppContent({ children }: { children: React.ReactNode, initialUser?: any }) {
   const { sidebarLayout, mounted } = useAppearance();
   const isDock = mounted && sidebarLayout === 'dock';
   const pathname = usePathname();

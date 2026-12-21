@@ -3,10 +3,6 @@
  * Pre-designed HTML email templates for various purposes
  */
 
-interface EmailTemplateData {
-  [key: string]: any;
-}
-
 /**
  * Base email template wrapper
  */

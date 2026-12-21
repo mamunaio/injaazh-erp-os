@@ -4,26 +4,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Clock, Briefcase, ShoppingCart, Globe, Users, CheckCircle2, Circle, UploadCloud, FileText, Search, Filter, DollarSign, Check, MoreHorizontal, Pencil, Archive, Trash, ChevronDown, Lock, XCircle, AlertTriangle, Plus, File, Download, CheckSquare, User, Copy, Edit3, Sparkles } from 'lucide-react';
+import { ArrowLeft, Clock, Briefcase, ShoppingCart, Globe, Users, CheckCircle2, Circle, UploadCloud, FileText, Search, DollarSign, Check, MoreHorizontal, Pencil, Archive, Trash, ChevronDown, Lock, XCircle, AlertTriangle, Plus, File, Download, CheckSquare, User, Copy, Edit3, Sparkles } from 'lucide-react';
 import EditMarketplaceProjectModal from '@/components/EditMarketplaceProjectModal';
 import { getMarketplaceProjectById, updateMarketplaceProject, deleteMarketplaceProject } from '@/app/actions/marketplaceActions';
 import DatePicker from '@/components/ui/DatePicker';
 import toast from 'react-hot-toast';
 
-const INITIAL_TASKS = [
-  { id: 1, title: 'Project Kickoff & Discovery Call', completed: true },
-  { id: 2, title: 'Figma Wireframing (Low Fidelity)', completed: true },
-  { id: 3, title: 'Figma UI Design (High Fidelity)', completed: false },
-  { id: 4, title: 'Next.js Frontend Scaffolding', completed: false },
-  { id: 5, title: 'Backend API Integration', completed: false },
-  { id: 6, title: 'Final Review & Handover', completed: false },
-];
-
 export default function ProjectDetailsClient({ platform, projectId }: { platform: string; projectId: string }) {
   // State Management
   const [tasks, setTasks] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'Details' | 'Payments' | 'Tasklists' | 'Files'>('Details');
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   
   // Dropdown States
   const [isActionsOpen, setIsActionsOpen] = useState(false);

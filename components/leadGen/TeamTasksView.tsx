@@ -2,40 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  CheckSquare,
-  PlusCircle,
-  ExternalLink,
-  CheckCircle2,
-  Edit2,
-  Trash2,
-  X,
-  Search,
-  RotateCcw,
-  Table as TableIcon,
-  LayoutGrid,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  ChevronDown,
-  AlertTriangle,
-  Clock,
-  User,
-  Sparkles,
-  Layers,
-  Send,
-  Wrench,
-  FileText,
-  ShieldCheck,
-  Check,
-  Flame,
-  AlertCircle,
-  Kanban,
-} from 'lucide-react';
+import { CheckSquare, PlusCircle, ExternalLink, CheckCircle2, Edit2, Trash2, X, Search, RotateCcw, Table as TableIcon, LayoutGrid, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronDown, AlertTriangle, Clock, User, Sparkles, Layers, Send, Wrench, FileText, ShieldCheck, Check, Flame } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TeamTask } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';

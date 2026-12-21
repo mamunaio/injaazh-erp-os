@@ -1,14 +1,11 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createInvoice, updateInvoice } from '@/app/actions/invoiceActions';
 import toast from 'react-hot-toast';
-import { 
-  ArrowLeft, Plus, Trash2, Download, Save, 
-  FileText, Calendar, User, Mail, MapPin, Loader2, Check 
-} from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Download, Save, FileText, User, Loader2 } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas-pro';
 import { format } from 'date-fns';
@@ -104,7 +101,7 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
       } else {
         toast.error(res && res.error ? String(res.error) : 'Failed to save invoice');
       }
-    } catch (err) {
+    } catch {
       toast.error('An error occurred');
     } finally {
       setIsSubmitting(false);

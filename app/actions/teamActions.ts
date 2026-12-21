@@ -19,15 +19,6 @@ async function requireAdmin() {
   return authUser;
 }
 
-// Middleware helper to check if user is logged in
-async function requireAuth() {
-  const authUser = await getAuthUser();
-  if (!authUser) {
-    throw new Error('Not authenticated.');
-  }
-  return authUser;
-}
-
 export async function getTeamMembers() {
   try {
     await requireAdmin();

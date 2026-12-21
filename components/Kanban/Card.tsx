@@ -57,7 +57,7 @@ export default function Card({ card, onClick }: CardProps) {
 
   const dueInfo = formatDueDate(card.dueDate);
 
-  const handleCardClick = (e: React.MouseEvent) => {
+  const handleCardClick = () => {
     if (onClick && !isDragging) {
       onClick();
     }

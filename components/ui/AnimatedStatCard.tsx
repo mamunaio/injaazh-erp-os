@@ -21,7 +21,6 @@ export default function AnimatedStatCard({
   value,
   icon: Icon,
   iconColorClass,
-  glowColorClass,
   href,
   children,
   className = ''

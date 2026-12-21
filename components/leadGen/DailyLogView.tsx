@@ -2,36 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Mail,
-  Send,
-  PlusCircle,
-  Calendar,
-  Edit2,
-  Trash2,
-  X,
-  AlertTriangle,
-  RotateCcw,
-  Search,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  Sparkles,
-  Clock,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  Table as TableIcon,
-  LayoutGrid,
-  CheckCircle2,
-  AlertCircle,
-  Flame,
-  TrendingUp,
-  Video,
-} from 'lucide-react';
+import { Mail, Send, PlusCircle, Calendar, Edit2, Trash2, X, AlertTriangle, RotateCcw, Search, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Sparkles, ArrowUpDown, ArrowUp, ArrowDown, Table as TableIcon, LayoutGrid, Flame, TrendingUp, Video } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DailyLog, SystemSettings } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -628,10 +599,7 @@ export default function DailyLogView({
   // Live Form Bounce Calculation
   const formSent = Number(formData.emailsSent) || 0;
   const formBounced = Number(formData.bounced) || 0;
-  const formReplies = Number(formData.replies) || 0;
-  const formPositive = Number(formData.positiveReplies) || 0;
   const formBounceRate = formSent > 0 ? ((formBounced / formSent) * 100).toFixed(1) : '0.0';
-  const formPositiveRate = formSent > 0 ? ((formPositive / formSent) * 100).toFixed(1) : '0.0';
   const isFormBounceUnsafe = Number(formBounceRate) > maxBounce && formSent >= 20;
 
   const HEALTH_OPTIONS = [

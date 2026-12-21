@@ -3,6 +3,42 @@
 import dbConnect from '@/lib/mongodb';
 import { Invoice } from '@/models/Invoice';
 import { getAuthUser, requireWriteAuth } from '@/lib/auth';
+import { z } from 'zod';
+import { dateInput, numberInput, objectId, parseInput } from '@/lib/validation';
+
+const text = (max = 500) => z.string().max(max);
+const invoiceItemSchema = z.object({
+  // Kept so editing an invoice does not give every line item a new id.
+  _id: objectId.optional(),
+  description: text(2000),
+  quantity: numberInput.optional(),
+  rate: numberInput.optional(),
+  total: numberInput.optional(),
+});
+// Fields the invoice builder sends. Status values and defaults come from the Mongoose model.
+const invoiceFields = {
+  invoiceNumber: text(100).optional(),
+  companyName: text().optional(),
+  companyTagline: text().optional(),
+  companyEmail: text().optional(),
+  companyWebsite: text().optional(),
+  companyAddress: text(1000).optional(),
+  clientName: text().trim().min(1, 'Client name is required'),
+  clientEmail: text().optional(),
+  clientAddress: text(1000).optional(),
+  issueDate: dateInput.optional(),
+  dueDate: dateInput,
+  items: z.array(invoiceItemSchema).max(500).optional(),
+  subtotal: numberInput.optional(),
+  taxRate: numberInput.optional(),
+  taxAmount: numberInput.optional(),
+  discountAmount: numberInput.optional(),
+  total: numberInput.optional(),
+  status: text(50).optional(),
+  notes: text(5000).optional(),
+};
+const createInvoiceSchema = z.object(invoiceFields);
+const updateInvoiceSchema = z.object(invoiceFields).partial();
 
 export async function getInvoices() {
   try {
@@ -49,6 +85,7 @@ export async function getInvoice(id: string) {
 export async function createInvoice(data: any) {
   try {
     await requireWriteAuth();
+    data = parseInput(createInvoiceSchema, data);
     await dbConnect();
 
     // Auto generate invoice number if not provided
@@ -74,8 +111,10 @@ export async function createInvoice(data: any) {
 export async function updateInvoice(id: string, data: any) {
   try {
     await requireWriteAuth();
+    id = parseInput(objectId, id);
+    data = parseInput(updateInvoiceSchema, data);
     await dbConnect();
-    const updated = await Invoice.findByIdAndUpdate(id, data, { new: true }).lean();
+    const updated = await Invoice.findByIdAndUpdate(id, data, { new: true, runValidators: true }).lean();
 
     if (!updated) return { success: false, error: 'Invoice not found' };
 

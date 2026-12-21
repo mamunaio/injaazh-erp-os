@@ -1,34 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  DollarSign, 
-  Briefcase, 
-  Globe, 
-  TrendingUp, 
-  Clock, 
-  CheckSquare, 
-  Sparkles, 
-  ArrowUpRight, 
-  ChevronRight, 
-  Search, 
-  Bot, 
-  RefreshCw, 
-  Layers, 
-  AlertCircle, 
-  CheckCircle2, 
-  BookOpen, 
-  X, 
-  Flame, 
-  Target, 
-  Activity,
-  CreditCard,
-  CornerDownRight,
-  Plus,
-  Trash2,
-  Check,
-  History
-} from 'lucide-react';
+import { DollarSign, Briefcase, Globe, TrendingUp, Clock, CheckSquare, Sparkles, ArrowUpRight, ChevronRight, Search, Bot, RefreshCw, AlertCircle, CheckCircle2, BookOpen, X, Flame, Target, Activity, CreditCard, CornerDownRight, Plus, Trash2, Check, History } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
@@ -277,7 +250,6 @@ export default function DashboardClient({ dashboardData, islamicQuote }: Dashboa
     upcomingDeadlines,
     recentMarketplaceProjects,
     recentTransactions,
-    todayTasks,
     recentActivity
   } = dashboardData;
 
@@ -307,9 +279,6 @@ export default function DashboardClient({ dashboardData, islamicQuote }: Dashboa
   const chartIncomeTotal = chartData?.reduce((acc: number, item: any) => acc + (item.Income || 0), 0) || 0;
   const chartExpenseTotal = chartData?.reduce((acc: number, item: any) => acc + (item.Expense || 0), 0) || 0;
   const chartNetTotal = chartIncomeTotal - chartExpenseTotal;
-  const chartTotal = chartIncomeTotal;
-  const chartAvg = chartData?.length ? Math.round(chartTotal / chartData.length) : 0;
-  const chartPeak = Math.max(...(chartData?.map((item: any) => item.Income || 0) || [0]));
 
   // Platform breakdown calculation
   const totalPlatformVolume = Object.values(platformIncome || {}).reduce((acc: number, val: any) => acc + (val || 0), 0) as number;

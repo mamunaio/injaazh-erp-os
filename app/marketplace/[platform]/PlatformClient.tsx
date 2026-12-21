@@ -3,34 +3,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ArrowLeft, 
-  Search, 
-  Plus, 
-  Clock, 
-  Briefcase, 
-  ShoppingCart, 
-  Globe, 
-  Users, 
-  ChevronRight,
-  ChevronLeft,
-  DollarSign,
-  Layers,
-  Sparkles,
-  Calendar,
-  AlertCircle,
-  Flame,
-  CheckCircle2,
-  TrendingUp,
-  LayoutGrid,
-  List,
-  ExternalLink,
-  CheckSquare,
-  FileText,
-  Activity,
-  ArrowUpRight
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Search, Clock, Briefcase, ShoppingCart, Globe, Users, ChevronRight, ChevronLeft, DollarSign, Layers, Sparkles, Calendar, AlertCircle, Flame, CheckCircle2, LayoutGrid, List, CheckSquare } from 'lucide-react';
 import CreateMarketplaceProjectModal from '@/components/CreateMarketplaceProjectModal';
 import { getMarketplaceProjects, createMarketplaceProject } from '@/app/actions/marketplaceActions';
 import toast from 'react-hot-toast';
@@ -765,7 +739,6 @@ export default function PlatformClient({ platform }: { platform: string }) {
             >
               {paginatedProjects.map((project) => {
                 const isCompleted = project.status === 'Completed' || (project.progress || 0) >= 100;
-                const accentColor = isCompleted ? '#10B981' : pConf.color;
 
                 return (
                   <motion.div

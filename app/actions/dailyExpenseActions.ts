@@ -5,6 +5,19 @@ import { DailyExpense } from '@/models/DailyExpense';
 import { revalidatePath } from 'next/cache';
 import { createNotification } from '@/lib/notificationService';
 import { getAuthUser, requireOwnerAuth } from '@/lib/auth';
+import { z } from 'zod';
+import { dateInput, numberInput, objectId, parseInput } from '@/lib/validation';
+
+// Allowed values (enums) and defaults for missing fields come from the Mongoose model.
+const expenseFields = {
+  amount: numberInput.refine((n) => n >= 0, 'Amount cannot be negative'),
+  category: z.string().trim().min(1).max(100).optional(),
+  description: z.string().max(2000).optional(),
+  date: dateInput.optional(),
+  paymentMethod: z.string().trim().min(1).max(100).optional(),
+};
+const createExpenseSchema = z.object(expenseFields);
+const updateExpenseSchema = z.object(expenseFields).partial();
 
 export async function getDailyExpenses() {
   try {
@@ -27,6 +40,7 @@ export async function createDailyExpense(data: any) {
     await requireOwnerAuth();
     await connectToDatabase();
 
+    data = parseInput(createExpenseSchema, data);
     const expense = await DailyExpense.create(data);
 
     // Create automated notification (strictly owner-restricted)
@@ -53,7 +67,9 @@ export async function updateDailyExpense(id: string, data: any) {
     await requireOwnerAuth();
     await connectToDatabase();
 
-    const expense = await DailyExpense.findByIdAndUpdate(id, data, { new: true });
+    id = parseInput(objectId, id);
+    data = parseInput(updateExpenseSchema, data);
+    const expense = await DailyExpense.findByIdAndUpdate(id, data, { new: true, runValidators: true });
     if (!expense) {
       return { success: false, error: 'Expense not found' };
     }

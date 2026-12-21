@@ -2,29 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Search,
-  Users,
-  Briefcase,
-  DollarSign,
-  Settings,
-  Mail,
-  Sparkles,
-  ArrowRight,
-  Command,
-  PlusCircle,
-  Wallet,
-  Clock,
-  Map,
-  Activity,
-  Layers,
-  Bot,
-  Globe,
-  Flame,
-  FileText,
-  ClipboardList,
-  TrendingUp
-} from 'lucide-react';
+import { Search, Users, Briefcase, DollarSign, Settings, Mail, ArrowRight, Command, Wallet, Clock, Map, Activity, Layers, Bot, Globe, Flame, FileText, ClipboardList, TrendingUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { useUser } from './UserContext';

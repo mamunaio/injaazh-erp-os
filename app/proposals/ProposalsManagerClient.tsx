@@ -36,8 +36,7 @@ const TABS = [
 ];
 
 export default function ProposalsManagerClient({ 
-  initialProposals, 
-  userRole 
+  initialProposals,
 }: { 
   initialProposals: any[]; 
   userRole?: string; 

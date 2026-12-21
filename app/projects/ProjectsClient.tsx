@@ -2,15 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Plus, LayoutGrid, List, Clock, Calendar, Search, Filter, Briefcase,
-  UserPlus, DownloadCloud, MoreHorizontal, X, Edit2, Trash2,
-  Activity, StickyNote, AlertTriangle, ArrowUpRight,
-  ArrowDownRight, Loader2, PlayCircle, Columns, GitMerge, FileText, CheckCircle,
-  Timer, Sparkles, CheckSquare, Zap, Copy, Shield, Users, Layers,
-  Globe, ShoppingCart, Flame, ChevronRight, Check, User, ChevronDown, DollarSign
-} from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Plus, LayoutGrid, List, Clock, Calendar, Search, Briefcase, X, Edit2, Trash2, Activity, AlertTriangle, Loader2, PlayCircle, Columns, GitMerge, FileText, CheckCircle, Timer, Sparkles, CheckSquare, Zap, Copy, Shield, Users, Layers, Globe, ShoppingCart, User, ChevronDown, DollarSign } from 'lucide-react';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import toast from 'react-hot-toast';
 import { notify } from '@/lib/notify';
@@ -24,7 +16,6 @@ import { CSS } from '@dnd-kit/utilities';
 import { createProject, updateProject, deleteProject } from '@/app/actions/projectActions';
 import { createMarketplaceClient } from '@/actions/marketplaceClientActions';
 import { generateProjectTaskChecklist } from '@/app/actions/aiActions';
-import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import DatePicker from '@/components/ui/DatePicker';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -417,7 +408,6 @@ function SortableProjectCard({ project }: { project: Project }) {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function ProjectsClient({ initialProjects = [], initialClients = [], userRole }: ProjectsClientProps) {
-  const router = useRouter();
   const { confirm } = useConfirm();
   const canDelete = userRole === 'admin' || userRole === 'owner';
 
@@ -435,7 +425,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
   // Modals & Panels
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [panelTab, setPanelTab] = useState<PanelTab>('overview');
+  const [, setPanelTab] = useState<PanelTab>('overview');
   const [formData, setFormData] = useState<any>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 

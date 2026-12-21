@@ -7,6 +7,10 @@ import { createNotification } from '@/lib/notificationService';
 import { sendEmail } from '@/lib/email';
 import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
+import { modelFieldsSchema, objectId, parseInput } from '@/lib/validation';
+
+// The client sign-off and view tracking are written only by the public review page.
+const requirementInputSchema = modelFieldsSchema(ProjectRequirement, ['clientSignoff', 'viewCount', 'lastViewedAt']);
 
 /**
  * Internal helper to generate a URL-friendly slug from title
@@ -207,7 +211,7 @@ export async function createRequirement(rawData: any) {
     await requireWriteAuth();
     await dbConnect();
 
-    const data = sanitizeRequirementData(rawData);
+    const data = sanitizeRequirementData(parseInput(requirementInputSchema, rawData));
 
     // Auto-generate document number if not provided
     if (!data.docNumber) {
@@ -247,9 +251,10 @@ export async function createRequirement(rawData: any) {
 export async function updateRequirement(id: string, rawData: any) {
   try {
     await requireWriteAuth();
+    id = parseInput(objectId, id);
     await dbConnect();
 
-    const data = sanitizeRequirementData(rawData);
+    const data = sanitizeRequirementData(parseInput(requirementInputSchema, rawData));
 
     if (data.title && !data.slug) {
       data.slug = generateRequirementSlug(data.title, data.docNumber);

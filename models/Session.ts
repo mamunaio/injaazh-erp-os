@@ -27,6 +27,9 @@ const SessionSchema = new Schema<ISession>(
   { timestamps: true }
 );
 
+// Signing out everywhere and listing a user's devices look sessions up by user.
+SessionSchema.index({ userId: 1, isValid: 1 });
+
 const Session = models.Session || mongoose.model<ISession>('Session', SessionSchema);
 
 export default Session;

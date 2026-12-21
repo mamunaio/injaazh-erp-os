@@ -4,10 +4,7 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
-import { 
-  LayoutDashboard, Users, Briefcase, DollarSign, Settings, Wallet, 
-  Map, Clock, Globe, CheckSquare, Sparkles, Command, Moon, Sun, Monitor, FileText, ClipboardList, TrendingUp, Send
-} from 'lucide-react';
+import { LayoutDashboard, Users, Briefcase, DollarSign, Settings, Wallet, Map, Clock, Globe, CheckSquare, Sparkles, Command, Moon, Sun, FileText, ClipboardList, TrendingUp, Send } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useUser } from './UserContext';
 import { sounds } from '@/lib/sound';

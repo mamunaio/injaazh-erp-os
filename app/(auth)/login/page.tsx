@@ -2,23 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Mail,
-  Lock,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Loader2,
-  ShieldCheck,
-  Sparkles,
-  Layers,
-  TrendingUp,
-  Activity,
-  Zap,
-  CheckCircle2,
-  Cpu,
-  Server
-} from 'lucide-react';
+import { Mail, Lock, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck, Sparkles, Layers, TrendingUp, Activity, CheckCircle2, Cpu, Server } from 'lucide-react';
 import Link from 'next/link';
 import { loginUser, loginAsDemoUser, verifyTwoFactorLogin } from '@/app/actions/authActions';
 import { toast } from 'react-hot-toast';

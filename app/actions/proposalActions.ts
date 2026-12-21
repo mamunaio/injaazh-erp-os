@@ -7,6 +7,10 @@ import { sendProposalNotification } from '@/lib/emailService';
 import { createNotification } from '@/lib/notificationService';
 import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
+import { modelFieldsSchema, objectId, parseInput } from '@/lib/validation';
+
+// The client's signature, decline reason and view tracking are written only by the public page.
+const proposalInputSchema = modelFieldsSchema(Proposal, ['clientSignature', 'declineReason', 'viewCount', 'lastViewedAt']);
 
 /**
  * Get all proposals (ERP Internal - Authenticated)
@@ -128,7 +132,8 @@ export async function getPublicProposal(idOrSlugOrNumber: string) {
  */
 export async function createProposal(data: any) {
   try {
-    const user = await requireWriteAuth();
+    await requireWriteAuth();
+    data = parseInput(proposalInputSchema, data);
     await dbConnect();
 
     // Auto generate proposal number if not provided
@@ -179,6 +184,8 @@ export async function createProposal(data: any) {
 export async function updateProposal(id: string, data: any) {
   try {
     await requireWriteAuth();
+    id = parseInput(objectId, id);
+    data = parseInput(proposalInputSchema, data);
     await dbConnect();
 
     // Clean empty items & milestones

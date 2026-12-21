@@ -4,15 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Plus, Search, Building2, Mail, Globe, Clock,
-  User as UserIcon, DollarSign, Link as LinkIcon, Image as ImageIcon,
-  X, Edit2, Trash2, FileText, Calendar, ExternalLink,
-  ChevronRight, ChevronLeft, ArrowUpRight, Activity, StickyNote,
-  LayoutGrid, List, DownloadCloud, Loader2, Sparkles,
-  ArrowLeft, Users, Briefcase, ShoppingCart, Shield,
-  Copy, Check, Flame, FolderKanban
-} from 'lucide-react';
+import { Plus, Search, Building2, Mail, Globe, Clock, User as UserIcon, DollarSign, Link as LinkIcon, Image as ImageIcon, X, Edit2, Trash2, FileText, ExternalLink, ChevronRight, ChevronLeft, Activity, StickyNote, LayoutGrid, List, DownloadCloud, Loader2, Sparkles, ArrowLeft, Users, Briefcase, ShoppingCart, Shield, Copy, Check, Flame, FolderKanban } from 'lucide-react';
 import { 
   createMarketplaceClient, 
   deleteMarketplaceClient, 
@@ -161,7 +153,7 @@ const itemVariants = {
   show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 350, damping: 26 } }
 };
 
-export default function ClientHubClient({ initialClients = [], allProjects = [] }: ClientHubClientProps) {
+export default function ClientHubClient({ initialClients = [] }: ClientHubClientProps) {
   const router = useRouter();
   const { user } = useUser();
   const { confirm } = useConfirm();

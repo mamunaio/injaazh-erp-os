@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Clock, Calendar, Award, Activity, Edit2, Check, X } from 'lucide-react';
+import { Clock, Award, Activity, Edit2, Check, X } from 'lucide-react';
 import { getWorkLogsByDate, updateWorkLog } from '@/app/actions/timeActions';
 import { useUser } from '@/components/layout/UserContext';
 import toast from 'react-hot-toast';

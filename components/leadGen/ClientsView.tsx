@@ -2,38 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Briefcase,
-  PlusCircle,
-  DollarSign,
-  Clock,
-  AlertTriangle,
-  CheckCircle2,
-  TrendingUp,
-  Edit2,
-  Trash2,
-  Check,
-  Building,
-  Search,
-  X,
-  RotateCcw,
-  Table as TableIcon,
-  LayoutGrid,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  ChevronDown,
-  Sparkles,
-  ShieldCheck,
-  ShieldAlert,
-  Layers,
-  Calendar,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Briefcase, PlusCircle, DollarSign, Clock, Edit2, Trash2, Check, Building, Search, X, RotateCcw, Table as TableIcon, LayoutGrid, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronDown, ShieldCheck, ShieldAlert, Layers } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Client, SystemSettings, TimeLog } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -1309,7 +1278,6 @@ export default function ClientsView({
                 const hours = getClientHours(client.name, client.hoursReportMonth);
                 const effectiveRate = hours > 0 ? client.monthlyRetainer / hours : client.monthlyRetainer;
                 const isUnderFloor = hours > 0 && effectiveRate < hourlyFloor;
-                const relative = getRelativeDate(client.startDate);
 
                 return (
                   <div

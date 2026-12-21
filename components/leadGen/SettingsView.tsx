@@ -1,38 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import {
-  Settings as SettingsIcon,
-  Database,
-  Download,
-  RotateCcw,
-  BookOpen,
-  CheckCircle2,
-  Server,
-  ShieldCheck,
-  Flame,
-  TrendingUp,
-  Mail,
-  DollarSign,
-  Clock,
-  Building2,
-  AlertTriangle,
-  Sparkles,
-  Layers,
-  RefreshCw,
-  Copy,
-  Check,
-  FileSpreadsheet,
-  HardDrive,
-  Target,
-  FileText,
-  Search,
-  Users,
-  CheckSquare,
-  Square,
-  Calendar,
-  Compass,
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { Database, Download, RotateCcw, BookOpen, CheckCircle2, Server, ShieldCheck, TrendingUp, DollarSign, Clock, Building2, AlertTriangle, Sparkles, Layers, Copy, Check, FileSpreadsheet, Target, Square } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SystemSettings, DatabaseState } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -83,8 +52,6 @@ export default function SettingsView({
     0: true,
     1: true,
   });
-  const [sopFilter, setSopFilter] = useState<'ALL' | 'ROUTINE' | 'COMPLIANCE' | 'DELIVERABILITY'>('ALL');
-  const [sopSearch, setSopSearch] = useState('');
 
   const isMongoConnected = Boolean(settings.mongoConnected);
 

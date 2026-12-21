@@ -2,41 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Search,
-  Filter,
-  Plus,
-  Upload,
-  ExternalLink,
-  Edit2,
-  Trash2,
-  Kanban,
-  Table as TableIcon,
-  Copy,
-  Check,
-  Building,
-  MapPin,
-  Star,
-  Calendar,
-  AlertCircle,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  X,
-  Sparkles,
-  FileText,
-  Mail,
-  CheckCircle2,
-  Clock,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  Globe,
-  RotateCcw,
-  CheckCircle,
-} from 'lucide-react';
+import { Search, Plus, Upload, ExternalLink, Edit2, Trash2, Kanban, Table as TableIcon, Copy, Check, MapPin, Star, Calendar, ArrowUpDown, ArrowUp, ArrowDown, X, Clock, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Prospect, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -666,8 +632,6 @@ export default function ProspectsView({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
-
-  const todayStr = getTodayStr();
 
   const handleDeleteWithConfirm = async (p: Prospect) => {
     const confirmed = await confirm({

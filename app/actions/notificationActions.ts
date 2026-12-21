@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import connectToDatabase from '@/lib/mongodb';
 import Notification from '@/models/Notification';
 import { revalidatePath } from 'next/cache';
-import { getAuthUser, requireWriteAuth, UserJwtPayload } from '@/lib/auth';
+import { getAuthUser, requireWriteAuth } from '@/lib/auth';
 
 /**
  * Builds user-isolated visibility filter for querying and mutating notifications.
