@@ -2,7 +2,7 @@
 
 import connectToDatabase from '@/lib/mongodb';
 import User from '@/models/User';
-import { generateAuthToken, setAuthCookie, removeAuthCookie, generate2FATempToken, verify2FATempToken, getAuthUser, createDbSession } from '@/lib/auth';
+import { generateAuthToken, setAuthCookie, removeAuthCookie, generate2FATempToken, verify2FATempToken, getAuthUser, createDbSession, isRetiredDemoAccount } from '@/lib/auth';
 import { verifySync } from 'otplib';
 import crypto from 'crypto';
 import Session from '@/models/Session';
@@ -67,18 +67,14 @@ export async function loginUser(formData: FormData) {
     const emailLimit = await checkRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail);
     if (!emailLimit.allowed) return tooManyAttempts(emailLimit.retryAfterSec);
 
-    let user = await User.findOne({ email }).select('+password');
-
-    // Auto-provision demo user if requested
-    if (!user && email === 'demo@injaazh.com' && password === 'demo123456') {
-      user = await User.create({
-        name: 'Demo Viewer',
-        email: 'demo@injaazh.com',
-        password: 'demo123456',
-        role: 'viewer',
-        permissions: ['view:all']
-      });
+    // The old public demo account had its password printed on the login page, so it is
+    // refused outright, even if a copy of it is still in the database.
+    if (isRetiredDemoAccount(email)) {
+      await hitRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail, LOGIN_LIMITS.windowSec);
+      return { success: false, message: 'Invalid credentials' };
     }
+
+    const user = await User.findOne({ email }).select('+password');
 
     if (!user) {
       await hitRateLimit(emailKey, LOGIN_LIMITS.failuresPerEmail, LOGIN_LIMITS.windowSec);
@@ -114,46 +110,6 @@ export async function loginUser(formData: FormData) {
   } catch (error: any) {
     console.error('Login error:', error);
     return { success: false, message: error.message || 'Something went wrong during login' };
-  }
-}
-
-/**
- * 1-Click Instant Demo Login Action
- */
-export async function loginAsDemoUser() {
-  try {
-    await connectToDatabase();
-
-    let demoUser = await User.findOne({ email: 'demo@injaazh.com' });
-    if (!demoUser) {
-      demoUser = await User.create({
-        name: 'Demo Viewer',
-        email: 'demo@injaazh.com',
-        password: 'demo123456',
-        role: 'viewer',
-        permissions: ['view:all']
-      });
-    } else if (demoUser.role !== 'viewer') {
-      demoUser.role = 'viewer';
-      await demoUser.save();
-    }
-
-    const sessionId = await createDbSession(demoUser._id.toString());
-
-    const token = await generateAuthToken({
-      id: demoUser._id.toString(),
-      email: demoUser.email,
-      role: 'viewer',
-      sessionId,
-      tokenVersion: demoUser.tokenVersion ?? 0,
-    }, false);
-
-    await setAuthCookie(token, false);
-
-    return { success: true, message: 'Signed in as Demo Viewer' };
-  } catch (error: any) {
-    console.error('loginAsDemoUser error:', error);
-    return { success: false, message: error.message || 'Failed to login as demo user' };
   }
 }
 

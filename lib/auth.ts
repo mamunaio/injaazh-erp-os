@@ -1,4 +1,5 @@
 import { jwtVerify, SignJWT } from 'jose';
+import { isRetiredDemoAccount } from '@/lib/retiredAccounts';
 import { cookies, headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/mongodb';
@@ -196,6 +197,11 @@ export async function authenticateApiRequest(req?: Request): Promise<UserJwtPayl
       return null;
     }
 
+    // Sessions handed out to the retired public demo account are no longer honoured.
+    if (isRetiredDemoAccount(verified.email)) {
+      return null;
+    }
+
     // 2. Explicitly require database-backed sessionId for standard API access
     if (!verified.sessionId) {
       return null;
@@ -320,3 +326,5 @@ export const requireAdminOrOwnerAuth = async (): Promise<UserJwtPayload> => {
   }
   return user;
 };
+
+export { isRetiredDemoAccount };

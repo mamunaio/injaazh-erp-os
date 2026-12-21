@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck, Sparkles, Layers, TrendingUp, Activity, CheckCircle2, Cpu, Server } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck, Layers, TrendingUp, Activity, CheckCircle2, Cpu, Server } from 'lucide-react';
 import Link from 'next/link';
-import { loginUser, loginAsDemoUser, verifyTwoFactorLogin } from '@/app/actions/authActions';
+import { loginUser, verifyTwoFactorLogin } from '@/app/actions/authActions';
 import { toast } from 'react-hot-toast';
 import { notify } from '@/lib/notify';
 import ThemeToggle from '@/components/layout/ThemeToggle';
@@ -13,7 +13,6 @@ import { useRouter } from 'next/navigation';
 export default function LoginPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [requires2FA, setRequires2FA] = useState(false);
   const [tempToken, setTempToken] = useState('');
   
@@ -109,23 +108,6 @@ export default function LoginPage() {
       router.push('/dashboard');
     } else {
       toast.error(result.message || 'Login failed');
-    }
-  };
-
-  const handleDemoLogin = async () => {
-    setIsDemoLoading(true);
-    try {
-      const result = await loginAsDemoUser();
-      if (result.success) {
-        notify.login(result.message || 'Signed in as Demo Viewer');
-        router.push('/dashboard');
-      } else {
-        toast.error(result.message || 'Demo login failed');
-      }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to login as demo user');
-    } finally {
-      setIsDemoLoading(false);
     }
   };
 
@@ -531,28 +513,6 @@ export default function LoginPage() {
               </button>
             </form>
 
-            {/* Instant 1-Click Demo Access Section */}
-            {!requires2FA && (
-              <div className="mt-6 pt-5 border-t border-black/5 dark:border-white/10 space-y-2.5">
-                <button
-                  type="button"
-                  onClick={handleDemoLogin}
-                  disabled={isLoading || isDemoLoading}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-[#6324FC]/10 to-[#00E5FF]/10 hover:from-amber-500/20 hover:to-[#00E5FF]/20 border border-amber-500/30 dark:border-amber-400/30 text-xs font-heading font-bold text-amber-700 dark:text-amber-300 transition-all shadow-xs hover:shadow-[0_0_20px_rgba(245,158,11,0.25)] focus:outline-none disabled:opacity-50"
-                >
-                  {isDemoLoading ? (
-                    <Loader2 size={14} className="animate-spin text-amber-500" />
-                  ) : (
-                    <Sparkles size={14} className="text-amber-500 animate-pulse" />
-                  )}
-                  <span>⚡ 1-Click Instant Demo Login (Read-Only)</span>
-                </button>
-                <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono px-1">
-                  <span>User: <strong className="text-slate-800 dark:text-slate-200">demo@injaazh.com</strong></span>
-                  <span>Pass: <strong className="text-slate-800 dark:text-slate-200">demo123456</strong></span>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Accounts are created by an administrator (public registration is disabled) */}
