@@ -6,14 +6,7 @@ import { toast } from 'react-hot-toast';
 import { useTheme } from 'next-themes';
 import TwoFactorSetupModal from '@/components/TwoFactorSetupModal';
 import { checkTwoFactorStatus } from '@/app/actions/twoFactorActions';
-import { 
-  User, Bell, ShieldCheck, Key, AlertTriangle, Save, Play, Volume2, Volume1, VolumeX, MonitorSmartphone, LogOut,
-  Download, Trash2, Eye, EyeOff, Activity, CreditCard, Mail, CheckCircle, Send, Users,
-  Building2, Briefcase, Lock, Palette, Blocks, HardDrive, History, RefreshCcw, Info, CheckCircle2,
-  Lightbulb, Clock, Camera, Moon, Sun, Monitor, Check, PanelLeft, PanelLeftClose, Plus, ChevronRight,
-  MessageSquare, Video, Code2, FileText, ExternalLink, Database, RotateCcw, FileArchive, Search, PanelBottom,
-  Sparkles, CheckCircle as CheckIcon, Shield, Radio, Server, Layers, Cpu
-} from 'lucide-react';
+import { User, Bell, ShieldCheck, Key, AlertTriangle, Save, Play, Volume2, Volume1, VolumeX, MonitorSmartphone, Download, Trash2, Eye, EyeOff, Activity, CreditCard, Mail, Send, Users, Building2, Briefcase, Lock, Palette, Blocks, HardDrive, History, RefreshCcw, CheckCircle2, Lightbulb, Camera, Moon, Sun, Monitor, Check, PanelLeft, PanelLeftClose, Plus, ChevronRight, MessageSquare, Video, Code2, FileText, ExternalLink, Database, RotateCcw, FileArchive, Search, PanelBottom } from 'lucide-react';
 import { useAppearance } from '@/components/layout/AppearanceContext';
 import { getSystemSettings, saveSystemSettings, testSmtpConnection } from '@/app/actions/settingsActions';
 import { sendTestEmail } from '@/app/actions/emailActions';
@@ -23,13 +16,6 @@ import { getActiveSessions, revokeSession } from '@/app/actions/sessionActions';
 import AiKeysManager from './AiKeysManager';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import { sounds, soundSettings, SoundCategory } from '@/lib/sound';
-
-const MOCK_ROLES = [
-  { id: 'owner', name: 'Owner', description: 'Full access to all settings, billing, and team management.', users: 1, isSystem: true },
-  { id: 'admin', name: 'Admin', description: 'Can manage most settings, team members, but not billing.', users: 3, isSystem: true },
-  { id: 'editor', name: 'Editor', description: 'Can create and edit content, manage leads, but cannot change settings.', users: 8, isSystem: false },
-  { id: 'viewer', name: 'Viewer', description: 'Read-only access to dashboards and basic records.', users: 12, isSystem: false },
-];
 
 const THEMES = [
   { id: 'light', name: 'Light', icon: Sun, desc: 'Clean high-contrast daylight' },
@@ -614,10 +600,6 @@ export default function SettingsClient() {
     } finally {
       setIsSendingTestEmail(false);
     }
-  };
-
-  const handleSoundToggle = (key: SoundCategory) => {
-    handleSoundCategoryToggle(key);
   };
 
   const currentTabObj = TABS.find(t => t.id === activeTab || (t.id === 'api_keys' && activeTab === 'api'));

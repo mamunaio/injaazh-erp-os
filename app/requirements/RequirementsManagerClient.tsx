@@ -3,11 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { 
-  FileCode2, Plus, Search, Trash2, Edit, ExternalLink, 
-  Send, Copy, Check, Clock, CheckCircle2, MessageSquare, 
-  Eye, Activity, Sparkles, Loader2, Layers, AlertCircle
-} from 'lucide-react';
+import { FileCode2, Plus, Search, Trash2, Edit, ExternalLink, Send, Copy, Check, Clock, CheckCircle2, MessageSquare, Eye, Activity, Sparkles, Loader2, Layers } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { deleteRequirement, sendRequirementEmailAction } from '@/app/actions/requirementActions';
@@ -36,8 +32,7 @@ const TABS = [
 ];
 
 export default function RequirementsManagerClient({ 
-  initialRequirements, 
-  userRole 
+  initialRequirements,
 }: { 
   initialRequirements: any[]; 
   userRole?: string; 

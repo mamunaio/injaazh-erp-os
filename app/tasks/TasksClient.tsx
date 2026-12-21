@@ -2,42 +2,12 @@
 
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { 
-  CheckSquare, 
-  Sparkles, 
-  Plus, 
-  Trash2, 
-  Check, 
-  Search, 
-  Calendar, 
-  Flame, 
-  TrendingUp, 
-  Clock, 
-  ArrowUpRight, 
-  Download, 
-  Filter, 
-  CheckCircle2, 
-  History, 
-  X, 
-  AlertCircle,
-  Tag,
-  ChevronRight,
-  ChevronDown,
-  RotateCcw,
-  Activity,
-  Bot
-} from 'lucide-react';
+import { CheckSquare, Sparkles, Plus, Trash2, Check, Search, Calendar, Flame, TrendingUp, Clock, Download, CheckCircle2, History, X, AlertCircle, Tag, ChevronRight, ChevronDown, RotateCcw, Activity } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { useScrollLock } from '@/lib/useScrollLock';
-import { 
-  createDailyTask, 
-  toggleTaskComplete, 
-  deleteDailyTask, 
-  updateDailyTask,
-  getAllTaskHistory 
-} from '@/app/actions/taskActions';
+import { createDailyTask, toggleTaskComplete, deleteDailyTask, updateDailyTask } from '@/app/actions/taskActions';
 
 interface TaskItem {
   _id?: string;
@@ -441,11 +411,6 @@ function InlinePriorityDropdown({
     </>
   );
 }
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.05 } },
-};
 
 const itemVariants = {
   hidden: { opacity: 0, y: 12 },

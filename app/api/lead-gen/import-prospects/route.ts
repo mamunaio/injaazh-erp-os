@@ -22,7 +22,6 @@ export async function POST(req: Request) {
 
     const firstSheetName = wb.SheetNames[0];
     const sheet = wb.Sheets[firstSheetName];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const rows = XLSX.utils.sheet_to_json<any>(sheet);
 
     let addedCount = 0;

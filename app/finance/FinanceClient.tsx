@@ -3,14 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  TrendingUp, TrendingDown, DollarSign, Search, Plus, FileText, Download,
-  X, Loader2, ArrowUpRight, ArrowDownRight, CreditCard,
-  Briefcase, Trash2, Sparkles, Zap, ShieldCheck, CheckCircle2,
-  RefreshCw, BarChart3, Clock, Check, ChevronDown, ChevronRight,
-  Sliders, ArrowRight, Layers, HelpCircle, Coins, ExternalLink,
-  CheckCircle, ArrowUpDown
-} from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, Search, Plus, FileText, Download, X, Loader2, ArrowUpRight, ArrowDownRight, CreditCard, Briefcase, Trash2, Sparkles, Zap, ShieldCheck, CheckCircle2, RefreshCw, BarChart3, Clock, Check, ChevronDown, Coins, ExternalLink } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   BarChart, Bar, Cell 
@@ -82,12 +75,9 @@ interface FinanceClientProps {
 
 export default function FinanceClient({ 
   initialTransactions, 
-  platformSummary, 
-  projectAnalytics,
   timesheetSummary,
   projectsList = [],
   initialExchangeRate = 122,
-  authUser
 }: FinanceClientProps) {
   const { confirm } = useConfirm();
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);

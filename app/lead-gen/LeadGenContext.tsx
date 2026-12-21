@@ -678,6 +678,8 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
   };
 
   const handleExportExcel = () => {
+    // A file download from an API route, not a page navigation.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = '/api/lead-gen/export-excel';
   };
 

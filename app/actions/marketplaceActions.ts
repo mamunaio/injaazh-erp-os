@@ -1,6 +1,67 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { numberInput, objectId, optionalDateInput, parseInput } from '@/lib/validation';
+
+// Ids of tasks, milestones and files are made in the browser (numbers or strings); `_id` is the
+// database id of an existing entry, kept so an edit does not give every entry a new one.
+const clientSideId = z.union([z.string().max(100), z.number()]).optional();
+const entryId = objectId.optional();
+const str = (max = 500) => z.string().max(max);
+const marketplaceTaskSchema = z.union([
+  // The create modal sends task titles as plain lines of text.
+  str().transform((title) => ({ title, completed: false })),
+  z.object({ _id: entryId, id: clientSideId, title: str().optional(), completed: z.boolean().optional() }),
+]);
+// Platform and status values are checked by the Mongoose model.
+const marketplaceProjectFields = {
+  title: str().trim().min(1, 'Title is required'),
+  platform: str(50),
+  status: str(50).optional(),
+  budget: str(100).optional(),
+  scope: str(20000).optional(),
+  tasks: z.array(marketplaceTaskSchema).max(1000).optional(),
+  milestones: z
+    .array(
+      z.object({
+        _id: entryId,
+        id: clientSideId,
+        description: str(2000).optional(),
+        date: str(100).optional(),
+        status: str(50).optional(),
+        amount: numberInput.optional(),
+      })
+    )
+    .max(500)
+    .optional(),
+  files: z
+    .array(
+      z.object({
+        _id: entryId,
+        id: clientSideId,
+        name: str().optional(),
+        size: str(50).optional(),
+        category: str(100).optional(),
+        date: str(100).optional(),
+        url: str(2000).optional(),
+      })
+    )
+    .max(500)
+    .optional(),
+  liveLink: str(2000).optional(),
+  prototypeLink: str(2000).optional(),
+  startDate: optionalDateInput,
+  deadline: optionalDateInput,
+  // An empty or malformed client id means "no linked client".
+  clientId: z.preprocess((v) => (typeof v === 'string' && /^[a-f\d]{24}$/i.test(v) ? v : undefined), objectId.optional()),
+  clientDetails: z
+    .object({ clientName: str().optional(), company: str().optional(), timezone: str(100).optional() })
+    .optional(),
+  progress: numberInput.optional(),
+};
+const createMarketplaceProjectSchema = z.object(marketplaceProjectFields);
+const updateMarketplaceProjectSchema = z.object(marketplaceProjectFields).partial();
 
 /**
  * Safe revalidatePath helper
@@ -10,14 +71,12 @@ import { revalidatePath } from 'next/cache';
 function safeRevalidatePath(path: string, type?: 'layout' | 'page') {
   try {
     revalidatePath(path, type);
-  } catch (error) {
+  } catch {
     // Silent catch - allows actions to run outside Next.js request/static context
   }
 }
-import mongoose from 'mongoose';
 import connectToDatabase from '@/lib/mongodb';
 import MarketplaceProject from '@/models/MarketplaceProject';
-import { Project } from '@/models/Project';
 import { Transaction } from '@/models/Transaction';
 import { getAuthUser, requireWriteAuth } from '@/lib/auth';
 import type { IMarketplaceProject } from '@/models/MarketplaceProject';
@@ -153,6 +212,7 @@ export async function getMarketplaceProjects(platform?: string) {
 export async function createMarketplaceProject(data: any) {
   try {
     await requireWriteAuth();
+    data = parseInput(createMarketplaceProjectSchema, data);
     await connectToDatabase();
 
     const newProject = await MarketplaceProject.create(data);
@@ -206,6 +266,10 @@ export async function getMarketplaceProjectById(id: string) {
 export async function updateMarketplaceProject(id: string, data: any) {
   try {
     await requireWriteAuth();
+    id = parseInput(objectId, id);
+    data = parseInput(updateMarketplaceProjectSchema, data);
+    // An empty client id drops the field instead of clearing the link, as before.
+    if (data.clientId === undefined) delete data.clientId;
     await connectToDatabase();
 
     // Fetch existing project to get current status before update
@@ -215,13 +279,8 @@ export async function updateMarketplaceProject(id: string, data: any) {
     }
     const oldStatus = existingProject.status;
 
-    // Sanitize clientId: if empty string or invalid ObjectId, delete from update payload
-    if (data.clientId === '' || (data.clientId && !mongoose.Types.ObjectId.isValid(data.clientId))) {
-      delete data.clientId;
-    }
-
     // Update the project
-    const updatedProject = await MarketplaceProject.findByIdAndUpdate(id, data, { new: true }).lean().exec();
+    const updatedProject = await MarketplaceProject.findByIdAndUpdate(id, data, { new: true, runValidators: true }).lean().exec();
     if (!updatedProject) {
        return { success: false, error: 'Project not found' };
     }

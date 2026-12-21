@@ -4,6 +4,26 @@ import dbConnect from '@/lib/mongodb';
 import MarketplaceClient from '@/models/MarketplaceClient';
 import { revalidatePath } from 'next/cache';
 import { getAuthUser, requireWriteAuth } from '@/lib/auth';
+import { z } from 'zod';
+import { numberInput, objectId, parseInput } from '@/lib/validation';
+
+const str = (max = 500) => z.string().max(max);
+// Platform values are checked by the Mongoose model.
+const marketplaceClientFields = {
+  name: str().trim().min(1, 'Client name is required'),
+  company: str().optional(),
+  email: str().optional(),
+  timezone: str(100).optional(),
+  country: str(100).optional(),
+  profileLink: str(2000).optional(),
+  // May hold an uploaded picture as a data URL.
+  profilePic: str(8_000_000).optional(),
+  platform: str(50).optional(),
+  totalSpent: numberInput.optional(),
+  notes: str(20000).optional(),
+};
+const createMarketplaceClientSchema = z.object(marketplaceClientFields);
+const updateMarketplaceClientSchema = z.object(marketplaceClientFields).partial();
 
 export async function getMarketplaceClients() {
   try {
@@ -72,6 +92,7 @@ export async function getMarketplaceClientById(id: string) {
 export async function createMarketplaceClient(data: any) {
   try {
     await requireWriteAuth();
+    data = parseInput(createMarketplaceClientSchema, data);
     await dbConnect();
     const newClient = await MarketplaceClient.create(data);
 
@@ -90,6 +111,8 @@ export async function createMarketplaceClient(data: any) {
 export async function updateMarketplaceClient(id: string, data: any) {
   try {
     await requireWriteAuth();
+    id = parseInput(objectId, id);
+    data = parseInput(updateMarketplaceClientSchema, data);
     await dbConnect();
     const updatedClient = await MarketplaceClient.findByIdAndUpdate(id, data, { new: true, runValidators: true });
 

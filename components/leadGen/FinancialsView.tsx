@@ -2,39 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  DollarSign,
-  PlusCircle,
-  Receipt,
-  CreditCard,
-  Check,
-  Edit2,
-  Trash2,
-  X,
-  Search,
-  RotateCcw,
-  Table as TableIcon,
-  LayoutGrid,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  ChevronDown,
-  Building,
-  TrendingUp,
-  TrendingDown,
-  Calendar,
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  PieChart,
-  Repeat,
-  FileText,
-} from 'lucide-react';
+import { PlusCircle, Receipt, CreditCard, Check, Edit2, Trash2, X, Search, RotateCcw, Table as TableIcon, LayoutGrid, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronDown, Building, PieChart, Repeat } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Invoice, Expense, Client } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';

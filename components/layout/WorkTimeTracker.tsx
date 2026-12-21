@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { createTimeLog } from '@/app/actions/timesheetActions';
 import toast from 'react-hot-toast';
 
+const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes in milliseconds
+
 export default function WorkTimeTracker() {
   const [totalSeconds, setTotalSeconds] = useState(0);
   const [isActive, setIsActive] = useState(false);
@@ -16,7 +18,6 @@ export default function WorkTimeTracker() {
   const [isLoaded, setIsLoaded] = useState(false);
   const startTimeRef = useRef<number | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
-  const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes in milliseconds
 
   // Initialize from localStorage on mount
   useEffect(() => {

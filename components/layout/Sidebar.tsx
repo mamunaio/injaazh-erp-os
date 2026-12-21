@@ -4,9 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { 
-  LayoutDashboard, Users, Briefcase, DollarSign, Settings, X, Wallet, Map, Clock, Globe, Sparkles, CheckSquare, Flame, FileText, ClipboardList, TrendingUp, Send
-} from 'lucide-react';
+import { LayoutDashboard, Users, Briefcase, DollarSign, Settings, X, Wallet, Map, Clock, Globe, CheckSquare, Flame, FileText, ClipboardList, TrendingUp, Send } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import { useSidebar } from './SidebarContext';
 import { useAppearance } from './AppearanceContext';

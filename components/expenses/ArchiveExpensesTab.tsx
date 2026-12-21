@@ -1,13 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Archive, Search, Download, Calendar, Filter, ArrowUpDown, 
-  Trash2, Edit3, ArrowLeft, Clock, History, FileText, 
-  RotateCcw, Sparkles, ChevronLeft, ChevronRight, AlertCircle,
-  PieChart, DollarSign
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Archive, Search, Download, Filter, Trash2, Edit3, ArrowLeft, Clock, History, FileText, RotateCcw, ChevronLeft, ChevronRight, PieChart } from 'lucide-react';
 import { format, differenceInDays, formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -39,7 +34,6 @@ type SortOption = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
 export default function ArchiveExpensesTab({
   archivedExpenses,
   liveCount,
-  liveTotal,
   onEditExpense,
   onDeleteExpense,
   onBackToLive,

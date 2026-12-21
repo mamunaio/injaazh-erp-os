@@ -2,7 +2,6 @@
 
 import connectToDatabase from '@/lib/mongodb';
 import WorkSession from '@/models/WorkSession';
-import User from '@/models/User';
 import { getCurrentUser } from './authActions';
 
 export async function getWorkLogsByDate(dateStr: string) {

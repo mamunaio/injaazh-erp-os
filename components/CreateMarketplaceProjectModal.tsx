@@ -1,24 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  X, 
-  Calendar, 
-  DollarSign, 
-  Briefcase, 
-  User, 
-  FileText, 
-  CheckSquare, 
-  Sparkles, 
-  Search, 
-  Plus, 
-  Clock, 
-  Globe, 
-  ShoppingCart, 
-  Users, 
-  ChevronDown,
-  Check
-} from 'lucide-react';
+import { X, DollarSign, Briefcase, User, CheckSquare, Sparkles, Plus, Globe, ShoppingCart, Users, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getMarketplaceClients, createMarketplaceClient } from '@/actions/marketplaceClientActions';
 import toast from 'react-hot-toast';

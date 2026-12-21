@@ -372,7 +372,7 @@ export async function getExchangeRate() {
     const doc = await SystemSettings.findOne({ key: 'finance_exchange_rate_bdt' }).lean();
     const rate = typeof doc?.value === 'number' && doc.value > 0 ? doc.value : 122;
     return { success: true, rate };
-  } catch (error: any) {
+  } catch {
     return { success: true, rate: 122 };
   }
 }

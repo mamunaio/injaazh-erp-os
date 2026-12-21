@@ -1,0 +1,83 @@
+name: Database backup
+
+# Daily encrypted MongoDB backup, kept as a workflow artifact for 30 days.
+# Restore steps: docs/operations/BACKUP.md
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   BACKUP_MONGODB_URI  connection string of a READ-ONLY database user
+#   BACKUP_PASSPHRASE   long random passphrase; the backup cannot be opened without it
+# Without them the job skips itself. This repository is public, so anyone signed in to
+# GitHub can download the artifact: it is only ever stored encrypted.
+
+on:
+  schedule:
+    - cron: '17 21 * * *' # 03:17 Asia/Dhaka
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MONGODB_TOOLS_VERSION: '100.20.0'
+
+jobs:
+  backup:
+    name: Dump, encrypt, upload
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          URI: ${{ secrets.BACKUP_MONGODB_URI }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$URI" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::warning::BACKUP_MONGODB_URI or BACKUP_PASSPHRASE is not set; skipping the backup."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          elif [ "${#PASSPHRASE}" -lt 32 ]; then
+            echo "::error::BACKUP_PASSPHRASE must be at least 32 characters."
+            exit 1
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install MongoDB Database Tools
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          curl -fsSL -o tools.deb "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2404-x86_64-${MONGODB_TOOLS_VERSION}.deb"
+          sudo apt-get install -y ./tools.deb
+          mongodump --version
+
+      - name: Dump and encrypt
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          URI: ${{ secrets.BACKUP_MONGODB_URI }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          name="injaazh-db-$(date -u +%Y%m%d-%H%M%S)"
+          echo "BACKUP_NAME=$name" >> "$GITHUB_ENV"
+          mkdir -p out
+          # One gzip archive with every collection (GridFS uploads included) and their indexes.
+          # Piped straight into gpg, so the unencrypted dump never touches the disk.
+          mongodump --uri="$URI" --archive --gzip --quiet \
+            | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+                --symmetric --cipher-algo AES256 --output "out/$name.archive.gz.gpg" 3<<<"$PASSPHRASE"
+          sha256sum "out/$name.archive.gz.gpg" | sed 's#out/##' > "out/$name.sha256"
+          ls -lh out
+
+      - name: Upload encrypted backup
+        if: steps.check.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0

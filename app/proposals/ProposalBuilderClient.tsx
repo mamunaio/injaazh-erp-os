@@ -3,11 +3,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { 
-  ArrowLeft, Plus, Trash2, Download, Save, 
-  FileText, Calendar, User, Mail, MapPin, Loader2, 
-  Check, Sparkles, Building2, Globe, Clock, ShieldCheck
-} from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Download, Save, FileText, User, Loader2, Check, Sparkles, Clock, ShieldCheck } from 'lucide-react';
 import { format } from 'date-fns';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas-pro';
@@ -243,7 +239,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
 
       pdf.save(`Proposal_${formData.proposalNumber || 'New'}.pdf`);
       toast.success('Proposal PDF downloaded successfully');
-    } catch (err: any) {
+    } catch {
       toast.error('Failed to generate PDF');
     } finally {
       setIsGeneratingPDF(false);

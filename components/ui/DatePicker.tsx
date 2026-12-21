@@ -30,7 +30,6 @@ export default function DatePicker({
   align = 'auto',
   direction = 'auto',
   disabled = false,
-  required = false
 }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);

@@ -2,12 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  DollarSign, Search, Plus, FileText, Download,
-  Calendar, X, Loader2, CreditCard,
-  Trash2, UploadCloud, CheckCircle2, AlertCircle, Paperclip, TrendingDown,
-  ArrowUpRight, ArrowDownRight, TrendingUp, Archive, Clock, ArrowRight, History
-} from 'lucide-react';
+import { DollarSign, Search, Plus, FileText, Download, X, Loader2, CreditCard, Trash2, UploadCloud, CheckCircle2, Paperclip, TrendingDown, ArrowUpRight, Archive, Clock, ArrowRight } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, Legend, BarChart, Bar
@@ -202,7 +197,6 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
 
   // Metrics for 7-Day View
   const totalExpenses = useMemo(() => filteredExpenses.reduce((sum, e) => sum + e.amount, 0), [filteredExpenses]);
-  const avgExpense = useMemo(() => filteredExpenses.length ? Math.round(totalExpenses / filteredExpenses.length) : 0, [filteredExpenses, totalExpenses]);
   const maxExpense = useMemo(() => filteredExpenses.length ? Math.max(...filteredExpenses.map(e => e.amount)) : 0, [filteredExpenses]);
 
   // Charts

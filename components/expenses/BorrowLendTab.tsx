@@ -2,12 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Plus, CheckCircle2, Trash2, X, Search, Clock, 
-  ArrowUpRight, ArrowDownRight, Loader2, DollarSign, 
-  Edit3, History, Phone, CreditCard, ChevronRight, 
-  AlertTriangle, Check, Sparkles, Filter, Calendar
-} from 'lucide-react';
+import { Plus, CheckCircle2, Trash2, X, Search, Clock, ArrowUpRight, ArrowDownRight, Loader2, DollarSign, Edit3, History, Phone, CreditCard, Check, Calendar } from 'lucide-react';
 import { 
   createPersonalLoan, 
   updatePersonalLoan, 

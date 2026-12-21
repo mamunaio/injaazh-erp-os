@@ -75,6 +75,10 @@ const MarketplaceProjectSchema = new Schema<IMarketplaceProject>(
   { timestamps: true }
 );
 
+// The marketplace board filters by platform and sorts by deadline; the AI summary filters by status.
+MarketplaceProjectSchema.index({ platform: 1, deadline: 1, createdAt: -1 });
+MarketplaceProjectSchema.index({ status: 1 });
+
 const MarketplaceProject = models.MarketplaceProject || mongoose.model<IMarketplaceProject>('MarketplaceProject', MarketplaceProjectSchema);
 
 export default MarketplaceProject;

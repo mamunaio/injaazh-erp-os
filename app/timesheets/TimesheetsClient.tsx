@@ -3,12 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X,
-  Loader2, ChevronLeft, ChevronRight, Filter, Download, Sparkles, TrendingUp,
-  Flame, CheckCircle2, RotateCcw, Check, ArrowUpRight, Tag, HelpCircle,
-  Play, Pause, Square, Zap, Sliders, Briefcase, RefreshCw, AlertCircle
-} from 'lucide-react';
+import { Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X, Loader2, ChevronLeft, ChevronRight, Download, Sparkles, TrendingUp, Flame, RotateCcw, Check, Play, Pause, Square, Zap } from 'lucide-react';
 import { createTimeLog, deleteTimeLog, updateTimeLog, updateTimeLogRate, getTimesheetKPIs, saveProjectHourlyRate, saveUserDefaultRate } from '@/app/actions/timesheetActions';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -269,9 +264,9 @@ function PortalSelect({
 }
 
 // ─── Main Timesheets Client ───────────────────────────────────────────────────
-export default function TimesheetsClient({ user, initialLogs, initialKpis, initialProjectRates }: TimesheetsClientProps) {
+export default function TimesheetsClient({ initialLogs, initialKpis, initialProjectRates }: TimesheetsClientProps) {
   const [logs, setLogs] = useState<TimeLogItem[]>(initialLogs || []);
-  const [kpis, setKpis] = useState<any>(initialKpis || {
+  const [, setKpis] = useState<any>(initialKpis || {
     today: 0,
     week: 0,
     month: 0,
@@ -390,7 +385,7 @@ export default function TimesheetsClient({ user, initialLogs, initialKpis, initi
               rate: timerRate,
               billable: timerBillable,
             }));
-          } catch (e) {}
+          } catch {}
           return next;
         });
       }, 1000);

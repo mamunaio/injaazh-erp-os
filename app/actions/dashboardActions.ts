@@ -33,7 +33,6 @@ export async function getDashboardData() {
 
     const totalLeads = 0;
     const activeLeads = 0;
-    const closedLeads = 0;
     const leadConversionRate = 0;
     const leadsUpdatedToday = 0;
     const newLeadsToday = 0;
@@ -56,8 +55,6 @@ export async function getDashboardData() {
     const totalMarketplaceProjects = marketplaceProjects.length;
     const totalProposals = 0;
     const pendingProposals = 0;
-    const outstandingPipelineValue = 0;
-    const acceptedProposalsValue = 0;
 
     // Calculate income and expenses (from transactions)
     const totalIncome = transactions

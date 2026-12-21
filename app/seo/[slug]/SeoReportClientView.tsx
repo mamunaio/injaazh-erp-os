@@ -1,12 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
-import {
-  CheckCircle2, Clock, AlertCircle, Printer, Copy, Check,
-  Sparkles, Loader2, Send, Download, Layers, Globe, Gauge,
-  CheckSquare, FileText, ExternalLink, ShieldCheck, MapPin,
-  Mail, Phone, Building2, User, HelpCircle, X
-} from 'lucide-react';
+import { CheckCircle2, Clock, AlertCircle, Printer, Copy, Check, Loader2, Download, Globe, Gauge, FileText, ShieldCheck, MapPin, Mail, User, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas-pro';
@@ -22,7 +17,7 @@ export default function SeoReportClientView({ project: initialProject }: { proje
   const [viewMode, setViewMode] = useState<'screen' | 'printPreview'>('screen');
 
   // Reports selection
-  const reports = Array.isArray(project.reports) ? project.reports : [];
+  const reports = useMemo(() => (Array.isArray(project.reports) ? project.reports : []), [project.reports]);
   const [selectedReportId, setSelectedReportId] = useState<string | null>(
     reports.length > 0 ? reports[0].reportId : null
   );

@@ -21,7 +21,7 @@ import {
   Loader2,
   Sparkles,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { LeadGenProvider, useLeadGen } from './LeadGenContext';
 import LeadModal from '@/components/leadGen/LeadModal';
 import ImportModal from '@/components/leadGen/ImportModal';
@@ -59,7 +59,6 @@ function LeadGenShell({ children }: { children: React.ReactNode }) {
 
   // Calculate live Mini KPIs
   const totalLeads = data?.prospects.length || 0;
-  const verifiedLeads = data?.prospects.filter((p) => p.emailVerified === 'Yes').length || 0;
   const activeClients = data?.clients.filter((c) => c.status === 'Active') || [];
   const currentMrr = activeClients.reduce((acc, c) => acc + (c.monthlyRetainer || 0), 0);
 

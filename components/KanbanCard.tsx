@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Clock, Calendar, MessageSquare, Paperclip, MoreVertical, Trash2, Edit, RotateCcw } from 'lucide-react';
+import { Clock, Calendar, MoreVertical, Trash2, Edit, RotateCcw } from 'lucide-react';
 
 interface KanbanCardProps {
   project: any;

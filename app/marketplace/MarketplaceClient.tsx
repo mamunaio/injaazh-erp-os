@@ -3,28 +3,8 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Briefcase, 
-  ShoppingCart, 
-  Globe, 
-  Users, 
-  ArrowRight, 
-  Sparkles, 
-  DollarSign, 
-  Clock, 
-  CheckCircle2, 
-  TrendingUp, 
-  Plus, 
-  Search, 
-  Layers, 
-  Flame, 
-  ExternalLink,
-  ChevronRight,
-  Filter,
-  Activity,
-  AlertCircle
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Briefcase, ShoppingCart, Globe, Users, ArrowRight, DollarSign, Clock, CheckCircle2, TrendingUp, Plus, Search, Layers, Flame, ChevronRight, Activity, AlertCircle } from 'lucide-react';
 import { IMarketplaceProject } from '@/models/MarketplaceProject';
 import CreateMarketplaceProjectModal from '@/components/CreateMarketplaceProjectModal';
 import { createMarketplaceProject } from '@/app/actions/marketplaceActions';
