@@ -2,10 +2,12 @@
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, Plus, Upload, ExternalLink, Edit2, Trash2, Kanban, Table as TableIcon, Copy, Check, MapPin, Star, Calendar, ArrowUpDown, ArrowUp, ArrowDown, X, Clock, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw } from 'lucide-react';
+import { Search, Plus, ExternalLink, Edit2, Trash2, Kanban, PanelLeft, Table as TableIcon, Copy, Check, MapPin, Star, Calendar, ArrowUpDown, ArrowUp, ArrowDown, X, Clock, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Prospect, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
+import ProspectsFocus from '@/components/leadGen/ProspectsFocus';
+import { dueLabel } from '@/lib/leadGen/focusQueue';
 
 interface ProspectsViewProps {
   prospects: Prospect[];
@@ -14,8 +16,18 @@ interface ProspectsViewProps {
   onDeleteProspect: (id: string) => void;
   onUpdateStatus: (id: string, status: ProspectStatus) => void;
   onUpdateReplyTag: (id: string, tag: ReplyTag) => void;
+  onUpdateProspect: (id: string, patch: Partial<Prospect>) => Promise<boolean>;
   onOpenImportModal: () => void;
+  readOnly?: boolean;
 }
+
+type ViewMode = 'focus' | 'table' | 'kanban';
+
+const VIEW_MODES: { id: ViewMode; label: string; icon: typeof TableIcon }[] = [
+  { id: 'focus', label: 'Focus', icon: PanelLeft },
+  { id: 'table', label: 'Table', icon: TableIcon },
+  { id: 'kanban', label: 'Board', icon: Kanban },
+];
 
 type SortField = 'company' | 'rating' | 'status' | 'nextFollowUp' | null;
 type SortOrder = 'asc' | 'desc';
@@ -97,7 +109,7 @@ const getDateStatus = (dateStr?: string | null) => {
 };
 
 const STATUS_OPTIONS: { value: string; label: string; color: string; badge: string }[] = [
-  { value: 'ALL', label: 'All Statuses', color: '#94A3B8', badge: 'bg-slate-500/10 text-slate-500 border-slate-500/20' },
+  { value: 'ALL', label: 'Status', color: '#94A3B8', badge: 'bg-slate-500/10 text-slate-500 border-slate-500/20' },
   { value: 'New', label: 'New', color: '#64748B', badge: 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300' },
   { value: 'Verified', label: 'Verified', color: '#00E5FF', badge: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-400' },
   { value: 'Email 1 sent', label: 'Email 1 sent', color: '#6324FC', badge: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400' },
@@ -112,14 +124,14 @@ const STATUS_OPTIONS: { value: string; label: string; color: string; badge: stri
 ];
 
 const VERIFIED_OPTIONS = [
-  { value: 'ALL', label: 'All Verification', color: '#94A3B8' },
+  { value: 'ALL', label: 'Email', color: '#94A3B8' },
   { value: 'Yes', label: 'Verified (Yes)', color: '#10B981' },
-  { value: 'No', label: 'Unverified (No)', color: '#EF4444' },
-  { value: 'Pending', label: 'Pending', color: '#F59E0B' },
+  { value: 'No', label: 'Bounced (No)', color: '#EF4444' },
+  { value: 'Pending', label: 'Not checked', color: '#F59E0B' },
 ];
 
 const REPLY_OPTIONS = [
-  { value: 'ALL', label: 'All Reply Tags', color: '#94A3B8' },
+  { value: 'ALL', label: 'Reply', color: '#94A3B8' },
   { value: 'Positive', label: 'Positive', color: '#10B981' },
   { value: 'Neutral', label: 'Neutral', color: '#F59E0B' },
   { value: 'Negative', label: 'Negative', color: '#EF4444' },
@@ -303,20 +315,14 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-heading font-bold transition-all shadow-sm ${
-          isFiltered
-            ? 'border-[#6324FC] dark:border-[#00E5FF] bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] shadow-[0_0_12px_rgba(99,36,252,0.2)]'
-            : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0c0d14]/90 text-slate-700 dark:text-slate-300 hover:border-black/20 dark:hover:border-white/20'
-        } ${isOpen ? 'ring-2 ring-[#6324FC]/25' : ''}`}
+        aria-expanded={isOpen}
+        aria-label={`${label}: ${isFiltered ? currentOption.label : 'any'}`}
+        className={`flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
+          isFiltered ? 'border-brand-ink bg-brand/10 text-brand-ink' : 'border-line bg-surface text-primary hover:border-brand-ink'
+        }`}
       >
-        {currentOption.color && (
-          <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{
-              backgroundColor: currentOption.color,
-              boxShadow: isFiltered ? `0 0 6px ${currentOption.color}` : undefined,
-            }}
-          />
+        {isFiltered && (
+          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: currentOption.color }} />
         )}
         <span className="truncate max-w-[130px]">{currentOption.label}</span>
         <ChevronDown
@@ -330,7 +336,7 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={190}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0d0e15] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl max-h-72 overflow-y-auto no-scrollbar"
+        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl max-h-72 overflow-y-auto no-scrollbar"
       >
         <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
           Filter by {label}
@@ -347,7 +353,7 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
               }}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                 isSelected
-                  ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
                   : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
               }`}
             >
@@ -363,7 +369,7 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
                 )}
                 <span className="truncate">{opt.label}</span>
               </div>
-              {isSelected && <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />}
+              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
             </button>
           );
         })}
@@ -396,7 +402,7 @@ function StatusCellDropdown({ status, onSelect }: StatusCellDropdownProps) {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all ${currentOption.badge} hover:opacity-90 active:scale-95 ${
-          isOpen ? 'ring-2 ring-[#6324FC]/30 shadow-md' : ''
+          isOpen ? 'ring-2 ring-brand/30 shadow-md' : ''
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0">
@@ -420,7 +426,7 @@ function StatusCellDropdown({ status, onSelect }: StatusCellDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={195}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl max-h-64 overflow-y-auto no-scrollbar"
+        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl max-h-64 overflow-y-auto no-scrollbar"
       >
         <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
           Select Status
@@ -437,7 +443,7 @@ function StatusCellDropdown({ status, onSelect }: StatusCellDropdownProps) {
               }}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                 isSelected
-                  ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
                   : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
               }`}
             >
@@ -451,7 +457,7 @@ function StatusCellDropdown({ status, onSelect }: StatusCellDropdownProps) {
                 />
                 <span className="truncate">{opt.label}</span>
               </div>
-              {isSelected && <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />}
+              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
             </button>
           );
         })}
@@ -495,7 +501,7 @@ function ReplyTagCellDropdown({ replyTag, onSelect }: ReplyTagCellDropdownProps)
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all ${getReplyTagBadge(
           replyTag
-        )} hover:opacity-90 active:scale-95 ${isOpen ? 'ring-2 ring-[#6324FC]/30 shadow-md' : ''}`}
+        )} hover:opacity-90 active:scale-95 ${isOpen ? 'ring-2 ring-brand/30 shadow-md' : ''}`}
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <span
@@ -518,7 +524,7 @@ function ReplyTagCellDropdown({ replyTag, onSelect }: ReplyTagCellDropdownProps)
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={180}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
       >
         <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
           Select Reply Tag
@@ -535,7 +541,7 @@ function ReplyTagCellDropdown({ replyTag, onSelect }: ReplyTagCellDropdownProps)
               }}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                 isSelected
-                  ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
                   : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
               }`}
             >
@@ -549,7 +555,7 @@ function ReplyTagCellDropdown({ replyTag, onSelect }: ReplyTagCellDropdownProps)
                 />
                 <span className="truncate">{opt.label}</span>
               </div>
-              {isSelected && <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />}
+              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
             </button>
           );
         })}
@@ -576,7 +582,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] px-2.5 py-1 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-[#6324FC]/40 transition shadow-sm"
+        className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised px-2.5 py-1 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-brand/40 transition shadow-sm"
       >
         <span>{pageSize}</span>
         <ChevronDown size={11} className={`opacity-60 transition-transform ${isOpen ? 'rotate-180 opacity-100' : ''}`} />
@@ -587,7 +593,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={85}
-        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#12131c] p-1 shadow-2xl"
+        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface-raised p-1 shadow-2xl"
       >
         {sizes.map((s) => (
           <button
@@ -599,7 +605,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
             }}
             className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-colors ${
               pageSize === s
-                ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF]'
+                ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
             }`}
           >
@@ -619,10 +625,12 @@ export default function ProspectsView({
   onDeleteProspect,
   onUpdateStatus,
   onUpdateReplyTag,
+  onUpdateProspect,
   onOpenImportModal,
+  readOnly = false,
 }: ProspectsViewProps) {
   const { confirm } = useConfirm();
-  const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
+  const [viewMode, setViewMode] = useState<ViewMode>('focus');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [verifiedFilter, setVerifiedFilter] = useState<string>('ALL');
@@ -741,7 +749,6 @@ export default function ProspectsView({
   const positiveCount = prospects.filter((p) => p.replyTag === 'Positive').length;
   const callsCount = prospects.filter((p) => p.status === 'Call booked').length;
   const wonCount = prospects.filter((p) => p.status === 'Won').length;
-  const suppressedCount = prospects.filter((p) => p.status === 'Suppressed').length;
 
   // Pagination calculations
   const totalFiltered = filteredAndSorted.length;
@@ -768,188 +775,102 @@ export default function ProspectsView({
     return [1, '...', safePage - 1, safePage, safePage + 1, '...', totalPages];
   }, [totalPages, safePage]);
 
-  // Visual helper: company avatar gradient
-  const getAvatarGradient = (name: string) => {
-    const gradients = [
-      'from-indigo-600 to-violet-600',
-      'from-cyan-600 to-blue-600',
-      'from-violet-600 to-fuchsia-600',
-      'from-emerald-600 to-teal-600',
-      'from-amber-600 to-orange-600',
-      'from-rose-600 to-pink-600',
-      'from-[#6324FC] to-[#4F46E5]',
-    ];
-    let sum = 0;
-    for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
-    return gradients[sum % gradients.length];
-  };
-
-  const kanbanColumns: { status: ProspectStatus; title: string; color: string }[] = [
-    { status: 'New', title: 'New Leads', color: 'border-slate-200 dark:border-slate-800' },
-    { status: 'Verified', title: 'Verified Contacts', color: 'border-cyan-500/30 dark:border-cyan-500/20' },
-    { status: 'Email 1 sent', title: 'Email 1 Sent', color: 'border-indigo-500/30 dark:border-indigo-500/20' },
-    { status: 'Follow-up 1', title: 'Follow-ups Active', color: 'border-amber-500/30 dark:border-amber-500/20' },
-    { status: 'Call booked', title: 'Calls Booked', color: 'border-purple-500/30 dark:border-purple-500/20' },
-    { status: 'Won', title: 'Won Retainers', color: 'border-emerald-500/30 dark:border-emerald-500/20' },
-    { status: 'Suppressed', title: 'Suppressed / Stop', color: 'border-rose-500/30 dark:border-rose-500/20' },
+  // Every status belongs to exactly one column, so no prospect drops off the board.
+  const kanbanColumns: { title: string; statuses: ProspectStatus[] }[] = [
+    { title: 'New', statuses: ['New'] },
+    { title: 'Verified', statuses: ['Verified'] },
+    { title: 'Emailed', statuses: ['Email 1 sent', 'Follow-up 1', 'Follow-up 2'] },
+    { title: 'Replied', statuses: ['Reply received', 'Audit sent'] },
+    { title: 'Call booked', statuses: ['Call booked'] },
+    { title: 'Won', statuses: ['Won'] },
+    { title: 'Lost or suppressed', statuses: ['Lost', 'Suppressed'] },
   ];
+
+  const filters = (
+    <>
+      <FilterSelect label="Status" value={statusFilter} onChange={setStatusFilter} options={STATUS_OPTIONS} />
+      <FilterSelect label="Email check" value={verifiedFilter} onChange={setVerifiedFilter} options={VERIFIED_OPTIONS} />
+      <FilterSelect label="Reply" value={replyTagFilter} onChange={setReplyTagFilter} options={REPLY_OPTIONS} />
+    </>
+  );
+
+  const viewSwitch = (
+    <div role="group" aria-label="View" className="flex rounded-xl border border-line bg-surface p-0.5">
+      {VIEW_MODES.map(({ id, label, icon: Icon }) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => setViewMode(id)}
+          aria-pressed={viewMode === id}
+          aria-label={`${label} view`}
+          title={`${label} view`}
+          className={`grid h-9 w-9 place-items-center rounded-[10px] transition-colors ${
+            viewMode === id ? 'bg-rail text-white dark:bg-brand' : 'text-secondary hover:text-primary'
+          }`}
+        >
+          <Icon className="h-4 w-4" />
+        </button>
+      ))}
+    </div>
+  );
+
+  if (viewMode === 'focus') {
+    return (
+      <ProspectsFocus
+        prospects={filteredAndSorted}
+        total={total}
+        searchTerm={searchTerm}
+        onSearch={setSearchTerm}
+        filters={filters}
+        viewSwitch={viewSwitch}
+        hasActiveFilters={hasActiveFilters}
+        onResetFilters={handleResetFilters}
+        readOnly={readOnly}
+        onNew={onOpenNewModal}
+        onImport={onOpenImportModal}
+        onEdit={onEditProspect}
+        onDelete={handleDeleteWithConfirm}
+        onUpdateStatus={onUpdateStatus}
+        onUpdateReplyTag={onUpdateReplyTag}
+        onUpdateProspect={onUpdateProspect}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4 pb-6 font-sans">
-      {/* Top Banner & Summary Cards */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Total Prospects</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">{total}</p>
-        </div>
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Verified Emails</span>
-          <p className="text-xl font-black text-[#6324FC] dark:text-[#00E5FF] mt-0.5 font-mono">{verifiedCount}</p>
-        </div>
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Positive Replies</span>
-          <p className="text-xl font-black text-teal-600 dark:text-teal-400 mt-0.5 font-mono">{positiveCount}</p>
-        </div>
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Calls Booked</span>
-          <p className="text-xl font-black text-amber-500 dark:text-amber-300 mt-0.5 font-mono">{callsCount}</p>
-        </div>
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Closed Won</span>
-          <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">{wonCount}</p>
-        </div>
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Suppressed</span>
-          <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5 font-mono">{suppressedCount}</p>
-        </div>
-      </div>
-
-      {/* Control Bar: Search, Filters, View Toggle, Actions */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
+      <div className="flex flex-wrap items-center gap-2.5">
+        <h1 className="mr-2 text-lg font-extrabold text-primary">Prospects</h1>
+        <div className="relative min-w-[220px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-secondary" />
           <input
-            type="text"
-            placeholder="Search company, city, state, or email..."
+            type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition-all"
+            placeholder="Company, city or email"
+            aria-label="Search prospects"
+            className="h-11 w-full rounded-xl border border-line bg-surface pl-9 pr-3 text-xs text-primary placeholder:text-secondary"
           />
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={() => setSearchTerm('')}
-              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
-              title="Clear Search"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
         </div>
-
-        {/* Custom Executive Filter Dropdowns & View Toggle */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* 1. Custom Status Filter */}
-          <FilterSelect
-            label="Status"
-            value={statusFilter}
-            onChange={setStatusFilter}
-            options={STATUS_OPTIONS}
-          />
-
-          {/* 2. Custom Email Verified Filter */}
-          <FilterSelect
-            label="Verification"
-            value={verifiedFilter}
-            onChange={setVerifiedFilter}
-            options={VERIFIED_OPTIONS}
-          />
-
-          {/* 3. Custom Reply Tag Filter */}
-          <FilterSelect
-            label="Reply Tag"
-            value={replyTagFilter}
-            onChange={setReplyTagFilter}
-            options={REPLY_OPTIONS}
-          />
-
-          {/* Reset Filters Button */}
-          {hasActiveFilters && (
-            <button
-              onClick={handleResetFilters}
-              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 transition"
-              title="Reset all filters"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Reset</span>
-            </button>
-          )}
-
-          {/* View Toggle with Animated Pill Transition */}
-          <div className="flex rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black/40 p-1 relative">
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
-                viewMode === 'table'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-              title="Table View"
-            >
-              {viewMode === 'table' && (
-                <motion.div
-                  layoutId="prospectsViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
-                  transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                />
-              )}
-              <TableIcon className="h-4 w-4 relative z-10" />
-              <span className="relative z-10">Table</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('kanban')}
-              className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
-                viewMode === 'kanban'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-              title="Kanban Pipeline"
-            >
-              {viewMode === 'kanban' && (
-                <motion.div
-                  layoutId="prospectsViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
-                  transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                />
-              )}
-              <Kanban className="h-4 w-4 relative z-10" />
-              <span className="relative z-10">Kanban</span>
-            </button>
-          </div>
-
-          {/* Import Button */}
+        {filters}
+        {hasActiveFilters && (
           <button
             type="button"
-            onClick={onOpenImportModal}
-            className="flex items-center space-x-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 transition"
+            onClick={handleResetFilters}
+            className="inline-flex min-h-10 items-center gap-1 px-1 text-xs font-semibold text-brand-ink hover:underline"
           >
-            <Upload className="h-4 w-4" />
-            <span className="hidden sm:inline">Import</span>
+            <X className="h-3.5 w-3.5" /> Clear
           </button>
-
-          {/* Add New Lead */}
-          <button
-            type="button"
-            onClick={onOpenNewModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#6324FC]/25 transition active:scale-95"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Prospect</span>
-          </button>
-        </div>
+        )}
+        {viewSwitch}
+        <button
+          type="button"
+          onClick={onOpenNewModal}
+          disabled={readOnly}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+        >
+          <Plus className="h-4 w-4" /> Add
+        </button>
       </div>
 
       {/* Main Content Area: Smooth AnimatePresence Switch between Table & Kanban */}
@@ -961,7 +882,7 @@ export default function ProspectsView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0c0d14]/90 shadow-sm backdrop-blur-xl"
+            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-surface/90 shadow-sm backdrop-blur-xl"
           >
             {/* Table Header Mini-Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
@@ -970,7 +891,7 @@ export default function ProspectsView({
                   {totalFiltered} {totalFiltered === 1 ? 'Prospect' : 'Prospects'}
                 </span>
                 {hasActiveFilters && (
-                  <span className="rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-2 py-0.5 text-[11px] font-bold">
+                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[11px] font-bold">
                     Filtered
                   </span>
                 )}
@@ -1023,7 +944,7 @@ export default function ProspectsView({
                       <div className="flex items-center space-x-1.5">
                         <span>Company</span>
                         {sortField === 'company' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1035,26 +956,6 @@ export default function ProspectsView({
                       <span>Business Email</span>
                     </th>
 
-                    {/* Maps Rank & Reviews */}
-                    <th
-                      onClick={() => toggleSort('rating')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[120px]"
-                    >
-                      <div className="flex items-center space-x-1.5">
-                        <span>Rank &amp; Rating</span>
-                        {sortField === 'rating' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
-                        ) : (
-                          <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
-                        )}
-                      </div>
-                    </th>
-
-                    {/* Audit Gap */}
-                    <th className="px-3 py-2.5 min-w-[160px]">
-                      <span>Observation / Gap</span>
-                    </th>
-
                     {/* Status */}
                     <th
                       onClick={() => toggleSort('status')}
@@ -1063,7 +964,7 @@ export default function ProspectsView({
                       <div className="flex items-center space-x-1.5">
                         <span>Pipeline Status</span>
                         {sortField === 'status' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1083,15 +984,35 @@ export default function ProspectsView({
                       <div className="flex items-center space-x-1.5">
                         <span>Next Follow-Up</span>
                         {sortField === 'nextFollowUp' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
                       </div>
                     </th>
 
+                    {/* Maps Rank & Reviews */}
+                    <th
+                      onClick={() => toggleSort('rating')}
+                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[120px]"
+                    >
+                      <div className="flex items-center space-x-1.5">
+                        <span>Rank &amp; Rating</span>
+                        {sortField === 'rating' ? (
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
+                        ) : (
+                          <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
+                        )}
+                      </div>
+                    </th>
+
+                    {/* Audit Gap */}
+                    <th className="px-3 py-2.5 min-w-[160px]">
+                      <span>Observation / Gap</span>
+                    </th>
+
                     {/* Actions Header (Sticky Right) */}
-                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
+                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[96px]">
                       Actions
                     </th>
                   </tr>
@@ -1101,17 +1022,17 @@ export default function ProspectsView({
                     <tr>
                       <td colSpan={8} className="py-16 text-center">
                         <div className="flex flex-col items-center justify-center max-w-sm mx-auto text-center">
-                          <div className="h-12 w-12 rounded-2xl bg-[#6324FC]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] mb-3">
+                          <div className="h-12 w-12 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink mb-3">
                             <Search className="h-6 w-6" />
                           </div>
-                          <h4 className="font-bold text-slate-900 dark:text-white text-base">No matching prospects found</h4>
+                          <h4 className="font-bold text-slate-900 dark:text-white text-base">{hasActiveFilters ? 'Nothing matches' : 'No prospects yet'}</h4>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
-                            Try adjusting your search terms or filters to find what you are looking for.
+                            {hasActiveFilters ? 'Clear the search and filters to see every prospect.' : 'Add your first one, or import a spreadsheet.'}
                           </p>
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand to-brand shadow-md hover:opacity-95 transition"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset All Filters</span>
@@ -1126,10 +1047,12 @@ export default function ProspectsView({
                       const isOverdue =
                         dateStatus?.type === 'overdue' &&
                         p.status !== 'Won' &&
+                        p.status !== 'Lost' &&
                         p.status !== 'Suppressed';
                       const isDueToday =
                         dateStatus?.type === 'today' &&
                         p.status !== 'Won' &&
+                        p.status !== 'Lost' &&
                         p.status !== 'Suppressed';
                       const isTomorrow = dateStatus?.type === 'tomorrow';
 
@@ -1140,28 +1063,19 @@ export default function ProspectsView({
                             isOverdue ? 'bg-rose-500/[0.04] dark:bg-rose-950/20' : isDueToday ? 'bg-amber-500/[0.04] dark:bg-amber-950/20' : ''
                           }`}
                         >
-                          {/* 1. Company & Location */}
+                          {/* Company & Location */}
                           <td className="py-2.5 pl-4 pr-3">
                             <div className="flex items-center space-x-2.5">
-                              {/* Stylized Gradient Avatar */}
-                              <div
-                                className={`h-8 w-8 shrink-0 rounded-xl bg-gradient-to-br ${getAvatarGradient(
-                                  p.company
-                                )} flex items-center justify-center text-white font-extrabold text-xs shadow-sm ring-1 ring-black/10 dark:ring-white/10`}
-                              >
-                                {p.company.slice(0, 2).toUpperCase()}
-                              </div>
-
-                              <div className="min-w-0">
+                              <div className="min-w-0 max-w-[220px]">
                                 <div className="flex items-center space-x-1.5">
                                   <button
                                     type="button"
                                     onClick={() => onEditProspect(p)}
-                                    className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm hover:text-[#6324FC] dark:hover:text-[#00E5FF] transition-colors text-left truncate flex items-center group/lead"
+                                    className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm hover:text-brand-ink transition-colors text-left truncate flex items-center group/lead"
                                     title="Click to edit prospect"
                                   >
                                     <span className="truncate">{p.company}</span>
-                                    <Edit2 className="h-3 w-3 ml-1 opacity-0 group-hover/lead:opacity-100 text-[#6324FC] dark:text-[#00E5FF] transition-opacity shrink-0" />
+                                    <Edit2 className="h-3 w-3 ml-1 opacity-0 group-hover/lead:opacity-100 text-brand-ink transition-opacity shrink-0" />
                                   </button>
 
                                   {p.website && (
@@ -1169,7 +1083,7 @@ export default function ProspectsView({
                                       href={p.website.startsWith('http') ? p.website : `https://${p.website}`}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0"
+                                      className="text-slate-400 hover:text-brand-ink p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0"
                                       title={`Visit ${p.website}`}
                                     >
                                       <ExternalLink className="h-3 w-3" />
@@ -1182,14 +1096,12 @@ export default function ProspectsView({
                                     <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
                                     <span>{p.city || 'N/A'}{p.state ? `, ${p.state}` : ''}</span>
                                   </span>
-                                  <span className="text-slate-300 dark:text-slate-600">&bull;</span>
-                                  <span className="font-mono text-slate-400 text-[10px] uppercase">{p.id}</span>
                                 </div>
                               </div>
                             </div>
                           </td>
 
-                          {/* 2. Business Email & Verification */}
+                          {/* Business Email & Verification */}
                           <td className="px-3 py-2.5">
                             <div className="flex items-center space-x-1.5">
                               <span className="font-mono text-slate-800 dark:text-slate-200 text-xs font-semibold truncate max-w-[150px]">
@@ -1198,7 +1110,7 @@ export default function ProspectsView({
                               <button
                                 type="button"
                                 onClick={() => handleCopyEmail(p.businessEmail, p.id)}
-                                className="text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition"
+                                className="text-slate-400 hover:text-brand-ink p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition"
                                 title="Copy Email"
                               >
                                 {copiedId === p.id ? (
@@ -1231,47 +1143,12 @@ export default function ProspectsView({
                                       : 'bg-amber-400'
                                   }`}
                                 />
-                                <span>Verified: {p.emailVerified}</span>
+                                <span>{p.emailVerified === 'Yes' ? 'Verified' : p.emailVerified === 'No' ? 'Bounced' : 'Not checked'}</span>
                               </span>
                             </div>
                           </td>
 
-                          {/* 3. Maps Rank & Reviews */}
-                          <td className="px-3 py-2.5">
-                            <div className="flex items-center space-x-1.5">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/5 dark:bg-white/5 text-slate-800 dark:text-slate-200 border border-black/5 dark:border-white/10">
-                                {p.mapsRank ? `#${p.mapsRank} Rank` : 'Unranked'}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1">
-                              <span className="inline-flex items-center text-amber-500 dark:text-amber-400 font-bold">
-                                <Star className="h-3.5 w-3.5 mr-0.5 fill-current" />
-                                <span>{Number(p.rating || 0).toFixed(1)}</span>
-                              </span>
-                              <span className="text-[11px]">({p.reviewCount || 0})</span>
-                            </div>
-                          </td>
-
-                          {/* 4. Audit Gap Observation */}
-                          <td className="px-3 py-2.5 max-w-xs">
-                            <p className="text-xs text-slate-600 dark:text-slate-300 truncate font-normal leading-relaxed" title={p.gap || ''}>
-                              {p.gap || <span className="text-slate-400 italic">No observation</span>}
-                            </p>
-                            {p.screenshotLink && (
-                              <a
-                                href={p.screenshotLink}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-[11px] text-[#6324FC] dark:text-[#00E5FF] hover:underline inline-flex items-center gap-1 mt-0.5 font-semibold"
-                              >
-                                <span>View Proof</span>
-                                <ExternalLink className="h-3 w-3" />
-                              </a>
-                            )}
-                          </td>
-
-                          {/* 5. Custom Inline Pipeline Status Dropdown (Portal Powered) */}
+                          {/* Custom Inline Pipeline Status Dropdown (Portal Powered) */}
                           <td className="px-3 py-2.5">
                             <StatusCellDropdown
                               status={p.status}
@@ -1279,7 +1156,7 @@ export default function ProspectsView({
                             />
                           </td>
 
-                          {/* 6. Custom Inline Reply Tag Dropdown (Portal Powered) */}
+                          {/* Custom Inline Reply Tag Dropdown (Portal Powered) */}
                           <td className="px-3 py-2.5">
                             <ReplyTagCellDropdown
                               replyTag={p.replyTag}
@@ -1287,7 +1164,7 @@ export default function ProspectsView({
                             />
                           </td>
 
-                          {/* 7. Next Follow-Up with Beautiful Date & Cadence Indicators */}
+                          {/* Next Follow-Up with Beautiful Date & Cadence Indicators */}
                           <td className="px-3 py-2.5 min-w-[140px]">
                             {p.nextFollowUp ? (
                               <div className="flex flex-col space-y-1">
@@ -1355,17 +1232,58 @@ export default function ProspectsView({
                             )}
                           </td>
 
-                          {/* 8. Actions (Sticky Right Column) */}
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          {/* Maps Rank & Reviews */}
+                          <td className="px-3 py-2.5">
+                            <div className="flex items-center space-x-1.5">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/5 dark:bg-white/5 text-slate-800 dark:text-slate-200 border border-black/5 dark:border-white/10">
+                                {p.mapsRank ? `#${p.mapsRank.replace(/^#/, '')}` : 'Rank not checked'}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                              {p.rating ? (
+                                <>
+                                  <span className="inline-flex items-center font-bold text-amber-700 dark:text-amber-400">
+                                    <Star className="mr-0.5 h-3.5 w-3.5 fill-current" />
+                                    <span>{Number(p.rating).toFixed(1)}</span>
+                                  </span>
+                                  <span>({p.reviewCount || 0})</span>
+                                </>
+                              ) : (
+                                <span>Rating not checked</span>
+                              )}
+                            </div>
+                          </td>
+
+                          {/* Audit Gap Observation */}
+                          <td className="px-3 py-2.5 max-w-xs">
+                            <p className="text-xs text-slate-600 dark:text-slate-300 truncate font-normal leading-relaxed" title={p.gap || ''}>
+                              {p.gap || <span className="text-slate-400 italic">No observation</span>}
+                            </p>
+                            {p.screenshotLink && (
+                              <a
+                                href={p.screenshotLink}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-[11px] text-brand-ink hover:underline inline-flex items-center gap-1 mt-0.5 font-semibold"
+                              >
+                                <span>View Proof</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                          </td>
+
+                          {/* Actions (Sticky Right Column) */}
+                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1.5">
                               <button
                                 type="button"
                                 onClick={() => onEditProspect(p)}
-                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 hover:bg-[#6324FC]/20 dark:hover:bg-[#00E5FF]/20 border border-[#6324FC]/20 dark:border-[#00E5FF]/20 transition active:scale-95"
+                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-brand-ink bg-brand/10 dark:bg-brand-ink/10 hover:bg-brand/20 dark:hover:bg-brand-ink/20 border border-brand/20 dark:border-brand-ink/20 transition active:scale-95"
                                 title="Edit Prospect"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
-                                <span>Edit</span>
+                                <span className="sr-only">Edit {p.company}</span>
                               </button>
                               <button
                                 type="button"
@@ -1374,7 +1292,7 @@ export default function ProspectsView({
                                 title="Delete Prospect"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span>Delete</span>
+                                <span className="sr-only">Delete {p.company}</span>
                               </button>
                             </div>
                           </td>
@@ -1426,7 +1344,7 @@ export default function ProspectsView({
                   type="button"
                   onClick={() => setCurrentPage(1)}
                   disabled={safePage <= 1}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
                   title="First Page"
                 >
                   <ChevronsLeft className="h-4 w-4" />
@@ -1437,7 +1355,7 @@ export default function ProspectsView({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safePage <= 1}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
                   title="Previous Page"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -1461,7 +1379,7 @@ export default function ProspectsView({
                         onClick={() => setCurrentPage(num)}
                         className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-mono font-bold transition ${
                           isActive
-                            ? 'bg-gradient-to-r from-[#6324FC] to-[#4F46E5] text-white shadow-sm'
+                            ? 'bg-gradient-to-r from-brand to-brand text-white shadow-sm'
                             : 'border border-transparent hover:border-slate-200 dark:hover:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
                         }`}
                       >
@@ -1481,7 +1399,7 @@ export default function ProspectsView({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safePage >= totalPages}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
                   title="Next Page"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -1492,7 +1410,7 @@ export default function ProspectsView({
                   type="button"
                   onClick={() => setCurrentPage(totalPages)}
                   disabled={safePage >= totalPages}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
                   title="Last Page"
                 >
                   <ChevronsRight className="h-4 w-4" />
@@ -1511,21 +1429,12 @@ export default function ProspectsView({
             className="flex space-x-5 overflow-x-auto pb-4 no-scrollbar"
           >
             {kanbanColumns.map((col) => {
-              const colProspects = filteredAndSorted.filter((p) => {
-                if (col.status === 'Follow-up 1') {
-                  return (
-                    p.status === 'Follow-up 1' ||
-                    p.status === 'Follow-up 2' ||
-                    p.status === 'Reply received'
-                  );
-                }
-                return p.status === col.status;
-              });
+              const colProspects = filteredAndSorted.filter((p) => col.statuses.includes(p.status));
 
               return (
                 <div
-                  key={col.status}
-                  className={`w-80 shrink-0 rounded-3xl border p-4 backdrop-blur-xl flex flex-col shadow-sm bg-slate-50/80 dark:bg-[#0c0d14]/80 ${col.color}`}
+                  key={col.title}
+                  className="flex w-72 shrink-0 flex-col rounded-2xl border border-line bg-surface p-3.5"
                 >
                   <div className="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-3 mb-3.5">
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white">{col.title}</h4>
@@ -1545,17 +1454,19 @@ export default function ProspectsView({
                         const isOverdue =
                           dateStatus?.type === 'overdue' &&
                           p.status !== 'Won' &&
+                          p.status !== 'Lost' &&
                           p.status !== 'Suppressed';
                         const isDueToday =
                           dateStatus?.type === 'today' &&
                           p.status !== 'Won' &&
+                          p.status !== 'Lost' &&
                           p.status !== 'Suppressed';
                         const isTomorrow = dateStatus?.type === 'tomorrow';
 
                         return (
                           <div
                             key={p.id}
-                            className={`rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-black/50 p-4 shadow-sm hover:shadow-md hover:border-[#6324FC]/40 transition-all ${
+                            className={`rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-black/50 p-4 shadow-sm hover:shadow-md hover:border-brand/40 transition-all ${
                               isOverdue ? 'border-l-4 border-l-rose-500' : isDueToday ? 'border-l-4 border-l-amber-500' : ''
                             }`}
                           >
@@ -1564,7 +1475,7 @@ export default function ProspectsView({
                                 <button
                                   type="button"
                                   onClick={() => onEditProspect(p)}
-                                  className="font-bold text-sm text-slate-900 dark:text-white leading-snug hover:text-[#6324FC] dark:hover:text-[#00E5FF] text-left transition"
+                                  className="font-bold text-sm text-slate-900 dark:text-white leading-snug hover:text-brand-ink text-left transition"
                                   title="Click to edit prospect"
                                 >
                                   {p.company}
@@ -1577,7 +1488,7 @@ export default function ProspectsView({
                                 <button
                                   type="button"
                                   onClick={() => onEditProspect(p)}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-slate-100 dark:hover:bg-white/10 transition"
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-brand-ink hover:bg-slate-100 dark:hover:bg-white/10 transition"
                                   title="Edit Prospect"
                                 >
                                   <Edit2 className="h-3.5 w-3.5" />
@@ -1605,7 +1516,7 @@ export default function ProspectsView({
                               </span>
                               {p.nextFollowUp && (
                                 <span
-                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold text-[11px] font-mono border ${
+                                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[13px] font-bold ${
                                     isOverdue
                                       ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30'
                                       : isDueToday
@@ -1616,10 +1527,7 @@ export default function ProspectsView({
                                   }`}
                                 >
                                   <Calendar className="h-2.5 w-2.5 shrink-0" />
-                                  <span>{formatDisplayDate(p.nextFollowUp)}</span>
-                                  {dateStatus?.label && (
-                                    <span className="text-[9px] uppercase font-bold ml-0.5">({dateStatus.label})</span>
-                                  )}
+                                  <span>{dueLabel(p.nextFollowUp, getTodayStr())}</span>
                                 </span>
                               )}
                             </div>

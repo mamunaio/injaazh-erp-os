@@ -228,14 +228,14 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md my-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0c0d14] p-6 sm:p-8 shadow-2xl backdrop-blur-2xl flex flex-col gap-6 z-10 overscroll-contain max-h-[calc(100vh-2rem)] overflow-y-auto focus:outline-none"
+              className="relative w-full max-w-md my-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-surface p-6 sm:p-8 shadow-2xl backdrop-blur-2xl flex flex-col gap-6 z-10 overscroll-contain max-h-[calc(100vh-2rem)] overflow-y-auto focus:outline-none"
             >
               <div className="flex gap-4 items-start">
                 <div
                   className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center ${
                     isDanger
                       ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                      : 'bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] border border-[#6324FC]/20'
+                      : 'bg-brand/10 text-brand-ink border border-brand/20'
                   }`}
                   aria-hidden="true"
                 >
@@ -267,7 +267,7 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
                   type="button"
                   onClick={handleCancel}
                   disabled={isProcessing}
-                  className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 font-semibold text-sm transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400 dark:focus:ring-slate-600 dark:focus:ring-offset-[#0c0d14]"
+                  className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 font-semibold text-sm transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400 dark:focus:ring-slate-600 dark:focus:ring-offset-surface"
                 >
                   {options.cancelText || 'Cancel'}
                 </button>
@@ -277,10 +277,10 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
                   onClick={handleConfirm}
                   disabled={isProcessing}
                   aria-busy={isProcessing ? 'true' : undefined}
-                  className={`px-5 py-2.5 font-bold text-sm rounded-xl transition-all shadow-md flex items-center gap-2 text-white active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-[#0c0d14] ${
+                  className={`px-5 py-2.5 font-bold text-sm rounded-xl transition-all shadow-md flex items-center gap-2 text-white active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-surface ${
                     isDanger
                       ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/30 focus:ring-rose-500'
-                      : 'bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 shadow-[#6324FC]/25 focus:ring-[#6324FC]'
+                      : 'bg-gradient-to-r from-brand to-brand hover:opacity-95 shadow-brand/25 focus:ring-brand'
                   }`}
                 >
                   {isProcessing ? (

@@ -77,9 +77,9 @@ const LANE_CONFIG: Record<
   Outreach: {
     label: 'Outreach & Prospecting',
     color: '#6324FC',
-    bgLight: 'rgba(99, 36, 252, 0.08)',
+    bgLight: 'rgba(12,107,111, 0.08)',
     bgDark: 'rgba(0, 229, 255, 0.1)',
-    border: 'rgba(99, 36, 252, 0.25)',
+    border: 'rgba(12,107,111, 0.25)',
     icon: Send,
   },
   Fulfillment: {
@@ -315,7 +315,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={minWidth}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
       >
         <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
           {label}
@@ -333,7 +333,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                 }}
                 className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                   isSelected
-                    ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                    ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
                     : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
                 }`}
               >
@@ -349,7 +349,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                   )}
                   <span className="truncate">{opt.label}</span>
                 </div>
-                {isSelected && <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />}
+                {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
               </button>
             );
           })}
@@ -387,7 +387,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={90}
-        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1 shadow-2xl backdrop-blur-2xl"
+        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1 shadow-2xl backdrop-blur-2xl"
       >
         {options.map((opt) => (
           <button
@@ -399,12 +399,12 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
             }}
             className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-mono transition-colors ${
               opt === pageSize
-                ? 'bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                ? 'bg-brand/10 text-brand-ink font-bold'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
             }`}
           >
             <span>{opt}</span>
-            {opt === pageSize && <Check size={12} className="text-[#6324FC] dark:text-[#00E5FF]" />}
+            {opt === pageSize && <Check size={12} className="text-brand-ink" />}
           </button>
         ))}
       </DropdownPortal>
@@ -682,7 +682,7 @@ export default function TeamTasksView({
       {/* 1. Top KPI Summary Cards (Matching Standard Lead Gen Pattern) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {/* Active Tasks Queue */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Active Pipeline</span>
           <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
             {activeTasks.length} <span className="text-xs font-normal text-slate-400">/ {tasks.length}</span>
@@ -691,16 +691,16 @@ export default function TeamTasksView({
         </div>
 
         {/* Todo Queue */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Todo Queue</span>
-          <p className="text-xl font-black text-[#6324FC] dark:text-[#00E5FF] mt-0.5 font-mono">
+          <p className="text-xl font-black text-brand-ink mt-0.5 font-mono">
             {todoTasks.length}
           </p>
           <span className="text-[10px] text-slate-400 font-mono">Ready to Begin</span>
         </div>
 
         {/* In Progress */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">In Progress</span>
           <p className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5 font-mono">
             {inProgressTasks.length}
@@ -709,7 +709,7 @@ export default function TeamTasksView({
         </div>
 
         {/* Completed Tasks */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Completed</span>
           <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
             {doneTasks.length}
@@ -718,7 +718,7 @@ export default function TeamTasksView({
         </div>
 
         {/* Urgent / Blocked Alerts */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Urgent / Blocked</span>
           <p
             className={`text-xl font-black mt-0.5 font-mono ${
@@ -731,7 +731,7 @@ export default function TeamTasksView({
         </div>
 
         {/* Overdue Deadlines */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Overdue Deadlines</span>
           <p
             className={`text-xl font-black mt-0.5 font-mono ${
@@ -747,7 +747,7 @@ export default function TeamTasksView({
       </div>
 
       {/* 2. Control Bar: Search, Filters, View Mode, Single CTA Button */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
@@ -759,7 +759,7 @@ export default function TeamTasksView({
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition-all"
+            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
           />
           {searchTerm && (
             <button
@@ -830,7 +830,7 @@ export default function TeamTasksView({
               onClick={() => setViewMode('table')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'table'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
+                  ? 'text-brand-ink'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Table View"
@@ -850,7 +850,7 @@ export default function TeamTasksView({
               onClick={() => setViewMode('cards')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'cards'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
+                  ? 'text-brand-ink'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Cards / Kanban Queue View"
@@ -871,7 +871,7 @@ export default function TeamTasksView({
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#6324FC]/25 transition active:scale-95"
+            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-brand to-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-brand/25 transition active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Assign Task Brief</span>
@@ -888,7 +888,7 @@ export default function TeamTasksView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0c0d14]/90 shadow-sm backdrop-blur-xl"
+            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-surface/90 shadow-sm backdrop-blur-xl"
           >
             {/* Table Header Mini-Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
@@ -897,7 +897,7 @@ export default function TeamTasksView({
                   {totalFiltered} {totalFiltered === 1 ? 'Task Logged' : 'Tasks Logged'}
                 </span>
                 {hasActiveFilters && (
-                  <span className="rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-2 py-0.5 text-[11px] font-bold">
+                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[11px] font-bold">
                     Filtered
                   </span>
                 )}
@@ -919,7 +919,7 @@ export default function TeamTasksView({
 
               <div className="flex items-center space-x-3 text-xs font-semibold hidden md:flex">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#6324FC]" />
+                  <span className="h-2 w-2 rounded-full bg-brand" />
                   <span className="text-slate-600 dark:text-slate-400">{todoTasks.length} Todo</span>
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -946,7 +946,7 @@ export default function TeamTasksView({
                       <div className="flex items-center space-x-1.5">
                         <span>Task Brief</span>
                         {sortField === 'task' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -961,7 +961,7 @@ export default function TeamTasksView({
                       <div className="flex items-center space-x-1.5">
                         <span>Assignee</span>
                         {sortField === 'owner' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -976,7 +976,7 @@ export default function TeamTasksView({
                       <div className="flex items-center space-x-1.5">
                         <span>Lane</span>
                         {sortField === 'lane' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -991,7 +991,7 @@ export default function TeamTasksView({
                       <div className="flex items-center space-x-1.5">
                         <span>Deadline</span>
                         {sortField === 'deadline' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1006,7 +1006,7 @@ export default function TeamTasksView({
                       <div className="flex items-center space-x-1.5">
                         <span>Priority</span>
                         {sortField === 'flag' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1021,7 +1021,7 @@ export default function TeamTasksView({
                       <div className="flex items-center space-x-1.5">
                         <span>Status</span>
                         {sortField === 'status' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1039,7 +1039,7 @@ export default function TeamTasksView({
                     </th>
 
                     {/* Actions Header (Sticky Right) */}
-                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
+                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
                       Actions
                     </th>
                   </tr>
@@ -1049,7 +1049,7 @@ export default function TeamTasksView({
                     <tr>
                       <td colSpan={9} className="py-16 text-center">
                         <div className="flex flex-col items-center justify-center max-w-sm mx-auto text-center">
-                          <div className="h-12 w-12 rounded-2xl bg-[#6324FC]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] mb-3">
+                          <div className="h-12 w-12 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink mb-3">
                             <CheckSquare className="h-6 w-6" />
                           </div>
                           <h4 className="font-bold text-slate-900 dark:text-white text-base">No team tasks found</h4>
@@ -1061,7 +1061,7 @@ export default function TeamTasksView({
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand to-brand shadow-md hover:opacity-95 transition"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset Filters</span>
@@ -1185,7 +1185,7 @@ export default function TeamTasksView({
                                 t.status === 'Done'
                                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                                   : t.status === 'In Progress'
-                                  ? 'border-[#6324FC]/30 bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF]'
+                                  ? 'border-brand/30 bg-brand/10 text-brand-ink'
                                   : t.status === 'Blocked'
                                   ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                                   : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 text-slate-700 dark:text-slate-300'
@@ -1221,7 +1221,7 @@ export default function TeamTasksView({
                                 href={t.briefLink}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] hover:bg-[#6324FC]/10 transition"
+                                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold text-brand-ink hover:bg-brand/10 transition"
                               >
                                 <span>Brief</span>
                                 <ExternalLink className="h-3 w-3" />
@@ -1232,12 +1232,12 @@ export default function TeamTasksView({
                           </td>
 
                           {/* 9. Actions Column (Sticky Right) */}
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1">
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(t)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-[#6324FC]/10 transition"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-brand-ink hover:bg-brand/10 transition"
                                 title="Edit Task Brief"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1315,7 +1315,7 @@ export default function TeamTasksView({
                           onClick={() => setCurrentPage(Number(p))}
                           className={`min-w-[28px] h-7 rounded-lg text-xs font-mono font-bold transition-all ${
                             p === safePage
-                              ? 'bg-[#6324FC] text-white shadow-sm shadow-[#6324FC]/30'
+                              ? 'bg-brand text-white shadow-sm shadow-brand/30'
                               : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
                           }`}
                         >
@@ -1358,14 +1358,14 @@ export default function TeamTasksView({
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             {filteredAndSorted.length === 0 ? (
-              <div className="col-span-full py-16 text-center rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-8 shadow-sm backdrop-blur-xl">
+              <div className="col-span-full py-16 text-center rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-8 shadow-sm backdrop-blur-xl">
                 <CheckSquare className="h-8 w-8 text-slate-400 mx-auto mb-2" />
                 <h4 className="font-bold text-slate-900 dark:text-white text-base">No team tasks found</h4>
                 <p className="text-xs text-slate-400 mt-1 mb-4">Try resetting filters or assigning a new task brief.</p>
                 {hasActiveFilters && (
                   <button
                     onClick={handleResetFilters}
-                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand to-brand shadow-md hover:opacity-95 transition"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset Filters</span>
@@ -1381,7 +1381,7 @@ export default function TeamTasksView({
                 return (
                   <div
                     key={t.id}
-                    className={`rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-[#0c0d14]/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl flex flex-col justify-between ${
+                    className={`rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-surface/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl flex flex-col justify-between ${
                       isOverdue ? 'border-l-4 border-l-rose-500' : ''
                     }`}
                   >
@@ -1475,7 +1475,7 @@ export default function TeamTasksView({
                           t.status === 'Done'
                             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                             : t.status === 'In Progress'
-                            ? 'border-[#6324FC]/30 bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF]'
+                            ? 'border-brand/30 bg-brand/10 text-brand-ink'
                             : t.status === 'Blocked'
                             ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                             : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 text-slate-700 dark:text-slate-300'
@@ -1493,7 +1493,7 @@ export default function TeamTasksView({
                             href={t.briefLink}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-[#6324FC]/10 transition"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-brand-ink hover:bg-brand/10 transition"
                             title="Open Brief Document"
                           >
                             <ExternalLink size={13} />
@@ -1502,7 +1502,7 @@ export default function TeamTasksView({
                         <button
                           type="button"
                           onClick={() => handleStartEdit(t)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] bg-[#6324FC]/10 hover:bg-[#6324FC]/20 transition"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-brand-ink bg-brand/10 hover:bg-brand/20 transition"
                         >
                           Edit
                         </button>
@@ -1542,12 +1542,12 @@ export default function TeamTasksView({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0c0d14] p-5 sm:p-7 shadow-2xl backdrop-blur-2xl z-10 custom-scrollbar"
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-surface p-5 sm:p-7 shadow-2xl backdrop-blur-2xl z-10 custom-scrollbar"
             >
               {/* Modal Header */}
               <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#6324FC] to-[#4F46E5] flex items-center justify-center text-white shadow-md shadow-[#6324FC]/30">
+                  <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-brand to-brand flex items-center justify-center text-white shadow-md shadow-brand/30">
                     <CheckSquare className="h-5 w-5" />
                   </div>
                   <div>
@@ -1572,10 +1572,10 @@ export default function TeamTasksView({
               {/* Form Content */}
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 {/* SECTION 1: Task Title & Brief */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
+                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3.5">
                   <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
                     <div className="flex items-center gap-2">
-                      <Sparkles size={14} className="text-[#6324FC] dark:text-[#00E5FF]" />
+                      <Sparkles size={14} className="text-brand-ink" />
                       <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                         Task Brief &amp; Scope
                       </h3>
@@ -1593,7 +1593,7 @@ export default function TeamTasksView({
                       placeholder="e.g. Audit 20 HVAC prospect Google Maps snapshots in Dallas..."
                       value={taskTitle}
                       onChange={(e) => setTaskTitle(e.target.value)}
-                      className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                      className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
                     />
                   </div>
 
@@ -1618,9 +1618,9 @@ export default function TeamTasksView({
                 </div>
 
                 {/* SECTION 2: Assignee, Lane & Priority */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
+                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3.5">
                   <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
-                    <User size={14} className="text-[#6324FC] dark:text-[#00E5FF]" />
+                    <User size={14} className="text-brand-ink" />
                     <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                       Ownership, Lane &amp; Priority
                     </h3>
@@ -1637,7 +1637,7 @@ export default function TeamTasksView({
                         value={owner}
                         onChange={(e) => setOwner(e.target.value)}
                         placeholder="e.g. Lead Gen Specialist"
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white font-medium outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white font-medium outline-none transition-colors"
                       />
                     </div>
 
@@ -1648,7 +1648,7 @@ export default function TeamTasksView({
                       <select
                         value={lane}
                         onChange={(e) => setLane(e.target.value as TaskLane)}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
                       >
                         <option value="Outreach">Outreach (Cold Email / Research)</option>
                         <option value="Fulfillment">Fulfillment (Deliverables / Local SEO)</option>
@@ -1665,7 +1665,7 @@ export default function TeamTasksView({
                       <select
                         value={flag}
                         onChange={(e) => setFlag(e.target.value as TaskFlag)}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
                       >
                         <option value="Normal">Normal</option>
                         <option value="Urgent">Urgent 🔥</option>
@@ -1687,7 +1687,7 @@ export default function TeamTasksView({
                           onClick={() => setOwner(p)}
                           className={`rounded-lg px-2 py-0.5 text-[10px] font-medium transition-all ${
                             owner === p
-                              ? 'bg-[#6324FC]/20 text-[#6324FC] dark:text-[#00E5FF] border border-[#6324FC]/40 font-bold'
+                              ? 'bg-brand/20 text-brand-ink border border-brand/40 font-bold'
                               : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10 hover:border-slate-300'
                           }`}
                         >
@@ -1699,9 +1699,9 @@ export default function TeamTasksView({
                 </div>
 
                 {/* SECTION 3: Deadline & Brief Link */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
+                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3.5">
                   <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
-                    <Clock size={14} className="text-[#6324FC] dark:text-[#00E5FF]" />
+                    <Clock size={14} className="text-brand-ink" />
                     <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                       Deadline &amp; External Assets
                     </h3>
@@ -1729,14 +1729,14 @@ export default function TeamTasksView({
                         placeholder="https://..."
                         value={briefLink}
                         onChange={(e) => setBriefLink(e.target.value)}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* SECTION 4: Strategic Notes */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-2">
+                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-2">
                   <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
                     Acceptance Criteria &amp; Strategy Notes
                   </label>
@@ -1745,7 +1745,7 @@ export default function TeamTasksView({
                     placeholder="e.g. Ensure verified rate is above 95% before uploading to Instantly campaign pool..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl p-3 text-xs text-slate-900 dark:text-white outline-none transition-colors resize-none leading-relaxed"
+                    className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl p-3 text-xs text-slate-900 dark:text-white outline-none transition-colors resize-none leading-relaxed"
                   />
                 </div>
 
@@ -1775,7 +1775,7 @@ export default function TeamTasksView({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 shadow-md shadow-[#6324FC]/25 transition disabled:opacity-50 active:scale-95"
+                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-brand to-brand hover:opacity-95 shadow-md shadow-brand/25 transition disabled:opacity-50 active:scale-95"
                     >
                       {submitting ? 'Saving...' : editingTask ? 'Update Task Brief' : 'Assign Task Brief'}
                     </button>

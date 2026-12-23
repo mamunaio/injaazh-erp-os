@@ -247,9 +247,9 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
         onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-heading font-bold transition-all shadow-sm ${
           isFiltered
-            ? 'border-[#6324FC] dark:border-[#00E5FF] bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] shadow-[0_0_12px_rgba(99,36,252,0.2)]'
-            : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0c0d14]/90 text-slate-700 dark:text-slate-300 hover:border-black/20 dark:hover:border-white/20'
-        } ${isOpen ? 'ring-2 ring-[#6324FC]/25' : ''}`}
+            ? 'border-brand dark:border-brand-ink bg-brand/10 dark:bg-brand-ink/10 text-brand-ink shadow-[0_0_12px_rgba(12,107,111,0.2)]'
+            : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-surface/90 text-slate-700 dark:text-slate-300 hover:border-black/20 dark:hover:border-white/20'
+        } ${isOpen ? 'ring-2 ring-brand/25' : ''}`}
       >
         {currentOption.color && (
           <span
@@ -272,7 +272,7 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={190}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0d0e15] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl max-h-72 overflow-y-auto no-scrollbar"
+        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl max-h-72 overflow-y-auto no-scrollbar"
       >
         <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
           Filter by {label}
@@ -289,7 +289,7 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
               }}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                 isSelected
-                  ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
                   : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
               }`}
             >
@@ -305,7 +305,7 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
                 )}
                 <span className="truncate">{opt.label}</span>
               </div>
-              {isSelected && <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />}
+              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
             </button>
           );
         })}
@@ -332,7 +332,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] px-2.5 py-1 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-[#6324FC]/40 transition shadow-sm"
+        className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised px-2.5 py-1 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-brand/40 transition shadow-sm"
       >
         <span>{pageSize}</span>
         <ChevronDown size={11} className={`opacity-60 transition-transform ${isOpen ? 'rotate-180 opacity-100' : ''}`} />
@@ -343,7 +343,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={85}
-        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#12131c] p-1 shadow-2xl"
+        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface-raised p-1 shadow-2xl"
       >
         {sizes.map((s) => (
           <button
@@ -355,7 +355,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
             }}
             className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-colors ${
               pageSize === s
-                ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF]'
+                ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
             }`}
           >
@@ -614,12 +614,12 @@ export default function DailyLogView({
     <div className="space-y-4 pb-6 font-sans">
       {/* 1. Top KPI Summary Cards (Matching Prospects Page) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Total Emails Dispatched</span>
           <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">{totalEmails}</p>
         </div>
 
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Avg Bounce Rate</span>
           <p
             className={`text-xl font-black mt-0.5 font-mono ${
@@ -631,31 +631,31 @@ export default function DailyLogView({
           <span className="text-[10px] text-slate-400 font-mono">≤ {maxBounce}% ceiling</span>
         </div>
 
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Total Replies</span>
           <p className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5 font-mono">{totalReplies}</p>
           <span className="text-[10px] text-slate-400 font-mono">{replyRate}% response</span>
         </div>
 
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Positive Replies</span>
           <p className="text-xl font-black text-teal-600 dark:text-teal-400 mt-0.5 font-mono">{totalPositive}</p>
           <span className="text-[10px] text-slate-400 font-mono">{positiveRate}% interest</span>
         </div>
 
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Audits Sent</span>
-          <p className="text-xl font-black text-[#6324FC] dark:text-[#00E5FF] mt-0.5 font-mono">{totalAudits}</p>
+          <p className="text-xl font-black text-brand-ink mt-0.5 font-mono">{totalAudits}</p>
         </div>
 
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Calls Booked</span>
           <p className="text-xl font-black text-amber-500 dark:text-amber-400 mt-0.5 font-mono">{totalCalls}</p>
         </div>
       </div>
 
       {/* 2. Control Bar: Search, Filters, View Toggle, Actions */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
@@ -664,7 +664,7 @@ export default function DailyLogView({
             placeholder="Search outreach records by date, notes, campaigns..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition-all"
+            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
           />
           {searchTerm && (
             <button
@@ -707,7 +707,7 @@ export default function DailyLogView({
               onClick={() => setViewMode('table')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'table'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
+                  ? 'text-brand-ink'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Table View"
@@ -727,7 +727,7 @@ export default function DailyLogView({
               onClick={() => setViewMode('cards')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'cards'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
+                  ? 'text-brand-ink'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Timeline Cards View"
@@ -748,7 +748,7 @@ export default function DailyLogView({
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#6324FC]/25 transition active:scale-95"
+            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-brand to-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-brand/25 transition active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Log Today’s Outreach</span>
@@ -765,7 +765,7 @@ export default function DailyLogView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0c0d14]/90 shadow-sm backdrop-blur-xl"
+            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-surface/90 shadow-sm backdrop-blur-xl"
           >
             {/* Table Header Mini-Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
@@ -774,7 +774,7 @@ export default function DailyLogView({
                   {totalFiltered} {totalFiltered === 1 ? 'Day Logged' : 'Days Logged'}
                 </span>
                 {hasActiveFilters && (
-                  <span className="rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-2 py-0.5 text-[11px] font-bold">
+                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[11px] font-bold">
                     Filtered
                   </span>
                 )}
@@ -823,7 +823,7 @@ export default function DailyLogView({
                       <div className="flex items-center space-x-1.5">
                         <span>Date</span>
                         {sortField === 'date' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -838,7 +838,7 @@ export default function DailyLogView({
                       <div className="flex items-center space-x-1.5">
                         <span>Dispatched</span>
                         {sortField === 'emailsSent' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -853,7 +853,7 @@ export default function DailyLogView({
                       <div className="flex items-center space-x-1.5">
                         <span>Bounced</span>
                         {sortField === 'bounced' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -868,7 +868,7 @@ export default function DailyLogView({
                       <div className="flex items-center space-x-1.5">
                         <span>Bounce Rate</span>
                         {sortField === 'bounceRate' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -883,7 +883,7 @@ export default function DailyLogView({
                       <div className="flex items-center space-x-1.5">
                         <span>Replies</span>
                         {sortField === 'replies' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -898,7 +898,7 @@ export default function DailyLogView({
                       <div className="flex items-center space-x-1.5">
                         <span>Positive</span>
                         {sortField === 'positiveReplies' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -913,7 +913,7 @@ export default function DailyLogView({
                       <div className="flex items-center space-x-1.5">
                         <span>Audits</span>
                         {sortField === 'auditsSent' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -928,7 +928,7 @@ export default function DailyLogView({
                       <div className="flex items-center space-x-1.5">
                         <span>Calls</span>
                         {sortField === 'callsBooked' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -941,7 +941,7 @@ export default function DailyLogView({
                     </th>
 
                     {/* Actions Header (Sticky Right) */}
-                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
+                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
                       Actions
                     </th>
                   </tr>
@@ -951,7 +951,7 @@ export default function DailyLogView({
                     <tr>
                       <td colSpan={10} className="py-16 text-center">
                         <div className="flex flex-col items-center justify-center max-w-sm mx-auto text-center">
-                          <div className="h-12 w-12 rounded-2xl bg-[#6324FC]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] mb-3">
+                          <div className="h-12 w-12 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink mb-3">
                             <Mail className="h-6 w-6" />
                           </div>
                           <h4 className="font-bold text-slate-900 dark:text-white text-base">No outreach logs found</h4>
@@ -963,7 +963,7 @@ export default function DailyLogView({
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand to-brand shadow-md hover:opacity-95 transition"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset Filters</span>
@@ -1004,7 +1004,7 @@ export default function DailyLogView({
                                     <span
                                       className={`rounded-full px-1.5 py-0.2 text-[9px] font-bold uppercase font-mono ${
                                         relative.isRecent
-                                          ? 'bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF]'
+                                          ? 'bg-brand/10 text-brand-ink'
                                           : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400'
                                       }`}
                                     >
@@ -1081,7 +1081,7 @@ export default function DailyLogView({
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold ${
                                 log.auditsSent > 0
-                                  ? 'bg-purple-500/10 text-[#6324FC] dark:text-[#00E5FF] border border-[#6324FC]/20'
+                                  ? 'bg-purple-500/10 text-brand-ink border border-brand/20'
                                   : 'text-slate-400'
                               }`}
                             >
@@ -1112,12 +1112,12 @@ export default function DailyLogView({
                           </td>
 
                           {/* 10. Actions (Sticky Right Column) */}
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(log)}
-                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 hover:bg-[#6324FC]/20 dark:hover:bg-[#00E5FF]/20 border border-[#6324FC]/20 dark:border-[#00E5FF]/20 transition active:scale-95"
+                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-brand-ink bg-brand/10 dark:bg-brand-ink/10 hover:bg-brand/20 dark:hover:bg-brand-ink/20 border border-brand/20 dark:border-brand-ink/20 transition active:scale-95"
                                 title="Edit Record"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1180,7 +1180,7 @@ export default function DailyLogView({
                   type="button"
                   onClick={() => setCurrentPage(1)}
                   disabled={safePage <= 1}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
                   title="First Page"
                 >
                   <ChevronsLeft className="h-4 w-4" />
@@ -1190,7 +1190,7 @@ export default function DailyLogView({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safePage <= 1}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
                   title="Previous Page"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -1213,7 +1213,7 @@ export default function DailyLogView({
                         onClick={() => setCurrentPage(num)}
                         className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-mono font-bold transition ${
                           isActive
-                            ? 'bg-gradient-to-r from-[#6324FC] to-[#4F46E5] text-white shadow-sm'
+                            ? 'bg-gradient-to-r from-brand to-brand text-white shadow-sm'
                             : 'border border-transparent hover:border-slate-200 dark:hover:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
                         }`}
                       >
@@ -1231,7 +1231,7 @@ export default function DailyLogView({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safePage >= totalPages}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
                   title="Next Page"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -1241,7 +1241,7 @@ export default function DailyLogView({
                   type="button"
                   onClick={() => setCurrentPage(totalPages)}
                   disabled={safePage >= totalPages}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12131c] hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-surface-raised hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700 dark:text-slate-300"
                   title="Last Page"
                 >
                   <ChevronsRight className="h-4 w-4" />
@@ -1260,7 +1260,7 @@ export default function DailyLogView({
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             {filteredAndSorted.length === 0 ? (
-              <div className="col-span-full py-16 text-center rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-8 shadow-sm backdrop-blur-xl">
+              <div className="col-span-full py-16 text-center rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-8 shadow-sm backdrop-blur-xl">
                 <Mail className="h-8 w-8 text-slate-400 mx-auto mb-2" />
                 <h4 className="font-bold text-slate-900 dark:text-white text-base">No outreach logs found</h4>
                 <p className="text-xs text-slate-400 mt-1">Try resetting filters or log a new day.</p>
@@ -1274,7 +1274,7 @@ export default function DailyLogView({
                 return (
                   <div
                     key={log.id}
-                    className={`rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-[#0c0d14]/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl ${
+                    className={`rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-surface/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl ${
                       isUnsafe ? 'border-l-4 border-l-rose-500' : ''
                     }`}
                   >
@@ -1285,7 +1285,7 @@ export default function DailyLogView({
                             {formatDisplayDate(log.date)}
                           </span>
                           {relative && (
-                            <span className="rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-2 py-0.5 text-[10px] font-bold font-mono">
+                            <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[10px] font-bold font-mono">
                               {relative.label}
                             </span>
                           )}
@@ -1297,7 +1297,7 @@ export default function DailyLogView({
                         <button
                           type="button"
                           onClick={() => handleStartEdit(log)}
-                          className="p-1.5 rounded-xl text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-black/5 dark:hover:bg-white/5 transition"
+                          className="p-1.5 rounded-xl text-slate-400 hover:text-brand-ink hover:bg-black/5 dark:hover:bg-white/5 transition"
                           title="Edit Log"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
@@ -1370,15 +1370,15 @@ export default function DailyLogView({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-xl rounded-3xl bg-white dark:bg-[#0c0d14] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden z-10 flex flex-col my-auto"
+              className="relative w-full max-w-xl rounded-3xl bg-white dark:bg-surface border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden z-10 flex flex-col my-auto"
             >
               {/* Neon Top Line */}
-              <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#6324FC] to-transparent shadow-[0_0_15px_#6324FC]" />
+              <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-brand to-transparent shadow-[0_0_15px_#6324FC]" />
 
               {/* Modal Header */}
               <div className="p-5 sm:px-6 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#6324FC]/10 dark:bg-[#6324FC]/20 border border-[#6324FC]/30 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] shadow-sm">
+                  <div className="w-10 h-10 rounded-2xl bg-brand/10 dark:bg-brand/20 border border-brand/30 flex items-center justify-center text-brand-ink shadow-sm">
                     {editingLog ? <Edit2 size={18} /> : <Mail size={18} />}
                   </div>
                   <div>
@@ -1404,9 +1404,9 @@ export default function DailyLogView({
               {/* Modal Form */}
               <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto no-scrollbar">
                 {/* SECTION 1: Date & Volume */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3">
+                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3">
                   <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
-                    <Calendar size={14} className="text-[#6324FC]" />
+                    <Calendar size={14} className="text-brand-ink" />
                     <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                       Schedule &amp; Volume Dispatched
                     </h3>
@@ -1437,7 +1437,7 @@ export default function DailyLogView({
                           required
                           value={formData.emailsSent}
                           onChange={(e) => setFormData({ ...formData, emailsSent: Number(e.target.value) })}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -1445,7 +1445,7 @@ export default function DailyLogView({
                 </div>
 
                 {/* SECTION 2: Deliverability & Live Health Gauge */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3">
+                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
                     <div className="flex items-center gap-2">
                       <TrendingUp size={14} className="text-emerald-500" />
@@ -1479,7 +1479,7 @@ export default function DailyLogView({
                         required
                         value={formData.bounced}
                         onChange={(e) => setFormData({ ...formData, bounced: Number(e.target.value) })}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none transition-colors"
                       />
                     </div>
 
@@ -1493,7 +1493,7 @@ export default function DailyLogView({
                         required
                         value={formData.replies}
                         onChange={(e) => setFormData({ ...formData, replies: Number(e.target.value) })}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none transition-colors"
                       />
                     </div>
 
@@ -1507,14 +1507,14 @@ export default function DailyLogView({
                         required
                         value={formData.positiveReplies}
                         onChange={(e) => setFormData({ ...formData, positiveReplies: Number(e.target.value) })}
-                        className="w-full bg-white dark:bg-[#060608] border border-teal-500/30 focus:border-teal-500 rounded-xl px-3.5 py-2.5 text-xs text-teal-700 dark:text-teal-300 font-mono font-bold outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-teal-500/30 focus:border-teal-500 rounded-xl px-3.5 py-2.5 text-xs text-teal-700 dark:text-teal-300 font-mono font-bold outline-none transition-colors"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* SECTION 3: Conversion Assets */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3">
+                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3">
                   <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
                     <Flame size={14} className="text-amber-500" />
                     <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
@@ -1534,7 +1534,7 @@ export default function DailyLogView({
                           min="0"
                           value={formData.auditsSent}
                           onChange={(e) => setFormData({ ...formData, auditsSent: Number(e.target.value) })}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -1550,7 +1550,7 @@ export default function DailyLogView({
                           min="0"
                           value={formData.callsBooked}
                           onChange={(e) => setFormData({ ...formData, callsBooked: Number(e.target.value) })}
-                          className="w-full bg-white dark:bg-[#060608] border border-amber-500/30 focus:border-amber-500 rounded-xl pl-9 pr-4 py-2.5 text-xs text-amber-700 dark:text-amber-300 font-mono font-bold outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-amber-500/30 focus:border-amber-500 rounded-xl pl-9 pr-4 py-2.5 text-xs text-amber-700 dark:text-amber-300 font-mono font-bold outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -1558,7 +1558,7 @@ export default function DailyLogView({
                 </div>
 
                 {/* SECTION 4: Strategic Campaign Notes */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-2">
+                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-2">
                   <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
                     Subject Lines Tested &amp; Observations
                   </label>
@@ -1567,7 +1567,7 @@ export default function DailyLogView({
                     placeholder="e.g. Subject 'Quick question for [Company]' got 3 positive replies; deliverability healthy on Instantly pool..."
                     value={formData.note}
                     onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-                    className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl p-3 text-xs text-slate-900 dark:text-white outline-none transition-colors resize-none leading-relaxed"
+                    className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl p-3 text-xs text-slate-900 dark:text-white outline-none transition-colors resize-none leading-relaxed"
                   />
                 </div>
 
@@ -1597,7 +1597,7 @@ export default function DailyLogView({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 shadow-md shadow-[#6324FC]/25 transition disabled:opacity-50 active:scale-95"
+                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-brand to-brand hover:opacity-95 shadow-md shadow-brand/25 transition disabled:opacity-50 active:scale-95"
                     >
                       {submitting ? 'Saving...' : editingLog ? 'Update Record' : 'Save Record'}
                     </button>

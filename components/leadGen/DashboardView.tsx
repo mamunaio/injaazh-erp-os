@@ -92,7 +92,7 @@ function KpiCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0a0a0d] p-5 relative overflow-hidden shadow-sm">
+    <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-surface p-5 relative overflow-hidden shadow-sm">
       <div
         className="absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl opacity-20 pointer-events-none"
         style={{ background: accent }}
@@ -204,7 +204,7 @@ export default function DashboardView({
           <div className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-secondary mr-1">
             <CalendarRange size={14} /> Period
           </div>
-          <div className="inline-flex p-1 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 shadow-sm">
+          <div className="inline-flex p-1 rounded-xl bg-white dark:bg-surface border border-black/10 dark:border-white/10 shadow-sm">
             {RANGE_PRESETS.map((p) => (
               <button
                 key={p.id}
@@ -213,7 +213,7 @@ export default function DashboardView({
                 aria-pressed={preset === p.id}
                 className={`px-3 py-1.5 rounded-lg text-xs font-heading font-bold transition ${
                   preset === p.id
-                    ? 'bg-[#6324FC] text-white shadow'
+                    ? 'bg-brand text-white shadow'
                     : 'text-secondary hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -243,14 +243,14 @@ export default function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('daily-log')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#6324FC] hover:bg-[#5219e0] px-3.5 py-2 text-xs font-heading font-bold text-white transition shadow"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand hover:bg-[#5219e0] px-3.5 py-2 text-xs font-heading font-bold text-white transition shadow"
               >
                 <NotebookPen size={14} /> Log today’s stats
               </button>
               <button
                 type="button"
                 onClick={onNewProspect}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0a0a0d] hover:bg-black/5 dark:hover:bg-white/10 px-3.5 py-2 text-xs font-heading font-bold text-slate-800 dark:text-slate-200 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-surface hover:bg-black/5 dark:hover:bg-white/10 px-3.5 py-2 text-xs font-heading font-bold text-slate-800 dark:text-slate-200 transition"
               >
                 <PlusCircle size={14} /> New prospect
               </button>
@@ -309,7 +309,7 @@ export default function DashboardView({
             </div>
             <div className="h-1.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#6324FC]"
+                className="h-full rounded-full bg-brand"
                 style={{ width: `${m.target > 0 ? Math.min(100, (m.outreach.sent / m.target) * 100) : 0}%` }}
               />
             </div>
@@ -361,7 +361,7 @@ export default function DashboardView({
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <Panel className="xl:col-span-2">
           <PanelHeader
-            icon={<Activity size={18} className="text-[#6324FC] dark:text-[#9887ef]" />}
+            icon={<Activity size={18} className="text-brand-ink dark:text-[#9887ef]" />}
             title="Outreach activity"
             subtitle={`Emails sent per ${m.activity[0]?.label.startsWith('Wk') ? 'week' : 'day'} · ${m.outreach.daysLogged} day${m.outreach.daysLogged === 1 ? '' : 's'} logged in this period`}
           />
@@ -370,7 +370,7 @@ export default function DashboardView({
 
         <Panel>
           <PanelHeader
-            icon={<Filter size={18} className="text-[#6324FC] dark:text-[#9887ef]" />}
+            icon={<Filter size={18} className="text-brand-ink dark:text-[#9887ef]" />}
             title="Conversion funnel"
             subtitle="From Daily Logs and clients started in this period"
           />
@@ -402,7 +402,7 @@ export default function DashboardView({
             <button
               type="button"
               onClick={() => onNavigateTab('prospects')}
-              className="font-mono font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline"
+              className="font-mono font-bold text-brand-ink hover:underline"
             >
               {m.openPipeline.length} prospects
             </button>
@@ -414,7 +414,7 @@ export default function DashboardView({
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Panel>
           <PanelHeader
-            icon={<MessageSquareReply size={18} className="text-[#6324FC] dark:text-[#9887ef]" />}
+            icon={<MessageSquareReply size={18} className="text-brand-ink dark:text-[#9887ef]" />}
             title="Deliverability & replies"
             subtitle="Weekly reply and bounce rate"
           />
@@ -441,7 +441,7 @@ export default function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('financials')}
-                className="text-[11px] font-heading font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline"
+                className="text-[11px] font-heading font-bold text-brand-ink hover:underline"
               >
                 Financials →
               </button>

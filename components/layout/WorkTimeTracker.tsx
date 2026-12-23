@@ -214,12 +214,13 @@ export default function WorkTimeTracker() {
   }
 
   return (
-    <div className="fixed bottom-6 right-24 z-40 print:hidden">
-      <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 shadow-lg transition-all cursor-default group hover:border-[#6324FC]/50">
+    <div className="floating-widget fixed bottom-24 right-20 z-40 lg:bottom-6 lg:right-24 print:hidden">
+      <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white dark:bg-surface border border-black/10 dark:border-white/10 shadow-lg transition-all cursor-default group hover:border-brand/50">
         
         <button 
           onClick={handleToggle}
           disabled={isSaving}
+          aria-label={isActive || isIdlePaused ? 'Stop work timer' : 'Start work timer'}
           className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all shadow-xs ${
             (isActive || isIdlePaused) 
               ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white' 
@@ -235,7 +236,7 @@ export default function WorkTimeTracker() {
           )}
         </button>
 
-        <div className="flex flex-col min-w-[65px] max-w-[130px]">
+        <div className={`${isActive || isIdlePaused ? 'flex' : 'hidden sm:flex'} min-w-[65px] max-w-[130px] flex-col`}>
           <div className="flex items-center gap-1.5 mb-0.5">
             <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'bg-emerald-500 animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.8)]' : isIdlePaused ? 'bg-amber-500 animate-pulse' : 'bg-slate-300 dark:bg-slate-700'}`}></div>
             <span className="text-[9px] font-heading font-bold text-secondary uppercase tracking-widest leading-none truncate">

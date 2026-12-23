@@ -170,7 +170,7 @@ export default function SettingsView({
       {/* 1. Top 6 Summary KPI Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {/* Storage Engine Status */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Storage Engine</span>
           <div className="flex items-center justify-center space-x-1.5 mt-0.5">
             <span
@@ -188,9 +188,9 @@ export default function SettingsView({
         </div>
 
         {/* Total Records in Database */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Database Records</span>
-          <p className="text-xl font-black text-[#6324FC] dark:text-[#00E5FF] mt-0.5 font-mono">
+          <p className="text-xl font-black text-brand-ink mt-0.5 font-mono">
             {totalRecords}
           </p>
           <span className="text-[10px] text-slate-400 font-mono">
@@ -199,7 +199,7 @@ export default function SettingsView({
         </div>
 
         {/* Target MRR Month 6 */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Month 6 Target</span>
           <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
             ${targetMrrMonth6.toLocaleString()}
@@ -210,7 +210,7 @@ export default function SettingsView({
         </div>
 
         {/* Bounce Ceiling */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Bounce Ceiling</span>
           <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5 font-mono">
             {maxBounceRate.toFixed(1)}%
@@ -219,7 +219,7 @@ export default function SettingsView({
         </div>
 
         {/* Min Positive Reply Rate */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Min Reply Benchmark</span>
           <p className="text-xl font-black text-amber-500 dark:text-amber-400 mt-0.5 font-mono">
             {minPositiveReplyRate.toFixed(1)}%
@@ -228,7 +228,7 @@ export default function SettingsView({
         </div>
 
         {/* Hourly Yield Floor */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Hourly Yield Floor</span>
           <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
             ${hourlyFloorRate}/hr
@@ -253,7 +253,7 @@ export default function SettingsView({
             {activeSubTab === 'assumptions' && (
               <motion.span
                 layoutId="settingsSubTabPill"
-                className="absolute inset-0 bg-gradient-to-r from-[#6324FC] to-[#4F46E5] rounded-xl shadow-md"
+                className="absolute inset-0 bg-gradient-to-r from-brand to-brand rounded-xl shadow-md"
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
@@ -275,7 +275,7 @@ export default function SettingsView({
             {activeSubTab === 'database' && (
               <motion.span
                 layoutId="settingsSubTabPill"
-                className="absolute inset-0 bg-gradient-to-r from-[#6324FC] to-[#4F46E5] rounded-xl shadow-md"
+                className="absolute inset-0 bg-gradient-to-r from-brand to-brand rounded-xl shadow-md"
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
@@ -297,7 +297,7 @@ export default function SettingsView({
             {activeSubTab === 'guide' && (
               <motion.span
                 layoutId="settingsSubTabPill"
-                className="absolute inset-0 bg-gradient-to-r from-[#6324FC] to-[#4F46E5] rounded-xl shadow-md"
+                className="absolute inset-0 bg-gradient-to-r from-brand to-brand rounded-xl shadow-md"
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
@@ -340,11 +340,11 @@ export default function SettingsView({
       {/* SUBTAB 1: Agency Benchmarks & Targets (Assumptions) */}
       {activeSubTab === 'assumptions' && (
         <form onSubmit={handleSaveSettings} className="space-y-4">
-          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
+          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
             {/* Section A: Brand & Niche */}
             <div>
               <div className="flex items-center space-x-2 text-slate-900 dark:text-white font-bold text-base">
-                <Building2 className="h-5 w-5 text-[#6324FC] dark:text-[#00E5FF]" />
+                <Building2 className="h-5 w-5 text-brand-ink" />
                 <h3>Agency Brand Identity &amp; Niche Positioning</h3>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -362,7 +362,7 @@ export default function SettingsView({
                     type="text"
                     value={agencyName}
                     onChange={(e) => setAgencyName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition shadow-inner font-medium"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner font-medium"
                     placeholder="e.g. Injaazh US HVAC Growth"
                     required
                   />
@@ -378,7 +378,7 @@ export default function SettingsView({
                     type="text"
                     value={niche}
                     onChange={(e) => setNiche(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition shadow-inner font-medium"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner font-medium"
                     placeholder="e.g. US HVAC Contractors & Services"
                     required
                   />
@@ -394,7 +394,7 @@ export default function SettingsView({
                     type="month"
                     value={reportMonth}
                     onChange={(e) => setReportMonth(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition shadow-inner font-mono font-medium"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner font-mono font-medium"
                   />
                 </div>
               </div>
@@ -429,7 +429,7 @@ export default function SettingsView({
                   max="100"
                   value={maxBounceRate}
                   onChange={(e) => setMaxBounceRate(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-brand focus:outline-none transition"
                 />
                 <div className="flex items-center space-x-1.5 pt-1">
                   <span className="text-[10px] text-slate-400">Presets:</span>
@@ -440,7 +440,7 @@ export default function SettingsView({
                       onClick={() => setMaxBounceRate(preset)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition ${
                         maxBounceRate === preset
-                          ? 'border-[#6324FC] bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                          ? 'border-brand bg-brand/10 text-brand-ink font-bold'
                           : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
                       }`}
                     >
@@ -467,7 +467,7 @@ export default function SettingsView({
                   max="100"
                   value={minPositiveReplyRate}
                   onChange={(e) => setMinPositiveReplyRate(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-brand focus:outline-none transition"
                 />
                 <div className="flex items-center space-x-1.5 pt-1">
                   <span className="text-[10px] text-slate-400">Presets:</span>
@@ -478,7 +478,7 @@ export default function SettingsView({
                       onClick={() => setMinPositiveReplyRate(preset)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition ${
                         minPositiveReplyRate === preset
-                          ? 'border-[#6324FC] bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                          ? 'border-brand bg-brand/10 text-brand-ink font-bold'
                           : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
                       }`}
                     >
@@ -507,7 +507,7 @@ export default function SettingsView({
                     placeholder="e.g. 3.5, 10, 25"
                     value={hourlyFloorRate}
                     onChange={(e) => setHourlyFloorRate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-brand focus:outline-none transition"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1 overflow-x-auto pb-1">
@@ -519,7 +519,7 @@ export default function SettingsView({
                       onClick={() => setHourlyFloorRate(preset)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition whitespace-nowrap ${
                         Number(hourlyFloorRate) === preset
-                          ? 'border-[#6324FC] bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                          ? 'border-brand bg-brand/10 text-brand-ink font-bold'
                           : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
                       }`}
                     >
@@ -533,7 +533,7 @@ export default function SettingsView({
             {/* Section C: Growth Targets */}
             <div className="pt-5 border-t border-black/5 dark:border-white/10">
               <div className="flex items-center space-x-2 text-slate-900 dark:text-white font-bold text-base mb-1">
-                <TrendingUp className="h-5 w-5 text-[#6324FC] dark:text-[#00E5FF]" />
+                <TrendingUp className="h-5 w-5 text-brand-ink" />
                 <h3>Agency Growth Milestones &amp; Revenue Targets</h3>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -554,7 +554,7 @@ export default function SettingsView({
                       type="number"
                       value={target30DaysLow}
                       onChange={(e) => setTarget30DaysLow(Number(e.target.value))}
-                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-white focus:border-[#6324FC] focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-white focus:border-brand focus:outline-none"
                     />
                   </div>
                   <div>
@@ -563,7 +563,7 @@ export default function SettingsView({
                       type="number"
                       value={target30DaysHigh}
                       onChange={(e) => setTarget30DaysHigh(Number(e.target.value))}
-                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-white focus:border-[#6324FC] focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-white focus:border-brand focus:outline-none"
                     />
                   </div>
                 </div>
@@ -581,7 +581,7 @@ export default function SettingsView({
                     step="250"
                     value={targetMrrMonth6}
                     onChange={(e) => setTargetMrrMonth6(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-brand focus:outline-none transition"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1">
@@ -615,7 +615,7 @@ export default function SettingsView({
                     step="500"
                     value={targetMrrMonth12}
                     onChange={(e) => setTargetMrrMonth12(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-brand focus:outline-none transition"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1">
@@ -627,7 +627,7 @@ export default function SettingsView({
                       onClick={() => setTargetMrrMonth12(preset)}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition ${
                         targetMrrMonth12 === preset
-                          ? 'border-[#6324FC] bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
+                          ? 'border-brand bg-brand/10 text-brand-ink font-bold'
                           : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
                       }`}
                     >
@@ -659,7 +659,7 @@ export default function SettingsView({
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center justify-center space-x-2 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#6324FC]/25 transition active:scale-95 disabled:opacity-50"
+                className="flex items-center justify-center space-x-2 rounded-xl bg-gradient-to-r from-brand to-brand hover:opacity-95 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-brand/25 transition active:scale-95 disabled:opacity-50"
               >
                 <Sparkles size={16} />
                 <span>{saving ? 'Saving Changes...' : 'Save Settings & Benchmarks'}</span>
@@ -673,7 +673,7 @@ export default function SettingsView({
       {activeSubTab === 'database' && (
         <div className="space-y-4">
           {/* Main Status & Architecture Card */}
-          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
+          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-5">
               <div className="flex items-center space-x-3.5">
                 <div
@@ -721,7 +721,7 @@ export default function SettingsView({
             {/* Collection Records Breakdown Grid */}
             <div>
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-3 flex items-center space-x-2">
-                <Layers className="h-4 w-4 text-[#6324FC] dark:text-[#00E5FF]" />
+                <Layers className="h-4 w-4 text-brand-ink" />
                 <span>Collections Telemetry &amp; Document Count</span>
               </h4>
 
@@ -779,7 +779,7 @@ export default function SettingsView({
             {/* MongoDB Atlas Configuration Helper */}
             <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] uppercase tracking-wider flex items-center">
+                <h4 className="text-xs font-bold text-brand-ink uppercase tracking-wider flex items-center">
                   <Server className="h-4 w-4 mr-2" />
                   <span>How to Connect MongoDB Atlas (Zero Downtime)</span>
                 </h4>
@@ -805,7 +805,7 @@ export default function SettingsView({
 
               <ol className="list-decimal list-inside text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2">
                 <li>
-                  Open your <code className="text-[#6324FC] dark:text-cyan-300 bg-slate-200/80 dark:bg-slate-900 px-1.5 py-0.5 rounded font-mono text-xs">.env.local</code> file in the project root directory.
+                  Open your <code className="text-brand-ink dark:text-cyan-300 bg-slate-200/80 dark:bg-slate-900 px-1.5 py-0.5 rounded font-mono text-xs">.env.local</code> file in the project root directory.
                 </li>
                 <li>
                   Add your connection string:
@@ -847,11 +847,11 @@ export default function SettingsView({
       {/* SUBTAB 3: Operating SOP Guide & Compliance Hub */}
       {activeSubTab === 'guide' && (
         <div className="space-y-4">
-          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
+          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-5">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-                  <BookOpen className="h-5 w-5 text-[#6324FC] dark:text-[#00E5FF]" />
+                  <BookOpen className="h-5 w-5 text-brand-ink" />
                   <span>Injaazh US HVAC Business Tracker: Standard Operating Procedures</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -860,8 +860,8 @@ export default function SettingsView({
               </div>
 
               {/* Progress counter for daily ritual */}
-              <div className="flex items-center space-x-2 bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 border border-[#6324FC]/20 px-3.5 py-1.5 rounded-xl">
-                <span className="text-xs text-[#6324FC] dark:text-[#00E5FF] font-bold">
+              <div className="flex items-center space-x-2 bg-brand/10 dark:bg-brand-ink/10 border border-brand/20 px-3.5 py-1.5 rounded-xl">
+                <span className="text-xs text-brand-ink font-bold">
                   Daily Routine Progress:
                 </span>
                 <span className="text-xs font-mono font-black text-slate-900 dark:text-white">
@@ -874,7 +874,7 @@ export default function SettingsView({
             <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="font-bold text-[#6324FC] dark:text-[#00E5FF] text-sm flex items-center space-x-2">
+                  <h4 className="font-bold text-brand-ink text-sm flex items-center space-x-2">
                     <Clock size={16} />
                     <span>Daily 10-Minute Agency Execution Checklist</span>
                   </h4>
@@ -890,7 +890,7 @@ export default function SettingsView({
               {/* Progress Bar */}
               <div className="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#6324FC] to-[#00E5FF] transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-brand to-brand-ink transition-all duration-300"
                   style={{ width: `${(dailyProgressCount / dailyRoutineSteps.length) * 100}%` }}
                 />
               </div>
@@ -905,7 +905,7 @@ export default function SettingsView({
                       className={`flex items-start space-x-3 p-3 rounded-xl border transition cursor-pointer select-none ${
                         isChecked
                           ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10'
-                          : 'border-slate-200 dark:border-white/10 bg-white dark:bg-black/40 hover:border-[#6324FC]/40'
+                          : 'border-slate-200 dark:border-white/10 bg-white dark:bg-black/40 hover:border-brand/40'
                       }`}
                     >
                       <button type="button" className="mt-0.5 text-emerald-600 dark:text-emerald-400">
@@ -982,31 +982,31 @@ export default function SettingsView({
 
               {/* Client Operations & Retainer Governance */}
               <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-5 space-y-3.5">
-                <h4 className="font-bold text-[#6324FC] dark:text-[#00E5FF] text-sm flex items-center space-x-2">
+                <h4 className="font-bold text-brand-ink text-sm flex items-center space-x-2">
                   <Building2 size={16} />
                   <span>Client Account Management &amp; Retainer SOP</span>
                 </h4>
                 <ul className="space-y-3 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
                   <li className="flex items-start space-x-2">
-                    <span className="text-[#6324FC] dark:text-[#00E5FF] font-bold">★</span>
+                    <span className="text-brand-ink font-bold">★</span>
                     <span>
                       <strong className="text-slate-900 dark:text-white">Net-15 Invoicing Terms:</strong> Generate invoices on the 1st of each month with standard Net-15 due dates. Mark Paid as soon as wire or Stripe payout settles.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-[#6324FC] dark:text-[#00E5FF] font-bold">★</span>
+                    <span className="text-brand-ink font-bold">★</span>
                     <span>
                       <strong className="text-slate-900 dark:text-white">Hourly Yield Vigilance:</strong> If a client account&apos;s realized hourly yield drops below ${hourlyFloorRate}/hr, review scope creep or automate lead scraping fulfillment.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-[#6324FC] dark:text-[#00E5FF] font-bold">★</span>
+                    <span className="text-brand-ink font-bold">★</span>
                     <span>
                       <strong className="text-slate-900 dark:text-white">Consistent Account Naming:</strong> Maintain identical spelling for client company names across Clients, Time Log, and Financial Invoices to ensure automated calculation integrity.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-[#6324FC] dark:text-[#00E5FF] font-bold">★</span>
+                    <span className="text-brand-ink font-bold">★</span>
                     <span>
                       <strong className="text-slate-900 dark:text-white">Monthly Delivery Milestones:</strong> Track client SOP deliverables in the Delivery Calendar to ensure 100% on-time handover before invoice renewals.
                     </span>

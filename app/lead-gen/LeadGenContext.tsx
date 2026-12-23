@@ -123,121 +123,75 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
     setEditingProspect(null);
   };
 
+  // Resolves only once the server has saved; on failure it throws, so the dialog stays open with what was typed.
   const handleSaveLead = async (formData: Partial<Prospect>) => {
-    setIsLeadModalOpen(false);
-    if (editingProspect) {
-      notify.edit('Prospect updated successfully');
-      const res = await fetch(`/api/lead-gen/prospects/${editingProspect.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-      if (res.ok) {
-        const updated = await res.json();
-        setData((prev) =>
-          prev
-            ? {
-                ...prev,
-                prospects: prev.prospects.map((p) => (p.id === updated.id ? updated : p)),
-              }
-            : null
-        );
-      }
+    const editing = editingProspect;
+    const res = await fetch(editing ? `/api/lead-gen/prospects/${editing.id}` : '/api/lead-gen/prospects', {
+      method: editing ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData),
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error || 'Could not save the prospect');
+
+    const saved: Prospect = await res.json();
+    setData((prev) =>
+      prev
+        ? {
+            ...prev,
+            prospects: editing
+              ? prev.prospects.map((p) => (p.id === saved.id ? saved : p))
+              : [saved, ...prev.prospects],
+          }
+        : null
+    );
+    closeLeadModal();
+    if (editing) {
+      notify.edit(`Saved ${saved.company}`);
     } else {
-      // 🚀 0ms Instant Feedback
       notify.instant({
         type: 'lead',
         sound: 'edit',
-        message: `New prospect added: ${formData.company || 'HVAC Lead'}`,
-        link: '/lead-gen/prospects'
+        message: `New prospect added: ${saved.company}`,
+        link: '/lead-gen/prospects',
       });
-
-      const res = await fetch('/api/lead-gen/prospects', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-      if (res.ok) {
-        const created = await res.json();
-        setData((prev) =>
-          prev
-            ? {
-                ...prev,
-                prospects: [created, ...prev.prospects],
-              }
-            : null
-        );
-      }
     }
   };
 
   const handleDeleteProspect = async (id: string) => {
-    notify.delete('Prospect deleted');
-    setData((prev) =>
-      prev
-        ? {
-            ...prev,
-            prospects: prev.prospects.filter((p) => p.id !== id),
-          }
-        : null
-    );
+    const previous = data?.prospects;
+    setData((prev) => (prev ? { ...prev, prospects: prev.prospects.filter((p) => p.id !== id) } : null));
 
-    await fetch(`/api/lead-gen/prospects/${id}`, {
-      method: 'DELETE',
-    });
+    const res = await fetch(`/api/lead-gen/prospects/${id}`, { method: 'DELETE' }).catch(() => null);
+    if (res?.ok) {
+      notify.delete('Prospect deleted');
+      return;
+    }
+    if (previous) setData((prev) => (prev ? { ...prev, prospects: previous } : null));
+    notify.error('Could not delete the prospect');
   };
 
   const handleUpdateStatus = async (id: string, newStatus: ProspectStatus) => {
-    // 1. Optimistic instant state update
-    setData((prev) =>
-      prev
-        ? {
-            ...prev,
-            prospects: prev.prospects.map((p) => (p.id === id ? { ...p, status: newStatus } : p)),
-          }
-        : null
-    );
-
-    // 2. Instant 0ms sound & notification
+    const saved = await handleUpdateProspect(id, { status: newStatus });
+    if (!saved) return;
     if (newStatus === 'Won') {
-      const p = data?.prospects.find(x => x.id === id);
+      const p = data?.prospects.find((x) => x.id === id);
       notify.instant({
         type: 'payment',
         sound: 'income',
-        message: `🎉 Deal Closed! ${p?.company || 'Prospect'} marked as Won!`,
-        link: '/lead-gen/clients'
+        message: `Deal closed: ${p?.company || 'Prospect'} marked as Won`,
+        link: '/lead-gen/clients',
       });
     } else {
       notify.edit(`Status changed to ${newStatus}`);
     }
-
-    // 3. Background server update
-    await fetch(`/api/lead-gen/prospects/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: newStatus }),
-    });
   };
 
   const handleUpdateReplyTag = async (id: string, newTag: ReplyTag) => {
-    notify.edit(`Tag updated: ${newTag}`);
-    setData((prev) =>
-      prev
-        ? {
-            ...prev,
-            prospects: prev.prospects.map((p) => (p.id === id ? { ...p, replyTag: newTag } : p)),
-          }
-        : null
-    );
-
-    await fetch(`/api/lead-gen/prospects/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ replyTag: newTag }),
-    });
+    const saved = await handleUpdateProspect(id, { replyTag: newTag });
+    if (saved) notify.edit(`Reply set to ${newTag}`);
   };
 
-  // Generic partial update (used by the dashboard quick actions). Rolls back on failure.
+  // Partial update behind every inline change. Rolls back on failure.
   const handleUpdateProspect = async (id: string, patch: Partial<Prospect>): Promise<boolean> => {
     const previous = data?.prospects.find((p) => p.id === id);
     setData((prev) =>

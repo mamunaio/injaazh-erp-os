@@ -161,12 +161,12 @@ export default function ChatWidget() {
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.94 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-[999] w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6324FC] to-[#8B5CF6] shadow-[0_0_25px_rgba(99,36,252,0.5)] flex items-center justify-center text-white border border-white/20 group cursor-pointer print:hidden"
+            className="floating-widget fixed bottom-24 right-4 lg:bottom-6 lg:right-6 z-[999] w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-brand shadow-[0_0_25px_rgba(12,107,111,0.5)] flex items-center justify-center text-white border border-white/20 group cursor-pointer print:hidden"
           >
             <Bot size={20} className="group-hover:rotate-12 transition-transform duration-300" />
             <span className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00E5FF] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#00E5FF] border-2 border-white dark:border-[#060608]" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-ink opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-ink border-2 border-white dark:border-background" />
             </span>
           </motion.button>
         )}
@@ -185,7 +185,7 @@ export default function ChatWidget() {
             }}
             exit={{ opacity: 0, y: 15, scale: 0.98 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={`fixed bottom-6 right-6 z-[999] w-[400px] max-w-[calc(100vw-2rem)] flex flex-col rounded-3xl overflow-hidden border border-black/10 dark:border-white/15 shadow-2xl backdrop-blur-2xl bg-white dark:bg-[#0a0a0d] print:hidden ${isMinimized ? '' : 'max-h-[calc(100vh-5rem)]'}`}
+            className={`fixed bottom-24 right-4 lg:bottom-6 lg:right-6 z-[999] w-[400px] max-w-[calc(100vw-2rem)] flex flex-col rounded-3xl overflow-hidden border border-black/10 dark:border-white/15 shadow-2xl backdrop-blur-2xl bg-white dark:bg-surface print:hidden ${isMinimized ? '' : 'max-h-[calc(100vh-5rem)]'}`}
           >
             {/* Header */}
             <div 
@@ -193,7 +193,7 @@ export default function ChatWidget() {
               onClick={() => setIsMinimized(!isMinimized)}
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#6324FC]/10 border border-[#6324FC]/30 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-brand/10 border border-brand/30 flex items-center justify-center text-brand-ink shadow-xs">
                   <Sparkles size={15} />
                 </div>
                 <div>
@@ -230,21 +230,21 @@ export default function ChatWidget() {
             {/* Chat Area */}
             {!isMinimized && (
               <>
-                <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar bg-slate-50/50 dark:bg-[#060608]/50">
+                <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar bg-slate-50/50 dark:bg-background/50">
                   {messages.map((msg) => (
                     <div 
                       key={msg.id} 
                       className={`flex gap-2.5 max-w-[94%] ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
                     >
                       <div className={`shrink-0 w-6 h-6 rounded-xl flex items-center justify-center text-xs shadow-xs ${
-                        msg.role === 'user' ? 'bg-[#6324FC] text-white' : 'bg-slate-200 dark:bg-white/10 text-secondary dark:text-white'
+                        msg.role === 'user' ? 'bg-brand text-white' : 'bg-slate-200 dark:bg-white/10 text-secondary dark:text-white'
                       }`}>
                         {msg.role === 'user' ? <User size={12} /> : <Bot size={12} />}
                       </div>
                       <div className={`group relative p-3 rounded-2xl text-xs leading-relaxed ${
                         msg.role === 'user' 
-                          ? 'bg-gradient-to-r from-[#6324FC] to-[#8B5CF6] text-white rounded-tr-xs shadow-sm' 
-                          : 'bg-white dark:bg-[#0a0a0d] text-slate-800 dark:text-slate-200 rounded-tl-xs border border-black/10 dark:border-white/10 shadow-xs'
+                          ? 'bg-gradient-to-r from-brand to-brand text-white rounded-tr-xs shadow-sm' 
+                          : 'bg-white dark:bg-surface text-slate-800 dark:text-slate-200 rounded-tl-xs border border-black/10 dark:border-white/10 shadow-xs'
                       }`}>
                         <div className="prose prose-xs dark:prose-invert max-w-none prose-p:leading-relaxed prose-pre:bg-slate-100 dark:prose-pre:bg-black/40 prose-pre:border prose-pre:border-black/5 dark:prose-pre:border-white/10">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -275,10 +275,10 @@ export default function ChatWidget() {
                       <div className="shrink-0 w-6 h-6 rounded-xl bg-slate-200 dark:bg-white/10 flex items-center justify-center text-secondary dark:text-white">
                         <Bot size={12} />
                       </div>
-                      <div className="p-2.5 rounded-2xl bg-white dark:bg-[#0a0a0d] text-secondary rounded-tl-xs border border-black/10 dark:border-white/10 flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 bg-[#6324FC] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                        <span className="w-1.5 h-1.5 bg-[#6324FC] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                        <span className="w-1.5 h-1.5 bg-[#6324FC] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                      <div className="p-2.5 rounded-2xl bg-white dark:bg-surface text-secondary rounded-tl-xs border border-black/10 dark:border-white/10 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                        <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                        <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                       </div>
                     </div>
                   )}
@@ -287,13 +287,13 @@ export default function ChatWidget() {
 
                 {/* Quick Prompts Chips */}
                 {messages.length <= 3 && (
-                  <div className="px-3 py-2 bg-slate-50 dark:bg-[#060608] border-t border-black/5 dark:border-white/5 flex flex-wrap gap-1">
+                  <div className="px-3 py-2 bg-slate-50 dark:bg-background border-t border-black/5 dark:border-white/5 flex flex-wrap gap-1">
                     {quickPromptCategories.map((item, idx) => (
                       <button
                         key={idx}
                         onClick={() => handleSendMessage(item.prompt)}
                         disabled={isLoading}
-                        className="text-[10px] font-heading font-bold px-2 py-0.5 rounded-lg bg-white dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-[#6324FC] text-secondary hover:text-[#6324FC] dark:hover:text-[#00E5FF] transition-all flex items-center gap-1"
+                        className="text-[10px] font-heading font-bold px-2 py-0.5 rounded-lg bg-white dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-brand text-secondary hover:text-brand-ink transition-all flex items-center gap-1"
                       >
                         {item.label}
                         <ArrowUpRight size={9} className="opacity-60" />
@@ -303,8 +303,8 @@ export default function ChatWidget() {
                 )}
 
                 {/* Input Area */}
-                <div className="p-3 bg-white dark:bg-[#0a0a0d] border-t border-black/5 dark:border-white/5">
-                  <div className="relative flex items-end gap-2 bg-slate-50 dark:bg-[#060608] rounded-2xl border border-black/10 dark:border-white/10 focus-within:border-[#6324FC] transition-all p-1.5">
+                <div className="p-3 bg-white dark:bg-surface border-t border-black/5 dark:border-white/5">
+                  <div className="relative flex items-end gap-2 bg-slate-50 dark:bg-background rounded-2xl border border-black/10 dark:border-white/10 focus-within:border-brand transition-all p-1.5">
                     <textarea
                       ref={inputRef}
                       value={input}
@@ -317,7 +317,7 @@ export default function ChatWidget() {
                     <button
                       onClick={() => handleSendMessage()}
                       disabled={!input.trim() || isLoading}
-                      className="p-1.5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#8B5CF6] text-white hover:brightness-110 disabled:opacity-40 transition-all shrink-0 shadow-sm cursor-pointer"
+                      className="p-1.5 rounded-xl bg-gradient-to-r from-brand to-brand text-white hover:brightness-110 disabled:opacity-40 transition-all shrink-0 shadow-sm cursor-pointer"
                     >
                       {isLoading ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                     </button>

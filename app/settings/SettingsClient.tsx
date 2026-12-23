@@ -1758,8 +1758,8 @@ export default function SettingsClient() {
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                           {[
-                            { id: 'expanded', label: 'Expanded (Default)', icon: PanelLeft, desc: 'Full sidebar menu with categories and text labels.' },
-                            { id: 'collapsed', label: 'Collapsed Sidebar', icon: PanelLeftClose, desc: 'Compact vertical icons only to maximize screen estate.' },
+                            { id: 'collapsed', label: 'Compact rail (Default)', icon: PanelLeftClose, desc: 'Five groups with icons. A group opens its pages in a small panel.' },
+                            { id: 'expanded', label: 'Wide menu', icon: PanelLeft, desc: 'Every page listed under its group, always visible.' },
                             { id: 'dock', label: 'Floating Bottom Dock', icon: PanelBottom, desc: 'macOS inspired floating physics dock with micro-zoom.' }
                           ].map(l => (
                             <button 

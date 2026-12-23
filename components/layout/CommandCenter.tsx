@@ -188,11 +188,11 @@ export default function CommandCenter() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: -10 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="relative w-full max-w-2xl bg-white dark:bg-[#0d0f17] border border-black/10 dark:border-white/15 rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.15),0_0_30px_rgba(99,36,252,0.1)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8),0_0_30px_rgba(99,36,252,0.15)] overflow-hidden backdrop-blur-2xl overscroll-contain"
+            className="relative w-full max-w-2xl bg-white dark:bg-surface border border-black/10 dark:border-white/15 rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.15),0_0_30px_rgba(12,107,111,0.1)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8),0_0_30px_rgba(12,107,111,0.15)] overflow-hidden backdrop-blur-2xl overscroll-contain"
           >
             {/* Search Input */}
             <div className="flex items-center px-5 py-3.5 border-b border-black/5 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.02]">
-              <Search size={18} className="text-[#6324FC] dark:text-[#00E5FF] mr-3 shrink-0" />
+              <Search size={18} className="text-brand-ink mr-3 shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -223,7 +223,7 @@ export default function CommandCenter() {
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-150 group text-left ${
                         isSelected
-                          ? 'bg-[#6324FC]/15 text-[#6324FC] dark:text-white font-bold border border-[#6324FC]/40 shadow-[0_0_15px_rgba(99,36,252,0.15)]'
+                          ? 'bg-brand/15 text-brand-ink dark:text-white font-bold border border-brand/40 shadow-[0_0_15px_rgba(12,107,111,0.15)]'
                           : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 border border-transparent'
                       }`}
                     >
@@ -242,7 +242,7 @@ export default function CommandCenter() {
                       </div>
                       <ArrowRight
                         size={14}
-                        className={`text-[#6324FC] dark:text-[#00E5FF] transition-transform duration-200 ${
+                        className={`text-brand-ink transition-transform duration-200 ${
                           isSelected ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'
                         }`}
                       />
@@ -263,7 +263,7 @@ export default function CommandCenter() {
                 <span>Use <kbd className="font-bold text-black dark:text-white px-1 rounded bg-black/5 dark:bg-white/10">↑↓</kbd> to navigate</span>
                 <span><kbd className="font-bold text-black dark:text-white px-1 rounded bg-black/5 dark:bg-white/10">↵</kbd> to select</span>
               </div>
-              <span className="font-bold text-[#6324FC] dark:text-[#00E5FF]">Injaazh Command Hub</span>
+              <span className="font-bold text-brand-ink">Injaazh Command Hub</span>
             </div>
           </motion.div>
         </div>

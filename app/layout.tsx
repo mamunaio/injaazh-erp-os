@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import AppLayoutWrapper from "@/components/layout/AppLayoutWrapper";
@@ -9,9 +9,16 @@ import GlobalToaster from "@/components/ui/GlobalToaster";
 import { getCurrentUser } from "@/app/actions/authActions";
 import ChatWidget from "@/components/ui/ChatWidget";
 
-// Primary UI & Headings font - Geist (Vercel's crisp, modern SaaS typography)
-const geistSans = Geist({
+// Primary UI and headings font
+const sans = Hanken_Grotesk({
   variable: "--font-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Sign-in and client-facing pages, see .public-page in globals.css
+const publicSans = Geist({
+  variable: "--font-public",
   subsets: ["latin"],
   display: "swap",
 });
@@ -63,20 +70,10 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${sans.variable} ${publicSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full overflow-x-hidden relative font-sans antialiased transition-colors duration-500 selection:bg-[#6324FC]/30 selection:text-white" suppressHydrationWarning>
-        {/* Ambient Lighting Meshes */}
-        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          {/* Top-Center Royal Violet Ambient Mesh */}
-          <div className="absolute top-[-15%] left-1/2 -translate-x-1/2 w-[90vw] h-[55vw] max-w-[1200px] bg-gradient-to-b from-[#6324FC]/15 via-[#8B5CF6]/5 to-transparent blur-[160px] rounded-full pointer-events-none" />
-          {/* Top-Right Cyber Cyan Accent Glow */}
-          <div className="absolute top-[-5%] right-[-5%] w-[45vw] h-[40vw] max-w-[600px] bg-[#00E5FF]/[0.035] blur-[140px] rounded-full pointer-events-none" />
-          {/* Bottom-Left Subtle Emerald Ambient */}
-          <div className="absolute bottom-[-10%] left-[-10%] w-[40vw] h-[40vw] max-w-[500px] bg-[#10B981]/[0.025] blur-[150px] rounded-full pointer-events-none" />
-        </div>
-
+      <body className="min-h-full overflow-x-hidden relative font-sans antialiased transition-colors duration-500 selection:bg-brand selection:text-white" suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
