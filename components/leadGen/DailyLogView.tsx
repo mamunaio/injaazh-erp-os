@@ -369,7 +369,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
   );
 }
 
-const autoLabel = (log: DailyLog) => `${log.channel === 'linkedin' ? 'LinkedIn' : 'Email'}, counted from Prospects`;
+const autoLabel = (log: DailyLog) => `${log.channel === 'linkedin' ? 'LinkedIn' : 'Email'}, from Prospects`;
 
 export default function DailyLogView({
   dailyLogs: savedLogs,

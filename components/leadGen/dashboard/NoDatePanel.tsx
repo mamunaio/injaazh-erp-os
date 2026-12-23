@@ -8,7 +8,7 @@ import { dueLabel } from '@/lib/leadGen/focusQueue';
 import { suggestedFollowUp } from '@/lib/leadGen/steps';
 import { Panel, PanelHeader } from './parts';
 
-const SHOWN = 6;
+const SHOWN = 8;
 
 /** Open prospects without a follow-up date, each with a date that one press sets. */
 export default function NoDatePanel({
