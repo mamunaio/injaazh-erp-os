@@ -1,4 +1,5 @@
 import type { Prospect, ProspectChannel, ProspectStatus } from '@/types/leadGen';
+import { addDays } from './dates';
 
 /** Statuses a prospect moves through, in order, for each way of reaching them. */
 export const EMAIL_STATUSES: ProspectStatus[] = [
@@ -52,14 +53,23 @@ export function missingDetails(
   return p.company?.trim() && p.businessEmail?.trim() ? '' : 'Company and business email are both needed.';
 }
 
-/** What to save when the status changes. LinkedIn steps also record the day they happened. */
+/** Days to wait after an invitation or a LinkedIn message before looking at the lead again. */
+export const LINKEDIN_GAP_DAYS = 5;
+
+/**
+ * What to save when the status changes. LinkedIn steps also record the day they happened and set
+ * the next follow-up, so a lead never drops out of the daily work for want of a date.
+ */
 export function statusPatch(
   p: Pick<Prospect, 'channel' | 'invitedOn'> | undefined,
   status: ProspectStatus,
   today: string
 ): Partial<Prospect> {
   if (!p || !isLinkedIn(p)) return { status };
-  if (status === 'Invite sent') return { status, invitedOn: p.invitedOn || today, lastContact: today };
-  if (status === 'Message sent') return { status, lastContact: today };
+  const later = addDays(today, LINKEDIN_GAP_DAYS);
+  if (status === 'Invite sent') return { status, invitedOn: p.invitedOn || today, lastContact: today, nextFollowUp: later };
+  // They are waiting for a message, whatever date was set for checking the invitation.
+  if (status === 'Connected' || status === 'Reply received') return { status, nextFollowUp: today };
+  if (status === 'Message sent') return { status, lastContact: today, nextFollowUp: later };
   return { status };
 }

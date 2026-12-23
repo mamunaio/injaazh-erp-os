@@ -27,5 +27,5 @@ Shell variables take priority over `.env`, so the app under test uses the local 
 | Spec | Covers |
 | --- | --- |
 | `auth.spec.ts` | registration closed, login redirect, wrong password, security headers |
-| `leadgen-dashboard.spec.ts` | dashboard panels, period filter, SOP saved, viewer read-only |
+| `leadgen-dashboard.spec.ts` | dashboard panels, period filter, SOP saved, LinkedIn lead from accepted to message sent, viewer read-only |
 | `outreach.spec.ts` | Quick Send needs a sender, suppression list blocks an address |

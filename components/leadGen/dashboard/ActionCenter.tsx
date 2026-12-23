@@ -13,6 +13,7 @@ import {
   ListTodo,
   Loader2,
   PhoneOutgoing,
+  UserCheck,
   UserRound,
 } from 'lucide-react';
 import type { ActionItem, ActionKind, ActionSeverity } from '@/lib/leadGen/dashboardMetrics';
@@ -20,6 +21,10 @@ import { Panel, PanelHeader, money } from './parts';
 
 export interface ActionHandlers {
   onContacted: (prospectId: string) => Promise<void>;
+  /** A LinkedIn invitation was accepted. */
+  onAccepted: (prospectId: string) => Promise<void>;
+  /** Moves the follow-up of several prospects at once. */
+  onSnoozeAll: (prospectIds: string[], days: number) => Promise<void>;
   onSnooze: (prospectId: string, days: number) => Promise<void>;
   onOpenProspect: (prospectId: string) => void;
   onDeliverableDone: (itemId: string) => Promise<void>;
@@ -176,9 +181,9 @@ export default function ActionCenter({
             return (
               <li
                 key={item.id}
-                onClick={item.kind === 'followup' ? () => handlers.onOpenProspect(item.refId) : undefined}
+                onClick={item.refId && item.kind === 'followup' ? () => handlers.onOpenProspect(item.refId) : undefined}
                 className={`flex flex-col sm:flex-row sm:items-center gap-2.5 rounded-2xl border border-line bg-surface-raised p-3 transition ${
-                  item.kind === 'followup' ? 'cursor-pointer hover:border-brand/30' : ''
+                  item.refId && item.kind === 'followup' ? 'cursor-pointer hover:border-brand/30' : ''
                 }`}
               >
                 <div className="flex items-start gap-2.5 flex-1 min-w-0">
@@ -203,18 +208,36 @@ export default function ActionCenter({
                     {item.due && item.severity !== 'today' && <span className="tabular-nums">· {dueText(item)}</span>}
                   </span>
 
-                  {item.kind === 'followup' && (
+                  {item.refIds && (
+                    <ActionButton
+                      id={`${item.id}-snooze`}
+                      label="Move the rest, +2 days"
+                      icon={Clock}
+                      onClick={() => handlers.onSnoozeAll(item.refIds!, 2)}
+                    />
+                  )}
+                  {item.kind === 'followup' && !item.refIds && (
                     <>
-                      <ActionButton
-                        id={`${item.id}-contacted`}
-                        label="Contacted"
-                        icon={PhoneOutgoing}
-                        primary
-                        onClick={() => handlers.onContacted(item.refId)}
-                      />
+                      {item.awaitingInvite ? (
+                        <ActionButton
+                          id={`${item.id}-accepted`}
+                          label="Accepted"
+                          icon={UserCheck}
+                          primary
+                          onClick={() => handlers.onAccepted(item.refId)}
+                        />
+                      ) : (
+                        <ActionButton
+                          id={`${item.id}-contacted`}
+                          label="Contacted"
+                          icon={PhoneOutgoing}
+                          primary
+                          onClick={() => handlers.onContacted(item.refId)}
+                        />
+                      )}
                       <ActionButton
                         id={`${item.id}-snooze`}
-                        label="+2 days"
+                        label={item.awaitingInvite ? 'Not yet, +2 days' : '+2 days'}
                         icon={Clock}
                         onClick={() => handlers.onSnooze(item.refId, 2)}
                       />

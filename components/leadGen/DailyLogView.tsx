@@ -10,7 +10,10 @@ import DatePicker from '@/components/ui/DatePicker';
 import { useScrollLock } from '@/lib/useScrollLock';
 
 interface DailyLogViewProps {
+  /** Saved rows. */
   dailyLogs: DailyLog[];
+  /** Rows counted from Prospects; shown with the rest, never edited or saved. */
+  autoLogs: DailyLog[];
   settings: SystemSettings;
   onAddDailyLog: (log: Omit<DailyLog, 'id'>) => Promise<void>;
   onUpdateDailyLog: (id: string, log: Partial<DailyLog>) => Promise<void>;
@@ -366,14 +369,18 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
   );
 }
 
+const autoLabel = (log: DailyLog) => `${log.channel === 'linkedin' ? 'LinkedIn' : 'Email'}, from Prospects`;
+
 export default function DailyLogView({
-  dailyLogs,
+  dailyLogs: savedLogs,
+  autoLogs,
   settings,
   onAddDailyLog,
   onUpdateDailyLog,
   onDeleteDailyLog,
 }: DailyLogViewProps) {
   const { confirm } = useConfirm();
+  const dailyLogs = useMemo(() => [...savedLogs, ...autoLogs], [savedLogs, autoLogs]);
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLog, setEditingLog] = useState<DailyLog | null>(null);
@@ -390,11 +397,11 @@ export default function DailyLogView({
   // Form State
   const [formData, setFormData] = useState({
     date: getTodayStr(),
-    emailsSent: 40,
+    emailsSent: 0,
     bounced: 0,
-    replies: 2,
-    positiveReplies: 1,
-    auditsSent: 1,
+    replies: 0,
+    positiveReplies: 0,
+    auditsSent: 0,
     callsBooked: 0,
     note: '',
   });
@@ -407,11 +414,11 @@ export default function DailyLogView({
     setEditingLog(null);
     setFormData({
       date: getTodayStr(),
-      emailsSent: 40,
+      emailsSent: 0,
       bounced: 0,
-      replies: 2,
-      positiveReplies: 1,
-      auditsSent: 1,
+      replies: 0,
+      positiveReplies: 0,
+      auditsSent: 0,
       callsBooked: 0,
       note: '',
     });
@@ -523,9 +530,16 @@ export default function DailyLogView({
   const totalAudits = dailyLogs.reduce((acc, d) => acc + (Number(d.auditsSent) || 0), 0);
   const totalCalls = dailyLogs.reduce((acc, d) => acc + (Number(d.callsBooked) || 0), 0);
 
+  const totalInvites = dailyLogs.reduce((acc, d) => acc + (d.invites || 0), 0);
+  // Rates are about email only, so LinkedIn replies must not count towards them.
+  const emailLogs = dailyLogs.filter((d) => d.channel !== 'linkedin');
+  const emailReplies = emailLogs.reduce((acc, d) => acc + (Number(d.replies) || 0), 0);
+  const emailPositive = emailLogs.reduce((acc, d) => acc + (Number(d.positiveReplies) || 0), 0);
+  const dayCount = new Set(dailyLogs.map((d) => d.date.slice(0, 10))).size;
+
   const avgBounceRate = totalEmails > 0 ? ((totalBounced / totalEmails) * 100).toFixed(1) : '0.0';
-  const replyRate = totalEmails > 0 ? ((totalReplies / totalEmails) * 100).toFixed(1) : '0.0';
-  const positiveRate = totalEmails > 0 ? ((totalPositive / totalEmails) * 100).toFixed(1) : '0.0';
+  const replyRate = totalEmails > 0 ? ((emailReplies / totalEmails) * 100).toFixed(1) : '0.0';
+  const positiveRate = totalEmails > 0 ? ((emailPositive / totalEmails) * 100).toFixed(1) : '0.0';
 
   const isGlobalBounceHigh = Number(avgBounceRate) > maxBounce && totalEmails >= 50;
 
@@ -542,7 +556,7 @@ export default function DailyLogView({
 
       const logBounceRate = log.emailsSent > 0 ? (log.bounced / log.emailsSent) * 100 : 0;
       let matchesHealth = true;
-      if (healthFilter === 'HEALTHY') matchesHealth = logBounceRate <= maxBounce;
+      if (healthFilter === 'HEALTHY') matchesHealth = !log.auto && logBounceRate <= maxBounce;
       if (healthFilter === 'HIGH_BOUNCE') matchesHealth = logBounceRate > maxBounce;
       if (healthFilter === 'HAS_REPLIES') matchesHealth = log.positiveReplies > 0;
       if (healthFilter === 'HAS_CALLS') matchesHealth = log.callsBooked > 0;
@@ -595,6 +609,16 @@ export default function DailyLogView({
   }, [totalPages, safePage]);
 
   // Live Form Bounce Calculation
+  const formAuto = autoLogs
+    .filter((l) => l.date === formData.date)
+    .flatMap((l) => [
+      l.invites && `${l.invites} invited`,
+      l.replies && `${l.replies} replied`,
+      l.auditsSent && `${l.auditsSent} audits`,
+      l.callsBooked && `${l.callsBooked} calls`,
+    ])
+    .filter(Boolean)
+    .join(', ');
   const formSent = Number(formData.emailsSent) || 0;
   const formBounced = Number(formData.bounced) || 0;
   const formBounceRate = formSent > 0 ? ((formBounced / formSent) * 100).toFixed(1) : '0.0';
@@ -615,6 +639,7 @@ export default function DailyLogView({
         <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
           <span className="text-[13px] text-secondary font-semibold">Emails sent</span>
           <p className="text-xl font-black text-primary mt-0.5 tabular-nums">{totalEmails}</p>
+          {totalInvites > 0 && <span className="text-[13px] text-secondary">{totalInvites} LinkedIn invites</span>}
         </div>
 
         <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
@@ -632,13 +657,13 @@ export default function DailyLogView({
         <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
           <span className="text-[13px] text-secondary font-semibold">Total Replies</span>
           <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">{totalReplies}</p>
-          <span className="text-[13px] text-secondary">{replyRate}% response</span>
+          <span className="text-[13px] text-secondary">{replyRate}% of emails</span>
         </div>
 
         <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
           <span className="text-[13px] text-secondary font-semibold">Positive Replies</span>
           <p className="text-xl font-black text-teal-700 dark:text-teal-300 mt-0.5 tabular-nums">{totalPositive}</p>
-          <span className="text-[13px] text-secondary">{positiveRate}% interest</span>
+          <span className="text-[13px] text-secondary">{positiveRate}% of emails</span>
         </div>
 
         <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
@@ -769,7 +794,7 @@ export default function DailyLogView({
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-line bg-surface-raised">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-primary">
-                  {totalFiltered} {totalFiltered === 1 ? 'Day Logged' : 'Days Logged'}
+                  {totalFiltered} {totalFiltered === 1 ? 'record' : 'records'}
                 </span>
                 {hasActiveFilters && (
                   <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[13px] font-bold">
@@ -795,7 +820,7 @@ export default function DailyLogView({
               <div className="flex items-center space-x-3 text-xs font-semibold hidden md:flex">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-secondary">{dailyLogs.length} Total Logs</span>
+                  <span className="text-secondary">{dayCount} {dayCount === 1 ? 'day' : 'days'}</span>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-teal-400" />
@@ -1010,7 +1035,7 @@ export default function DailyLogView({
                                     </span>
                                   )}
                                 </div>
-                                <span className="text-[13px] text-secondary">ID: {log.id}</span>
+                                <span className="text-[13px] text-secondary">{log.auto ? autoLabel(log) : `ID: ${log.id}`}</span>
                               </div>
                             </div>
                           </td>
@@ -1037,6 +1062,7 @@ export default function DailyLogView({
 
                           {/* 4. Bounce Rate */}
                           <td className="px-3 py-2.5">
+                            {log.auto ? <span className="text-secondary">–</span> : (
                             <span
                               className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[13px] font-bold border ${
                                 isUnsafe
@@ -1051,6 +1077,7 @@ export default function DailyLogView({
                               />
                               <span>{dayBounceRateStr}%</span>
                             </span>
+                            )}
                           </td>
 
                           {/* 5. Total Replies */}
@@ -1111,6 +1138,9 @@ export default function DailyLogView({
 
                           {/* 10. Actions (Sticky Right Column) */}
                           <td className="sticky right-0 z-10 bg-surface py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                            {log.auto ? (
+                              <span className="text-[13px] text-secondary" title="Change it in Prospects">Automatic</span>
+                            ) : (
                             <div className="flex items-center justify-end space-x-1.5">
                               <button
                                 type="button"
@@ -1131,6 +1161,7 @@ export default function DailyLogView({
                                 <span>Delete</span>
                               </button>
                             </div>
+                            )}
                           </td>
                         </tr>
                       );
@@ -1288,9 +1319,10 @@ export default function DailyLogView({
                             </span>
                           )}
                         </div>
-                        <span className="text-[13px] text-secondary">{getWeekday(log.date)} &bull; {log.id}</span>
+                        <span className="text-[13px] text-secondary">{getWeekday(log.date)} &bull; {log.auto ? autoLabel(log) : log.id}</span>
                       </div>
 
+                      {!log.auto && (
                       <div className="flex items-center space-x-1">
                         <button
                           type="button"
@@ -1309,19 +1341,20 @@ export default function DailyLogView({
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
+                      )}
                     </div>
 
                     {/* Stats Grid */}
                     <div className="grid grid-cols-2 gap-2.5 my-3.5">
                       <div className="rounded-xl border border-line bg-surface-raised p-2.5">
-                        <span className="text-[13px] text-secondary font-semibold">Sent</span>
-                        <p className="text-base font-bold text-primary tabular-nums">{log.emailsSent}</p>
+                        <span className="text-[13px] text-secondary font-semibold">{log.channel === 'linkedin' ? 'Invites' : 'Sent'}</span>
+                        <p className="text-base font-bold text-primary tabular-nums">{log.channel === 'linkedin' ? log.invites : log.emailsSent}</p>
                       </div>
 
                       <div className="rounded-xl border border-line bg-surface-raised p-2.5">
                         <span className="text-[13px] text-secondary font-semibold">Bounce Rate</span>
                         <p className={`text-base font-bold tabular-nums ${isUnsafe ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'}`}>
-                          {dayBounce.toFixed(1)}%
+                          {log.auto ? '–' : `${dayBounce.toFixed(1)}%`}
                         </p>
                       </div>
 
@@ -1399,6 +1432,11 @@ export default function DailyLogView({
 
               {/* Modal Form */}
               <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto no-scrollbar">
+                <p className="rounded-2xl bg-sun px-4 py-3 text-xs font-semibold text-sun-ink">
+                  {formAuto
+                    ? `Already counted from Prospects for this day: ${formAuto}. Add only what is not in there.`
+                    : 'Replies, audits and calls you mark in Prospects are counted by themselves. Add only what is not in there.'}
+                </p>
                 {/* SECTION 1: Date & Volume */}
                 <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3">
                   <div className="flex items-center gap-2 pb-2 border-b border-line">

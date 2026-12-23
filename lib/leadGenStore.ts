@@ -24,6 +24,7 @@ import {
   Expense,
   SystemSettings,
 } from '@/types/leadGen';
+import { recordSteps } from '@/lib/leadGen/steps';
 import initialData from '@/data/leadGenInitialData.json';
 
 /**
@@ -161,8 +162,32 @@ export async function getProspects(): Promise<Prospect[]> {
 export function createProspect(data: Omit<Prospect, 'id'> & { id?: string }): Promise<Prospect> {
   return createDoc<Prospect>(LeadGenProspectModel, 'P', data);
 }
-export function updateProspect(id: string, data: Partial<Prospect>): Promise<Prospect | null> {
-  return updateDoc<Prospect>(LeadGenProspectModel, id, data);
+/**
+ * Saves a change to a prospect and records which steps it reached, once each. `today` is the day where
+ * the user is. With `undo`, the steps in `data` are put back as they were before the change being undone.
+ */
+export async function updateProspect(
+  id: string,
+  { steps, replySynced: _ownedByOutreach, ...data }: Partial<Prospect>,
+  { today = new Date().toISOString().slice(0, 10), undo = false }: { today?: string; undo?: boolean } = {}
+): Promise<Prospect | null> {
+  if (undo) return updateDoc<Prospect>(LeadGenProspectModel, id, { ...data, steps: steps || {} });
+  if (data.status === undefined && data.replyTag === undefined) {
+    return updateDoc<Prospect>(LeadGenProspectModel, id, data);
+  }
+  await connectToDatabase();
+  const before = (await LeadGenProspectModel.findOne({ id }).lean()) as Prospect | null;
+  if (!before) return null;
+  const reached = recordSteps(before, data, today);
+  return updateDoc<Prospect>(LeadGenProspectModel, id, reached ? { ...data, steps: reached } : data);
+}
+/** Sets the next follow-up of several prospects at once. An empty date clears it. */
+export async function scheduleProspects(dates: { id: string; nextFollowUp: string }[]): Promise<number> {
+  await connectToDatabase();
+  const results = await Promise.all(
+    dates.map(({ id, nextFollowUp }) => LeadGenProspectModel.updateOne({ id }, { $set: { nextFollowUp } }))
+  );
+  return results.reduce((n, r) => n + r.matchedCount, 0);
 }
 export function deleteProspect(id: string): Promise<boolean> {
   return deleteDoc(LeadGenProspectModel, id);

@@ -25,16 +25,22 @@ const axisProps = (color: string) => ({
 });
 
 // ----------------------------------------------------------------------------
-// Emails sent per day/week (one series; replies shown in the tooltip and table)
+// Emails and LinkedIn invitations per day/week (replies shown in the tooltip and table)
 // ----------------------------------------------------------------------------
 export function OutreachActivityChart({ data }: { data: ActivityPoint[] }) {
   const t = useChartTheme();
-  const hasData = data.some((d) => d.sent > 0);
+  const hasData = data.some((d) => d.sent > 0 || d.invites > 0);
   return (
     <ChartFrame
+      legend={[
+        { label: 'Emails', color: t.series1 },
+        { label: 'LinkedIn invitations', color: t.series2 },
+      ]}
       table={{
-        columns: ['Period', 'Sent', 'Replies', 'Positive', 'Bounced'],
-        rows: data.filter((d) => d.sent || d.replies).map((d) => [d.label, d.sent, d.replies, d.positive, d.bounced]),
+        columns: ['Period', 'Emails', 'Invites', 'Replies', 'Positive', 'Bounced'],
+        rows: data
+          .filter((d) => d.sent || d.invites || d.replies)
+          .map((d) => [d.label, d.sent, d.invites, d.replies, d.positive, d.bounced]),
       }}
       height={230}
     >
@@ -56,7 +62,8 @@ export function OutreachActivityChart({ data }: { data: ActivityPoint[] }) {
                     rows={
                       p
                         ? [
-                            { label: 'Sent', value: String(p.sent), color: t.series1 },
+                            { label: 'Emails', value: String(p.sent), color: t.series1 },
+                            { label: 'Invitations', value: String(p.invites), color: t.series2 },
                             { label: 'Replies', value: String(p.replies) },
                             { label: 'Positive', value: String(p.positive) },
                             { label: 'Bounced', value: String(p.bounced) },
@@ -68,10 +75,11 @@ export function OutreachActivityChart({ data }: { data: ActivityPoint[] }) {
               }}
             />
             <Bar dataKey="sent" name="Emails sent" fill={t.series1} radius={[4, 4, 0, 0]} maxBarSize={28} />
+            <Bar dataKey="invites" name="LinkedIn invitations" fill={t.series2} radius={[4, 4, 0, 0]} maxBarSize={28} />
           </BarChart>
         </ResponsiveContainer>
       ) : (
-        <EmptyChart message="No emails logged in this period. Log today's stats to start the chart." />
+        <EmptyChart message="No emails or LinkedIn invitations in this period." />
       )}
     </ChartFrame>
   );

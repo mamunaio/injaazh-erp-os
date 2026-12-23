@@ -6,6 +6,7 @@ import { Search, Plus, ExternalLink, Edit2, Trash2, Kanban, PanelLeft, Table as 
 import { motion, AnimatePresence } from 'framer-motion';
 import { Prospect, ProspectChannel, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
+import type { UndoPatch } from '@/lib/leadGen/steps';
 import ProspectsFocus from '@/components/leadGen/ProspectsFocus';
 import { dueLabel } from '@/lib/leadGen/focusQueue';
 import { channelOf, isLinkedIn, linkedInHref, prospectTitle, statusesFor } from '@/lib/leadGen/channels';
@@ -17,7 +18,7 @@ interface ProspectsViewProps {
   onDeleteProspect: (id: string) => void;
   onUpdateStatus: (id: string, status: ProspectStatus) => void;
   onUpdateReplyTag: (id: string, tag: ReplyTag) => void;
-  onUpdateProspect: (id: string, patch: Partial<Prospect>) => Promise<boolean>;
+  onUpdateProspect: (id: string, patch: Partial<Prospect> | UndoPatch) => Promise<boolean>;
   onOpenImportModal: () => void;
   readOnly?: boolean;
 }

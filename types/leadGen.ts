@@ -16,6 +16,9 @@ export type ProspectStatus =
 
 export type ReplyTag = 'None' | 'Positive' | 'Neutral' | 'Negative' | 'Unsubscribe';
 
+/** Moments worth counting once per prospect. The invitation has its own field, invitedOn. */
+export type LeadStep = 'accepted' | 'messaged' | 'replied' | 'audited' | 'called';
+
 /** How the prospect is being reached. Records from before LinkedIn support have no channel and mean email. */
 export type ProspectChannel = 'email' | 'linkedin';
 
@@ -48,6 +51,10 @@ export interface Prospect {
   lastContact?: string;
   nextFollowUp?: string;
   notes?: string;
+  /** The day each step was first reached, or 'undated' when it happened before steps were recorded. */
+  steps?: Partial<Record<LeadStep, string>>;
+  /** The reply came in through the Outreach Hub, which has already added it to the Daily Log. */
+  replySynced?: boolean;
   createdAt?: string;
 }
 
@@ -61,6 +68,12 @@ export interface DailyLog {
   auditsSent: number;
   callsBooked: number;
   note?: string;
+  /** Set on rows counted from Prospects. They are worked out on the spot and never saved. */
+  auto?: boolean;
+  channel?: ProspectChannel;
+  invites?: number;
+  accepted?: number;
+  messages?: number;
   bounceRate?: number;
   replyRate?: number;
   positiveRate?: number;

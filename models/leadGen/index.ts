@@ -68,6 +68,14 @@ const ProspectSchema = new Schema<Prospect>(
     lastContact: { type: String, default: '' },
     nextFollowUp: { type: String, default: '' },
     notes: { type: String, default: '' },
+    steps: {
+      type: new Schema(
+        { accepted: String, messaged: String, replied: String, audited: String, called: String },
+        { _id: false, minimize: false }
+      ),
+      default: undefined,
+    },
+    replySynced: { type: Boolean, default: undefined },
   },
   { timestamps: true }
 );

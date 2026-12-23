@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
 import { getLeadGenFullState } from '@/lib/leadGenStore';
 import { channelOf } from '@/lib/leadGen/channels';
+import { autoDailyLogs } from '@/lib/leadGen/steps';
 import { requireApiAuth } from '@/lib/auth';
 
 export async function GET(req: Request) {
@@ -43,8 +44,8 @@ export async function GET(req: Request) {
     const wsProspects = XLSX.utils.json_to_sheet(prospectsData);
     XLSX.utils.book_append_sheet(wb, wsProspects, 'Prospects');
 
-    // 2. Daily Log Sheet
-    const dailyData = state.dailyLogs.map((d) => ({
+    // 2. Daily Log Sheet: what was logged or synced, then what is counted from Prospects
+    const dailyData = [...state.dailyLogs, ...autoDailyLogs(state.prospects)].map((d) => ({
       Date: d.date,
       'Emails Sent': d.emailsSent,
       Bounced: d.bounced,
@@ -55,6 +56,11 @@ export async function GET(req: Request) {
       'Bounce Rate': d.emailsSent ? `${((d.bounced / d.emailsSent) * 100).toFixed(1)}%` : '0%',
       'Reply Rate': d.emailsSent ? `${((d.replies / d.emailsSent) * 100).toFixed(1)}%` : '0%',
       Note: d.note || '',
+      Channel: d.channel === 'linkedin' ? 'LinkedIn' : 'Email',
+      'LinkedIn Invites': d.invites || 0,
+      'LinkedIn Accepted': d.accepted || 0,
+      'LinkedIn Messages': d.messages || 0,
+      Source: d.auto ? 'Counted from Prospects' : 'Daily Log',
     }));
     const wsDaily = XLSX.utils.json_to_sheet(dailyData);
     XLSX.utils.book_append_sheet(wb, wsDaily, 'Daily Log');

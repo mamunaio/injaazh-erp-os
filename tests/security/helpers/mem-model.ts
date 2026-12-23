@@ -167,11 +167,12 @@ export function memModel(model: any, name: string, opts: { unique?: string[] } =
     return { matchedCount: rows.length, modifiedCount: rows.length };
   };
   // Atomic in this single-threaded stand-in, like in MongoDB.
-  model.findOneAndUpdate = async (filter: Doc, update: Doc) => {
+  model.findOneAndUpdate = (filter: Doc, update: Doc) => {
     const doc = findRaw(filter)[0];
-    if (!doc) return null;
-    applyUpdate(doc, update, false);
-    return copy(doc);
+    if (doc) applyUpdate(doc, update, false);
+    const result: any = Promise.resolve(doc ? copy(doc) : null);
+    result.lean = () => result;
+    return result;
   };
   model.deleteOne = async (filter: Doc) => {
     const i = store.findIndex((d) => matches(d, filter));

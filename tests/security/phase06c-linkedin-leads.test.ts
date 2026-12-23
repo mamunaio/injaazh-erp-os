@@ -99,9 +99,10 @@ runner.test('2.2: only LinkedIn addresses become links, without tracking', () =>
 });
 
 runner.test('2.3: LinkedIn steps record their day, email statuses change nothing else', () => {
-  eq(statusPatch({ channel: 'linkedin' }, 'Invite sent', TODAY), { status: 'Invite sent', invitedOn: TODAY, lastContact: TODAY }, 'invite');
+  eq(statusPatch({ channel: 'linkedin' }, 'Invite sent', TODAY), { status: 'Invite sent', invitedOn: TODAY, lastContact: TODAY, nextFollowUp: '2026-12-28' }, 'invite');
   eq(statusPatch({ channel: 'linkedin', invitedOn: '2026-12-01' }, 'Invite sent', TODAY).invitedOn, '2026-12-01', 'first day kept');
-  eq(statusPatch({ channel: 'linkedin' }, 'Connected', TODAY), { status: 'Connected' }, 'accepting is not our contact');
+  eq(statusPatch({ channel: 'linkedin' }, 'Connected', TODAY), { status: 'Connected', nextFollowUp: TODAY }, 'accepting is not our contact, but they are owed a message');
+  eq(statusPatch({ channel: 'linkedin' }, 'Message sent', TODAY), { status: 'Message sent', lastContact: TODAY, nextFollowUp: '2026-12-28' }, 'message');
   eq(statusPatch({}, 'Email 1 sent', TODAY), { status: 'Email 1 sent' }, 'email');
   eq(prospectTitle({ channel: 'linkedin', company: 'Oak Realty', contactName: 'Alex Moran' }), 'Alex Moran', 'lead title');
   eq(prospectTitle({ company: 'Arctic Air', contactName: 'Sam' }), 'Arctic Air', 'email title');
