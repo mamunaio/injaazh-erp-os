@@ -83,7 +83,7 @@ export default function ProspectsFocus({
         {p.company}: next follow-up {days === 1 ? 'tomorrow' : `in ${days} days`}
         <button
           type="button"
-          className="font-bold underline"
+          className="shrink-0 whitespace-nowrap font-bold underline"
           onClick={() => {
             toast.dismiss(t.id);
             setSelectedId(p.id);
@@ -337,9 +337,6 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
         </label>
       </dl>
 
-      {p.notes && <p className="mb-6 whitespace-pre-wrap text-xs text-primary">{p.notes}</p>}
-      {p.lastContact && <p className="mb-6 text-xs text-secondary">Last contacted {dueLabel(p.lastContact, today, true)}</p>}
-
       <div className="flex flex-wrap items-center gap-2.5 border-t border-line pt-5">
         {!closed && (
           <button
@@ -363,13 +360,15 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
           <Trash2 className="h-4 w-4" />
         </button>
         {!closed && (
-          <span className="flex flex-wrap items-center gap-2 xl:ml-auto">
+          <span className="flex flex-wrap items-center gap-2 xl:ml-3">
             <span className="text-xs text-secondary">Move to</span>
             <button type="button" className={button} onClick={() => onMove(1)} disabled={readOnly}>Tomorrow</button>
             <button type="button" className={button} onClick={() => onMove(7)} disabled={readOnly}>Next week</button>
           </span>
         )}
       </div>
+      {p.notes && <p className="mt-6 whitespace-pre-wrap text-xs text-primary">{p.notes}</p>}
+      {p.lastContact && <p className="mt-4 text-xs text-secondary">Last contacted {dueLabel(p.lastContact, today, true)}</p>}
     </>
   );
 }
