@@ -87,7 +87,12 @@ test.describe('Lead Gen dashboard (viewer)', () => {
   test.use({ storageState: STORAGE.viewer });
 
   test('is read-only', async ({ page }) => {
+    page.on('console', (m) => console.log('DBG console', m.type(), m.text().slice(0, 400)));
+    page.on('pageerror', (e) => console.log('DBG pageerror', String(e.stack).slice(0, 900)));
+    page.on('response', async (r) => { if (r.url().includes('/api/')) console.log('DBG', r.status(), r.url().slice(0, 120), r.status() >= 400 ? (await r.text().catch(() => '')).slice(0, 200) : ''); });
     await page.goto('/lead-gen/dashboard');
+    await page.waitForTimeout(6000);
+    console.log('DBG url', page.url(), 'body', (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 900));
     await expect(page.getByRole('heading', { name: 'Action Center' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Log today’s stats/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Log team hours/ })).toBeDisabled();
