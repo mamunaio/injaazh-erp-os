@@ -12,7 +12,7 @@ interface DatePickerProps {
   placeholder?: string;
   name?: string;
   icon?: 'calendar' | 'clock';
-  color?: string; // Brand accent color e.g. '#00E5FF', '#6324FC', '#10B981'
+  color?: string; // Brand accent color e.g. '#3B7DD8', '#0E8A8F', '#1A9A6C'
   align?: 'left' | 'right' | 'auto';
   direction?: 'up' | 'down' | 'auto';
   disabled?: boolean;
@@ -26,7 +26,7 @@ export default function DatePicker({
   placeholder = 'Select Date', 
   name,
   icon = 'calendar',
-  color = '#6324FC',
+  color = '#0E8A8F',
   align = 'auto',
   direction = 'auto',
   disabled = false,
@@ -233,12 +233,12 @@ export default function DatePicker({
           key={`day-${i}`}
           type="button"
           onClick={(e) => handleDateSelect(i, e)}
-          className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-mono font-semibold transition-all duration-150 relative ${
+          className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs tabular-nums font-semibold transition-all duration-150 relative ${
             isSelected 
-              ? 'bg-[#6324FC] text-white shadow-[0_0_12px_rgba(99,36,252,0.8)] font-bold scale-105 z-10' 
+              ? 'bg-brand text-white font-bold scale-105 z-10' 
               : isToday
-                ? 'border border-sky-500/50 dark:border-[#00E5FF]/60 text-sky-600 dark:text-[#00E5FF] font-bold hover:bg-sky-500/10 dark:hover:bg-[#00E5FF]/15'
-                : 'text-slate-700 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white'
+                ? 'border border-sky-500/50 dark:border-brand-ink/60 text-sky-600 dark:text-brand-ink font-bold hover:bg-sky-500/10 dark:hover:bg-brand-ink/15'
+                : 'text-slate-700 dark:text-white/80 hover:bg-surface-raised hover:text-black dark:hover:text-white'
           }`}
         >
           {i}
@@ -265,24 +265,24 @@ export default function DatePicker({
         type="button"
         disabled={disabled}
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#060608] border transition-all duration-200 text-xs text-left group ${
+        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-raised border transition-all duration-200 text-xs text-left group ${
           isOpen 
-            ? 'border-[#6324FC] dark:border-[#6324FC] shadow-[0_0_15px_rgba(99,36,252,0.3)]' 
-            : 'border-black/10 dark:border-white/10 hover:border-[#6324FC]/40'
+            ? 'border-brand dark:border-brand ' 
+            : 'border-line hover:border-brand/40'
         } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <IconComponent 
             size={14} 
             className="shrink-0 transition-colors" 
-            style={{ color: value ? color : '#94A3B8' }} 
+            style={{ color: value ? color : '#74858A' }} 
           />
-          <span className={`font-mono truncate ${value ? 'text-black dark:text-white font-medium' : 'text-slate-400'}`}>
+          <span className={`tabular-nums truncate ${value ? 'text-black dark:text-white font-medium' : 'text-secondary'}`}>
             {displayValue}
           </span>
         </div>
 
-        <CalendarIcon size={13} className="text-slate-400 group-hover:text-black dark:group-hover:text-white transition-colors shrink-0 ml-1.5 opacity-60" />
+        <CalendarIcon size={13} className="text-secondary group-hover:text-black dark:group-hover:text-white transition-colors shrink-0 ml-1.5 opacity-60" />
       </button>
 
       {/* Luxury Dropdown Calendar Popup - Rendered via React Portal */}
@@ -314,39 +314,29 @@ export default function DatePicker({
                 left: `${popupStyles.left}px`,
                 zIndex: 99999,
               }}
-              className="p-3.5 sm:p-4 bg-white dark:bg-[#0d0f17] border border-black/10 dark:border-white/15 rounded-2xl shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_25px_rgba(99,36,252,0.2)] w-[285px] max-w-[calc(100vw-24px)] backdrop-blur-3xl select-none"
+              className="p-3.5 sm:p-4 bg-surface border border-line rounded-2xl w-[285px] max-w-[calc(100vw-24px)] select-none"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Top / Bottom Accent Gradient Line */}
-              <div 
-                className={`absolute left-0 right-0 h-[2px] ${
-                  popupStyles.placement === 'top' ? 'bottom-0' : 'top-0'
-                }`}
-                style={{ 
-                  backgroundImage: `linear-gradient(to right, transparent, ${color}, transparent)`,
-                  boxShadow: `0 0 12px ${color}`
-                }}
-              />
 
               {/* Calendar Month & Year Navigation Header */}
               <div className="flex items-center justify-between mb-3 px-1 pt-1">
                 <button 
                   type="button" 
                   onClick={handlePrevMonth}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/15 text-slate-500 dark:text-slate-300 hover:text-black dark:hover:text-white transition-all cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-surface-raised hover:bg-surface-raised text-secondary hover:text-black dark:hover:text-white transition-all cursor-pointer"
                   title="Previous Month"
                 >
                   <ChevronLeft size={14} />
                 </button>
 
-                <div className="font-heading font-extrabold text-xs text-black dark:text-white tracking-wide flex items-center gap-1">
+                <div className="font-heading font-extrabold text-xs text-black dark:text-white flex items-center gap-1">
                   <select
                     value={currentMonth}
                     onChange={(e) => setCurrentMonth(Number(e.target.value))}
-                    className="bg-transparent text-xs font-heading font-extrabold text-black dark:text-white hover:text-[#6324FC] dark:hover:text-[#00E5FF] cursor-pointer focus:outline-none appearance-none"
+                    className="bg-transparent text-xs font-heading font-extrabold text-black dark:text-white hover:text-brand-ink cursor-pointer focus:outline-none appearance-none"
                   >
                     {monthNames.map((m, idx) => (
-                      <option key={m} value={idx} className="bg-white dark:bg-[#0d0f17] text-slate-900 dark:text-white">
+                      <option key={m} value={idx} className="bg-surface text-primary">
                         {m}
                       </option>
                     ))}
@@ -354,10 +344,10 @@ export default function DatePicker({
                   <select
                     value={currentYear}
                     onChange={(e) => setCurrentYear(Number(e.target.value))}
-                    className="bg-transparent text-xs font-mono font-bold text-slate-500 dark:text-slate-400 hover:text-black dark:hover:text-white cursor-pointer focus:outline-none appearance-none"
+                    className="bg-transparent text-xs tabular-nums font-bold text-secondary hover:text-black dark:hover:text-white cursor-pointer focus:outline-none appearance-none"
                   >
                     {Array.from({ length: 30 }, (_, i) => new Date().getFullYear() - 15 + i).map((y) => (
-                      <option key={y} value={y} className="bg-white dark:bg-[#0d0f17] text-slate-900 dark:text-white">
+                      <option key={y} value={y} className="bg-surface text-primary">
                         {y}
                       </option>
                     ))}
@@ -367,7 +357,7 @@ export default function DatePicker({
                 <button 
                   type="button" 
                   onClick={handleNextMonth}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/15 text-slate-500 dark:text-slate-300 hover:text-black dark:hover:text-white transition-all cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-surface-raised hover:bg-surface-raised text-secondary hover:text-black dark:hover:text-white transition-all cursor-pointer"
                   title="Next Month"
                 >
                   <ChevronRight size={14} />
@@ -377,7 +367,7 @@ export default function DatePicker({
               {/* Day of Week Headers */}
               <div className="grid grid-cols-7 gap-1 mb-2 text-center">
                 {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
-                  <div key={day} className="text-[10px] font-mono font-bold text-slate-400 uppercase">
+                  <div key={day} className="text-[13px] font-bold text-secondary">
                     {day}
                   </div>
                 ))}
@@ -389,7 +379,7 @@ export default function DatePicker({
               </div>
               
               {/* Quick Action Buttons */}
-              <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center gap-2">
+              <div className="mt-3 pt-2.5 border-t border-line flex items-center gap-2">
                 <button 
                   type="button"
                   onClick={(e) => {
@@ -401,7 +391,7 @@ export default function DatePicker({
                     onChange(`${yy}-${mm}-${dd}`);
                     setIsOpen(false);
                   }}
-                  className="flex-1 py-1.5 rounded-lg bg-[#6324FC]/15 hover:bg-[#6324FC]/25 border border-[#6324FC]/40 text-xs font-heading font-bold text-[#6324FC] dark:text-[#00E5FF] transition-all flex items-center justify-center gap-1 shadow-sm"
+                  className="flex-1 py-1.5 rounded-lg bg-brand/15 hover:bg-brand/25 border border-brand/40 text-xs font-heading font-bold text-brand-ink transition-all flex items-center justify-center gap-1 shadow-sm"
                 >
                   <Sparkles size={11} /> Today
                 </button>
@@ -413,7 +403,7 @@ export default function DatePicker({
                     onChange('');
                     setIsOpen(false);
                   }}
-                  className="px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 text-xs font-heading font-bold text-slate-400 hover:text-rose-500 transition-all"
+                  className="px-2.5 py-1.5 rounded-lg bg-surface-raised hover:bg-rose-500/20 text-xs font-heading font-bold text-secondary hover:text-rose-500 transition-all"
                 >
                   Clear
                 </button>

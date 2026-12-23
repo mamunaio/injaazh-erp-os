@@ -174,9 +174,9 @@ export function useSeoWorkspace(initialProject: any) {
       {
         id: 'total-tasks',
         filterValue: 'All',
-        label: 'Total Tasks',
+        label: 'Tasks',
         value: metrics.total,
-        subtitle: '24 Canonical Action Items',
+        subtitle: 'Everything on the list',
         badge: '100% Scope',
         icon: CheckSquare,
         color: '#6324FC',
@@ -184,9 +184,9 @@ export function useSeoWorkspace(initialProject: any) {
       {
         id: 'verified-live',
         filterValue: 'Verified',
-        label: 'Verified Live',
+        label: 'Live and checked',
         value: metrics.verified,
-        subtitle: 'Confirmed on Public HTML',
+        subtitle: `${verifiedPercent}% of all tasks`,
         badge: `${verifiedPercent}% Verified`,
         icon: CheckCircle2,
         color: '#10B981',
@@ -194,9 +194,9 @@ export function useSeoWorkspace(initialProject: any) {
       {
         id: 'needs-approval',
         filterValue: 'Needs Approval',
-        label: 'Client Approvals',
+        label: 'Waiting for client',
         value: metrics.needsApproval,
-        subtitle: 'Required Before Deployment',
+        subtitle: 'Needs approval first',
         badge: metrics.needsApproval > 0 ? `${metrics.needsApproval} Pending` : 'All Clear',
         icon: AlertCircle,
         color: '#F59E0B',
@@ -204,9 +204,9 @@ export function useSeoWorkspace(initialProject: any) {
       {
         id: 'in-progress',
         filterValue: 'In Progress',
-        label: 'In Progress',
+        label: 'In progress',
         value: metrics.inProgress,
-        subtitle: 'Active Engineering Fixes',
+        subtitle: 'Being worked on',
         badge: 'Active Sprints',
         icon: Clock,
         color: '#00E5FF',
@@ -214,9 +214,9 @@ export function useSeoWorkspace(initialProject: any) {
       {
         id: 'pending-backlog',
         filterValue: 'Pending',
-        label: 'Pending Backlog',
+        label: 'Not started',
         value: metrics.pending,
-        subtitle: 'Ready for Next Execution',
+        subtitle: 'Ready to start',
         badge: 'Queued',
         icon: Layers,
         color: '#8B5CF6',
@@ -919,32 +919,32 @@ export function useSeoWorkspace(initialProject: any) {
     switch (activeMainTab) {
       case 'keywords':
         return {
-          label: '+ Add Keyword',
+          label: 'Add keyword',
           onClick: handleOpenAddKeyword,
           icon: Key,
         };
       case 'baseline':
         return {
-          label: '+ Add Observation',
+          label: 'Add observation',
           onClick: handleOpenAddObservation,
           icon: BarChart3,
         };
       case 'aeo':
         return {
-          label: '+ Add AEO Item',
+          label: 'Add AEO item',
           onClick: handleOpenAddAeoItem,
           icon: Cpu,
         };
       case 'reports':
         return {
-          label: '+ Add Weekly Report',
+          label: 'Add weekly report',
           onClick: handleOpenAddReport,
           icon: FileText,
         };
       case 'tasks':
       default:
         return {
-          label: '+ Add Task',
+          label: 'Add task',
           onClick: handleOpenAddTask,
           icon: Plus,
         };

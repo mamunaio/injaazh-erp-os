@@ -23,24 +23,24 @@ export default function ReportModal({ ws }: { ws: SeoWorkspace }) {
       {/* ========================================================================= */}
       {isReportModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#0E0F17] rounded-3xl border border-black/10 dark:border-white/10 shadow-2xl max-w-xl w-full overflow-hidden text-slate-900 dark:text-white animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-surface rounded-3xl border border-line shadow-2xl max-w-xl w-full overflow-hidden text-primary animate-in fade-in zoom-in-95 duration-150">
 
-            <div className="p-6 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
+            <div className="p-6 border-b border-line flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full bg-[#00E5FF]" />
-                  <span className="text-[10px] font-mono font-bold text-[#6324FC] dark:text-[#00E5FF] uppercase tracking-wider">
-                    WEEKLY CLIENT DELIVERABLE
+                  <span className="w-2 h-2 rounded-full bg-brand-ink" />
+                  <span className="text-[13px] font-bold text-brand-ink">
+                    Weekly report
                   </span>
                 </div>
-                <h3 className="text-lg font-heading font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-lg font-heading font-extrabold text-primary">
                   {editingReport ? 'Edit Weekly Performance Report' : 'Generate Weekly SEO Report'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsReportModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
               >
                 <X size={18} />
               </button>
@@ -50,7 +50,7 @@ export default function ReportModal({ ws }: { ws: SeoWorkspace }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Report Document ID *
                   </label>
                   <input
@@ -58,26 +58,26 @@ export default function ReportModal({ ws }: { ws: SeoWorkspace }) {
                     required
                     value={reportForm.reportId}
                     onChange={(e) => setReportForm({ ...reportForm, reportId: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono font-bold"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums font-bold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Reporting Date
                   </label>
                   <input
                     type="date"
                     value={reportForm.reportingDate}
                     onChange={(e) => setReportForm({ ...reportForm, reportingDate: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                  Sprint / Deliverable Title *
+                <label className="block text-[13px] font-bold text-secondary mb-1">
+                  Report title *
                 </label>
                 <input
                   type="text"
@@ -85,13 +85,13 @@ export default function ReportModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Sprint 01: Baseline Audit & Technical Deliverables"
                   value={reportForm.sprintTitle}
                   onChange={(e) => setReportForm({ ...reportForm, sprintTitle: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs font-bold"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Account Cadence
                   </label>
                   <CustomSelect
@@ -104,7 +104,7 @@ export default function ReportModal({ ws }: { ws: SeoWorkspace }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Publication Status
                   </label>
                   <CustomSelect
@@ -118,43 +118,43 @@ export default function ReportModal({ ws }: { ws: SeoWorkspace }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                  Executive Summary Narrative
+                <label className="block text-[13px] font-bold text-secondary mb-1">
+                  Summary for the client
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Summarize key sprint achievements, title template fixes, and search visibility trends for the client..."
+                  placeholder="What was done this week and what changed for the client"
                   value={reportForm.executiveSummary}
                   onChange={(e) => setReportForm({ ...reportForm, executiveSummary: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                  Upcoming Sprint Focus / Next Steps
+                <label className="block text-[13px] font-bold text-secondary mb-1">
+                  Next steps
                 </label>
                 <textarea
                   rows={2}
                   placeholder="e.g. Resolve placeholder page approvals, implement NJ commercial photography headings..."
                   value={reportForm.nextSprintFocus}
                   onChange={(e) => setReportForm({ ...reportForm, nextSprintFocus: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsReportModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-black dark:hover:text-white"
+                  className="px-4 py-2 text-xs font-bold text-secondary hover:text-black dark:hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingReport}
-                  className="px-5 py-2.5 rounded-xl bg-[#6324FC] hover:bg-[#521bd6] text-white text-xs font-bold shadow-md shadow-[#6324FC]/25 flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md flex items-center gap-1.5"
                 >
                   {isSubmittingReport ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   <span>{editingReport ? 'Save Report Changes' : 'Publish Report'}</span>

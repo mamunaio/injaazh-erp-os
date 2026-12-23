@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Bell, ChevronDown, Settings, LogOut, CheckCircle2, DollarSign, Users, Menu, Sparkles, ArrowUpRight, Trash2 } from 'lucide-react';
+import { Search, Bell, ChevronDown, Settings, LogOut, CheckCircle2, DollarSign, Users, Sparkles, ArrowUpRight, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 
@@ -11,7 +11,6 @@ import { getRecentNotifications, markNotificationAsRead, markAllNotificationsAsR
 import { logoutUser } from '@/app/actions/authActions';
 import { notify } from '@/lib/notify';
 import { sounds } from '@/lib/sound';
-import { useSidebar } from './SidebarContext';
 import { useUser } from './UserContext';
 import { useAppearance } from './AppearanceContext';
 
@@ -38,7 +37,6 @@ export default function Topbar() {
   const [showProfile, setShowProfile] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const { toggleSidebar } = useSidebar();
   const { sidebarLayout } = useAppearance();
   
   const notifRef = useRef<HTMLDivElement>(null);
@@ -190,77 +188,52 @@ export default function Topbar() {
   };
 
   return (
-    <header className={`h-18 fixed top-0 right-0 left-0 ${sidebarLayout === 'collapsed' ? 'lg:left-[80px]' : sidebarLayout === 'dock' ? 'lg:left-0' : 'lg:left-[260px]'} z-40 bg-slate-50/80 dark:bg-[#060608]/80 backdrop-blur-2xl border-b border-black/5 dark:border-white/5 px-5 md:px-7 flex items-center justify-between transition-all duration-300`}>
-      {/* Left Area */}
-      <div className="flex items-center gap-3">
-        {sidebarLayout === 'dock' ? (
-          <Link href="/dashboard" className="flex items-center gap-2.5 mr-2 group">
-            <div className="relative h-7 w-28">
-              <Image 
-                src="/assets/logo.webp" 
-                alt="INJAAZH" 
-                fill 
-                sizes="112px"
-                unoptimized
-                className="object-contain object-left dark:brightness-0 dark:invert transition-all duration-300" 
-                priority
-              />
-            </div>
-            <span className="hidden sm:inline-flex text-[9px] font-mono font-bold text-[#6324FC] dark:text-[#00E5FF] px-1.5 py-0.5 rounded-md bg-[#6324FC]/10 border border-[#6324FC]/20 uppercase">
-              Business OS
-            </span>
-          </Link>
-        ) : (
-          <button 
-            onClick={toggleSidebar}
-            className="lg:hidden p-2 text-secondary hover:bg-black/5 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white rounded-xl transition-colors"
-          >
-            <Menu size={20} />
-          </button>
-        )}
-      </div>
+    <header className={`fixed left-0 right-0 top-0 z-40 flex h-[72px] items-center justify-between gap-4 border-b border-line bg-background/90 px-4 backdrop-blur-xl sm:px-6 ${
+      sidebarLayout === 'expanded' ? 'lg:left-[240px]' : sidebarLayout === 'dock' ? '' : 'lg:left-[84px]'
+    }`}>
+      <Link href="/dashboard" aria-label="Injaazh home" className={sidebarLayout === 'dock' ? '' : 'lg:hidden'}>
+        <Image src="/assets/logo.webp" alt="" width={112} height={28} unoptimized priority className="h-7 w-auto max-w-none dark:brightness-0 dark:invert" />
+      </Link>
 
-      {/* Center Search / Command Trigger */}
-      <div className="hidden md:flex flex-1 max-w-xl mx-6">
-        <button 
-          onClick={handleOpenCommandCenter}
-          className="w-full flex items-center justify-between px-4 py-2 rounded-xl bg-white/60 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.06] border border-black/5 dark:border-white/10 hover:border-[#6324FC]/50 text-left transition-all duration-200 group shadow-xs hover:shadow-[0_0_20px_rgba(99,36,252,0.12)]"
-        >
-          <div className="flex items-center gap-3">
-            <Search size={14} className="text-secondary group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors" />
-            <span className="text-xs text-secondary group-hover:text-slate-900 dark:group-hover:text-slate-200 transition-colors">
-              Search actions, projects, clients, or press <kbd className="text-[10px] font-mono font-bold text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 ml-1">⌘K</kbd>
-            </span>
-          </div>
-          <kbd className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-secondary bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-md px-1.5 py-0.5">
-            <span>⌘</span>K
-          </kbd>
-        </button>
-      </div>
+      {/* Search / command trigger */}
+      <button
+        type="button"
+        onClick={handleOpenCommandCenter}
+        className="hidden h-11 max-w-xl flex-1 items-center gap-3 rounded-xl border border-line bg-surface px-4 text-left text-xs text-secondary transition-colors hover:border-brand-ink md:flex"
+      >
+        <Search className="h-4 w-4" />
+        <span className="flex-1 truncate">Search pages and actions</span>
+        <kbd className="rounded-md border border-line px-2 font-sans text-[13px]">Ctrl K</kbd>
+      </button>
 
       {/* Right Controls */}
       <div className="flex items-center gap-2.5 sm:gap-3.5">
         
         {/* Demo Mode Badge */}
         {user?.role === 'viewer' && (
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-mono font-bold tracking-tight shadow-[0_0_15px_rgba(245,158,11,0.15)]">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 whitespace-nowrap text-xs font-bold">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="hidden sm:inline">Demo Mode (Read-Only)</span>
-            <span className="sm:hidden">Demo</span>
+            <span className="hidden xl:inline">Demo Mode (Read-Only)</span>
+            <span className="xl:hidden">Demo</span>
           </div>
         )}
 
-        {/* Quick AI Copilot Trigger */}
         <button
+          type="button"
+          onClick={handleOpenCommandCenter}
+          aria-label="Search pages and actions"
+          className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-secondary md:hidden"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
           onClick={handleOpenAiChat}
           title="Open AI Business Copilot"
-          className="group relative p-[1px] rounded-xl overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 shadow-xs hover:shadow-[0_0_20px_rgba(99,36,252,0.35)]"
+          className="hidden h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-primary transition-colors hover:border-brand-ink sm:flex"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC] via-[#8B5CF6] to-[#00E5FF] opacity-70 group-hover:opacity-100 transition-opacity" />
-          <div className="relative px-3 py-1.5 rounded-[11px] bg-slate-50 dark:bg-[#060608] flex items-center gap-2 text-xs font-heading font-bold text-slate-900 dark:text-white">
-            <Sparkles size={13} className="text-[#6324FC] dark:text-[#00E5FF] animate-pulse" />
-            <span className="hidden sm:inline">AI Copilot</span>
-          </div>
+          <Sparkles className="h-4 w-4 text-brand-ink" /> AI Copilot
         </button>
 
         {/* Notifications */}
@@ -270,17 +243,18 @@ export default function Topbar() {
         >
           <button 
             onClick={() => { setShowNotifications(!showNotifications); setShowProfile(false); }}
-            className={`relative p-2.5 rounded-xl border transition-all duration-200 ${
+            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+            className={`relative grid h-11 w-11 place-items-center rounded-xl border transition-colors ${
               showNotifications 
-                ? 'bg-[#6324FC]/10 border-[#6324FC]/40 text-[#6324FC] dark:text-[#00E5FF] shadow-[0_0_15px_rgba(99,36,252,0.2)]' 
-                : 'bg-white/60 dark:bg-white/[0.03] border-black/5 dark:border-white/10 text-secondary hover:text-slate-900 dark:hover:text-white hover:border-black/15 dark:hover:border-white/20'
+                ? 'bg-brand/10 border-brand/40 text-brand-ink ' 
+                : 'bg-surface border-line text-secondary hover:text-primary hover:border-black/15 dark:hover:border-white/20'
             }`}
           >
             <Bell size={15} />
             {unreadCount > 0 && (
               <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#6324FC] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00E5FF]" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-ink" />
               </span>
             )}
           </button>
@@ -292,27 +266,27 @@ export default function Topbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-3 w-[calc(100vw-32px)] sm:w-96 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl shadow-2xl overflow-hidden z-50 backdrop-blur-2xl"
+                className="absolute right-0 mt-3 w-[calc(100vw-32px)] sm:w-96 bg-surface border border-line rounded-3xl shadow-2xl overflow-hidden z-50 backdrop-blur-2xl"
               >
-                <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/10 flex justify-between items-center bg-black/[0.02] dark:bg-white/[0.02]">
+                <div className="px-5 py-3.5 border-b border-line flex justify-between items-center bg-surface-raised">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-heading font-extrabold text-xs uppercase tracking-wider text-slate-900 dark:text-white">Notifications</h3>
+                    <h3 className="font-heading font-extrabold text-xs text-primary">Notifications</h3>
                     {unreadCount > 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#6324FC]/15 text-[#6324FC] dark:text-[#00E5FF] border border-[#6324FC]/30">
+                      <span className="px-2 py-0.5 rounded-full text-[13px] font-bold bg-brand/15 text-brand-ink border border-brand/30">
                         {unreadCount} NEW
                       </span>
                     )}
                   </div>
                   {unreadCount > 0 && (
-                    <button onClick={handleMarkAllRead} className="text-xs font-heading font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline transition-colors">
+                    <button onClick={handleMarkAllRead} className="text-xs font-heading font-bold text-brand-ink hover:underline transition-colors">
                       Mark all read
                     </button>
                   )}
                 </div>
                 <div className="max-h-[380px] overflow-y-auto divide-y divide-black/5 dark:divide-white/5 custom-scrollbar">
                   {notifications.length === 0 ? (
-                    <div className="p-8 text-center text-slate-500 dark:text-slate-400">
-                      <Bell className="mx-auto mb-2 opacity-30 text-slate-400" size={24} />
+                    <div className="p-8 text-center text-secondary">
+                      <Bell className="mx-auto mb-2 opacity-30 text-secondary" size={24} />
                       <p className="text-xs">No notifications found</p>
                     </div>
                   ) : (
@@ -320,25 +294,25 @@ export default function Topbar() {
                       <div 
                         key={notif._id} 
                         onClick={() => handleNotificationClick(notif)}
-                        className={`p-3.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-start gap-3 cursor-pointer group ${!notif.isRead ? 'bg-[#6324FC]/[0.06] dark:bg-[#6324FC]/[0.08]' : ''}`}
+                        className={`p-3.5 hover:bg-surface-raised transition-colors flex items-start gap-3 cursor-pointer group ${!notif.isRead ? 'bg-brand/[0.06] dark:bg-brand/[0.08]' : ''}`}
                       >
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${
-                          notif.type === 'payment' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' :
-                          notif.type === 'lead' ? 'border-[#6324FC]/30 bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF]' :
-                          'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300'
+                          notif.type === 'payment' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' :
+                          notif.type === 'lead' ? 'border-brand/30 bg-brand/10 text-brand-ink' :
+                          'border-line bg-surface-raised text-secondary'
                         }`}>
                           {notif.type === 'payment' ? <DollarSign size={14} /> : notif.type === 'lead' ? <Users size={14} /> : <CheckCircle2 size={14} />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className={`text-xs leading-snug ${!notif.isRead ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-600 dark:text-slate-400'}`}>
+                          <p className={`text-xs leading-snug ${!notif.isRead ? 'font-bold text-primary' : 'font-medium text-secondary'}`}>
                             {notif.message}
                           </p>
                           <div className="flex items-center gap-2 mt-1.5">
-                            <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                            <span className="text-[13px] text-secondary">
                               {getRelativeTime(notif.createdAt)}
                             </span>
                             {notif.link && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#6324FC] dark:text-[#00E5FF] group-hover:underline">
+                              <span className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-brand-ink group-hover:underline">
                                 <span>View</span>
                                 <ArrowUpRight size={10} />
                               </span>
@@ -346,7 +320,7 @@ export default function Topbar() {
                           </div>
                         </div>
                         {!notif.isRead && (
-                          <span className="w-2 h-2 rounded-full bg-[#6324FC] dark:bg-[#00E5FF] shrink-0 mt-1.5 shadow-[0_0_8px_#6324FC]" />
+                          <span className="w-2 h-2 rounded-full bg-brand dark:bg-brand-ink shrink-0 mt-1.5" />
                         )}
                       </div>
                     ))
@@ -355,13 +329,13 @@ export default function Topbar() {
 
                 {/* Footer Controls */}
                 {notifications.some(n => n.isRead) && (
-                  <div className="px-4 py-2.5 border-t border-black/5 dark:border-white/10 flex justify-between items-center bg-black/[0.02] dark:bg-white/[0.02]">
-                    <span className="text-[10px] font-mono text-slate-400">
+                  <div className="px-4 py-2.5 border-t border-line flex justify-between items-center bg-surface-raised">
+                    <span className="text-[13px] text-secondary">
                       Showing recent {notifications.length}
                     </span>
                     <button
                       onClick={handleClearRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-rose-700 dark:text-rose-300 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                     >
                       <Trash2 size={12} />
                       <span>Clear read</span>
@@ -377,10 +351,10 @@ export default function Topbar() {
         <div className="relative pl-1" ref={profileRef}>
           <button 
             onClick={() => { setShowProfile(!showProfile); setShowNotifications(false); }}
-            className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-surface-raised transition-colors"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6324FC]/30 to-[#00E5FF]/20 border border-[#6324FC]/40 p-[2px] shadow-sm relative">
-              <div className="w-full h-full rounded-[8px] bg-[#060608] flex items-center justify-center overflow-hidden">
+            <div className="w-9 h-9 shrink-0 rounded-xl bg-brand/10 border border-brand/40 p-[2px] shadow-sm relative">
+              <div className="w-full h-full rounded-[8px] bg-background flex items-center justify-center overflow-hidden">
                 <Image 
                   src={user?.image || `/assets/mamun.ceo.webp`} 
                   alt="User Avatar" 
@@ -391,9 +365,9 @@ export default function Topbar() {
                 />
               </div>
             </div>
-            <div className="hidden md:block text-left">
-              <p className="text-xs font-heading font-extrabold text-slate-900 dark:text-white leading-tight">{user?.name || 'Mamun'}</p>
-              <p className="text-[10px] font-mono font-bold text-[#6324FC] dark:text-[#00E5FF] uppercase tracking-wider">
+            <div className="hidden whitespace-nowrap text-left lg:block">
+              <p className="text-xs font-heading font-extrabold text-primary leading-tight">{user?.name || 'Mamun'}</p>
+              <p className="text-[13px] font-bold text-brand-ink">
                 {user?.role === 'owner' ? 'Founder / CEO' : user?.role === 'admin' ? 'Admin' : user?.role === 'editor' ? 'Editor' : 'Team Member'}
               </p>
             </div>
@@ -407,11 +381,11 @@ export default function Topbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-3 w-64 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl shadow-2xl overflow-hidden z-50 p-2 backdrop-blur-2xl"
+                className="absolute right-0 mt-3 w-64 bg-surface border border-line rounded-3xl shadow-2xl overflow-hidden z-50 p-2 backdrop-blur-2xl"
               >
-                <div className="px-3 py-2.5 mb-1 border-b border-black/5 dark:border-white/10 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6324FC]/30 to-[#00E5FF]/20 border border-[#6324FC]/40 p-[1.5px] shrink-0">
-                    <div className="w-full h-full rounded-[8px] bg-[#060608] flex items-center justify-center overflow-hidden">
+                <div className="px-3 py-2.5 mb-1 border-b border-line flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/40 p-[1.5px] shrink-0">
+                    <div className="w-full h-full rounded-[8px] bg-background flex items-center justify-center overflow-hidden">
                       <Image 
                         src={user?.image || `/assets/mamun.ceo.webp`} 
                         alt="User Avatar" 
@@ -423,20 +397,20 @@ export default function Topbar() {
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-heading font-extrabold text-slate-900 dark:text-white truncate">{user?.name || 'Mamun'}</p>
-                    <p className="text-[11px] text-secondary truncate">{user?.email || ''}</p>
+                    <p className="text-xs font-heading font-extrabold text-primary truncate">{user?.name || 'Mamun'}</p>
+                    <p className="text-[13px] text-secondary truncate">{user?.email || ''}</p>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <button onClick={() => { setShowProfile(false); router.push('/settings'); }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-900 dark:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-xs font-heading font-semibold">
+                  <button onClick={() => { setShowProfile(false); router.push('/settings'); }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-primary hover:bg-surface-raised transition-colors text-xs font-heading font-semibold">
                     <Settings size={14} className="text-secondary" />
                     System Settings
                   </button>
                 </div>
 
-                <div className="mt-1 pt-1 border-t border-black/5 dark:border-white/10">
-                  <button onClick={handleSignOut} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-500 hover:bg-rose-500/10 transition-colors text-xs font-heading font-semibold">
+                <div className="mt-1 pt-1 border-t border-line">
+                  <button onClick={handleSignOut} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 transition-colors text-xs font-heading font-semibold">
                     <LogOut size={14} />
                     Sign Out
                   </button>

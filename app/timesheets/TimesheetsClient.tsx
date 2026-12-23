@@ -1,9 +1,10 @@
 'use client';
 
+import { AskCopilot, Figures, PageHeader, primaryButton, quietButton } from '@/components/ui/page';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X, Loader2, ChevronLeft, ChevronRight, Download, Sparkles, TrendingUp, Flame, RotateCcw, Check, Play, Pause, Square, Zap } from 'lucide-react';
+import { Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X, Loader2, ChevronLeft, ChevronRight, Download, Sparkles, RotateCcw, Check, Play, Pause, Square, Zap } from 'lucide-react';
 import { createTimeLog, deleteTimeLog, updateTimeLog, updateTimeLogRate, getTimesheetKPIs, saveProjectHourlyRate, saveUserDefaultRate } from '@/app/actions/timesheetActions';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -205,19 +206,19 @@ function PortalSelect({
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center justify-between gap-2 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#060608] hover:border-[#6324FC]/60 dark:hover:border-white/25 transition-all outline-none select-none ${
+        className={`flex items-center justify-between gap-2 rounded-xl border border-line bg-white dark:bg-background hover:border-brand/60 dark:hover:border-white/25 transition-all outline-none select-none ${
           size === 'sm' ? 'px-3 py-2 text-xs' : 'px-3.5 py-2.5 text-xs'
         } ${className}`}
       >
         <div className="flex items-center gap-1.5 min-w-0">
           {labelPrefix && <span className="text-secondary font-normal shrink-0">{labelPrefix}:</span>}
-          <span className="font-heading font-semibold text-slate-900 dark:text-white truncate">
+          <span className="font-heading font-semibold text-primary truncate">
             {selectedOpt?.label || value}
           </span>
         </div>
         <ChevronRight
           size={13}
-          className={`text-secondary shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90 text-[#6324FC] dark:text-[#00E5FF]' : ''}`}
+          className={`text-secondary shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90 text-brand-ink' : ''}`}
         />
       </button>
 
@@ -226,10 +227,10 @@ function PortalSelect({
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={minWidth}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
       >
         {labelPrefix && (
-          <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-secondary border-b border-black/5 dark:border-white/5 mb-1">
+          <div className="px-2.5 py-1 text-[13px] text-secondary border-b border-line mb-1">
             Select {labelPrefix}
           </div>
         )}
@@ -246,13 +247,13 @@ function PortalSelect({
                 }}
                 className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-heading font-medium transition-colors text-left ${
                   isSelected
-                    ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                    ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
+                    : 'text-primary hover:bg-surface-raised'
                 }`}
               >
                 <span className="truncate">{opt.label}</span>
                 {isSelected && (
-                  <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />
+                  <Check size={13} className="shrink-0 text-brand-ink" />
                 )}
               </button>
             );
@@ -277,7 +278,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
   });
   const { confirm } = useConfirm();
 
-  // Project Rates Master Map & Projects List
+  // Rates Master Map & Projects List
   const [projectRates, setProjectRates] = useState<Record<string, number>>(
     initialProjectRates?.rates || {}
   );
@@ -534,7 +535,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
     }
   };
 
-  // Project Rates Server Action handler
+  // Rates Server Action handler
   const handleSaveProjectRate = async (projectName: string, rate: number, projectId?: string) => {
     setIsSavingProjectRate(true);
     const res = await saveProjectHourlyRate(projectName, rate, projectId);
@@ -840,7 +841,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.project.trim() || !formData.task.trim() || !formData.date) {
-      toast.error('Please fill project and task deliverable');
+      toast.error('Add a project and a task');
       return;
     }
 
@@ -921,7 +922,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
       return;
     }
 
-    const headers = ['Date', 'Project/Client', 'Task Description', 'Start Time', 'End Time', 'Duration (Hours)', 'Hourly Rate ($/hr)', 'Billable Earnings ($)', 'Billable Status'];
+    const headers = ['Date', 'Project', 'Task', 'Start Time', 'End Time', 'Duration (Hours)', 'Hourly Rate ($/hr)', 'Earned ($)', 'Billable Status'];
     const rows = filteredLogs.map((log) => {
       const hours = (log.durationSeconds / 3600).toFixed(2);
       const rate = typeof log.hourlyRate === 'number' ? log.hourlyRate : defaultRate;
@@ -1056,139 +1057,50 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
   const globalMax = Math.max(0.1, ...chartData.map((d: any) => d.hours));
   const totalSevenDaySeconds = chartData.reduce((s: number, d: any) => s + (d.hours * 3600), 0);
 
-  const containerVariants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } };
   const itemVariants = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 350, damping: 26 } } };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#060608] text-slate-900 dark:text-white p-4 md:p-8 pt-6 pb-24 font-sans selection:bg-[#6324FC] selection:text-white">
-      {/* Background ambient lighting */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-[#6324FC]/10 rounded-full blur-[140px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-[#00E5FF]/5 rounded-full blur-[120px]" />
-      </div>
+    <div className="text-primary">
 
-      <div className="max-w-[1600px] mx-auto space-y-6 relative z-10">
+      <div className="mx-auto w-full max-w-[1600px] space-y-5">
 
         {/* ========================================================================= */}
         {/* EXECUTIVE SUITE HEADER (STANDARDIZED WITH DASHBOARD, /PROJECTS, /TASKS) */}
         {/* ========================================================================= */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 md:p-6 rounded-2xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 shadow-sm relative overflow-hidden"
-        >
-          {/* Header Left: Glowing Badge & Title */}
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5 mb-2">
-              <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#6324FC]/10 border border-[#6324FC]/25 text-[#6324FC] dark:text-[#00E5FF] text-[10px] font-heading font-bold tracking-widest uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] dark:bg-[#00E5FF] animate-pulse shadow-[0_0_8px_#6324FC] dark:shadow-[0_0_8px_#00E5FF]" />
-                INJAAZH GLOBAL OS // WORKFORCE TIME &amp; BILLING ENGINE
-              </div>
-              <span className="text-xs font-sans text-secondary">
-                {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-              Timesheets &amp; Billable Hours
-            </h1>
-            <p className="text-xs sm:text-sm font-sans text-secondary mt-1 max-w-2xl">
-              Track sprint hours, calculate client billable earnings, and inspect time logs with customizable hourly rates.
-            </p>
-          </div>
-
-          {/* Quick Action Controls */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            {/* Command shortcut button */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 text-secondary hover:text-slate-900 dark:hover:text-white text-xs font-heading font-semibold transition-all group"
-            >
-              <Search size={14} className="group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors" />
-              <span>Command</span>
-              <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-black/40 border border-black/10 dark:border-white/10 text-[10px] font-mono text-secondary">⌘K</kbd>
-            </button>
-
-            {/* Export CSV button */}
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 text-secondary hover:text-slate-900 dark:hover:text-white text-xs font-heading font-semibold transition-all group shadow-sm"
-              title="Download timesheet for selected month in CSV format"
-            >
-              <Download size={14} className="text-emerald-500 group-hover:scale-110 transition-transform" />
-              <span>Export CSV</span>
-            </button>
-
-            {/* AI Copilot Dispatch */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-ai-chat', { detail: { initialPrompt: 'Analyze my timesheet hours, weekly billable efficiency, and client revenue run rate' } }))}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#6324FC]/10 border border-[#6324FC]/30 hover:border-[#6324FC] text-slate-800 dark:text-[#edeae2] text-xs font-heading font-semibold transition-all hover:shadow-[0_0_15px_rgba(99,36,252,0.3)] shadow-sm"
-            >
-              <Sparkles size={14} className="text-[#6324FC] dark:text-[#00E5FF] animate-pulse" />
-              <span>AI Copilot</span>
-            </button>
-
-            {/* + Log Time Manually Laser Beam CTA */}
-            <button
-              type="button"
-              onClick={openModalForNew}
-              className="h-9 group relative p-[2px] rounded-xl overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 shadow-[0_0_20px_rgba(99,36,252,0.35)] hover:shadow-[0_0_35px_rgba(0,229,255,0.5),0_0_20px_rgba(236,72,153,0.35)]"
-            >
-              <span
-                className="absolute top-1/2 left-1/2 w-[450%] aspect-square -translate-x-1/2 -translate-y-1/2 animate-[spin_3s_linear_infinite] blur-[8px] opacity-85 pointer-events-none"
-                style={{
-                  background: 'conic-gradient(from 0deg, transparent 0deg, transparent 60deg, #00e5ff 110deg, #6324fc 140deg, #ec4899 170deg, transparent 210deg, transparent 360deg)'
-                }}
-              />
-              <span
-                className="absolute top-1/2 left-1/2 w-[450%] aspect-square -translate-x-1/2 -translate-y-1/2 animate-[spin_3s_linear_infinite] opacity-100 pointer-events-none"
-                style={{
-                  background: 'conic-gradient(from 0deg, transparent 0deg, transparent 60deg, #00e5ff 110deg, #6324fc 140deg, #ec4899 170deg, transparent 210deg, transparent 360deg)'
-                }}
-              />
-              <div className="relative z-10 w-full h-full px-3.5 rounded-[10px] bg-white dark:bg-[#0a0a0d] group-hover:bg-slate-50 dark:group-hover:bg-[#121218] text-slate-900 dark:text-white font-heading font-bold text-xs flex items-center gap-2 transition-all">
-                <Clock size={14} className="text-[#00E5FF] group-hover:rotate-6 group-hover:scale-110 drop-shadow-[0_0_6px_#00E5FF] transition-transform duration-300" />
-                <span className="tracking-wide group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-slate-900 group-hover:to-[#6324FC] dark:group-hover:from-white dark:group-hover:via-[#00E5FF] dark:group-hover:to-[#EC4899] transition-all">
-                  + Log Time Manually
-                </span>
-              </div>
-            </button>
-          </div>
-        </motion.div>
+        <PageHeader title="Timesheets" note="Hours worked and what they are worth">
+          <button type="button" onClick={handleExportCSV} className={quietButton}><Download className="h-4 w-4" /> Export</button>
+          <AskCopilot prompt="Analyze my timesheet hours, weekly billable efficiency, and client revenue" />
+          <button type="button" onClick={openModalForNew} className={primaryButton}><Plus className="h-4 w-4" /> Add time</button>
+        </PageHeader>
 
         {/* ========================================================================= */}
         {/* PROJECT-WISE LIVE TIME TRACKER ENGINE */}
         {/* ========================================================================= */}
         <motion.div
           variants={itemVariants}
-          className="relative rounded-2xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 shadow-lg overflow-hidden p-4 sm:p-5"
+          className="relative rounded-2xl bg-surface border border-line shadow-lg overflow-hidden p-4 sm:p-5"
         >
-          {/* Neon top accent line */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#6324FC] to-transparent opacity-80" />
 
           {/* Header row of tracker */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 mb-3.5 border-b border-black/5 dark:border-white/5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 mb-3.5 border-b border-line">
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 text-[11px] font-heading font-bold">
+              <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface-raised border border-line text-[13px] font-heading font-bold">
                 {isTimerRunning ? (
                   isTimerPaused ? (
                     <>
-                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_#f59e0b]" />
-                      <span className="text-amber-500 uppercase tracking-widest text-[10px]">Session Paused</span>
+                      <span className="w-2 h-2 rounded-full bg-amber-500 " />
+                      <span className="text-amber-700 dark:text-amber-300 text-[13px]">Session Paused</span>
                     </>
                   ) : (
                     <>
-                      <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping shadow-[0_0_10px_#f43f5e]" />
-                      <span className="text-rose-500 uppercase tracking-widest text-[10px] font-extrabold">Recording Live Sprint</span>
+                      <span className="w-2 h-2 rounded-full bg-rose-500 " />
+                      <span className="text-rose-700 dark:text-rose-300 text-[13px] font-extrabold">Recording</span>
                     </>
                   )
                 ) : (
                   <>
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
-                    <span className="text-emerald-500 dark:text-emerald-400 uppercase tracking-widest text-[10px]">Project Live Tracker</span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="text-emerald-700 dark:text-emerald-300 text-[13px]">Timer</span>
                   </>
                 )}
               </div>
@@ -1196,21 +1108,21 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
               <span className="text-xs text-secondary hidden sm:inline">
                 {isTimerRunning
                   ? `Active Session: ${timerProject || 'Untitled'}`
-                  : 'Track live hours with automatic project-specific hourly billing rates'}
+                  : 'Time is saved with the rate of the project'}
               </span>
             </div>
 
-            {/* Project Rates Quick Action */}
+            {/* Rates Quick Action */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsProjectRatesModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:border-[#6324FC]/50 text-secondary hover:text-slate-900 dark:hover:text-white text-xs font-heading font-semibold transition-all shadow-xs"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface-raised hover:border-brand/50 text-secondary hover:text-primary text-xs font-heading font-semibold transition-all shadow-xs"
                 title="View and configure project default hourly rates"
               >
-                <Zap size={12} className="text-amber-500" />
-                <span>Project Rates</span>
-                <span className="px-1.5 py-0.2 rounded-md bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-mono text-[10px] font-bold">
+                <Zap size={12} className="text-amber-700 dark:text-amber-300" />
+                <span>Rates</span>
+                <span className="px-1.5 py-0.2 rounded-md bg-brand/10 text-brand-ink text-[13px] font-bold">
                   {Object.keys(projectRates).length}
                 </span>
               </button>
@@ -1221,10 +1133,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
             {/* Project Selector (Col 1-4) */}
             <div className="lg:col-span-4 relative">
-              <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1 flex items-center justify-between">
-                <span>Project / Client *</span>
+              <label className="block text-[13px] font-heading font-bold text-secondary mb-1 flex items-center justify-between">
+                <span>Project *</span>
                 {timerProject && projectRates[timerProject] !== undefined && (
-                  <span className="text-[10px] font-mono text-emerald-500 font-bold flex items-center gap-0.5">
+                  <span className="text-[13px] text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-0.5">
                     <Zap size={10} /> Pre-set: ${projectRates[timerProject]}/hr
                   </span>
                 )}
@@ -1236,7 +1148,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                   onChange={(e) => handleSelectTimerProject(e.target.value)}
                   disabled={isTimerRunning}
                   placeholder="Select or type project..."
-                  className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] disabled:opacity-75 transition-colors font-medium placeholder:text-secondary"
+                  className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand disabled:opacity-75 transition-colors font-medium placeholder:text-secondary"
                   list="tracker-projects-datalist"
                 />
                 <datalist id="tracker-projects-datalist">
@@ -1251,34 +1163,34 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
 
             {/* Task Input (Col 5-7) */}
             <div className="lg:col-span-3">
-              <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1">
-                Current Task / Deliverable
+              <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
+                Task
               </label>
               <input
                 type="text"
                 value={timerTask}
                 onChange={(e) => setTimerTask(e.target.value)}
-                placeholder="What deliverable are you working on?"
-                className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors placeholder:text-secondary"
+                placeholder="What are you working on?"
+                className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary"
               />
             </div>
 
             {/* Live Stopwatch & Live Earnings Display (Col 8-10) */}
-            <div className="lg:col-span-3 flex items-center justify-between sm:justify-start lg:justify-center gap-4 px-4 py-2 rounded-xl bg-slate-50 dark:bg-[#060608] border border-black/5 dark:border-white/5">
+            <div className="lg:col-span-3 flex items-center justify-between sm:justify-start lg:justify-center gap-4 px-4 py-2 rounded-xl bg-surface-raised border border-line">
               <div>
-                <span className="text-[10px] text-secondary font-heading font-bold block uppercase tracking-wider">
-                  Elapsed Time
+                <span className="text-[13px] text-secondary font-heading font-bold block">
+                  Time
                 </span>
-                <span className="font-mono font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white tracking-wider">
+                <span className="tabular-nums font-extrabold text-lg sm:text-xl text-primary">
                   {formatStopwatch(timerElapsedSeconds)}
                 </span>
               </div>
 
-              <div className="border-l border-black/10 dark:border-white/10 pl-3">
-                <span className="text-[10px] text-secondary font-heading font-bold block uppercase tracking-wider">
-                  Live Earnings ({timerBillable ? `$${timerRate}/hr` : 'Unbilled'})
+              <div className="border-l border-line pl-3">
+                <span className="text-[13px] text-secondary font-heading font-bold block">
+                  Earned ({timerBillable ? `$${timerRate}/hr` : 'Unbilled'})
                 </span>
-                <span className="font-mono font-extrabold text-sm sm:text-base text-emerald-600 dark:text-emerald-400">
+                <span className="tabular-nums font-extrabold text-sm sm:text-base text-emerald-700 dark:text-emerald-300">
                   ${timerLiveEarnings.toFixed(2)}
                 </span>
               </div>
@@ -1290,7 +1202,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                 <button
                   type="button"
                   onClick={handleStartTimer}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-heading font-bold text-xs bg-[#6324FC] hover:bg-[#521bd6] text-white shadow-[0_0_20px_rgba(99,36,252,0.4)] hover:shadow-[0_0_30px_rgba(99,36,252,0.6)] active:scale-95 transition-all"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white active:scale-95 transition-all"
                 >
                   <Play size={14} className="fill-white" />
                   <span>Start Timer</span>
@@ -1300,21 +1212,21 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                   <button
                     type="button"
                     onClick={handlePauseResumeTimer}
-                    className="flex-1 flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl font-heading font-bold text-xs bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-900 dark:text-white transition-all"
+                    className="flex-1 flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl font-heading font-bold text-xs bg-surface-raised hover:bg-surface-raised text-primary transition-all"
                     title={isTimerPaused ? 'Resume Timer' : 'Pause Timer'}
                   >
-                    {isTimerPaused ? <Play size={13} className="fill-current text-emerald-500" /> : <Pause size={13} className="text-amber-500" />}
+                    {isTimerPaused ? <Play size={13} className="fill-current text-emerald-700 dark:text-emerald-300" /> : <Pause size={13} className="text-amber-700 dark:text-amber-300" />}
                     <span>{isTimerPaused ? 'Resume' : 'Pause'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleStopAndSaveTimer}
-                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-xl font-heading font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)] active:scale-95 transition-all"
+                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-xl font-heading font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition-all"
                     title="Stop timer and log to timesheet"
                   >
                     <Square size={12} className="fill-white" />
-                    <span>Stop &amp; Log</span>
+                    <span>Stop and save</span>
                   </button>
 
                   <button
@@ -1334,209 +1246,47 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
         {/* ========================================================================= */}
         {/* EXECUTIVE WORK TELEMETRY KPI CARDS (DASHBOARD MATCHING 6-GRID) */}
         {/* ========================================================================= */}
-        <motion.div variants={itemVariants} className="space-y-3">
-          <div className="flex items-center justify-between mb-1">
-            <h2 className="text-sm font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-2.5">
-              <Activity size={16} className="text-[#6324FC]" /> Billable Telemetry &amp; Velocity
-            </h2>
-            <div className="flex items-center gap-2 text-xs font-mono text-secondary">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10B981]" />
-              <span>Live Time Tracker Synced</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 lg:gap-5">
-            {/* Card 1: Today's Hours */}
-            <div
-              className="group glass-card rounded-2xl p-5 lg:p-6 min-h-[175px] flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:border-[#6324FC]/60 hover:shadow-[0_16px_36px_rgba(99,36,252,0.22)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.6)] bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10"
-            >
-              <div className="absolute -top-10 -right-10 w-36 h-36 bg-[#6324FC]/25 blur-[35px] rounded-full opacity-40 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none" />
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 group-hover:w-full h-[2.5px] bg-gradient-to-r from-transparent via-[#6324FC] to-transparent transition-all duration-500 opacity-90 shadow-[0_0_10px_#6324FC]" />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              <div className="flex justify-between items-start mb-4 relative z-10">
-                <div className="w-11 h-11 rounded-2xl bg-[#6324FC]/15 border border-[#6324FC]/30 flex items-center justify-center text-[#6324FC] dark:text-[#a78bfa] group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(99,36,252,0.6)] group-hover:border-[#6324FC] transition-all duration-300 shadow-sm">
-                  <Clock size={21} />
-                </div>
-                <span className="text-xs font-heading font-bold text-[#6324FC] dark:text-[#a78bfa] bg-[#6324FC]/10 px-2.5 py-1 rounded-lg border border-[#6324FC]/20 group-hover:border-[#6324FC]/40 transition-colors">
-                  Today
-                </span>
-              </div>
-              <div className="relative z-10">
-                <p className="text-xs font-heading font-bold text-secondary uppercase tracking-wider mb-1">Hours Today</p>
-                <p className="text-2xl lg:text-3xl font-heading font-extrabold text-slate-900 dark:text-white font-mono tracking-tight mt-0.5 group-hover:text-[#6324FC] dark:group-hover:text-transparent dark:group-hover:bg-clip-text dark:group-hover:bg-gradient-to-r dark:group-hover:from-white dark:group-hover:to-[#6324FC] transition-all">
-                  {formatTimeSeconds(dynamicKPIs.today)}
-                </p>
-                <p className="text-xs font-sans text-secondary/80 mt-1.5 truncate">
-                  Logged sprint work today
-                </p>
-              </div>
-            </div>
-
-            {/* Card 2: Weekly Velocity */}
-            <div
-              className="group glass-card rounded-2xl p-5 lg:p-6 min-h-[175px] flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:border-[#00E5FF]/60 hover:shadow-[0_16px_36px_rgba(0,229,255,0.22)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.6)] bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10"
-            >
-              <div className="absolute -top-10 -right-10 w-36 h-36 bg-[#00E5FF]/20 blur-[35px] rounded-full opacity-40 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none" />
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 group-hover:w-full h-[2.5px] bg-gradient-to-r from-transparent via-[#00E5FF] to-transparent transition-all duration-500 opacity-90 shadow-[0_0_10px_#00E5FF]" />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              <div className="flex justify-between items-start mb-4 relative z-10">
-                <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-[#00E5FF] group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(0,229,255,0.6)] group-hover:border-[#00E5FF] transition-all duration-300 shadow-sm">
-                  <Calendar size={21} />
-                </div>
-                <span className="text-xs font-heading font-bold text-cyan-600 dark:text-[#00E5FF] bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/20 group-hover:border-cyan-500/40 transition-colors">
-                  This Week
-                </span>
-              </div>
-              <div className="relative z-10">
-                <p className="text-xs font-heading font-bold text-secondary uppercase tracking-wider mb-1">Weekly Velocity</p>
-                <p className="text-2xl lg:text-3xl font-heading font-extrabold text-slate-900 dark:text-white font-mono tracking-tight mt-0.5 group-hover:text-cyan-600 dark:group-hover:text-transparent dark:group-hover:bg-clip-text dark:group-hover:bg-gradient-to-r dark:group-hover:from-white dark:group-hover:to-[#00E5FF] transition-all">
-                  {formatTimeSeconds(dynamicKPIs.week)}
-                </p>
-                <p className="text-xs font-sans text-secondary/80 mt-1.5 truncate">
-                  Total hours this week
-                </p>
-              </div>
-            </div>
-
-            {/* Card 3: Monthly Total Hours */}
-            <div
-              className="group glass-card rounded-2xl p-5 lg:p-6 min-h-[175px] flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:border-[#F59E0B]/60 hover:shadow-[0_16px_36px_rgba(245,158,11,0.22)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.6)] bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10"
-            >
-              <div className="absolute -top-10 -right-10 w-36 h-36 bg-[#F59E0B]/25 blur-[35px] rounded-full opacity-40 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none" />
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 group-hover:w-full h-[2.5px] bg-gradient-to-r from-transparent via-[#F59E0B] to-transparent transition-all duration-500 opacity-90 shadow-[0_0_10px_#F59E0B]" />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              <div className="flex justify-between items-start mb-4 relative z-10">
-                <div className="w-11 h-11 rounded-2xl bg-[#F59E0B]/15 border border-[#F59E0B]/30 flex items-center justify-center text-[#F59E0B] group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(245,158,11,0.6)] group-hover:border-[#F59E0B] transition-all duration-300 shadow-sm">
-                  <Flame size={21} />
-                </div>
-                <span className="text-xs font-heading font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20 group-hover:border-amber-500/40 transition-colors">
-                  Month Run
-                </span>
-              </div>
-              <div className="relative z-10">
-                <p className="text-xs font-heading font-bold text-secondary uppercase tracking-wider mb-1">Monthly Total Hours</p>
-                <p className="text-2xl lg:text-3xl font-heading font-extrabold text-slate-900 dark:text-white font-mono tracking-tight mt-0.5 group-hover:text-[#F59E0B] dark:group-hover:text-transparent dark:group-hover:bg-clip-text dark:group-hover:bg-gradient-to-r dark:group-hover:from-white dark:group-hover:to-[#F59E0B] transition-all">
-                  {formatTimeSeconds(dynamicKPIs.month)}
-                </p>
-                <p className="text-xs font-sans text-secondary/80 mt-1.5 truncate">
-                  Recorded in current month
-                </p>
-              </div>
-            </div>
-
-            {/* Card 4: Monthly Billable Value */}
-            <div
-              className="group glass-card rounded-2xl p-5 lg:p-6 min-h-[175px] flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:border-[#10B981]/60 hover:shadow-[0_16px_36px_rgba(16,185,129,0.22)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.6)] bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10"
-            >
-              <div className="absolute -top-10 -right-10 w-36 h-36 bg-[#10B981]/25 blur-[35px] rounded-full opacity-40 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none" />
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 group-hover:w-full h-[2.5px] bg-gradient-to-r from-transparent via-[#10B981] to-transparent transition-all duration-500 opacity-90 shadow-[0_0_10px_#10B981]" />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              <div className="flex justify-between items-start mb-4 relative z-10">
-                <div className="w-11 h-11 rounded-2xl bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center text-[#10B981] group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(16,185,129,0.6)] group-hover:border-[#10B981] transition-all duration-300 shadow-sm">
-                  <DollarSign size={21} />
-                </div>
-                <span className="text-xs font-heading font-bold text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20 group-hover:border-emerald-500/40 transition-colors">
-                  Revenue
-                </span>
-              </div>
-              <div className="relative z-10">
-                <p className="text-xs font-heading font-bold text-secondary uppercase tracking-wider mb-1">Monthly Billable</p>
-                <p className="text-2xl lg:text-3xl font-heading font-extrabold text-slate-900 dark:text-white font-mono tracking-tight mt-0.5 group-hover:text-[#10B981] dark:group-hover:text-transparent dark:group-hover:bg-clip-text dark:group-hover:bg-gradient-to-r dark:group-hover:from-white dark:group-hover:to-[#10B981] transition-all">
-                  ${dynamicKPIs.billableValue.toFixed(2)}
-                </p>
-                <p className="text-xs font-sans text-secondary/80 mt-1.5 truncate">
-                  Total client billable earnings
-                </p>
-              </div>
-            </div>
-
-            {/* Card 5: Average Hourly Rate */}
-            <div
-              onClick={() => {
+        <Figures
+          items={[
+            { label: 'Today', value: formatTimeSeconds(dynamicKPIs.today) },
+            { label: 'This week', value: formatTimeSeconds(dynamicKPIs.week) },
+            { label: 'This month', value: formatTimeSeconds(dynamicKPIs.month) },
+            { label: 'Billable this month', value: `$${dynamicKPIs.billableValue.toFixed(2)}` },
+            {
+              label: 'Average rate',
+              value: `$${dynamicKPIs.averageRate % 1 === 0 ? dynamicKPIs.averageRate : dynamicKPIs.averageRate.toFixed(2)}/hr`,
+              note: `Default $${defaultRate}/hr, press to change`,
+              onClick: () => {
                 setTempDefaultRateInput(defaultRate.toString());
                 setIsEditingDefaultRate(true);
-              }}
-              className="group glass-card rounded-2xl p-5 lg:p-6 min-h-[175px] flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:border-violet-500/60 hover:shadow-[0_16px_36px_rgba(139,92,246,0.22)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.6)] bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10"
-            >
-              <div className="absolute -top-10 -right-10 w-36 h-36 bg-violet-500/20 blur-[35px] rounded-full opacity-40 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none" />
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 group-hover:w-full h-[2.5px] bg-gradient-to-r from-transparent via-violet-500 to-transparent transition-all duration-500 opacity-90 shadow-[0_0_10px_#8B5CF6]" />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              <div className="flex justify-between items-start mb-4 relative z-10">
-                <div className="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-600 dark:text-violet-400 group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(139,92,246,0.6)] group-hover:border-violet-400 transition-all duration-300 shadow-sm">
-                  <TrendingUp size={21} />
-                </div>
-                <span className="text-xs font-heading font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2.5 py-1 rounded-lg border border-violet-500/20 group-hover:border-violet-500/40 transition-colors flex items-center gap-1">
-                  <span>Customizable</span>
-                  <Edit3 size={10} />
-                </span>
-              </div>
-              <div className="relative z-10">
-                <p className="text-xs font-heading font-bold text-secondary uppercase tracking-wider mb-1">Effective Hourly Rate</p>
-                <p className="text-2xl lg:text-3xl font-heading font-extrabold text-slate-900 dark:text-white font-mono tracking-tight mt-0.5 group-hover:text-violet-600 dark:group-hover:text-transparent dark:group-hover:bg-clip-text dark:group-hover:bg-gradient-to-r dark:group-hover:from-white dark:group-hover:to-violet-400 transition-all">
-                  ${dynamicKPIs.averageRate % 1 === 0 ? dynamicKPIs.averageRate : dynamicKPIs.averageRate.toFixed(2)}/hr
-                </p>
-                <p className="text-xs font-sans text-secondary/80 mt-1.5 truncate">
-                  Default rate: ${defaultRate % 1 === 0 ? defaultRate : defaultRate.toFixed(2)}/hr (Click to edit)
-                </p>
-              </div>
-            </div>
-
-            {/* Card 6: Active Projects Tracked */}
-            <div
-              className="group glass-card rounded-2xl p-5 lg:p-6 min-h-[175px] flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:border-[#EC4899]/60 hover:shadow-[0_16px_36px_rgba(236,72,153,0.22)] dark:hover:shadow-[0_20px_45px_rgba(0,0,0,0.6)] bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10"
-            >
-              <div className="absolute -top-10 -right-10 w-36 h-36 bg-[#EC4899]/25 blur-[35px] rounded-full opacity-40 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none" />
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 group-hover:w-full h-[2.5px] bg-gradient-to-r from-transparent via-[#EC4899] to-transparent transition-all duration-500 opacity-90 shadow-[0_0_10px_#EC4899]" />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              <div className="flex justify-between items-start mb-4 relative z-10">
-                <div className="w-11 h-11 rounded-2xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-500 dark:text-[#EC4899] group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(236,72,153,0.6)] group-hover:border-[#EC4899] transition-all duration-300 shadow-sm">
-                  <Activity size={21} />
-                </div>
-                <span className="text-xs font-heading font-bold text-pink-500 dark:text-[#EC4899] bg-pink-500/10 px-2.5 py-1 rounded-lg border border-pink-500/20 group-hover:border-pink-500/40 transition-colors">
-                  Clients
-                </span>
-              </div>
-              <div className="relative z-10">
-                <p className="text-xs font-heading font-bold text-secondary uppercase tracking-wider mb-1">Active Projects</p>
-                <p className="text-2xl lg:text-3xl font-heading font-extrabold text-slate-900 dark:text-white font-mono tracking-tight mt-0.5 group-hover:text-[#EC4899] dark:group-hover:text-transparent dark:group-hover:bg-clip-text dark:group-hover:bg-gradient-to-r dark:group-hover:from-white dark:group-hover:to-[#EC4899] transition-all">
-                  {dynamicKPIs.uniqueProjectsCount || uniqueProjects.length}
-                </p>
-                <p className="text-xs font-sans text-secondary/80 mt-1.5 truncate">
-                  Unique contracts tracked
-                </p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+              },
+            },
+            { label: 'Projects', value: dynamicKPIs.uniqueProjectsCount || uniqueProjects.length },
+          ]}
+        />
 
         {/* ========================================================================= */}
         {/* LAST 7 DAYS ACTIVITY VISUALIZER */}
         {/* ========================================================================= */}
         <motion.div
           variants={itemVariants}
-          className="bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-3xl p-5 sm:p-6 shadow-sm relative overflow-hidden"
+          className="bg-surface border border-line rounded-3xl p-5 sm:p-6 shadow-sm relative overflow-hidden"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#6324FC]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF]">
+              <div className="w-7 h-7 rounded-lg bg-brand/10 flex items-center justify-center text-brand-ink">
                 <Activity size={15} />
               </div>
-              <h2 className="text-xs font-heading font-extrabold text-slate-900 dark:text-white uppercase tracking-widest">
-                Last 7 Days Sprint Activity
+              <h2 className="text-xs font-heading font-extrabold text-primary">
+                Last 7 days
               </h2>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-xs text-secondary font-mono">
-                7-day total: <span className="text-slate-900 dark:text-white font-extrabold">{formatTimeSeconds(totalSevenDaySeconds)}</span>
+              <span className="text-xs text-secondary tabular-nums">
+                7-day total: <span className="text-primary font-extrabold">{formatTimeSeconds(totalSevenDaySeconds)}</span>
               </span>
-              <span className="text-xs text-secondary font-mono">
-                Est. Value: <span className="text-emerald-500 font-extrabold">${((totalSevenDaySeconds / 3600) * dynamicKPIs.averageRate).toFixed(2)}</span>
+              <span className="text-xs text-secondary tabular-nums">
+                Est. Value: <span className="text-emerald-700 dark:text-emerald-300 font-extrabold">${((totalSevenDaySeconds / 3600) * dynamicKPIs.averageRate).toFixed(2)}</span>
               </span>
             </div>
           </div>
@@ -1548,22 +1298,22 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                 <div key={i} className="flex flex-col items-center gap-1.5 flex-1 group cursor-default h-full">
                   <div className="h-4 flex items-end justify-center shrink-0">
                     {d.hours > 0 && (
-                      <span className="text-[10px] font-mono font-bold text-secondary group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors leading-none">
+                      <span className="text-[13px] font-bold text-secondary group-hover:text-brand-ink transition-colors leading-none">
                         {d.hours}h
                       </span>
                     )}
                   </div>
-                  <div className="w-full flex-1 relative flex items-end bg-slate-50 dark:bg-[#060608] rounded-xl border border-black/5 dark:border-white/5 overflow-hidden">
+                  <div className="w-full flex-1 relative flex items-end bg-surface-raised rounded-xl border border-line overflow-hidden">
                     {d.hours > 0 && (
                       <motion.div
                         initial={{ height: 0 }}
                         animate={{ height: `${heightPercent}%` }}
                         transition={{ duration: 0.8, delay: i * 0.07 + 0.15, ease: 'easeOut' }}
-                        className="w-full bg-gradient-to-t from-[#6324FC] to-[#00E5FF] group-hover:brightness-110 transition-all rounded-t-lg shadow-sm"
+                        className="w-full bg-brand group-hover:brightness-110 transition-all rounded-t-lg shadow-sm"
                       />
                     )}
                   </div>
-                  <span className="text-[10px] font-heading font-bold text-secondary group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0">
+                  <span className="text-[13px] font-heading font-bold text-secondary group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0">
                     {d.day}
                   </span>
                 </div>
@@ -1577,15 +1327,15 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
         {/* ========================================================================= */}
         <motion.div
           variants={itemVariants}
-          className="bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-3xl overflow-hidden shadow-sm"
+          className="bg-surface border border-line rounded-3xl overflow-hidden shadow-sm"
         >
           {/* Panel Header & Filters */}
-          <div className="p-4 sm:p-5 border-b border-black/5 dark:border-white/5">
+          <div className="p-4 sm:p-5 border-b border-line">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <h2 className="text-xs sm:text-sm font-heading font-extrabold text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
-                  <span>Detailed Work Log</span>
-                  <span className="text-secondary normal-case font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5">
+                <h2 className="text-xs sm:text-sm font-heading font-extrabold text-primary flex items-center gap-2">
+                  <span>Time entries</span>
+                  <span className="text-secondary normal-case text-[13px] font-bold px-2 py-0.5 rounded-md bg-surface-raised">
                     {filteredLogs.length} entries
                   </span>
                 </h2>
@@ -1601,12 +1351,12 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                     placeholder="Search task or project..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 text-slate-900 dark:text-white text-xs rounded-xl pl-8 pr-7 py-2 focus:outline-none focus:border-[#6324FC] transition-colors placeholder:text-secondary"
+                    className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-8 pr-7 py-2 focus:outline-none focus:border-brand transition-colors placeholder:text-secondary"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-slate-900 dark:hover:text-white"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary"
                     >
                       <X size={11} />
                     </button>
@@ -1636,8 +1386,8 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                 {/* Default Hourly Rate Setter in Toolbar */}
                 <div className="flex items-center">
                   {isEditingDefaultRate ? (
-                    <div className="flex items-center gap-1 bg-slate-50 dark:bg-[#060608] border border-[#6324FC] rounded-xl px-2 py-1">
-                      <span className="text-xs text-secondary font-mono">$</span>
+                    <div className="flex items-center gap-1 bg-surface-raised border border-brand rounded-xl px-2 py-1">
+                      <span className="text-xs text-secondary tabular-nums">$</span>
                       <input
                         type="number"
                         min="0"
@@ -1652,13 +1402,13 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                             setIsEditingDefaultRate(false);
                           }
                         }}
-                        className="w-14 bg-transparent text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none"
+                        className="w-14 bg-transparent text-xs tabular-nums font-bold text-primary focus:outline-none"
                         autoFocus
                       />
                       <button
                         type="button"
                         onClick={handleSaveDefaultRate}
-                        className="p-1 rounded bg-[#6324FC] text-white hover:bg-[#521bd6] transition-colors"
+                        className="p-1 rounded bg-brand text-white hover:brightness-110 transition-colors"
                         title="Save rate"
                       >
                         <Check size={11} />
@@ -1678,26 +1428,26 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                         setTempDefaultRateInput(defaultRate.toString());
                         setIsEditingDefaultRate(true);
                       }}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-black/10 dark:border-white/10 bg-slate-50 dark:bg-[#060608] hover:border-[#6324FC]/60 text-xs font-heading font-semibold text-secondary hover:text-slate-900 dark:hover:text-white transition-all shadow-xs"
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line bg-surface-raised hover:border-brand/60 text-xs font-heading font-semibold text-secondary hover:text-primary transition-all shadow-xs"
                       title="Click to set your default hourly billing rate"
                     >
-                      <DollarSign size={12} className="text-amber-500" />
-                      <span>Rate: <strong className="font-mono text-slate-900 dark:text-white">${defaultRate % 1 === 0 ? defaultRate : defaultRate.toFixed(2)}/hr</strong></span>
+                      <DollarSign size={12} className="text-amber-700 dark:text-amber-300" />
+                      <span>Rate: <strong className="tabular-nums text-primary">${defaultRate % 1 === 0 ? defaultRate : defaultRate.toFixed(2)}/hr</strong></span>
                       <Edit3 size={10} className="text-secondary ml-0.5" />
                     </button>
                   )}
                 </div>
 
-                {/* Project Rates Master Modal Opener */}
+                {/* Rates Master Modal Opener */}
                 <button
                   type="button"
                   onClick={() => setIsProjectRatesModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-black/10 dark:border-white/10 bg-slate-50 dark:bg-[#060608] hover:border-[#6324FC]/60 text-xs font-heading font-semibold text-secondary hover:text-slate-900 dark:hover:text-white transition-all shadow-xs"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line bg-surface-raised hover:border-brand/60 text-xs font-heading font-semibold text-secondary hover:text-primary transition-all shadow-xs"
                   title="Configure pre-set hourly rates per project"
                 >
-                  <Zap size={13} className="text-amber-500" />
-                  <span>Project Rates</span>
-                  <span className="px-1.5 py-0.2 rounded-md bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-mono text-[10px] font-bold">
+                  <Zap size={13} className="text-amber-700 dark:text-amber-300" />
+                  <span>Rates</span>
+                  <span className="px-1.5 py-0.2 rounded-md bg-brand/10 text-brand-ink text-[13px] font-bold">
                     {Object.keys(projectRates).length}
                   </span>
                 </button>
@@ -1709,7 +1459,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                       setSearchQuery('');
                       setSelectedProjectFilter('All');
                     }}
-                    className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 dark:text-rose-400 text-xs font-heading font-semibold transition-colors flex items-center gap-1"
+                    className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-heading font-semibold transition-colors flex items-center gap-1"
                     title="Clear search and filters"
                   >
                     <RotateCcw size={11} />
@@ -1725,14 +1475,14 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="bg-slate-50/70 dark:bg-[#060608]/70 border-b border-black/5 dark:border-white/5">
-                      <th className="px-5 py-3 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest">Date</th>
-                      <th className="px-5 py-3 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest">Project/Client</th>
-                      <th className="px-5 py-3 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest">Task Description</th>
-                      <th className="px-5 py-3 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest">Time Window</th>
-                      <th className="px-5 py-3 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest text-right">Duration</th>
-                      <th className="px-5 py-3 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest text-right">Hourly Rate</th>
-                      <th className="px-5 py-3 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest text-right">Billable Earnings</th>
+                    <tr className="bg-surface-raised border-b border-line">
+                      <th className="px-5 py-3 text-[13px] font-heading font-bold text-secondary">Date</th>
+                      <th className="px-5 py-3 text-[13px] font-heading font-bold text-secondary">Project</th>
+                      <th className="px-5 py-3 text-[13px] font-heading font-bold text-secondary">Task</th>
+                      <th className="px-5 py-3 text-[13px] font-heading font-bold text-secondary">Time</th>
+                      <th className="px-5 py-3 text-[13px] font-heading font-bold text-secondary text-right">Duration</th>
+                      <th className="px-5 py-3 text-[13px] font-heading font-bold text-secondary text-right">Hourly Rate</th>
+                      <th className="px-5 py-3 text-[13px] font-heading font-bold text-secondary text-right">Earned</th>
                       <th className="px-5 py-3 w-16"></th>
                     </tr>
                   </thead>
@@ -1745,33 +1495,33 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                       return (
                         <tr
                           key={log._id}
-                          className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors group"
+                          className="hover:bg-surface-raised transition-colors group"
                         >
                           {/* Date */}
-                          <td className="px-5 py-3.5 text-xs font-mono text-secondary whitespace-nowrap">
+                          <td className="px-5 py-3.5 text-xs tabular-nums text-secondary whitespace-nowrap">
                             {format(new Date(log.date), 'MMM dd, yyyy')}
                           </td>
 
-                          {/* Project/Client */}
+                          {/* Project */}
                           <td className="px-5 py-3.5">
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] text-[11px] font-heading font-bold border border-[#6324FC]/20 whitespace-nowrap">
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand/10 text-brand-ink text-[13px] font-heading font-bold border border-brand/20 whitespace-nowrap">
                               {log.project}
                             </span>
                           </td>
 
                           {/* Task */}
-                          <td className="px-5 py-3.5 text-xs text-slate-800 dark:text-slate-200 max-w-[260px] truncate font-medium">
+                          <td className="px-5 py-3.5 text-xs text-primary max-w-[260px] truncate font-medium">
                             {log.task}
                           </td>
 
-                          {/* Time Window */}
-                          <td className="px-5 py-3.5 text-xs font-mono text-secondary whitespace-nowrap">
+                          {/* Time */}
+                          <td className="px-5 py-3.5 text-xs tabular-nums text-secondary whitespace-nowrap">
                             {log.startTime} – {log.endTime}
                           </td>
 
                           {/* Duration */}
                           <td className="px-5 py-3.5 text-right">
-                            <span className="text-xs font-heading font-bold font-mono text-slate-900 dark:text-white">
+                            <span className="text-xs font-heading font-bold tabular-nums text-primary">
                               {formatTimeSeconds(log.durationSeconds)}
                             </span>
                           </td>
@@ -1779,15 +1529,15 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                           {/* Hourly Rate (Click to Quick-Edit) */}
                           <td className="px-5 py-3.5 text-right whitespace-nowrap">
                             {editingRateLogId === log._id ? (
-                              <div className="inline-flex items-center gap-1 bg-white dark:bg-[#060608] border border-[#6324FC] rounded-lg p-1 shadow-sm">
-                                <span className="text-[10px] font-mono font-bold text-secondary">$</span>
+                              <div className="inline-flex items-center gap-1 bg-white dark:bg-background border border-brand rounded-lg p-1 shadow-sm">
+                                <span className="text-[13px] font-bold text-secondary">$</span>
                                 <input
                                   type="number"
                                   min="0"
                                   step="any"
                                   value={tempInlineRate}
                                   onChange={(e) => setTempInlineRate(e.target.value)}
-                                  className="w-14 bg-transparent text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none"
+                                  className="w-14 bg-transparent text-xs tabular-nums font-bold text-primary focus:outline-none"
                                   autoFocus
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleSaveInlineRate(log._id);
@@ -1798,7 +1548,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                                   type="button"
                                   onClick={() => handleSaveInlineRate(log._id)}
                                   disabled={isSavingInlineRate}
-                                  className="p-1 rounded bg-[#6324FC] text-white hover:bg-[#521bd6] transition-colors"
+                                  className="p-1 rounded bg-brand text-white hover:brightness-110 transition-colors"
                                   title="Save rate"
                                 >
                                   {isSavingInlineRate ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
@@ -1819,7 +1569,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                                   setEditingRateLogId(log._id);
                                   setTempInlineRate(rate.toString());
                                 }}
-                                className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 hover:border-[#6324FC]/50 text-secondary hover:text-[#6324FC] dark:hover:text-[#00E5FF] transition-all group/rate"
+                                className="inline-flex items-center gap-1.5 text-xs tabular-nums font-semibold px-2 py-0.5 rounded-md bg-surface-raised border border-line hover:border-brand/50 text-secondary hover:text-brand-ink transition-all group/rate"
                                 title="Click to edit rate directly"
                               >
                                 <span>${rate.toFixed(2)}/hr</span>
@@ -1828,14 +1578,14 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                             )}
                           </td>
 
-                          {/* Billable Earnings */}
+                          {/* Earned */}
                           <td className="px-5 py-3.5 text-right whitespace-nowrap">
                             {isBillable ? (
-                              <span className="text-xs font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                              <span className="text-xs tabular-nums font-extrabold text-emerald-700 dark:text-emerald-300">
                                 ${earnings.toFixed(2)}
                               </span>
                             ) : (
-                              <span className="text-[10px] font-mono text-secondary uppercase bg-black/5 px-2 py-0.5 rounded">
+                              <span className="text-[13px] text-secondary bg-black/5 px-2 py-0.5 rounded">
                                 Non-billable
                               </span>
                             )}
@@ -1846,7 +1596,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                             <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                               <button
                                 onClick={() => openModalForEdit(log)}
-                                className="p-1.5 text-secondary hover:text-[#6324FC] dark:hover:text-[#00E5FF] rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                                className="p-1.5 text-secondary hover:text-brand-ink rounded-lg transition-colors hover:bg-surface-raised"
                                 title="Edit log & rate"
                               >
                                 <Edit3 size={13} />
@@ -1868,21 +1618,21 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
               </div>
 
               {/* Monthly Summary Footer */}
-              <div className="px-5 py-4 border-t border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#060608]/70">
+              <div className="px-5 py-4 border-t border-line bg-surface-raised">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Calendar size={13} className="text-[#6324FC] dark:text-[#00E5FF]" />
-                    <span className="text-xs font-heading font-extrabold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                    <Calendar size={13} className="text-brand-ink" />
+                    <span className="text-xs font-heading font-extrabold text-primary">
                       {formatMonthLabel(selectedMonth)} Summary
                     </span>
-                    <span className="text-xs text-secondary font-mono">— {filteredLogs.length} {filteredLogs.length === 1 ? 'entry' : 'entries'}</span>
+                    <span className="text-xs text-secondary tabular-nums">— {filteredLogs.length} {filteredLogs.length === 1 ? 'entry' : 'entries'}</span>
                   </div>
 
                   <div className="flex items-center gap-4 flex-wrap">
                     <div className="flex items-center gap-2">
-                      <Clock size={13} className="text-[#6324FC] dark:text-[#00E5FF]" />
+                      <Clock size={13} className="text-brand-ink" />
                       <span className="text-xs text-secondary">Total Time:</span>
-                      <span className="text-xs font-heading font-extrabold font-mono text-slate-900 dark:text-white">
+                      <span className="text-xs font-heading font-extrabold tabular-nums text-primary">
                         {formatTimeSeconds(monthlyTotalSeconds)}
                       </span>
                     </div>
@@ -1890,17 +1640,17 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                     <div className="w-px h-4 bg-black/10 dark:bg-white/10" />
 
                     <div className="flex items-center gap-2">
-                      <DollarSign size={13} className="text-emerald-500" />
+                      <DollarSign size={13} className="text-emerald-700 dark:text-emerald-300" />
                       <span className="text-xs text-secondary">Billable Value:</span>
-                      <span className="text-sm font-heading font-extrabold font-mono text-emerald-600 dark:text-emerald-400">
+                      <span className="text-sm font-heading font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
                         ${monthlyBillableTotal.toFixed(2)}
                       </span>
                     </div>
 
                     <div className="w-px h-4 bg-black/10 dark:bg-white/10" />
 
-                    <span className="text-xs text-secondary font-mono">
-                      Avg Rate: <strong className="text-slate-900 dark:text-white">${monthlyTotalSeconds > 0 ? (monthlyBillableTotal / (monthlyTotalSeconds / 3600)).toFixed(2) : defaultRate.toFixed(2)}/hr</strong>
+                    <span className="text-xs text-secondary tabular-nums">
+                      Avg Rate: <strong className="text-primary">${monthlyTotalSeconds > 0 ? (monthlyBillableTotal / (monthlyTotalSeconds / 3600)).toFixed(2) : defaultRate.toFixed(2)}/hr</strong>
                     </span>
                   </div>
                 </div>
@@ -1908,10 +1658,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
             </>
           ) : (
             <div className="flex flex-col items-center justify-center p-14 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#6324FC]/10 border border-[#6324FC]/25 flex items-center justify-center mb-3 text-[#6324FC] dark:text-[#00E5FF]">
+              <div className="w-12 h-12 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center mb-3 text-brand-ink">
                 <Clock size={22} />
               </div>
-              <h3 className="text-sm font-heading font-bold text-slate-900 dark:text-white mb-1">
+              <h3 className="text-sm font-heading font-bold text-primary mb-1">
                 {searchQuery ? 'No matching logs found' : `No logs recorded for ${formatMonthLabel(selectedMonth)}`}
               </h3>
               <p className="text-xs text-secondary max-w-sm mb-4 leading-relaxed">
@@ -1922,7 +1672,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
               {!searchQuery && (
                 <button
                   onClick={openModalForNew}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-heading font-bold text-xs bg-[#6324FC] text-white hover:bg-[#521bd6] shadow-[0_0_15px_rgba(99,36,252,0.4)] transition-all"
+                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-heading font-bold text-xs bg-brand text-white hover:brightness-110 transition-all"
                 >
                   <Plus size={14} /> Log Time Manually
                 </button>
@@ -1943,34 +1693,34 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/70 backdrop-blur-md"
+              className="absolute inset-0 bg-black/70 "
               onClick={() => setIsModalOpen(false)}
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-lg bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] z-10"
+              className="relative w-full max-w-lg bg-surface border border-line rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] z-10"
             >
               {/* Modal Header */}
-              <div className="p-5 border-b border-black/5 dark:border-white/5 flex items-center justify-between bg-black/[0.01] dark:bg-white/[0.02]">
+              <div className="p-5 border-b border-line flex items-center justify-between bg-surface-raised">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#6324FC]/10 border border-[#6324FC]/25 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF]">
+                  <div className="w-10 h-10 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand-ink">
                     <Clock size={18} />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-heading font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm sm:text-base font-heading font-bold text-primary">
                       {editingLogId ? 'Edit Work Time Log' : 'Log Time Manually'}
                     </h3>
                     <p className="text-xs text-secondary font-sans mt-0.5">
-                      Record sprint hours and configure billable hourly rate.
+                      Hours, rate and whether to bill them
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="p-1.5 text-secondary hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/5 transition-colors"
+                  className="p-1.5 text-secondary hover:text-primary bg-surface-raised rounded-xl border border-line transition-colors"
                 >
                   <X size={15} />
                 </button>
@@ -1981,11 +1731,11 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                 {/* Project */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest">
+                    <label className="text-[13px] font-heading font-bold text-secondary">
                       Project / Client Name *
                     </label>
                     {formData.project && projectRates[formData.project] !== undefined && (
-                      <span className="text-[10px] font-mono text-emerald-500 font-bold flex items-center gap-1">
+                      <span className="text-[13px] text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1">
                         <Zap size={10} /> Pre-set: ${projectRates[formData.project]}/hr
                       </span>
                     )}
@@ -1995,7 +1745,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                       type="text"
                       value={formData.project}
                       onChange={e => handleSelectModalProject(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors placeholder:text-secondary font-medium"
+                      className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary font-medium"
                       placeholder="e.g. Upwork Milestone 2 or Acme Corp Redesign"
                       list="manual-modal-projects-datalist"
                       required
@@ -2010,16 +1760,16 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                   </div>
                   {allAvailableProjects.length > 0 && (
                     <div className="flex items-center gap-1.5 mt-2 overflow-x-auto hide-scrollbar">
-                      <span className="text-[10px] text-secondary shrink-0">Projects:</span>
+                      <span className="text-[13px] text-secondary shrink-0">Projects:</span>
                       {allAvailableProjects.slice(0, 6).map(p => (
                         <button
                           key={p.name}
                           type="button"
                           onClick={() => handleSelectModalProject(p.name)}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-mono transition-colors shrink-0 ${
+                          className={`px-2 py-0.5 rounded-md text-[13px] transition-colors shrink-0 ${
                             formData.project.toLowerCase() === p.name.toLowerCase()
-                              ? 'bg-[#6324FC] text-white font-bold'
-                              : 'bg-black/5 dark:bg-white/5 hover:bg-[#6324FC]/10 text-secondary hover:text-[#6324FC] dark:hover:text-[#00E5FF]'
+                              ? 'bg-brand text-white font-bold'
+                              : 'bg-surface-raised hover:bg-brand/10 text-secondary hover:text-brand-ink'
                           }`}
                         >
                           {p.name} (${p.rate}/hr)
@@ -2029,16 +1779,16 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                   )}
                 </div>
 
-                {/* Task Description */}
+                {/* Task */}
                 <div>
-                  <label className="block text-[10px] font-heading font-bold text-secondary mb-1.5 uppercase tracking-widest">
-                    Task Deliverable Description *
+                  <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
+                    Task *
                   </label>
                   <input
                     type="text"
                     value={formData.task}
                     onChange={e => setFormData({...formData, task: e.target.value})}
-                    className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors placeholder:text-secondary"
+                    className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary"
                     placeholder="e.g. Implemented responsive UI & Backend API auth"
                     required
                   />
@@ -2046,44 +1796,44 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
 
                 {/* Date */}
                 <div>
-                  <label className="block text-[10px] font-heading font-bold text-secondary mb-1.5 uppercase tracking-widest">
+                  <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                     Date *
                   </label>
                   <DatePicker
                     selected={new Date(formData.date + 'T00:00:00')}
                     onChange={(date: Date | null) => setFormData({...formData, date: date ? format(date, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd')})}
-                    className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors"
+                    className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors"
                     dateFormat="MMMM d, yyyy"
                     required
                     popperPlacement="bottom-start"
                     popperClassName="z-[70]"
                     renderCustomHeader={({ date, decreaseMonth, increaseMonth, prevMonthButtonDisabled, nextMonthButtonDisabled }) => (
                       <div className="flex justify-between items-center mb-3 px-2">
-                        <button type="button" onClick={decreaseMonth} disabled={prevMonthButtonDisabled} className="text-secondary hover:bg-black/5 dark:hover:bg-white/5 p-1 rounded-md transition-colors"><ChevronLeft size={14} /></button>
-                        <div className="text-slate-900 dark:text-white font-heading font-bold text-xs">{format(date, 'MMMM yyyy')}</div>
-                        <button type="button" onClick={increaseMonth} disabled={nextMonthButtonDisabled} className="text-secondary hover:bg-black/5 dark:hover:bg-white/5 p-1 rounded-md transition-colors"><ChevronRight size={14} /></button>
+                        <button type="button" onClick={decreaseMonth} disabled={prevMonthButtonDisabled} className="text-secondary hover:bg-surface-raised p-1 rounded-md transition-colors"><ChevronLeft size={14} /></button>
+                        <div className="text-primary font-heading font-bold text-xs">{format(date, 'MMMM yyyy')}</div>
+                        <button type="button" onClick={increaseMonth} disabled={nextMonthButtonDisabled} className="text-secondary hover:bg-surface-raised p-1 rounded-md transition-colors"><ChevronRight size={14} /></button>
                       </div>
                     )}
                   />
                 </div>
 
                 {/* TIME & DURATION ENTRY (ঘণ্টা ও ইচ্ছামত মিনিট বসানোর ফুল কন্ট্রোল) */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#060608] border border-black/5 dark:border-white/10 space-y-3">
-                  <div className="flex items-center justify-between border-b border-black/5 dark:border-white/5 pb-2.5">
-                    <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-1.5">
-                      <Clock size={13} className="text-[#6324FC] dark:text-[#00E5FF]" />
+                <div className="p-4 rounded-2xl bg-surface-raised border border-line space-y-3">
+                  <div className="flex items-center justify-between border-b border-line pb-2.5">
+                    <label className="text-[13px] font-heading font-bold text-secondary flex items-center gap-1.5">
+                      <Clock size={13} className="text-brand-ink" />
                       <span>Duration &amp; Logged Time</span>
                     </label>
 
                     {/* Mode Toggle: Duration vs Range */}
-                    <div className="flex items-center p-0.5 rounded-lg bg-black/5 dark:bg-white/5">
+                    <div className="flex items-center p-0.5 rounded-lg bg-surface-raised">
                       <button
                         type="button"
                         onClick={() => setTimeEntryMode('duration')}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-heading font-bold transition-all ${
+                        className={`px-2.5 py-1 rounded-md text-[13px] font-heading font-bold transition-all ${
                           timeEntryMode === 'duration'
-                            ? 'bg-[#6324FC] text-white shadow-xs'
-                            : 'text-secondary hover:text-slate-900 dark:hover:text-white'
+                            ? 'bg-brand text-white shadow-xs'
+                            : 'text-secondary hover:text-primary'
                         }`}
                       >
                         By Duration (Hrs &amp; Mins)
@@ -2091,10 +1841,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                       <button
                         type="button"
                         onClick={() => setTimeEntryMode('range')}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-heading font-bold transition-all ${
+                        className={`px-2.5 py-1 rounded-md text-[13px] font-heading font-bold transition-all ${
                           timeEntryMode === 'range'
-                            ? 'bg-[#6324FC] text-white shadow-xs'
-                            : 'text-secondary hover:text-slate-900 dark:hover:text-white'
+                            ? 'bg-brand text-white shadow-xs'
+                            : 'text-secondary hover:text-primary'
                         }`}
                       >
                         By Time Range (Start &amp; End)
@@ -2107,7 +1857,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                       <div className="grid grid-cols-2 gap-3">
                         {/* Hours */}
                         <div>
-                          <label className="block text-[10px] font-heading font-bold text-secondary mb-1 uppercase tracking-widest">
+                          <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                             Hours (ঘণ্টা)
                           </label>
                           <div className="relative">
@@ -2121,10 +1871,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                                 const h = Math.max(0, parseInt(e.target.value) || 0);
                                 updateFromDuration(h, formData.durationMinutes);
                               }}
-                              className="w-full bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-xl pl-3.5 pr-12 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors"
+                              className="w-full bg-surface border border-line rounded-xl pl-3.5 pr-12 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors"
                               placeholder="1"
                             />
-                            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-secondary font-mono">
+                            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] text-secondary">
                               hrs
                             </span>
                           </div>
@@ -2132,9 +1882,9 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
 
                         {/* Custom Arbitrary Minutes */}
                         <div>
-                          <label className="block text-[10px] font-heading font-bold text-secondary mb-1 uppercase tracking-widest flex items-center justify-between">
+                          <label className="block text-[13px] font-heading font-bold text-secondary mb-1 flex items-center justify-between">
                             <span>Minutes (ইচ্ছামত মিনিট)</span>
-                            <span className="text-[9px] text-[#6324FC] dark:text-[#00E5FF] font-mono lowercase">0-59 mins</span>
+                            <span className="text-[13px] text-brand-ink lowercase">0-59 mins</span>
                           </label>
                           <div className="relative">
                             <input
@@ -2147,10 +1897,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                                 const m = Math.max(0, parseInt(e.target.value) || 0);
                                 updateFromDuration(formData.durationHours, m);
                               }}
-                              className="w-full bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-xl pl-3.5 pr-14 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors"
+                              className="w-full bg-surface border border-line rounded-xl pl-3.5 pr-14 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors"
                               placeholder="30"
                             />
-                            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-secondary font-mono">
+                            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] text-secondary">
                               mins
                             </span>
                           </div>
@@ -2159,7 +1909,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
 
                       {/* Quick Presets Chips */}
                       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        <span className="text-[10px] text-secondary shrink-0 font-sans">Quick Presets:</span>
+                        <span className="text-[13px] text-secondary shrink-0 font-sans">Quick Presets:</span>
                         {[
                           { label: '15m', h: 0, m: 15 },
                           { label: '30m', h: 0, m: 30 },
@@ -2177,10 +1927,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                               key={p.label}
                               type="button"
                               onClick={() => updateFromDuration(p.h, p.m)}
-                              className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold transition-all ${
+                              className={`px-2 py-0.5 rounded-md text-[13px] font-bold transition-all ${
                                 isSelected
-                                  ? 'bg-[#6324FC] text-white shadow-xs'
-                                  : 'bg-black/5 dark:bg-white/5 hover:bg-[#6324FC]/10 text-secondary hover:text-[#6324FC] dark:hover:text-[#00E5FF]'
+                                  ? 'bg-brand text-white shadow-xs'
+                                  : 'bg-surface-raised hover:bg-brand/10 text-secondary hover:text-brand-ink'
                               }`}
                             >
                               {p.label}
@@ -2189,9 +1939,9 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                         })}
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-secondary pt-1 font-mono">
+                      <div className="flex items-center justify-between text-[13px] text-secondary pt-1">
                         <span>Window: {formData.startTime} → {formData.endTime}</span>
-                        <span className="text-slate-900 dark:text-white font-bold">
+                        <span className="text-primary font-bold">
                           Total: {formatTimeSeconds(currentDurationSeconds)} ({Math.round(currentDurationSeconds / 60)} mins)
                         </span>
                       </div>
@@ -2201,7 +1951,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                     <div className="space-y-3">
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[10px] font-heading font-bold text-secondary mb-1 uppercase tracking-widest">
+                          <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                             Start Time (যেকোনো মিনিট) *
                           </label>
                           <input
@@ -2209,12 +1959,12 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                             step="60"
                             value={formData.startTime}
                             onChange={(e) => updateFromTimeRange(e.target.value, formData.endTime)}
-                            className="w-full bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors"
+                            className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors"
                             required
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-heading font-bold text-secondary mb-1 uppercase tracking-widest">
+                          <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                             End Time (যেকোনো মিনিট) *
                           </label>
                           <input
@@ -2222,15 +1972,15 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                             step="60"
                             value={formData.endTime}
                             onChange={(e) => updateFromTimeRange(formData.startTime, e.target.value)}
-                            className="w-full bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors"
+                            className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors"
                             required
                           />
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-secondary pt-1 font-mono">
+                      <div className="flex items-center justify-between text-[13px] text-secondary pt-1">
                         <span>Duration Computed:</span>
-                        <span className="text-slate-900 dark:text-white font-bold">
+                        <span className="text-primary font-bold">
                           {formatTimeSeconds(currentDurationSeconds)} ({Math.round(currentDurationSeconds / 60)} mins)
                         </span>
                       </div>
@@ -2239,10 +1989,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                 </div>
 
                 {/* HOURLY RATE INPUT & BILLABLE TOGGLE (ইচ্ছামত রেট বসানোর সম্পূর্ণ স্বাধীনতা) */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#060608] border border-black/5 dark:border-white/10 space-y-3">
+                <div className="p-4 rounded-2xl bg-surface-raised border border-line space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-1.5">
-                      <DollarSign size={13} className="text-emerald-500" />
+                    <label className="text-[13px] font-heading font-bold text-secondary flex items-center gap-1.5">
+                      <DollarSign size={13} className="text-emerald-700 dark:text-emerald-300" />
                       <span>Hourly Rate &amp; Earnings (ইচ্ছামত রেট)</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -2250,9 +2000,9 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                         type="checkbox"
                         checked={formData.billable}
                         onChange={(e) => setFormData({ ...formData, billable: e.target.checked })}
-                        className="rounded accent-[#6324FC] cursor-pointer"
+                        className="rounded accent-brand cursor-pointer"
                       />
-                      <span className="text-xs font-heading font-semibold text-slate-800 dark:text-slate-200">
+                      <span className="text-xs font-heading font-semibold text-primary">
                         Billable
                       </span>
                     </label>
@@ -2261,7 +2011,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                   {/* Rate Input */}
                   <div className="flex items-center gap-3">
                     <div className="relative flex-1">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-secondary">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs tabular-nums font-bold text-secondary">
                         $
                       </span>
                       <input
@@ -2275,17 +2025,17 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                         }}
                         disabled={!formData.billable}
                         placeholder="35.00"
-                        className="w-full bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-xl pl-8 pr-14 py-2.5 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC] disabled:opacity-40 transition-colors"
+                        className="w-full bg-surface border border-line rounded-xl pl-8 pr-14 py-2.5 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand disabled:opacity-40 transition-colors"
                       />
-                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-secondary">
+                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] text-secondary">
                         / hr
                       </span>
                     </div>
 
                     {/* Duration badge */}
-                    <div className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/5 dark:border-white/5 text-right shrink-0">
-                      <span className="text-[10px] text-secondary block font-sans">Total Duration</span>
-                      <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">
+                    <div className="px-3.5 py-2 rounded-xl bg-surface border border-line text-right shrink-0">
+                      <span className="text-[13px] text-secondary block font-sans">Total Duration</span>
+                      <span className="text-xs tabular-nums font-bold text-primary">
                         {formatTimeSeconds(currentDurationSeconds)}
                       </span>
                     </div>
@@ -2294,7 +2044,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                   {/* Quick Rate Preset Chips */}
                   {formData.billable && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <span className="text-[10px] text-secondary shrink-0 font-sans">Quick Rates:</span>
+                      <span className="text-[13px] text-secondary shrink-0 font-sans">Quick Rates:</span>
                       {[15, 20, 25, 30, 35, 50, 75, 100].map((r) => {
                         const isSelected = formData.hourlyRate === r;
                         return (
@@ -2302,10 +2052,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                             key={r}
                             type="button"
                             onClick={() => setFormData({ ...formData, hourlyRate: r })}
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold transition-all ${
+                            className={`px-2 py-0.5 rounded-md text-[13px] font-bold transition-all ${
                               isSelected
                                 ? 'bg-emerald-500 text-white shadow-xs'
-                                : 'bg-black/5 dark:bg-white/5 hover:bg-emerald-500/10 text-secondary hover:text-emerald-500'
+                                : 'bg-surface-raised hover:bg-emerald-500/10 text-secondary hover:text-emerald-500'
                             }`}
                           >
                             ${r}/hr
@@ -2316,10 +2066,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, hourlyRate: defaultRate })}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold transition-all ${
+                          className={`px-2 py-0.5 rounded-md text-[13px] font-bold transition-all ${
                             formData.hourlyRate === defaultRate
                               ? 'bg-emerald-500 text-white shadow-xs'
-                              : 'bg-black/5 dark:bg-white/5 hover:bg-emerald-500/10 text-secondary hover:text-emerald-500'
+                              : 'bg-surface-raised hover:bg-emerald-500/10 text-secondary hover:text-emerald-500'
                           }`}
                         >
                           Default (${defaultRate})
@@ -2329,15 +2079,15 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                   )}
 
                   {/* Live Calculation Preview */}
-                  <div className="flex items-center justify-between pt-2.5 border-t border-black/5 dark:border-white/5 text-xs">
+                  <div className="flex items-center justify-between pt-2.5 border-t border-line text-xs">
                     <div className="flex items-center gap-1.5 text-secondary">
-                      <Sparkles size={12} className="text-amber-500" />
+                      <Sparkles size={12} className="text-amber-700 dark:text-amber-300" />
                       <span>Client Billable Total:</span>
-                      <span className="text-[10px] font-mono">
+                      <span className="text-[13px]">
                         ({(currentDurationSeconds / 3600).toFixed(2)}h × ${formData.hourlyRate || 0})
                       </span>
                     </div>
-                    <span className="font-mono font-extrabold text-sm text-emerald-600 dark:text-emerald-400">
+                    <span className="tabular-nums font-extrabold text-sm text-emerald-700 dark:text-emerald-300">
                       ${currentEstimatedEarnings.toFixed(2)}
                     </span>
                   </div>
@@ -2345,32 +2095,32 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
 
                 {/* Save as default rate for this project checkbox */}
                 {formData.project.trim() && (
-                  <label className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#060608] border border-black/5 dark:border-white/10 cursor-pointer text-xs select-none hover:border-[#6324FC]/40 transition-colors">
+                  <label className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line cursor-pointer text-xs select-none hover:border-brand/40 transition-colors">
                     <input
                       type="checkbox"
                       checked={saveAsDefaultRateForProject}
                       onChange={(e) => setSaveAsDefaultRateForProject(e.target.checked)}
-                      className="rounded accent-[#6324FC] cursor-pointer"
+                      className="rounded accent-brand cursor-pointer"
                     />
-                    <span className="text-secondary text-[11px] font-sans">
-                      Save <strong className="text-slate-900 dark:text-white font-mono">${formData.hourlyRate}/hr</strong> as default pre-set rate for <strong className="text-[#6324FC] dark:text-[#00E5FF]">"{formData.project}"</strong>
+                    <span className="text-secondary text-[13px] font-sans">
+                      Save <strong className="text-primary tabular-nums">${formData.hourlyRate}/hr</strong> as default pre-set rate for <strong className="text-brand-ink">"{formData.project}"</strong>
                     </span>
                   </label>
                 )}
 
                 {/* Footer Buttons */}
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex justify-end gap-2.5">
+                <div className="pt-3 border-t border-line flex justify-end gap-2.5">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-slate-100 dark:bg-white/5 text-secondary hover:text-slate-900 dark:hover:text-white transition-all"
+                    className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-surface-raised text-secondary hover:text-primary transition-all"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex items-center gap-1.5 px-5 py-2 rounded-xl font-heading font-bold text-xs bg-[#6324FC] hover:bg-[#521bd6] text-white shadow-[0_0_15px_rgba(99,36,252,0.4)] disabled:opacity-50 transition-all"
+                    className="flex items-center gap-1.5 px-5 py-2 rounded-xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white disabled:opacity-50 transition-all"
                   >
                     {isSubmitting && <Loader2 size={13} className="animate-spin" />}
                     <span>{editingLogId ? 'Save Changes' : 'Record Time Entry'}</span>
@@ -2401,16 +2151,16 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative z-10 w-full max-w-2xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+              className="relative z-10 w-full max-w-2xl bg-surface border border-line rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
             >
               {/* Modal Header */}
-              <div className="p-5 border-b border-black/5 dark:border-white/5 flex items-center justify-between bg-black/[0.01] dark:bg-white/[0.02]">
+              <div className="p-5 border-b border-line flex items-center justify-between bg-surface-raised">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-500">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-700 dark:text-amber-300">
                     <Zap size={18} />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-heading font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm sm:text-base font-heading font-bold text-primary">
                       Project Hourly Rates Manager
                     </h3>
                     <p className="text-xs text-secondary font-sans mt-0.5">
@@ -2421,7 +2171,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                 <button
                   type="button"
                   onClick={() => setIsProjectRatesModalOpen(false)}
-                  className="p-1.5 text-secondary hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/5 transition-colors"
+                  className="p-1.5 text-secondary hover:text-primary bg-surface-raised rounded-xl border border-line transition-colors"
                 >
                   <X size={15} />
                 </button>
@@ -2430,8 +2180,8 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
               {/* Modal Content */}
               <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-5 space-y-4">
                 {/* Add New Project Rate Card */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#060608] border border-black/5 dark:border-white/10 space-y-3">
-                  <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest block">
+                <div className="p-4 rounded-2xl bg-surface-raised border border-line space-y-3">
+                  <label className="text-[13px] font-heading font-bold text-secondary block">
                     + Set Rate for New or Custom Project
                   </label>
                   <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
@@ -2440,10 +2190,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                       placeholder="Project name (e.g. Acme Corp Mobile App)"
                       value={newProjectRateName}
                       onChange={e => setNewProjectRateName(e.target.value)}
-                      className="flex-1 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC]"
+                      className="flex-1 bg-surface border border-line rounded-xl px-3 py-2 text-xs text-primary focus:outline-none focus:border-brand"
                     />
                     <div className="relative w-28 shrink-0">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-secondary">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs tabular-nums font-bold text-secondary">$</span>
                       <input
                         type="number"
                         min="0"
@@ -2451,7 +2201,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                         placeholder="35"
                         value={newProjectRateVal}
                         onChange={e => setNewProjectRateVal(e.target.value)}
-                        className="w-full bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-xl pl-7 pr-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC]"
+                        className="w-full bg-surface border border-line rounded-xl pl-7 pr-3 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand"
                       />
                     </div>
                     <button
@@ -2466,7 +2216,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                         setNewProjectRateName('');
                       }}
                       disabled={isSavingProjectRate}
-                      className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-[#6324FC] hover:bg-[#521bd6] text-white transition-all shrink-0 shadow-sm"
+                      className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white transition-all shrink-0 shadow-sm"
                     >
                       Save Rate
                     </button>
@@ -2481,30 +2231,30 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                     placeholder="Filter configured projects..."
                     value={searchProjectRateQuery}
                     onChange={e => setSearchProjectRateQuery(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 text-xs rounded-xl pl-8 pr-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC]"
+                    className="w-full bg-surface-raised border border-line text-xs rounded-xl pl-8 pr-3 py-2 text-primary focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 {/* Projects List with Inline Editable Rate */}
-                <div className="divide-y divide-black/5 dark:divide-white/5 border border-black/5 dark:border-white/10 rounded-2xl overflow-hidden bg-white dark:bg-[#0a0a0d]">
+                <div className="divide-y divide-black/5 dark:divide-white/5 border border-line rounded-2xl overflow-hidden bg-surface">
                   {allAvailableProjects
                     .filter(p => !searchProjectRateQuery || p.name.toLowerCase().includes(searchProjectRateQuery.toLowerCase()))
                     .map((p) => {
                       const currentRate = projectRates[p.name] !== undefined ? projectRates[p.name] : p.rate || defaultRate;
                       return (
-                        <div key={p.name} className="p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors">
+                        <div key={p.name} className="p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-surface-raised transition-colors">
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-heading font-bold text-slate-900 dark:text-white">
+                              <span className="text-xs font-heading font-bold text-primary">
                                 {p.name}
                               </span>
                               {p.status && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-black/5 dark:bg-white/5 text-secondary">
+                                <span className="px-1.5 py-0.5 rounded text-[13px] font-medium bg-surface-raised text-secondary">
                                   {p.status}
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-secondary font-sans block mt-0.5">
+                            <span className="text-[13px] text-secondary font-sans block mt-0.5">
                               Default billing rate applied during live tracking and manual logging
                             </span>
                           </div>
@@ -2517,10 +2267,10 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                                   key={r}
                                   type="button"
                                   onClick={() => handleSaveProjectRate(p.name, r, p.id)}
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition-all ${
+                                  className={`px-1.5 py-0.5 rounded text-[13px] transition-all ${
                                     currentRate === r
                                       ? 'bg-emerald-500 text-white font-bold'
-                                      : 'bg-black/5 dark:bg-white/5 hover:bg-black/10 text-secondary'
+                                      : 'bg-surface-raised hover:bg-black/10 text-secondary'
                                   }`}
                                 >
                                   ${r}
@@ -2531,7 +2281,7 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                             {/* Number Input & Save */}
                             <div className="flex items-center gap-1">
                               <div className="relative w-20">
-                                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-secondary">$</span>
+                                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs tabular-nums font-bold text-secondary">$</span>
                                 <input
                                   type="number"
                                   min="0"
@@ -2541,14 +2291,14 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
                                     const v = parseFloat(e.target.value) || 0;
                                     setProjectRates(prev => ({ ...prev, [p.name]: v }));
                                   }}
-                                  className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-lg pl-6 pr-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-[#6324FC]"
+                                  className="w-full bg-surface-raised border border-line rounded-lg pl-6 pr-2 py-1 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand"
                                 />
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleSaveProjectRate(p.name, currentRate, p.id)}
                                 disabled={isSavingProjectRate}
-                                className="px-2.5 py-1 rounded-lg text-xs font-heading font-bold bg-[#6324FC] hover:bg-[#521bd6] text-white transition-colors"
+                                className="px-2.5 py-1 rounded-lg text-xs font-heading font-bold bg-brand hover:brightness-110 text-white transition-colors"
                               >
                                 Save
                               </button>
@@ -2561,11 +2311,11 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
               </div>
 
               {/* Modal Footer */}
-              <div className="p-4 border-t border-black/5 dark:border-white/5 flex justify-end bg-black/[0.01] dark:bg-white/[0.02]">
+              <div className="p-4 border-t border-line flex justify-end bg-surface-raised">
                 <button
                   type="button"
                   onClick={() => setIsProjectRatesModalOpen(false)}
-                  className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-900 dark:text-white transition-colors"
+                  className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-surface-raised hover:bg-surface-raised text-primary transition-colors"
                 >
                   Done
                 </button>

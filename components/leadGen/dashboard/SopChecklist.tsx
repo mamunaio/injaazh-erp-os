@@ -90,14 +90,14 @@ export default function SopChecklist({
   );
 
   return (
-    <Panel accent="#00E5FF" className="h-full">
+    <Panel className="h-full">
       <PanelHeader
-        icon={<ClipboardCheck size={18} className="text-[#0891b2] dark:text-[#00E5FF]" />}
+        icon={<ClipboardCheck size={18} className="text-brand-ink" />}
         title="Daily 10-Min SOP"
         subtitle={`${doneCount}/${steps.length} done today · saved automatically`}
         action={
           <span
-            className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-heading font-bold text-amber-700 dark:text-amber-300"
+            className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[13px] font-heading font-bold text-amber-700 dark:text-amber-300"
             title="Consecutive days with every step done"
           >
             <Flame size={12} />
@@ -106,9 +106,9 @@ export default function SopChecklist({
         }
       />
 
-      <div className="h-1.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden mb-4">
+      <div className="h-1.5 rounded-full bg-surface-raised overflow-hidden mb-4">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#6324FC] to-[#00E5FF] transition-all duration-500"
+          className="h-full rounded-full bg-brand transition-all duration-500"
           style={{ width: `${(doneCount / steps.length) * 100}%` }}
         />
       </div>
@@ -131,29 +131,29 @@ export default function SopChecklist({
                   className={`flex-1 flex items-start gap-3 rounded-2xl border p-3 text-left transition disabled:cursor-not-allowed ${
                     done
                       ? 'border-emerald-500/25 bg-emerald-500/[0.06]'
-                      : 'border-black/5 dark:border-white/5 bg-slate-50/80 dark:bg-[#11131a] hover:border-[#6324FC]/30'
+                      : 'border-line bg-surface-raised hover:border-brand/30'
                   }`}
                 >
                   {done ? (
-                    <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                    <CheckCircle2 size={18} className="text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5" />
                   ) : (
-                    <Circle size={18} className="text-slate-400 shrink-0 mt-0.5" />
+                    <Circle size={18} className="text-secondary shrink-0 mt-0.5" />
                   )}
                   <span className="min-w-0">
                     <span
                       className={`block text-sm font-heading font-bold ${
-                        done ? 'text-secondary line-through' : 'text-slate-900 dark:text-white'
+                        done ? 'text-secondary line-through' : 'text-primary'
                       }`}
                     >
                       {step.title}
                     </span>
-                    <span className="block text-[11px] text-secondary mt-0.5">{step.desc}</span>
+                    <span className="block text-[13px] text-secondary mt-0.5">{step.desc}</span>
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateTab(step.tab)}
-                  className="px-2.5 rounded-2xl border border-black/5 dark:border-white/5 text-[11px] font-heading font-bold text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition"
+                  className="px-2.5 rounded-2xl border border-line text-[13px] font-heading font-bold text-secondary hover:text-primary hover:bg-surface-raised transition"
                   aria-label={`Open ${step.title}`}
                 >
                   Open

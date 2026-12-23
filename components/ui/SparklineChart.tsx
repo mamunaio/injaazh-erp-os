@@ -10,7 +10,7 @@ interface SparklineChartProps {
   height?: number;
 }
 
-export default function SparklineChart({ data, dataKey, color = '#8b5cf6', height = 40 }: SparklineChartProps) {
+export default function SparklineChart({ data, dataKey, color = '#8E6BD0', height = 40 }: SparklineChartProps) {
   return (
     <div style={{ height: `${height}px`, width: '100%' }}>
       <ResponsiveContainer width="100%" height="100%">

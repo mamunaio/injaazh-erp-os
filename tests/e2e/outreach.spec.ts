@@ -14,7 +14,7 @@ test.describe('Outreach Hub (editor)', () => {
 
   test('suppressed addresses are listed and blocked in Quick Send', async ({ page }) => {
     await page.goto('/outreach');
-    await page.getByRole('button', { name: /^Suppression/ }).click();
+    await page.getByRole('button', { name: /^Do not contact/ }).click();
 
     await page.getByPlaceholder(/someone@company.com/).fill(E2E_PROSPECT.businessEmail);
     await page.getByPlaceholder(/Note \(optional\)/).fill('E2E check');

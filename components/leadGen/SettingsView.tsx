@@ -169,91 +169,91 @@ export default function SettingsView({
     <div className="space-y-4 pb-8 font-sans">
       {/* 1. Top 6 Summary KPI Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-        {/* Storage Engine Status */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Storage Engine</span>
+        {/* Storage Status */}
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Storage</span>
           <div className="flex items-center justify-center space-x-1.5 mt-0.5">
             <span
               className={`h-2 w-2 rounded-full ${
-                isMongoConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                isMongoConnected ? 'bg-emerald-500 ' : 'bg-amber-500'
               }`}
             />
-            <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono truncate">
+            <p className="text-base sm:text-lg font-black text-primary tabular-nums truncate">
               {isMongoConnected ? 'MongoDB' : 'Local JSON'}
             </p>
           </div>
-          <span className="text-[10px] text-slate-400 font-mono truncate block">
+          <span className="text-[13px] text-secondary truncate block">
             {isMongoConnected ? 'Atlas Cluster Live' : 'src/data/db.json'}
           </span>
         </div>
 
         {/* Total Records in Database */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Database Records</span>
-          <p className="text-xl font-black text-[#6324FC] dark:text-[#00E5FF] mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Database Records</span>
+          <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">
             {totalRecords}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">
+          <span className="text-[13px] text-secondary">
             {prospectsCount} Leads, {clientsCount} Clients
           </span>
         </div>
 
         {/* Target MRR Month 6 */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Month 6 Target</span>
-          <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Month 6 Target</span>
+          <p className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
             ${targetMrrMonth6.toLocaleString()}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">
+          <span className="text-[13px] text-secondary">
             Mo 12: ${targetMrrMonth12.toLocaleString()}
           </span>
         </div>
 
         {/* Bounce Ceiling */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Bounce Ceiling</span>
-          <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Bounce Ceiling</span>
+          <p className="text-xl font-black text-rose-700 dark:text-rose-300 mt-0.5 tabular-nums">
             {maxBounceRate.toFixed(1)}%
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Max Safe Threshold</span>
+          <span className="text-[13px] text-secondary">Max Safe Threshold</span>
         </div>
 
         {/* Min Positive Reply Rate */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Min Reply Benchmark</span>
-          <p className="text-xl font-black text-amber-500 dark:text-amber-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Min Reply Benchmark</span>
+          <p className="text-xl font-black text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
             {minPositiveReplyRate.toFixed(1)}%
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Positive Interest Floor</span>
+          <span className="text-[13px] text-secondary">Positive Interest Floor</span>
         </div>
 
         {/* Hourly Yield Floor */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Hourly Yield Floor</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Hourly Yield Floor</span>
+          <p className="text-xl font-black text-primary mt-0.5 tabular-nums">
             ${hourlyFloorRate}/hr
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Min Client Efficiency</span>
+          <span className="text-[13px] text-secondary">Min Client Efficiency</span>
         </div>
       </div>
 
       {/* 2. Sub-Tab Controller & Quick Actions Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 dark:border-white/10 pb-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-2">
         {/* Animated Sub Tabs */}
-        <div className="flex items-center space-x-1.5 overflow-x-auto p-1 bg-black/5 dark:bg-white/5 rounded-2xl w-fit">
+        <div className="flex items-center space-x-1.5 overflow-x-auto p-1 bg-surface-raised rounded-2xl w-fit">
           <button
             type="button"
             onClick={() => setActiveSubTab('assumptions')}
             className={`relative px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
               activeSubTab === 'assumptions'
                 ? 'text-white'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-secondary hover:text-primary'
             }`}
           >
             {activeSubTab === 'assumptions' && (
               <motion.span
                 layoutId="settingsSubTabPill"
-                className="absolute inset-0 bg-gradient-to-r from-[#6324FC] to-[#4F46E5] rounded-xl shadow-md"
+                className="absolute inset-0 bg-brand rounded-xl shadow-md"
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
@@ -269,13 +269,13 @@ export default function SettingsView({
             className={`relative px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
               activeSubTab === 'database'
                 ? 'text-white'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-secondary hover:text-primary'
             }`}
           >
             {activeSubTab === 'database' && (
               <motion.span
                 layoutId="settingsSubTabPill"
-                className="absolute inset-0 bg-gradient-to-r from-[#6324FC] to-[#4F46E5] rounded-xl shadow-md"
+                className="absolute inset-0 bg-brand rounded-xl shadow-md"
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
@@ -291,13 +291,13 @@ export default function SettingsView({
             className={`relative px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
               activeSubTab === 'guide'
                 ? 'text-white'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-secondary hover:text-primary'
             }`}
           >
             {activeSubTab === 'guide' && (
               <motion.span
                 layoutId="settingsSubTabPill"
-                className="absolute inset-0 bg-gradient-to-r from-[#6324FC] to-[#4F46E5] rounded-xl shadow-md"
+                className="absolute inset-0 bg-brand rounded-xl shadow-md"
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
@@ -313,7 +313,7 @@ export default function SettingsView({
           <button
             type="button"
             onClick={onExportExcel}
-            className="flex items-center space-x-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition shadow-sm active:scale-95"
+            className="flex items-center space-x-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition shadow-sm active:scale-95"
             title="Download full workbook backup with all sheets"
           >
             <FileSpreadsheet className="h-4 w-4" />
@@ -325,7 +325,7 @@ export default function SettingsView({
             type="button"
             onClick={handleReset}
             disabled={resetting}
-            className="flex items-center space-x-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 transition shadow-sm active:scale-95 disabled:opacity-50"
+            className="flex items-center space-x-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 transition shadow-sm active:scale-95 disabled:opacity-50"
             title="Restore seed data template"
           >
             <RotateCcw className={`h-4 w-4 ${resetting ? 'animate-spin' : ''}`} />
@@ -340,21 +340,21 @@ export default function SettingsView({
       {/* SUBTAB 1: Agency Benchmarks & Targets (Assumptions) */}
       {activeSubTab === 'assumptions' && (
         <form onSubmit={handleSaveSettings} className="space-y-4">
-          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
+          <div className="rounded-3xl border border-line bg-surface p-6 lg:p-7 shadow-sm space-y-6">
             {/* Section A: Brand & Niche */}
             <div>
-              <div className="flex items-center space-x-2 text-slate-900 dark:text-white font-bold text-base">
-                <Building2 className="h-5 w-5 text-[#6324FC] dark:text-[#00E5FF]" />
+              <div className="flex items-center space-x-2 text-primary font-bold text-base">
+                <Building2 className="h-5 w-5 text-brand-ink" />
                 <h3>Agency Brand Identity &amp; Niche Positioning</h3>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-secondary mt-0.5">
                 These core settings define the agency brand header, report title, and target market categorization.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-primary mb-1.5">
                   Agency Name
                 </label>
                 <div className="relative">
@@ -362,7 +362,7 @@ export default function SettingsView({
                     type="text"
                     value={agencyName}
                     onChange={(e) => setAgencyName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition shadow-inner font-medium"
+                    className="w-full rounded-xl border border-line bg-surface-raised px-3.5 py-2.5 text-sm text-primary focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner font-medium"
                     placeholder="e.g. Injaazh US HVAC Growth"
                     required
                   />
@@ -370,7 +370,7 @@ export default function SettingsView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-primary mb-1.5">
                   Target Business Niche
                 </label>
                 <div className="relative">
@@ -378,7 +378,7 @@ export default function SettingsView({
                     type="text"
                     value={niche}
                     onChange={(e) => setNiche(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition shadow-inner font-medium"
+                    className="w-full rounded-xl border border-line bg-surface-raised px-3.5 py-2.5 text-sm text-primary focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner font-medium"
                     placeholder="e.g. US HVAC Contractors & Services"
                     required
                   />
@@ -386,7 +386,7 @@ export default function SettingsView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-primary mb-1.5">
                   Active Financial Reporting Month
                 </label>
                 <div className="relative">
@@ -394,31 +394,31 @@ export default function SettingsView({
                     type="month"
                     value={reportMonth}
                     onChange={(e) => setReportMonth(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition shadow-inner font-mono font-medium"
+                    className="w-full rounded-xl border border-line bg-surface-raised px-3.5 py-2.5 text-sm text-primary focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner tabular-nums font-medium"
                   />
                 </div>
               </div>
             </div>
 
             {/* Section B: Deliverability & Conversion Benchmarks */}
-            <div className="pt-5 border-t border-black/5 dark:border-white/10">
-              <div className="flex items-center space-x-2 text-slate-900 dark:text-white font-bold text-base mb-1">
-                <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            <div className="pt-5 border-t border-line">
+              <div className="flex items-center space-x-2 text-primary font-bold text-base mb-1">
+                <ShieldCheck className="h-5 w-5 text-emerald-700 dark:text-emerald-300" />
                 <h3>Deliverability Safeguards &amp; Conversion Benchmarks</h3>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-secondary">
                 These thresholds directly govern alert banners in Daily Outreach and warning badges in Clients table.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               {/* Max Bounce Ceiling */}
-              <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 p-4 space-y-2.5">
+              <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <label className="text-xs font-bold text-primary">
                     Max Bounce Ceiling (%)
                   </label>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-bold">
+                  <span className="text-[13px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 font-bold">
                     Safe: &le; 2.0%
                   </span>
                 </div>
@@ -429,19 +429,19 @@ export default function SettingsView({
                   max="100"
                   value={maxBounceRate}
                   onChange={(e) => setMaxBounceRate(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                  className="w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
                 />
                 <div className="flex items-center space-x-1.5 pt-1">
-                  <span className="text-[10px] text-slate-400">Presets:</span>
+                  <span className="text-[13px] text-secondary">Presets:</span>
                   {[1.0, 1.5, 2.0, 2.5].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setMaxBounceRate(preset)}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition ${
+                      className={`text-[13px] px-2 py-0.5 rounded-md border transition ${
                         maxBounceRate === preset
-                          ? 'border-[#6324FC] bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                          : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                          ? 'border-brand bg-brand/10 text-brand-ink font-bold'
+                          : 'border-line text-secondary hover:bg-surface-raised'
                       }`}
                     >
                       {preset}%
@@ -451,12 +451,12 @@ export default function SettingsView({
               </div>
 
               {/* Min Positive Reply Rate */}
-              <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 p-4 space-y-2.5">
+              <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <label className="text-xs font-bold text-primary">
                     Min Reply Benchmark (%)
                   </label>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold">
+                  <span className="text-[13px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-bold">
                     Standard: &ge; 1.0%
                   </span>
                 </div>
@@ -467,19 +467,19 @@ export default function SettingsView({
                   max="100"
                   value={minPositiveReplyRate}
                   onChange={(e) => setMinPositiveReplyRate(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                  className="w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
                 />
                 <div className="flex items-center space-x-1.5 pt-1">
-                  <span className="text-[10px] text-slate-400">Presets:</span>
+                  <span className="text-[13px] text-secondary">Presets:</span>
                   {[0.5, 1.0, 1.5, 2.0].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setMinPositiveReplyRate(preset)}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition ${
+                      className={`text-[13px] px-2 py-0.5 rounded-md border transition ${
                         minPositiveReplyRate === preset
-                          ? 'border-[#6324FC] bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                          : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                          ? 'border-brand bg-brand/10 text-brand-ink font-bold'
+                          : 'border-line text-secondary hover:bg-surface-raised'
                       }`}
                     >
                       {preset}%
@@ -489,17 +489,17 @@ export default function SettingsView({
               </div>
 
               {/* Hourly Yield Floor Rate */}
-              <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 p-4 space-y-2.5">
+              <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <label className="text-xs font-bold text-primary">
                     Hourly Yield Floor ($/hr)
                   </label>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold">
+                  <span className="text-[13px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-bold">
                     Threshold Alert
                   </span>
                 </div>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-secondary" />
                   <input
                     type="number"
                     step="any"
@@ -507,20 +507,20 @@ export default function SettingsView({
                     placeholder="e.g. 3.5, 10, 25"
                     value={hourlyFloorRate}
                     onChange={(e) => setHourlyFloorRate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                    className="w-full rounded-xl border border-line bg-surface pl-9 pr-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1 overflow-x-auto pb-1">
-                  <span className="text-[10px] text-slate-400 whitespace-nowrap">Presets:</span>
+                  <span className="text-[13px] text-secondary whitespace-nowrap">Presets:</span>
                   {[3.5, 5, 10, 15, 20, 25, 35, 50].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setHourlyFloorRate(preset)}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition whitespace-nowrap ${
+                      className={`text-[13px] px-2 py-0.5 rounded-md border transition whitespace-nowrap ${
                         Number(hourlyFloorRate) === preset
-                          ? 'border-[#6324FC] bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                          : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                          ? 'border-brand bg-brand/10 text-brand-ink font-bold'
+                          : 'border-line text-secondary hover:bg-surface-raised'
                       }`}
                     >
                       ${preset}
@@ -531,70 +531,70 @@ export default function SettingsView({
             </div>
 
             {/* Section C: Growth Targets */}
-            <div className="pt-5 border-t border-black/5 dark:border-white/10">
-              <div className="flex items-center space-x-2 text-slate-900 dark:text-white font-bold text-base mb-1">
-                <TrendingUp className="h-5 w-5 text-[#6324FC] dark:text-[#00E5FF]" />
+            <div className="pt-5 border-t border-line">
+              <div className="flex items-center space-x-2 text-primary font-bold text-base mb-1">
+                <TrendingUp className="h-5 w-5 text-brand-ink" />
                 <h3>Agency Growth Milestones &amp; Revenue Targets</h3>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-secondary">
                 Track progress against your 30-day initial ramp target and 6/12-month MRR horizons on the Executive Dashboard.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               {/* Cold Email 30 Days Target */}
-              <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 p-4 space-y-2.5">
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+              <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2.5">
+                <label className="block text-xs font-bold text-primary">
                   Initial 30-Day Email Target
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <span className="text-[10px] text-slate-400 block mb-1">Min Target (Low)</span>
+                    <span className="text-[13px] text-secondary block mb-1">Min Target (Low)</span>
                     <input
                       type="number"
                       value={target30DaysLow}
                       onChange={(e) => setTarget30DaysLow(Number(e.target.value))}
-                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-white focus:border-[#6324FC] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-surface px-3 py-1.5 text-xs tabular-nums font-bold text-primary focus:border-brand focus:outline-none"
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block mb-1">Optimistic (High)</span>
+                    <span className="text-[13px] text-secondary block mb-1">Optimistic (High)</span>
                     <input
                       type="number"
                       value={target30DaysHigh}
                       onChange={(e) => setTarget30DaysHigh(Number(e.target.value))}
-                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 px-3 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-white focus:border-[#6324FC] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-surface px-3 py-1.5 text-xs tabular-nums font-bold text-primary focus:border-brand focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Month 6 MRR */}
-              <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 p-4 space-y-2.5">
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+              <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2.5">
+                <label className="block text-xs font-bold text-primary">
                   Month 6 Target MRR ($/mo)
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-secondary" />
                   <input
                     type="number"
                     step="250"
                     value={targetMrrMonth6}
                     onChange={(e) => setTargetMrrMonth6(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                    className="w-full rounded-xl border border-line bg-surface pl-9 pr-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1">
-                  <span className="text-[10px] text-slate-400">Presets:</span>
+                  <span className="text-[13px] text-secondary">Presets:</span>
                   {[2000, 3000, 4000, 5000].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setTargetMrrMonth6(preset)}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition ${
+                      className={`text-[13px] px-2 py-0.5 rounded-md border transition ${
                         targetMrrMonth6 === preset
-                          ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold'
-                          : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                          ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold'
+                          : 'border-line text-secondary hover:bg-surface-raised'
                       }`}
                     >
                       ${preset / 1000}k
@@ -604,31 +604,31 @@ export default function SettingsView({
               </div>
 
               {/* Month 12 MRR */}
-              <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 p-4 space-y-2.5">
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+              <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2.5">
+                <label className="block text-xs font-bold text-primary">
                   Month 12 Target MRR ($/mo)
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-secondary" />
                   <input
                     type="number"
                     step="500"
                     value={targetMrrMonth12}
                     onChange={(e) => setTargetMrrMonth12(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/60 pl-9 pr-3.5 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold focus:border-[#6324FC] focus:outline-none transition"
+                    className="w-full rounded-xl border border-line bg-surface pl-9 pr-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1">
-                  <span className="text-[10px] text-slate-400">Presets:</span>
+                  <span className="text-[13px] text-secondary">Presets:</span>
                   {[5000, 6000, 8000, 10000].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setTargetMrrMonth12(preset)}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition ${
+                      className={`text-[13px] px-2 py-0.5 rounded-md border transition ${
                         targetMrrMonth12 === preset
-                          ? 'border-[#6324FC] bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                          : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                          ? 'border-brand bg-brand/10 text-brand-ink font-bold'
+                          : 'border-line text-secondary hover:bg-surface-raised'
                       }`}
                     >
                       ${preset / 1000}k
@@ -639,7 +639,7 @@ export default function SettingsView({
             </div>
 
             {/* Bottom Actions & Success Notification */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-black/5 dark:border-white/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-line">
               <div>
                 <AnimatePresence>
                   {savedSuccess && (
@@ -647,7 +647,7 @@ export default function SettingsView({
                       initial={{ opacity: 0, y: 5 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -5 }}
-                      className="flex items-center space-x-2 text-xs text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-1.5 rounded-xl"
+                      className="flex items-center space-x-2 text-xs text-emerald-700 dark:text-emerald-300 font-bold bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-1.5 rounded-xl"
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Settings &amp; benchmarks saved successfully!</span>
@@ -659,7 +659,7 @@ export default function SettingsView({
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center justify-center space-x-2 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#6324FC]/25 transition active:scale-95 disabled:opacity-50"
+                className="flex items-center justify-center space-x-2 rounded-xl bg-brand hover:opacity-95 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg transition active:scale-95 disabled:opacity-50"
               >
                 <Sparkles size={16} />
                 <span>{saving ? 'Saving Changes...' : 'Save Settings & Benchmarks'}</span>
@@ -673,34 +673,34 @@ export default function SettingsView({
       {activeSubTab === 'database' && (
         <div className="space-y-4">
           {/* Main Status & Architecture Card */}
-          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-5">
+          <div className="rounded-3xl border border-line bg-surface p-6 lg:p-7 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
               <div className="flex items-center space-x-3.5">
                 <div
                   className={`rounded-2xl p-3 border ${
                     isMongoConnected
-                      ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                      : 'border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                      ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      : 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                   }`}
                 >
                   <Database className="h-6 w-6" />
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                      Storage Engine:
+                    <h3 className="text-base font-bold text-primary">
+                      Storage:
                     </h3>
                     <span
-                      className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+                      className={`text-xs tabular-nums font-bold px-2.5 py-0.5 rounded-full border ${
                         isMongoConnected
-                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                          : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                          : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                       }`}
                     >
                       {isMongoConnected ? '● MongoDB Atlas Connected' : '● Local JSON Storage Active'}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-xs text-secondary mt-1">
                     {isMongoConnected
                       ? 'All changes synchronize live to your MongoDB Atlas cloud database cluster.'
                       : 'Currently persisting changes locally to src/data/db.json. Connect MongoDB anytime for cloud sync.'}
@@ -711,7 +711,7 @@ export default function SettingsView({
               <button
                 type="button"
                 onClick={onExportExcel}
-                className="flex items-center space-x-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 px-4 py-2 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition active:scale-95"
+                className="flex items-center space-x-2 rounded-xl bg-emerald-700 hover:opacity-95 px-4 py-2 text-xs font-bold text-white shadow-md transition active:scale-95"
               >
                 <Download size={15} />
                 <span>Export Complete Excel Backup</span>
@@ -720,66 +720,66 @@ export default function SettingsView({
 
             {/* Collection Records Breakdown Grid */}
             <div>
-              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-3 flex items-center space-x-2">
-                <Layers className="h-4 w-4 text-[#6324FC] dark:text-[#00E5FF]" />
-                <span>Collections Telemetry &amp; Document Count</span>
+              <h4 className="text-xs font-bold text-primary mb-3 flex items-center space-x-2">
+                <Layers className="h-4 w-4 text-brand-ink" />
+                <span>Records in each collection</span>
               </h4>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-3 text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Prospects</span>
-                  <p className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">{prospectsCount}</p>
-                  <span className="text-[10px] text-slate-400 font-mono">B2B Leads</span>
+                <div className="rounded-2xl border border-line bg-surface-raised p-3 text-center">
+                  <span className="text-[13px] text-secondary font-semibold block">Prospects</span>
+                  <p className="text-lg font-black text-primary tabular-nums mt-0.5">{prospectsCount}</p>
+                  <span className="text-[13px] text-secondary">B2B Leads</span>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-3 text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Daily Logs</span>
-                  <p className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">{dailyLogsCount}</p>
-                  <span className="text-[10px] text-slate-400 font-mono">Outreach Days</span>
+                <div className="rounded-2xl border border-line bg-surface-raised p-3 text-center">
+                  <span className="text-[13px] text-secondary font-semibold block">Daily Logs</span>
+                  <p className="text-lg font-black text-primary tabular-nums mt-0.5">{dailyLogsCount}</p>
+                  <span className="text-[13px] text-secondary">Outreach Days</span>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-3 text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Client Retainers</span>
-                  <p className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">{clientsCount}</p>
-                  <span className="text-[10px] text-slate-400 font-mono">Accounts</span>
+                <div className="rounded-2xl border border-line bg-surface-raised p-3 text-center">
+                  <span className="text-[13px] text-secondary font-semibold block">Clients</span>
+                  <p className="text-lg font-black text-primary tabular-nums mt-0.5">{clientsCount}</p>
+                  <span className="text-[13px] text-secondary">Accounts</span>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-3 text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Time Logs</span>
-                  <p className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">{timeLogsCount}</p>
-                  <span className="text-[10px] text-slate-400 font-mono">Work Sessions</span>
+                <div className="rounded-2xl border border-line bg-surface-raised p-3 text-center">
+                  <span className="text-[13px] text-secondary font-semibold block">Time Logs</span>
+                  <p className="text-lg font-black text-primary tabular-nums mt-0.5">{timeLogsCount}</p>
+                  <span className="text-[13px] text-secondary">Work Sessions</span>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-3 text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Team Tasks</span>
-                  <p className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">{teamTasksCount}</p>
-                  <span className="text-[10px] text-slate-400 font-mono">Action Items</span>
+                <div className="rounded-2xl border border-line bg-surface-raised p-3 text-center">
+                  <span className="text-[13px] text-secondary font-semibold block">Team Tasks</span>
+                  <p className="text-lg font-black text-primary tabular-nums mt-0.5">{teamTasksCount}</p>
+                  <span className="text-[13px] text-secondary">Action Items</span>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-3 text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Delivery SOPs</span>
-                  <p className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">{deliveryCalendarCount}</p>
-                  <span className="text-[10px] text-slate-400 font-mono">Milestones</span>
+                <div className="rounded-2xl border border-line bg-surface-raised p-3 text-center">
+                  <span className="text-[13px] text-secondary font-semibold block">Delivery SOPs</span>
+                  <p className="text-lg font-black text-primary tabular-nums mt-0.5">{deliveryCalendarCount}</p>
+                  <span className="text-[13px] text-secondary">Milestones</span>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-3 text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Invoices</span>
-                  <p className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">{invoicesCount}</p>
-                  <span className="text-[10px] text-slate-400 font-mono">Billings</span>
+                <div className="rounded-2xl border border-line bg-surface-raised p-3 text-center">
+                  <span className="text-[13px] text-secondary font-semibold block">Invoices</span>
+                  <p className="text-lg font-black text-primary tabular-nums mt-0.5">{invoicesCount}</p>
+                  <span className="text-[13px] text-secondary">Billings</span>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-3 text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">OPEX Expenses</span>
-                  <p className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">{expensesCount}</p>
-                  <span className="text-[10px] text-slate-400 font-mono">Cost Logs</span>
+                <div className="rounded-2xl border border-line bg-surface-raised p-3 text-center">
+                  <span className="text-[13px] text-secondary font-semibold block">OPEX Expenses</span>
+                  <p className="text-lg font-black text-primary tabular-nums mt-0.5">{expensesCount}</p>
+                  <span className="text-[13px] text-secondary">Cost Logs</span>
                 </div>
               </div>
             </div>
 
             {/* MongoDB Atlas Configuration Helper */}
-            <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 p-5 space-y-3">
+            <div className="rounded-2xl border border-line bg-surface-raised p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] uppercase tracking-wider flex items-center">
+                <h4 className="text-xs font-bold text-brand-ink flex items-center">
                   <Server className="h-4 w-4 mr-2" />
                   <span>How to Connect MongoDB Atlas (Zero Downtime)</span>
                 </h4>
@@ -787,29 +787,29 @@ export default function SettingsView({
                 <button
                   type="button"
                   onClick={copyMongoSnippet}
-                  className="flex items-center space-x-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition"
+                  className="flex items-center space-x-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border border-line bg-surface hover:bg-surface-raised transition"
                 >
                   {copiedSnippet ? (
                     <>
-                      <Check size={13} className="text-emerald-500" />
-                      <span className="text-emerald-600 dark:text-emerald-400">Copied!</span>
+                      <Check size={13} className="text-emerald-700 dark:text-emerald-300" />
+                      <span className="text-emerald-700 dark:text-emerald-300">Copied!</span>
                     </>
                   ) : (
                     <>
-                      <Copy size={13} className="text-slate-400" />
+                      <Copy size={13} className="text-secondary" />
                       <span>Copy Snippet</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <ol className="list-decimal list-inside text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2">
+              <ol className="list-decimal list-inside text-xs sm:text-sm text-primary space-y-2">
                 <li>
-                  Open your <code className="text-[#6324FC] dark:text-cyan-300 bg-slate-200/80 dark:bg-slate-900 px-1.5 py-0.5 rounded font-mono text-xs">.env.local</code> file in the project root directory.
+                  Open your <code className="text-brand-ink dark:text-cyan-300 bg-slate-200/80 dark:bg-slate-900 px-1.5 py-0.5 rounded font-mono text-xs">.env.local</code> file in the project root directory.
                 </li>
                 <li>
                   Add your connection string:
-                  <pre className="mt-2 p-3.5 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs overflow-x-auto border border-slate-800">
+                  <pre className="mt-2 p-3.5 rounded-xl bg-slate-900 text-emerald-700 dark:text-emerald-300 font-mono text-xs overflow-x-auto border border-slate-800">
                     MONGODB_URI=mongodb+srv://&lt;username&gt;:&lt;password&gt;@cluster0.abcde.mongodb.net/injaazh_os?retryWrites=true&amp;w=majority
                   </pre>
                 </li>
@@ -821,11 +821,11 @@ export default function SettingsView({
 
             {/* Danger Zone: Reset Database */}
             <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 space-y-3">
-              <div className="flex items-center space-x-2 text-rose-600 dark:text-rose-400 font-bold text-sm">
+              <div className="flex items-center space-x-2 text-rose-700 dark:text-rose-300 font-bold text-sm">
                 <AlertTriangle className="h-5 w-5" />
                 <h4>Danger Zone: Reset Database to Template</h4>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 Resetting will replace all modified records in MongoDB / local JSON with the pristine Excel template seed data (default demo HVAC leads, sample daily logs, clients, and retainers). Use this when testing demo workflows or restoring initial benchmarks.
               </p>
               <div>
@@ -847,42 +847,42 @@ export default function SettingsView({
       {/* SUBTAB 3: Operating SOP Guide & Compliance Hub */}
       {activeSubTab === 'guide' && (
         <div className="space-y-4">
-          <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-6 lg:p-7 backdrop-blur-xl shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-5">
+          <div className="rounded-3xl border border-line bg-surface p-6 lg:p-7 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-                  <BookOpen className="h-5 w-5 text-[#6324FC] dark:text-[#00E5FF]" />
+                <h3 className="text-base font-bold text-primary flex items-center space-x-2">
+                  <BookOpen className="h-5 w-5 text-brand-ink" />
                   <span>Injaazh US HVAC Business Tracker: Standard Operating Procedures</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Routine operating protocol, deliverability rules, and CAN-SPAM legal compliance safeguards.
+                <p className="text-xs text-secondary mt-1">
+                  Daily routine, sending rules and CAN-SPAM
                 </p>
               </div>
 
               {/* Progress counter for daily ritual */}
-              <div className="flex items-center space-x-2 bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 border border-[#6324FC]/20 px-3.5 py-1.5 rounded-xl">
-                <span className="text-xs text-[#6324FC] dark:text-[#00E5FF] font-bold">
+              <div className="flex items-center space-x-2 bg-brand/10 dark:bg-brand-ink/10 border border-brand/20 px-3.5 py-1.5 rounded-xl">
+                <span className="text-xs text-brand-ink font-bold">
                   Daily Routine Progress:
                 </span>
-                <span className="text-xs font-mono font-black text-slate-900 dark:text-white">
+                <span className="text-xs tabular-nums font-black text-primary">
                   {dailyProgressCount} of {dailyRoutineSteps.length} Completed
                 </span>
               </div>
             </div>
 
             {/* Daily 10-Minute Outreach Routine (Interactive Checklist) */}
-            <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-5 space-y-4">
+            <div className="rounded-2xl border border-line bg-surface-raised p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="font-bold text-[#6324FC] dark:text-[#00E5FF] text-sm flex items-center space-x-2">
+                  <h4 className="font-bold text-brand-ink text-sm flex items-center space-x-2">
                     <Clock size={16} />
-                    <span>Daily 10-Minute Agency Execution Checklist</span>
+                    <span>Daily 10-minute checklist</span>
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-secondary mt-0.5">
                     Click steps below as you complete them during your daily morning pipeline review.
                   </p>
                 </div>
-                <div className="text-xs font-mono font-bold text-slate-500">
+                <div className="text-xs tabular-nums font-bold text-secondary">
                   {Math.round((dailyProgressCount / dailyRoutineSteps.length) * 100)}% Done
                 </div>
               </div>
@@ -890,7 +890,7 @@ export default function SettingsView({
               {/* Progress Bar */}
               <div className="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#6324FC] to-[#00E5FF] transition-all duration-300"
+                  className="h-full bg-brand-ink transition-all duration-300"
                   style={{ width: `${(dailyProgressCount / dailyRoutineSteps.length) * 100}%` }}
                 />
               </div>
@@ -905,14 +905,14 @@ export default function SettingsView({
                       className={`flex items-start space-x-3 p-3 rounded-xl border transition cursor-pointer select-none ${
                         isChecked
                           ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10'
-                          : 'border-slate-200 dark:border-white/10 bg-white dark:bg-black/40 hover:border-[#6324FC]/40'
+                          : 'border-line bg-surface hover:border-brand/40'
                       }`}
                     >
-                      <button type="button" className="mt-0.5 text-emerald-600 dark:text-emerald-400">
+                      <button type="button" className="mt-0.5 text-emerald-700 dark:text-emerald-300">
                         {isChecked ? (
-                          <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400" />
+                          <CheckCircle2 size={18} className="text-emerald-700 dark:text-emerald-300" />
                         ) : (
-                          <Square size={18} className="text-slate-400 hover:text-slate-600" />
+                          <Square size={18} className="text-secondary hover:text-slate-600" />
                         )}
                       </button>
                       <div className="flex-1 min-w-0">
@@ -920,18 +920,18 @@ export default function SettingsView({
                           <span
                             className={`text-xs font-bold ${
                               isChecked
-                                ? 'text-slate-900 dark:text-white line-through opacity-70'
-                                : 'text-slate-900 dark:text-white'
+                                ? 'text-primary line-through opacity-70'
+                                : 'text-primary'
                             }`}
                           >
                             {step.title}
                           </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-slate-500 font-semibold">
+                          <span className="text-[13px] px-2 py-0.5 rounded-full bg-surface-raised text-secondary font-semibold">
                             {step.tag}
                           </span>
                         </div>
                         <p
-                          className={`text-xs text-slate-500 dark:text-slate-400 mt-0.5 ${
+                          className={`text-xs text-secondary mt-0.5 ${
                             isChecked ? 'line-through opacity-60' : ''
                           }`}
                         >
@@ -947,68 +947,68 @@ export default function SettingsView({
             {/* Compliance, Deliverability & Operational Standards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Deliverability & CAN-SPAM Compliance */}
-              <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-5 space-y-3.5">
-                <h4 className="font-bold text-amber-600 dark:text-amber-400 text-sm flex items-center space-x-2">
+              <div className="rounded-2xl border border-line bg-surface-raised p-5 space-y-3.5">
+                <h4 className="font-bold text-amber-700 dark:text-amber-300 text-sm flex items-center space-x-2">
                   <ShieldCheck size={16} />
                   <span>Deliverability &amp; CAN-SPAM Compliance Rules</span>
                 </h4>
-                <ul className="space-y-3 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                <ul className="space-y-3 text-secondary text-xs leading-relaxed">
                   <li className="flex items-start space-x-2">
-                    <span className="text-emerald-500 font-bold">✓</span>
+                    <span className="text-emerald-700 dark:text-emerald-300 font-bold">✓</span>
                     <span>
-                      <strong className="text-slate-900 dark:text-white">B2B Corporate Domains Only:</strong> Always verify recipient emails via MillionVerifier or NeverBounce before launching campaigns. Never send cold outreach to consumer (@gmail.com, @yahoo.com) accounts.
+                      <strong className="text-primary">B2B Corporate Domains Only:</strong> Always verify recipient emails via MillionVerifier or NeverBounce before launching campaigns. Never send cold outreach to consumer (@gmail.com, @yahoo.com) accounts.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-emerald-500 font-bold">✓</span>
+                    <span className="text-emerald-700 dark:text-emerald-300 font-bold">✓</span>
                     <span>
-                      <strong className="text-slate-900 dark:text-white">Strict 2.0% Bounce Ceiling:</strong> If your bounce rate exceeds 2.0% in any 24-hour window, instantly pause sequences and clean data batches to protect sender domain reputation.
+                      <strong className="text-primary">Strict 2.0% Bounce Ceiling:</strong> If your bounce rate exceeds 2.0% in any 24-hour window, instantly pause sequences and clean data batches to protect sender domain reputation.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-emerald-500 font-bold">✓</span>
+                    <span className="text-emerald-700 dark:text-emerald-300 font-bold">✓</span>
                     <span>
-                      <strong className="text-slate-900 dark:text-white">Instant Unsubscribe Suppression:</strong> Any lead requesting removal (&quot;unsubscribe&quot;, &quot;not interested&quot;, &quot;remove me&quot;) must be assigned the <strong>Suppressed</strong> stage within 24 hours.
+                      <strong className="text-primary">Instant Unsubscribe Suppression:</strong> Any lead requesting removal (&quot;unsubscribe&quot;, &quot;not interested&quot;, &quot;remove me&quot;) must be assigned the <strong>Suppressed</strong> stage within 24 hours.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-emerald-500 font-bold">✓</span>
+                    <span className="text-emerald-700 dark:text-emerald-300 font-bold">✓</span>
                     <span>
-                      <strong className="text-slate-900 dark:text-white">DNS Authentication:</strong> Ensure all sending domains have fully aligned SPF, DKIM, and DMARC (p=none or p=quarantine) records configured prior to warmup.
+                      <strong className="text-primary">DNS Authentication:</strong> Ensure all sending domains have fully aligned SPF, DKIM, and DMARC (p=none or p=quarantine) records configured prior to warmup.
                     </span>
                   </li>
                 </ul>
               </div>
 
               {/* Client Operations & Retainer Governance */}
-              <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 p-5 space-y-3.5">
-                <h4 className="font-bold text-[#6324FC] dark:text-[#00E5FF] text-sm flex items-center space-x-2">
+              <div className="rounded-2xl border border-line bg-surface-raised p-5 space-y-3.5">
+                <h4 className="font-bold text-brand-ink text-sm flex items-center space-x-2">
                   <Building2 size={16} />
                   <span>Client Account Management &amp; Retainer SOP</span>
                 </h4>
-                <ul className="space-y-3 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                <ul className="space-y-3 text-secondary text-xs leading-relaxed">
                   <li className="flex items-start space-x-2">
-                    <span className="text-[#6324FC] dark:text-[#00E5FF] font-bold">★</span>
+                    <span className="text-brand-ink font-bold">★</span>
                     <span>
-                      <strong className="text-slate-900 dark:text-white">Net-15 Invoicing Terms:</strong> Generate invoices on the 1st of each month with standard Net-15 due dates. Mark Paid as soon as wire or Stripe payout settles.
+                      <strong className="text-primary">Net-15 Invoicing Terms:</strong> Generate invoices on the 1st of each month with standard Net-15 due dates. Mark Paid as soon as wire or Stripe payout settles.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-[#6324FC] dark:text-[#00E5FF] font-bold">★</span>
+                    <span className="text-brand-ink font-bold">★</span>
                     <span>
-                      <strong className="text-slate-900 dark:text-white">Hourly Yield Vigilance:</strong> If a client account&apos;s realized hourly yield drops below ${hourlyFloorRate}/hr, review scope creep or automate lead scraping fulfillment.
+                      <strong className="text-primary">Hourly Yield Vigilance:</strong> If a client account&apos;s realized hourly yield drops below ${hourlyFloorRate}/hr, review scope creep or automate lead scraping fulfillment.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-[#6324FC] dark:text-[#00E5FF] font-bold">★</span>
+                    <span className="text-brand-ink font-bold">★</span>
                     <span>
-                      <strong className="text-slate-900 dark:text-white">Consistent Account Naming:</strong> Maintain identical spelling for client company names across Clients, Time Log, and Financial Invoices to ensure automated calculation integrity.
+                      <strong className="text-primary">Consistent Account Naming:</strong> Maintain identical spelling for client company names across Clients, Time Log, and Financial Invoices to ensure automated calculation integrity.
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <span className="text-[#6324FC] dark:text-[#00E5FF] font-bold">★</span>
+                    <span className="text-brand-ink font-bold">★</span>
                     <span>
-                      <strong className="text-slate-900 dark:text-white">Monthly Delivery Milestones:</strong> Track client SOP deliverables in the Delivery Calendar to ensure 100% on-time handover before invoice renewals.
+                      <strong className="text-primary">Monthly Delivery Milestones:</strong> Track client SOP deliverables in the Delivery Calendar to ensure 100% on-time handover before invoice renewals.
                     </span>
                   </li>
                 </ul>

@@ -8,15 +8,15 @@ import toast from 'react-hot-toast';
 import CustomSelect, { CustomSelectOption } from '@/components/ui/CustomSelect';
 
 const SPEC_PRIORITY_OPTIONS: CustomSelectOption[] = [
-  { value: 'Must Have', label: 'Must Have', color: '#EC4899' },
-  { value: 'Should Have', label: 'Should Have', color: '#F59E0B' },
-  { value: 'Nice to Have', label: 'Nice to Have', color: '#10B981' },
+  { value: 'Must Have', label: 'Must Have', color: '#D2478A' },
+  { value: 'Should Have', label: 'Should Have', color: '#BF7A10' },
+  { value: 'Nice to Have', label: 'Nice to Have', color: '#1A9A6C' },
 ];
 
 const SPEC_STATUS_OPTIONS: CustomSelectOption[] = [
-  { value: 'Included', label: 'Included', color: '#10B981' },
-  { value: 'Future Scope', label: 'Future Scope', color: '#8B5CF6' },
-  { value: 'Optional Add-on', label: 'Optional', color: '#00E5FF' },
+  { value: 'Included', label: 'Included', color: '#1A9A6C' },
+  { value: 'Future Scope', label: 'Future Scope', color: '#8E6BD0' },
+  { value: 'Optional Add-on', label: 'Optional', color: '#3B7DD8' },
 ];
 import { createRequirement, updateRequirement } from '@/app/actions/requirementActions';
 
@@ -291,9 +291,9 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
   };
 
   const inputClass =
-    'w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 text-slate-900 dark:text-white rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#6324FC] transition-all placeholder:text-secondary';
+    'w-full bg-surface-raised border border-line text-primary rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-brand transition-all placeholder:text-secondary';
   const labelClass =
-    'block text-[11px] font-heading font-bold text-secondary uppercase tracking-wider mb-1.5';
+    'block text-[13px] font-heading font-bold text-secondary mb-1.5';
 
   const totalSpecsCount = modules.reduce((acc, m) => acc + (m.features?.length || 0), 0);
 
@@ -301,16 +301,16 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
     <div className="space-y-6 max-w-[1600px] mx-auto pb-24">
       
       {/* Top Header Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/5 dark:border-white/5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
         <div className="flex items-center gap-3">
           <Link
             href="/requirements"
-            className="w-10 h-10 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 flex items-center justify-center text-secondary hover:text-slate-900 dark:hover:text-white transition-all shadow-xs"
+            className="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-secondary hover:text-primary transition-all shadow-xs"
           >
             <ArrowLeft size={16} />
           </Link>
           <div>
-            <h1 className="text-xl font-heading font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-xl font-heading font-black text-primary tracking-tight">
               {initialData ? 'Edit Project Requirements & PRD' : 'Author Project Requirements Document'}
             </h1>
             <p className="text-xs text-secondary">
@@ -324,7 +324,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
             <Link
               href={`/requirements/${initialData.slug}`}
               target="_blank"
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 text-secondary hover:text-slate-900 dark:hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs"
+              className="px-3.5 py-2 rounded-xl bg-surface border border-line text-secondary hover:text-primary text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs"
             >
               <Eye size={14} />
               <span>Preview Public View</span>
@@ -335,7 +335,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
             type="button"
             onClick={() => handleSubmit('Draft')}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-white/10 transition-all flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl bg-surface-raised border border-line text-primary text-xs font-bold hover:bg-surface-raised transition-all flex items-center gap-1.5"
           >
             <Save size={14} />
             <span>Save Draft</span>
@@ -345,7 +345,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
             type="button"
             onClick={() => handleSubmit('Sent')}
             disabled={isSubmitting}
-            className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#8042FF] text-white text-xs font-bold hover:shadow-[0_4px_16px_rgba(99,36,252,0.3)] transition-all flex items-center gap-1.5 active:scale-95"
+            className="px-5 py-2 rounded-xl bg-brand text-white text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95"
           >
             {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
             <span>{initialData ? 'Update & Publish' : 'Create & Publish Scope'}</span>
@@ -360,9 +360,9 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
         <div className="xl:col-span-5 space-y-6">
           
           {/* 1. Project Overview & Reference */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
-            <h3 className="text-sm font-heading font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <FileCode2 size={16} className="text-[#6324FC]" /> Document &amp; Scope Overview
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
+            <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
+              <FileCode2 size={16} className="text-brand-ink" /> Document &amp; Scope Overview
             </h3>
 
             <div>
@@ -424,9 +424,9 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
           </div>
 
           {/* 2. Client Contact Information */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
-            <h3 className="text-sm font-heading font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <User size={16} className="text-[#00E5FF]" /> Client Contact Information
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
+            <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
+              <User size={16} className="text-brand-ink" /> Client Contact Information
             </h3>
 
             <div className="grid grid-cols-2 gap-3">
@@ -479,12 +479,12 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
           </div>
 
           {/* 3. Tech Stack Chips */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-heading font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Cpu size={16} className="text-[#6324FC]" /> Tech Stack Frameworks
+              <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
+                <Cpu size={16} className="text-brand-ink" /> Tech Stack Frameworks
               </h3>
-              <span className="text-xs font-mono text-secondary">{techStack.length} Technologies</span>
+              <span className="text-xs tabular-nums text-secondary">{techStack.length} Technologies</span>
             </div>
 
             {/* Input */}
@@ -505,7 +505,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
               <button
                 type="button"
                 onClick={() => addTechTag()}
-                className="px-3.5 py-2.5 rounded-xl bg-[#6324FC] text-white text-xs font-bold shrink-0 hover:bg-[#521bd6] transition-colors"
+                className="px-3.5 py-2.5 rounded-xl bg-brand text-white text-xs font-bold shrink-0 hover:brightness-110 transition-colors"
               >
                 Add
               </button>
@@ -516,13 +516,13 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
               {techStack.map((tech) => (
                 <span
                   key={tech}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-black/5 dark:border-white/10 text-xs font-mono text-slate-800 dark:text-slate-200 flex items-center gap-1.5"
+                  className="px-2.5 py-1 rounded-lg bg-surface-raised border border-line text-xs tabular-nums text-primary flex items-center gap-1.5"
                 >
                   <span>{tech}</span>
                   <button
                     type="button"
                     onClick={() => removeTechTag(tech)}
-                    className="text-slate-400 hover:text-rose-500"
+                    className="text-secondary hover:text-rose-500"
                   >
                     ×
                   </button>
@@ -532,15 +532,15 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
           </div>
 
           {/* 4. Client Prerequisites Checklist */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-heading font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <CheckSquare size={16} className="text-emerald-500" /> Client Prerequisite Checklist
+              <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
+                <CheckSquare size={16} className="text-emerald-700 dark:text-emerald-300" /> Client Prerequisite Checklist
               </h3>
               <button
                 type="button"
                 onClick={addPrerequisite}
-                className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1"
               >
                 <Plus size={14} /> Add Asset
               </button>
@@ -550,17 +550,17 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
               {clientPrerequisites.map((p, pIdx) => (
                 <div
                   key={pIdx}
-                  className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/5 space-y-2"
+                  className="p-3.5 rounded-xl bg-surface-raised border border-line space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <input
                       type="text"
-                      className="font-bold text-xs bg-transparent text-slate-900 dark:text-white focus:outline-none flex-1"
+                      className="font-bold text-xs bg-transparent text-primary focus:outline-none flex-1"
                       placeholder="Asset title (e.g. Domain DNS Access)"
                       value={p.title}
                       onChange={(e) => updatePrerequisiteField(pIdx, 'title', e.target.value)}
                     />
-                    <label className="flex items-center gap-1.5 text-[11px] font-mono text-secondary cursor-pointer shrink-0">
+                    <label className="flex items-center gap-1.5 text-[13px] text-secondary cursor-pointer shrink-0">
                       <input
                         type="checkbox"
                         checked={p.provided}
@@ -572,7 +572,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
                     <button
                       type="button"
                       onClick={() => removePrerequisite(pIdx)}
-                      className="text-slate-400 hover:text-rose-500 p-1"
+                      className="text-secondary hover:text-rose-500 p-1"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -590,9 +590,9 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
           </div>
 
           {/* 5. Out of Scope Boundaries */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
-            <h3 className="text-sm font-heading font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <ShieldAlert size={16} className="text-amber-500" /> Out of Scope Boundaries
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
+            <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
+              <ShieldAlert size={16} className="text-amber-700 dark:text-amber-300" /> Out of Scope Boundaries
             </h3>
             <p className="text-xs text-secondary">
               List features explicitly not included to prevent scope creep:
@@ -625,13 +625,13 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
               {outOfScope.map((item, idx) => (
                 <li
                   key={idx}
-                  className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/5 text-xs text-secondary"
+                  className="flex items-center justify-between gap-2 p-2 rounded-xl bg-surface-raised border border-line text-xs text-secondary"
                 >
                   <span className="truncate">{item}</span>
                   <button
                     type="button"
                     onClick={() => removeOutOfScopeItem(idx)}
-                    className="text-slate-400 hover:text-rose-500 shrink-0"
+                    className="text-secondary hover:text-rose-500 shrink-0"
                   >
                     <Trash2 size={12} />
                   </button>
@@ -645,11 +645,11 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
         {/* RIGHT COLUMN: Functional Modules Matrix (7 Cols) */}
         <div className="xl:col-span-7 space-y-6">
           
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/5">
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-6">
+            <div className="flex items-center justify-between pb-4 border-b border-line">
               <div>
-                <h3 className="text-base font-heading font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Layers size={18} className="text-[#6324FC]" /> Functional Modules &amp; Specification Matrix
+                <h3 className="text-base font-heading font-bold text-primary flex items-center gap-2">
+                  <Layers size={18} className="text-brand-ink" /> Functional Modules &amp; Specification Matrix
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
                   Organize software architecture into modules and specify user stories.
@@ -659,7 +659,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
               <button
                 type="button"
                 onClick={addModule}
-                className="px-4 py-2 rounded-xl bg-[#6324FC] hover:bg-[#521bd6] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-[0_0_12px_rgba(99,36,252,0.3)]"
+                className="px-4 py-2 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 transition-all"
               >
                 <Plus size={14} /> Add Module
               </button>
@@ -670,19 +670,19 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
               {modules.map((m, mIdx) => (
                 <div
                   key={mIdx}
-                  className="p-5 rounded-2xl bg-slate-50/60 dark:bg-white/[0.02] border border-black/10 dark:border-white/10 space-y-4 relative group"
+                  className="p-5 rounded-2xl bg-surface-raised border border-line space-y-4 relative group"
                 >
                   {/* Module Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-[#6324FC]/15 text-[#6324FC] text-xs font-mono font-bold flex items-center justify-center">
+                        <span className="w-6 h-6 rounded-lg bg-brand/15 text-brand-ink text-xs tabular-nums font-bold flex items-center justify-center">
                           {mIdx + 1}
                         </span>
                         <input
                           type="text"
                           required
-                          className="font-heading font-bold text-sm bg-transparent text-slate-900 dark:text-white focus:outline-none flex-1 border-b border-transparent focus:border-[#6324FC]"
+                          className="font-heading font-bold text-sm bg-transparent text-primary focus:outline-none flex-1 border-b border-transparent focus:border-brand"
                           placeholder="Module Name (e.g. Client Billing & Invoice Gateway)"
                           value={m.name}
                           onChange={(e) => updateModuleField(mIdx, 'name', e.target.value)}
@@ -701,14 +701,14 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
                       <button
                         type="button"
                         onClick={() => addFeature(mIdx)}
-                        className="px-2.5 py-1 rounded-lg bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] text-xs font-bold hover:bg-[#6324FC]/20 transition-colors flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand-ink text-xs font-bold hover:bg-brand/20 transition-colors flex items-center gap-1"
                       >
                         <Plus size={12} /> Add Spec
                       </button>
                       <button
                         type="button"
                         onClick={() => removeModule(mIdx)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-secondary hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
                         title="Delete Module"
                       >
                         <Trash2 size={14} />
@@ -718,20 +718,20 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
 
                   {/* Features / User Stories */}
                   <div className="space-y-3 pt-2">
-                    <span className="text-[10px] font-heading font-bold text-secondary uppercase tracking-wider block">
+                    <span className="text-[13px] font-heading font-bold text-secondary block">
                       Specifications &amp; Deliverables ({m.features?.length || 0})
                     </span>
 
                     {m.features?.map((f: any, fIdx: number) => (
                       <div
                         key={fIdx}
-                        className="p-3.5 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/5 dark:border-white/10 space-y-2 shadow-xs"
+                        className="p-3.5 rounded-xl bg-surface border border-line space-y-2 shadow-xs"
                       >
                         <div className="flex items-center justify-between gap-3">
                           <input
                             type="text"
                             required
-                            className="font-heading font-semibold text-xs bg-transparent text-slate-900 dark:text-white focus:outline-none flex-1"
+                            className="font-heading font-semibold text-xs bg-transparent text-primary focus:outline-none flex-1"
                             placeholder="Deliverable / Feature title (e.g. Automated PDF receipt generation)"
                             value={f.title}
                             onChange={(e) => updateFeatureField(mIdx, fIdx, 'title', e.target.value)}
@@ -759,7 +759,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
                             <button
                               type="button"
                               onClick={() => removeFeature(mIdx, fIdx)}
-                              className="text-slate-400 hover:text-rose-500 p-1"
+                              className="text-secondary hover:text-rose-500 p-1"
                             >
                               <Trash2 size={13} />
                             </button>
@@ -768,7 +768,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
 
                         <textarea
                           rows={2}
-                          className="w-full text-xs bg-slate-50 dark:bg-[#060608] border border-black/5 dark:border-white/5 rounded-lg p-2 text-secondary focus:outline-none resize-none placeholder:text-secondary/60"
+                          className="w-full text-xs bg-surface-raised border border-line rounded-lg p-2 text-secondary focus:outline-none resize-none placeholder:text-secondary/60"
                           placeholder="Detailed acceptance criteria or implementation notes..."
                           value={f.description}
                           onChange={(e) => updateFeatureField(mIdx, fIdx, 'description', e.target.value)}
@@ -783,16 +783,16 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
           </div>
 
           {/* Quick Scope Health Card */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 border border-[#6324FC]/20 flex items-center justify-between gap-4">
+          <div className="p-5 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#0a0a0d] text-[#6324FC] dark:text-[#00E5FF] flex items-center justify-center shrink-0 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-surface text-brand-ink flex items-center justify-center shrink-0 shadow-sm">
                 <Sparkles size={20} />
               </div>
               <div>
-                <p className="font-heading font-bold text-xs text-slate-900 dark:text-white">
+                <p className="font-heading font-bold text-xs text-primary">
                   Total Project Scope Health
                 </p>
-                <p className="text-[11px] text-secondary">
+                <p className="text-[13px] text-secondary">
                   {modules.length} Functional Modules • {totalSpecsCount} Specifications • {clientPrerequisites.length} Client Prerequisites
                 </p>
               </div>
@@ -802,7 +802,7 @@ export default function RequirementBuilderClient({ initialData }: RequirementBui
               type="button"
               onClick={() => handleSubmit()}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl bg-[#6324FC] hover:bg-[#521bd6] text-white text-xs font-bold transition-all shadow-[0_0_15px_rgba(99,36,252,0.4)]"
+              className="px-4 py-2 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold transition-all"
             >
               {isSubmitting ? 'Saving...' : 'Save & Publish'}
             </button>

@@ -92,17 +92,13 @@ function KpiCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0a0a0d] p-5 relative overflow-hidden shadow-sm">
-      <div
-        className="absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl opacity-20 pointer-events-none"
-        style={{ background: accent }}
-      />
+    <div className="rounded-3xl border border-line bg-surface p-5 relative overflow-hidden shadow-sm">
       <div className="flex items-center gap-2 text-secondary">
         <Icon size={15} style={{ color: accent }} />
-        <p className="text-[11px] font-heading font-bold uppercase tracking-wider">{label}</p>
+        <p className="text-[13px] font-heading font-bold">{label}</p>
       </div>
-      <p className="text-2xl lg:text-[28px] font-mono font-extrabold text-slate-900 dark:text-white mt-2 leading-none">{value}</p>
-      <div className="mt-3 space-y-1.5 text-[11px] text-secondary">{children}</div>
+      <p className="text-2xl lg:text-[28px] tabular-nums font-extrabold text-primary mt-2 leading-none">{value}</p>
+      <div className="mt-3 space-y-1.5 text-[13px] text-secondary">{children}</div>
     </div>
   );
 }
@@ -204,7 +200,7 @@ export default function DashboardView({
           <div className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-secondary mr-1">
             <CalendarRange size={14} /> Period
           </div>
-          <div className="inline-flex p-1 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 shadow-sm">
+          <div className="inline-flex p-1 rounded-xl bg-surface border border-line shadow-sm">
             {RANGE_PRESETS.map((p) => (
               <button
                 key={p.id}
@@ -213,15 +209,15 @@ export default function DashboardView({
                 aria-pressed={preset === p.id}
                 className={`px-3 py-1.5 rounded-lg text-xs font-heading font-bold transition ${
                   preset === p.id
-                    ? 'bg-[#6324FC] text-white shadow'
-                    : 'text-secondary hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-brand text-white shadow'
+                    : 'text-secondary hover:text-primary'
                 }`}
               >
                 {p.label}
               </button>
             ))}
           </div>
-          <span className="text-[11px] text-secondary">
+          <span className="text-[13px] text-secondary">
             {m.current.start ? `${m.current.start} → ${m.current.end}` : `All records → ${m.current.end}`}
             {m.previous && <> · compared with {prevLabel}</>}
           </span>
@@ -232,7 +228,7 @@ export default function DashboardView({
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 text-[11px] text-secondary hover:text-slate-900 dark:hover:text-white transition"
+            className="inline-flex items-center gap-1.5 text-[13px] text-secondary hover:text-primary transition"
             title="Refresh data"
           >
             <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} />
@@ -243,14 +239,14 @@ export default function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('daily-log')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#6324FC] hover:bg-[#5219e0] px-3.5 py-2 text-xs font-heading font-bold text-white transition shadow"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand hover:brightness-110 px-3.5 py-2 text-xs font-heading font-bold text-white transition shadow"
               >
                 <NotebookPen size={14} /> Log today’s stats
               </button>
               <button
                 type="button"
                 onClick={onNewProspect}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0a0a0d] hover:bg-black/5 dark:hover:bg-white/10 px-3.5 py-2 text-xs font-heading font-bold text-slate-800 dark:text-slate-200 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface hover:bg-surface-raised px-3.5 py-2 text-xs font-heading font-bold text-primary transition"
               >
                 <PlusCircle size={14} /> New prospect
               </button>
@@ -263,7 +259,7 @@ export default function DashboardView({
       {(bounceUnsafe || replyLow) && (
         <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="h-6 w-6 text-rose-500 shrink-0 mt-0.5" />
+            <ShieldAlert className="h-6 w-6 text-rose-700 dark:text-rose-300 shrink-0 mt-0.5" />
             <div className="text-sm">
               {bounceUnsafe && (
                 <p className="font-heading font-bold text-rose-700 dark:text-rose-200">
@@ -290,7 +286,7 @@ export default function DashboardView({
 
       {/* KPI row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <KpiCard icon={DollarSign} label="MRR (active clients)" value={money(m.mrrNow)} accent="#10B981">
+        <KpiCard icon={DollarSign} label="MRR (active clients)" value={money(m.mrrNow)} accent="#1A9A6C">
           {m.mrrBefore !== null && <DeltaChip value={delta(m.mrrNow, m.mrrBefore)} suffix={`vs ${m.previous?.end}`} />}
           <p>
             {m.won.length} new client{m.won.length === 1 ? '' : 's'} in period
@@ -298,18 +294,18 @@ export default function DashboardView({
           </p>
         </KpiCard>
 
-        <KpiCard icon={Mail} label="Cold emails sent" value={m.outreach.sent.toLocaleString()} accent="#6324FC">
+        <KpiCard icon={Mail} label="Cold emails sent" value={m.outreach.sent.toLocaleString()} accent="#0E8A8F">
           {m.outreachPrev && <DeltaChip value={delta(m.outreach.sent, m.outreachPrev.sent)} />}
           <div>
             <div className="flex justify-between mb-1">
               <span>Pace vs {m.target.toLocaleString()} target</span>
-              <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
+              <span className="tabular-nums font-bold text-primary">
                 {m.target > 0 ? Math.round((m.outreach.sent / m.target) * 100) : 0}%
               </span>
             </div>
-            <div className="h-1.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
+            <div className="h-1.5 rounded-full bg-surface-raised overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#6324FC]"
+                className="h-full rounded-full bg-brand"
                 style={{ width: `${m.target > 0 ? Math.min(100, (m.outreach.sent / m.target) * 100) : 0}%` }}
               />
             </div>
@@ -326,11 +322,11 @@ export default function DashboardView({
             <DeltaChip value={delta(m.outreach.replyRate, m.outreachPrev.replyRate)} format="points" />
           )}
           <p>
-            Positive <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{percent(m.outreach.positiveRate, 2)}</span>
+            Positive <span className="tabular-nums font-bold text-primary">{percent(m.outreach.positiveRate, 2)}</span>
             {' · '}Bounce{' '}
             <span
-              className={`font-mono font-bold ${
-                m.outreach.bounceRate > maxBounce ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'
+              className={`tabular-nums font-bold ${
+                m.outreach.bounceRate > maxBounce ? 'text-rose-700 dark:text-rose-300' : 'text-primary'
               }`}
             >
               {percent(m.outreach.bounceRate)}
@@ -339,12 +335,12 @@ export default function DashboardView({
           </p>
         </KpiCard>
 
-        <KpiCard icon={Wallet} label="Net cash (collected − spent)" value={money(m.cash.net)} accent="#F59E0B">
+        <KpiCard icon={Wallet} label="Net cash (collected − spent)" value={money(m.cash.net)} accent="#BF7A10">
           {m.cashPrev && <DeltaChip value={delta(m.cash.net, m.cashPrev.net)} />}
           <p>
-            In <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{money(m.cash.collected)}</span> · Out{' '}
-            <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{money(m.cash.expenses)}</span> · Unpaid{' '}
-            <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{money(m.cash.outstanding)}</span>
+            In <span className="tabular-nums font-bold text-primary">{money(m.cash.collected)}</span> · Out{' '}
+            <span className="tabular-nums font-bold text-primary">{money(m.cash.expenses)}</span> · Unpaid{' '}
+            <span className="tabular-nums font-bold text-primary">{money(m.cash.outstanding)}</span>
           </p>
         </KpiCard>
       </div>
@@ -361,7 +357,7 @@ export default function DashboardView({
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <Panel className="xl:col-span-2">
           <PanelHeader
-            icon={<Activity size={18} className="text-[#6324FC] dark:text-[#9887ef]" />}
+            icon={<Activity size={18} className="text-brand-ink" />}
             title="Outreach activity"
             subtitle={`Emails sent per ${m.activity[0]?.label.startsWith('Wk') ? 'week' : 'day'} · ${m.outreach.daysLogged} day${m.outreach.daysLogged === 1 ? '' : 's'} logged in this period`}
           />
@@ -370,7 +366,7 @@ export default function DashboardView({
 
         <Panel>
           <PanelHeader
-            icon={<Filter size={18} className="text-[#6324FC] dark:text-[#9887ef]" />}
+            icon={<Filter size={18} className="text-brand-ink" />}
             title="Conversion funnel"
             subtitle="From Daily Logs and clients started in this period"
           />
@@ -378,9 +374,9 @@ export default function DashboardView({
             {m.funnel.map((step, i) => (
               <div key={step.key}>
                 <div className="flex items-baseline justify-between gap-2 mb-1">
-                  <span className="text-xs font-heading font-bold text-slate-800 dark:text-slate-200">{step.label}</span>
-                  <span className="text-xs font-mono">
-                    <span className="font-extrabold text-slate-900 dark:text-white">{step.value.toLocaleString()}</span>
+                  <span className="text-xs font-heading font-bold text-primary">{step.label}</span>
+                  <span className="text-xs tabular-nums">
+                    <span className="font-extrabold text-primary">{step.value.toLocaleString()}</span>
                     {i > 0 && (
                       <span className="text-secondary ml-1.5">
                         {step.conversion === null ? '—' : `${step.conversion.toFixed(step.conversion < 10 ? 1 : 0)}%`}
@@ -388,21 +384,21 @@ export default function DashboardView({
                     )}
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
+                <div className="h-2 rounded-full bg-surface-raised overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#6a4ce2] dark:bg-[#9887ef]"
+                    className="h-full rounded-full bg-brand dark:bg-brand"
                     style={{ width: `${step.value > 0 ? Math.max(step.share, 1) : 0}%`, opacity: 1 - i * 0.12 }}
                   />
                 </div>
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-secondary mt-4 pt-3 border-t border-black/5 dark:border-white/5">
+          <p className="text-[13px] text-secondary mt-4 pt-3 border-t border-line">
             % = conversion from the step above. Open pipeline now:{' '}
             <button
               type="button"
               onClick={() => onNavigateTab('prospects')}
-              className="font-mono font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline"
+              className="tabular-nums font-bold text-brand-ink hover:underline"
             >
               {m.openPipeline.length} prospects
             </button>
@@ -414,15 +410,15 @@ export default function DashboardView({
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Panel>
           <PanelHeader
-            icon={<MessageSquareReply size={18} className="text-[#6324FC] dark:text-[#9887ef]" />}
+            icon={<MessageSquareReply size={18} className="text-brand-ink" />}
             title="Deliverability & replies"
             subtitle="Weekly reply and bounce rate"
           />
           <RatesChart data={m.rates} maxBounce={maxBounce} minPositive={minPositive} />
         </Panel>
-        <Panel accent="#10B981">
+        <Panel>
           <PanelHeader
-            icon={<TrendingUp size={18} className="text-emerald-500" />}
+            icon={<TrendingUp size={18} className="text-emerald-700 dark:text-emerald-300" />}
             title="MRR growth"
             subtitle="Last 12 months · counts clients that are active today from their start date"
           />
@@ -432,16 +428,16 @@ export default function DashboardView({
 
       {/* Cash flow + SOP */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <Panel accent="#F59E0B">
+        <Panel>
           <PanelHeader
-            icon={<Wallet size={18} className="text-amber-500" />}
+            icon={<Wallet size={18} className="text-amber-700 dark:text-amber-300" />}
             title="Cash flow"
             subtitle="Collected revenue (paid invoices) vs expenses, last 6 months"
             action={
               <button
                 type="button"
                 onClick={() => onNavigateTab('financials')}
-                className="text-[11px] font-heading font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline"
+                className="text-[13px] font-heading font-bold text-brand-ink hover:underline"
               >
                 Financials →
               </button>

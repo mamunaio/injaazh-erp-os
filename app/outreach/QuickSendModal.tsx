@@ -35,7 +35,7 @@ function previewRender(text: string, vars: Record<string, string>) {
 }
 
 const inputCls =
-  'w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:border-[#6324FC]';
+  'w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand';
 
 export default function QuickSendModal({ isOpen, onClose, senders, templates, onSent }: QuickSendModalProps) {
   const activeSenders = useMemo(() => senders.filter((s) => s.status === 'active'), [senders]);
@@ -182,18 +182,18 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-      <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-[#0e0f15] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-black/5 dark:border-white/10">
+      <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-[#6324FC] dark:text-[#00E5FF] flex items-center gap-1.5">
+            <span className="text-[13px] text-brand-ink flex items-center gap-1.5">
               <Zap size={12} /> Quick Send
             </span>
-            <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">Send one email now</h2>
+            <h2 className="text-lg font-heading font-bold text-primary">Send one email now</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
+            className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised"
             aria-label="Close"
           >
             <X size={18} />
@@ -209,8 +209,8 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">From</label>
-              <select value={senderId} onChange={(e) => setSenderId(e.target.value)} className={`${inputCls} dark:bg-[#14151f]`}>
+              <label className="block text-xs font-semibold text-secondary mb-1">From</label>
+              <select value={senderId} onChange={(e) => setSenderId(e.target.value)} className={`${inputCls} dark:bg-surface-raised`}>
                 {activeSenders.map((s) => (
                   <option key={s._id} value={s._id}>
                     {s.fromName || s.name} &lt;{s.email}&gt; · {Math.max(0, s.dailyLimit - (s.sentToday || 0))} left today
@@ -219,11 +219,11 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Template (optional)</label>
+              <label className="block text-xs font-semibold text-secondary mb-1">Template (optional)</label>
               <select
                 defaultValue=""
                 onChange={(e) => applyTemplate(e.target.value)}
-                className={`${inputCls} dark:bg-[#14151f]`}
+                className={`${inputCls} dark:bg-surface-raised`}
               >
                 <option value="">Write from scratch</option>
                 {templates.map((t) => (
@@ -237,7 +237,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_200px] gap-3">
             <div className="relative">
-              <label className="block text-xs font-semibold text-slate-500 mb-1">
+              <label className="block text-xs font-semibold text-secondary mb-1">
                 To {loadingContacts && <Loader2 size={11} className="inline animate-spin ml-1" />}
               </label>
               <input
@@ -251,18 +251,18 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
                 onFocus={() => setShowSuggestions(true)}
                 onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
                 placeholder="email@company.com or search prospects/clients"
-                className={`${inputCls} font-mono ${isSuppressed ? 'border-rose-500/60' : ''}`}
+                className={`${inputCls} tabular-nums ${isSuppressed ? 'border-rose-500/60' : ''}`}
                 autoComplete="off"
               />
               {showSuggestions && suggestions.length > 0 && (
-                <ul className="absolute z-10 mt-1 w-full max-h-64 overflow-auto rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#14151f] shadow-xl">
+                <ul className="absolute z-10 mt-1 w-full max-h-64 overflow-auto rounded-xl border border-line bg-white dark:bg-surface-raised shadow-xl">
                   {suggestions.map((c) => (
                     <li key={`${c.sourceType}-${c.sourceId}-${c.email}`}>
                       <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => pickContact(c)}
-                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-black/5 dark:hover:bg-white/5"
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-surface-raised"
                       >
                         <span className="min-w-0 flex items-center gap-2">
                           {c.sourceType === 'lead_gen_prospect' ? (
@@ -271,17 +271,17 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
                             <Building2 size={13} className="text-[#00B4D8] shrink-0" />
                           )}
                           <span className="min-w-0">
-                            <span className="block text-xs font-semibold text-slate-900 dark:text-white truncate">
+                            <span className="block text-xs font-semibold text-primary truncate">
                               {c.company || c.name || c.email}
                             </span>
-                            <span className="block text-[11px] font-mono text-slate-500 truncate">{c.email}</span>
+                            <span className="block text-[13px] text-secondary truncate">{c.email}</span>
                           </span>
                         </span>
                         <span
-                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                          className={`text-[13px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                             c.suppressed
                               ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
-                              : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                              : 'bg-surface-raised text-secondary'
                           }`}
                         >
                           {c.suppressed ? 'Suppressed' : c.status}
@@ -293,13 +293,13 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
               )}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Name (optional)</label>
+              <label className="block text-xs font-semibold text-secondary mb-1">Name (optional)</label>
               <input value={toName} onChange={(e) => setToName(e.target.value)} placeholder="John Smith" className={inputCls} />
             </div>
           </div>
 
           {knownContact && !isSuppressed && (
-            <p className="text-[11px] text-slate-500 -mt-2">
+            <p className="text-[13px] text-secondary -mt-2">
               {knownContact.sourceType === 'lead_gen_prospect'
                 ? 'Lead Gen prospect: its fields fill the variables, and the send is logged on the prospect.'
                 : 'ERP client contact.'}
@@ -313,26 +313,26 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1">Subject</label>
+            <label className="block text-xs font-semibold text-secondary mb-1">Subject</label>
             <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={300} className={inputCls} />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-slate-500">Message (HTML allowed)</label>
+              <label className="text-xs font-semibold text-secondary">Message (HTML allowed)</label>
               <button
                 type="button"
                 onClick={() => setShowPreview((p) => !p)}
-                className="text-[11px] font-semibold text-[#6324FC] dark:text-[#00E5FF] flex items-center gap-1"
+                className="text-[13px] font-semibold text-brand-ink flex items-center gap-1"
               >
                 {showPreview ? <PencilLine size={12} /> : <Eye size={12} />}
                 {showPreview ? 'Edit' : 'Preview'}
               </button>
             </div>
             {showPreview ? (
-              <div className="rounded-xl border border-black/10 dark:border-white/10 overflow-hidden">
-                <div className="px-3 py-2 text-xs bg-slate-50 dark:bg-white/5 border-b border-black/5 dark:border-white/10">
-                  <span className="text-slate-500">Subject: </span>
+              <div className="rounded-xl border border-line overflow-hidden">
+                <div className="px-3 py-2 text-xs bg-surface-raised border-b border-line">
+                  <span className="text-secondary">Subject: </span>
                   <span className="font-semibold">{previewRender(subject, previewVars) || '—'}</span>
                 </div>
                 <iframe
@@ -353,7 +353,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
                   onChange={(e) => setBodyHtml(e.target.value)}
                   rows={10}
                   placeholder={'Hi {{firstName|there}},\n\n...'}
-                  className="w-full p-3 rounded-xl bg-slate-50 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-[#6324FC]"
+                  className="w-full p-3 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-none focus:border-brand"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                   {VARS.map((v) => (
@@ -361,7 +361,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
                       key={v}
                       type="button"
                       onClick={() => insertVar(v)}
-                      className="px-2 py-0.5 rounded-lg text-[10px] font-mono bg-[#6324FC]/10 text-[#6324FC] dark:text-[#a594ff] hover:bg-[#6324FC]/20"
+                      className="px-2 py-0.5 rounded-lg text-[13px] bg-brand/10 text-brand-ink dark:text-[#a594ff] hover:bg-brand/20"
                     >
                       {v}
                     </button>
@@ -372,12 +372,12 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
           </div>
 
           {emptyVars.length > 0 && typedEmail && (
-            <p className="flex items-start gap-1.5 text-[11px] text-amber-700 dark:text-amber-300 -mt-1">
+            <p className="flex items-start gap-1.5 text-[13px] text-amber-700 dark:text-amber-300 -mt-1">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>
                 These variables will be empty for this recipient:{' '}
-                <span className="font-mono">{emptyVars.map((v) => `{{${v}}}`).join(', ')}</span>. Pick a saved contact,
-                fill the name, or add a fallback like <span className="font-mono">{'{{company|your team}}'}</span>.
+                <span className="tabular-nums">{emptyVars.map((v) => `{{${v}}}`).join(', ')}</span>. Pick a saved contact,
+                fill the name, or add a fallback like <span className="tabular-nums">{'{{company|your team}}'}</span>.
               </span>
             </p>
           )}
@@ -393,14 +393,14 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
                   type="checkbox"
                   checked={o.value}
                   onChange={(e) => o.set(e.target.checked)}
-                  className="rounded accent-[#6324FC]"
+                  className="rounded accent-brand"
                 />
                 {o.label}
               </label>
             ))}
           </div>
           {!includeUnsubscribe && (
-            <p className="text-[11px] text-amber-700 dark:text-amber-300 -mt-2">
+            <p className="text-[13px] text-amber-700 dark:text-amber-300 -mt-2">
               Keep the unsubscribe link for cold emails. Turn it off only for existing clients.
             </p>
           )}
@@ -413,13 +413,13 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-black/5 dark:border-white/10">
-          <p className="text-[11px] text-slate-500">
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-line">
+          <p className="text-[13px] text-secondary">
             {sender ? (
               quotaLeft > 0 ? (
                 <>Sends immediately · {quotaLeft} left today on this sender</>
               ) : (
-                <span className="text-rose-600 dark:text-rose-400 font-semibold">This sender reached today’s limit.</span>
+                <span className="text-rose-700 dark:text-rose-300 font-semibold">This sender reached today’s limit.</span>
               )
             ) : (
               'Choose a sender'
@@ -429,7 +429,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-4 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5"
+              className="h-9 px-4 rounded-xl border border-line text-xs font-semibold hover:bg-surface-raised"
             >
               Cancel
             </button>
@@ -437,7 +437,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
               type="button"
               onClick={handleSend}
               disabled={!canSend || sending}
-              className="h-9 px-5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#00B4D8] text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-[#6324FC]/25 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
               Send now

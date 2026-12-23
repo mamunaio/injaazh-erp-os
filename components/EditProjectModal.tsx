@@ -90,8 +90,8 @@ export default function EditProjectModal({ isOpen, onClose, project, onUpdatePro
     }));
   };
 
-  const inputClasses = "w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-colors";
-  const labelClasses = "block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5 flex items-center gap-1.5";
+  const inputClasses = "w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors";
+  const labelClasses = "block text-[13px] font-heading font-bold text-secondary mb-1.5 flex items-center gap-1.5";
 
   return (
     <AnimatePresence>
@@ -100,43 +100,35 @@ export default function EditProjectModal({ isOpen, onClose, project, onUpdatePro
         aria-modal="true"
         className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain"
       >
-        <motion.div 
-          initial={{ opacity: 0 }} 
-          animate={{ opacity: 1 }} 
-          exit={{ opacity: 0 }} 
-          className="fixed inset-0 bg-black/70 dark:bg-black/80 backdrop-blur-xl" 
-          onClick={onClose} 
-        />
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/55" onClick={onClose} />
         
         <motion.div 
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ type: "spring", damping: 28, stiffness: 320 }}
-          className="relative w-full max-w-2xl my-auto bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.2),0_0_30px_rgba(99,36,252,0.15)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_30px_rgba(99,36,252,0.2)] flex flex-col overflow-hidden z-10 max-h-[90vh] overscroll-contain"
+          className="relative w-full max-w-2xl my-auto bg-surface border border-line rounded-3xl flex flex-col overflow-hidden z-10 max-h-[90vh] overscroll-contain"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Top Neon Accent Line */}
-          <div className="absolute top-0 left-0 right-0 h-[2.5px] z-20 bg-gradient-to-r from-transparent via-[#6324FC] to-transparent shadow-[0_0_15px_#6324FC]" />
 
           {/* Header */}
-          <div className="flex justify-between items-center p-5 md:p-6 border-b border-black/5 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.02]">
+          <div className="flex justify-between items-center p-5 md:p-6 border-b border-line bg-surface-raised">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-[#6324FC]/15 border border-[#6324FC]/30 flex items-center justify-center text-indigo-600 dark:text-[#6324FC] shadow-sm">
+              <div className="w-11 h-11 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand-ink shadow-sm">
                 <Sparkles size={22} />
               </div>
               <div>
-                <h2 className="text-lg md:text-xl font-heading font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-lg md:text-xl font-heading font-extrabold text-primary tracking-tight">
                   Edit Project Details
                 </h2>
                 <p className="text-xs font-sans text-secondary mt-0.5">
-                  Update timelines, deliverables and project ownership.
+                  Dates, people and progress
                 </p>
               </div>
             </div>
             <button 
               onClick={onClose} 
-              className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-black/5 dark:border-white/5 hover:border-rose-500/30 transition-colors"
+              className="p-2 rounded-xl bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-line hover:border-rose-500/30 transition-colors"
             >
               <X size={16} />
             </button>
@@ -148,7 +140,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onUpdatePro
             {/* Project Title */}
             <div>
               <label className={labelClasses}>
-                <Briefcase size={13} className="text-secondary" /> Project Title <span className="text-rose-500">*</span>
+                <Briefcase size={13} className="text-secondary" /> Project Title <span className="text-rose-700 dark:text-rose-300">*</span>
               </label>
               <input 
                 type="text" 
@@ -210,7 +202,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onUpdatePro
               <label className={labelClasses}>
                 Tech Stack / Category Tags
               </label>
-              <div className="flex flex-wrap gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#060608] border border-black/5 dark:border-white/5">
+              <div className="flex flex-wrap gap-1.5 p-2 rounded-xl bg-surface-raised border border-line">
                 {TECH_STACK_OPTIONS.map(tech => {
                   const isSelected = formData.techStack.includes(tech);
                   return (
@@ -218,10 +210,10 @@ export default function EditProjectModal({ isOpen, onClose, project, onUpdatePro
                       key={tech}
                       type="button"
                       onClick={() => toggleTechStack(tech)}
-                      className={`px-2.5 py-1 text-[11px] font-heading font-bold rounded-lg transition-all border ${
+                      className={`px-2.5 py-1 text-[13px] font-heading font-bold rounded-lg transition-all border ${
                         isSelected
-                          ? 'bg-[#6324FC] text-white border-transparent shadow-[0_0_10px_rgba(99,36,252,0.4)]'
-                          : 'bg-white dark:bg-white/5 text-secondary hover:text-slate-900 dark:hover:text-white border-black/10 dark:border-white/10'
+                          ? 'bg-brand text-white border-transparent '
+                          : 'bg-surface text-secondary hover:text-primary border-line'
                       }`}
                     >
                       {tech}
@@ -318,14 +310,14 @@ export default function EditProjectModal({ isOpen, onClose, project, onUpdatePro
           </form>
 
           {/* Footer */}
-          <div className="p-4 md:px-6 md:py-4 border-t border-black/10 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02] flex items-center justify-between gap-3 z-20">
+          <div className="p-4 md:px-6 md:py-4 border-t border-line bg-surface-raised flex items-center justify-between gap-3 z-20">
             <div>
               {onDeleteProject && (
                 <button 
                   type="button" 
                   onClick={() => onDeleteProject(project._id)}
                   disabled={isSubmitting}
-                  className="px-3.5 py-2 rounded-xl text-xs font-heading font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors border border-transparent hover:border-rose-200 dark:hover:border-rose-500/30 flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl text-xs font-heading font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors border border-transparent hover:border-rose-200 dark:hover:border-rose-500/30 flex items-center gap-1.5"
                 >
                   <Trash2 size={13} /> Delete Project
                 </button>
@@ -336,7 +328,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onUpdatePro
               <button 
                 type="button" 
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-slate-900 dark:hover:text-white transition-colors"
+                className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
               >
                 Cancel
               </button>
@@ -344,7 +336,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onUpdatePro
                 type="submit"
                 form="edit-manual-project-form"
                 disabled={isSubmitting || !formData.title}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#8B5CF6] hover:brightness-110 disabled:opacity-50 text-xs font-heading font-bold text-white transition-all shadow-[0_0_15px_rgba(99,36,252,0.4)] flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-brand hover:brightness-110 disabled:opacity-50 text-xs font-heading font-bold text-white transition-all flex items-center gap-2"
               >
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
               </button>

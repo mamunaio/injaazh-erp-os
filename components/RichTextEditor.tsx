@@ -41,13 +41,13 @@ const MenuBar = ({ editor }: { editor: any }) => {
   const getButtonClass = (isActive: boolean) => {
     return `p-2 rounded-lg transition-all flex items-center justify-center ${
       isActive
-        ? 'bg-[#6324FC]/15 text-[#6324FC] dark:text-[#00E5FF] shadow-xs'
-        : 'text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+        ? 'bg-brand/15 text-brand-ink shadow-xs'
+        : 'text-secondary hover:text-primary hover:bg-surface-raised'
     }`;
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1 p-2.5 border-b border-black/10 dark:border-white/10 bg-slate-50 dark:bg-[#060608] z-10 sticky top-0">
+    <div className="flex flex-wrap items-center gap-1 p-2.5 border-b border-line bg-surface-raised z-10 sticky top-0">
       <button
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
         className={getButtonClass(editor.isActive('heading', { level: 1 }))}
@@ -191,7 +191,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       <button
         onClick={() => editor.chain().focus().undo().run()}
         disabled={!editor.can().chain().focus().undo().run()}
-        className="p-2 flex items-center justify-center rounded-lg text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+        className="p-2 flex items-center justify-center rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
         type="button"
         title="Undo"
       >
@@ -200,7 +200,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       <button
         onClick={() => editor.chain().focus().redo().run()}
         disabled={!editor.can().chain().focus().redo().run()}
-        className="p-2 flex items-center justify-center rounded-lg text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+        className="p-2 flex items-center justify-center rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
         type="button"
         title="Redo"
       >
@@ -225,7 +225,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Write s
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: 'text-[#6324FC] dark:text-[#00E5FF] underline cursor-pointer',
+          class: 'text-brand-ink underline cursor-pointer',
         },
       }),
       Underline,
@@ -237,7 +237,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Write s
     content: value,
     editorProps: {
       attributes: {
-        className: 'prose dark:prose-invert focus:outline-none min-h-[250px] max-w-none p-5 text-slate-900 dark:text-white leading-relaxed text-xs',
+        className: 'prose dark:prose-invert focus:outline-none min-h-[250px] max-w-none p-5 text-primary leading-relaxed text-xs',
       },
     },
     onUpdate: ({ editor }) => {
@@ -252,7 +252,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Write s
   }, [value, editor]);
 
   return (
-    <div className="bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-2xl overflow-hidden transition-all flex flex-col h-full">
+    <div className="bg-surface border border-line rounded-2xl overflow-hidden transition-all flex flex-col h-full">
       <MenuBar editor={editor} />
       <div className="relative">
         <EditorContent editor={editor} />

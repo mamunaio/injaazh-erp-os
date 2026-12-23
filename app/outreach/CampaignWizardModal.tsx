@@ -251,28 +251,28 @@ export default function CampaignWizardModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-      <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#0e0f15] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-[#6324FC] dark:text-[#00E5FF]">
+            <span className="text-[13px] text-brand-ink">
               Step {step} of 3 • Outreach Campaign Builder
             </span>
-            <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg font-heading font-bold text-primary">
               Create New Email Campaign
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
+            className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center gap-2 px-6 py-3 bg-slate-50 dark:bg-white/[0.02] border-b border-black/5 dark:border-white/5 text-xs font-semibold">
+        <div className="flex items-center gap-2 px-6 py-3 bg-surface-raised border-b border-line text-xs font-semibold">
           {[
             { id: 1, label: '1. Setup & Audience', icon: Users },
             { id: 2, label: '2. Sequence & Content', icon: Mail },
@@ -287,8 +287,8 @@ export default function CampaignWizardModal({
                 onClick={() => setStep(item.id as 1 | 2 | 3)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#6324FC] text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                    ? 'bg-brand text-white shadow-sm'
+                    : 'text-secondary hover:bg-surface-raised'
                 }`}
               >
                 <Icon size={13} />
@@ -296,7 +296,7 @@ export default function CampaignWizardModal({
               </button>
             );
           })}
-          <div className="ml-auto text-xs font-mono text-emerald-600 dark:text-emerald-400">
+          <div className="ml-auto text-xs tabular-nums text-emerald-700 dark:text-emerald-300">
             {totalSelectedRecipients.length} recipients selected
           </div>
         </div>
@@ -307,7 +307,7 @@ export default function CampaignWizardModal({
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-secondary mb-1.5">
                     Campaign Name *
                   </label>
                   <input
@@ -315,11 +315,11 @@ export default function CampaignWizardModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. NJ HVAC Cold Outreach — Batch 1"
-                    className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:border-[#6324FC]"
+                    className="w-full h-10 px-3.5 rounded-xl bg-surface-raised border border-line text-sm focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-secondary mb-1.5">
                     Campaign Mode
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -333,7 +333,7 @@ export default function CampaignWizardModal({
                       className={`h-10 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                         mode === 'cold_outreach'
                           ? 'bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300'
-                          : 'border-black/10 dark:border-white/10 text-slate-500'
+                          : 'border-line text-slate-500'
                       }`}
                     >
                       <Flame size={14} /> Cold Outreach
@@ -347,7 +347,7 @@ export default function CampaignWizardModal({
                       className={`h-10 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                         mode === 'client_update'
                           ? 'bg-cyan-500/15 border-cyan-500 text-cyan-700 dark:text-cyan-300'
-                          : 'border-black/10 dark:border-white/10 text-slate-500'
+                          : 'border-line text-slate-500'
                       }`}
                     >
                       <Building2 size={14} /> Client Update
@@ -357,8 +357,8 @@ export default function CampaignWizardModal({
               </div>
 
               {/* Audience Source Tabs */}
-              <div className="rounded-xl border border-black/10 dark:border-white/10 overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-white/[0.03] border-b border-black/5 dark:border-white/10">
+              <div className="rounded-xl border border-line overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-surface-raised border-b border-line">
                   <div className="flex items-center gap-1.5">
                     {[
                       { id: 'prospects', label: `Lead Gen Prospects (${prospects.length})` },
@@ -371,8 +371,8 @@ export default function CampaignWizardModal({
                         onClick={() => setAudienceTab(t.id as any)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                           audienceTab === t.id
-                            ? 'bg-[#6324FC]/15 text-[#6324FC] dark:text-[#00E5FF]'
-                            : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                            ? 'bg-brand/15 text-brand-ink'
+                            : 'text-secondary hover:text-primary'
                         }`}
                       >
                         {t.label}
@@ -384,7 +384,7 @@ export default function CampaignWizardModal({
                       <select
                         value={prospectFilter}
                         onChange={(e) => setProspectFilter(e.target.value)}
-                        className="h-8 px-2.5 rounded-lg bg-white dark:bg-[#14151f] border border-black/10 dark:border-white/10 text-xs"
+                        className="h-8 px-2.5 rounded-lg bg-white dark:bg-surface-raised border border-line text-xs"
                       >
                         <option value="All">All Statuses</option>
                         <option value="New">New</option>
@@ -394,7 +394,7 @@ export default function CampaignWizardModal({
                       <button
                         type="button"
                         onClick={() => selectAllVisible(filteredProspects)}
-                        className="h-8 px-2.5 rounded-lg bg-[#6324FC] text-white text-xs font-semibold cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg bg-brand text-white text-xs font-semibold cursor-pointer"
                       >
                         Select Visible ({filteredProspects.length})
                       </button>
@@ -404,7 +404,7 @@ export default function CampaignWizardModal({
                     <button
                       type="button"
                       onClick={() => selectAllVisible(clients)}
-                      className="h-8 px-2.5 rounded-lg bg-[#6324FC] text-white text-xs font-semibold cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg bg-brand text-white text-xs font-semibold cursor-pointer"
                     >
                       Select All ({clients.length})
                     </button>
@@ -413,12 +413,12 @@ export default function CampaignWizardModal({
 
                 <div className="max-h-64 overflow-y-auto p-3">
                   {loadingAudience ? (
-                    <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-500">
+                    <div className="py-10 flex items-center justify-center gap-2 text-xs text-secondary">
                       <Loader2 size={16} className="animate-spin" /> Loading Lead Gen & ERP contacts...
                     </div>
                   ) : audienceTab === 'csv' ? (
                     <div className="space-y-2">
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-secondary">
                         Paste from Excel/Sheets or CSV. With a header row (e.g.{' '}
                         <code className="font-mono">email,name,company,website</code>) every column becomes a{' '}
                         <code className="font-mono">{'{{variable}}'}</code>; without one, columns are read as{' '}
@@ -429,16 +429,16 @@ export default function CampaignWizardModal({
                         value={csvText}
                         onChange={(e) => setCsvText(e.target.value)}
                         placeholder={'email,name,company,city,website\njohn@acmehvac.com,John Doe,"Acme HVAC, Inc.",Newark,acmehvac.com\nsarah@brightdental.com,Sarah,Bright Dental,Jersey City,'}
-                        className="w-full p-3 rounded-xl bg-slate-50 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-[#6324FC]"
+                        className="w-full p-3 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-none focus:border-brand"
                       />
                       {csvText.trim() && (
-                        <div className="mt-2 space-y-1 text-[11px]">
-                          <p className="text-slate-600 dark:text-slate-300">
-                            <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        <div className="mt-2 space-y-1 text-[13px]">
+                          <p className="text-secondary">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-300">
                               {csvParse.recipients.length} valid
                             </span>
                             {csvParse.skipped.length > 0 && (
-                              <span className="font-bold text-amber-600 dark:text-amber-400">
+                              <span className="font-bold text-amber-700 dark:text-amber-300">
                                 {' '}· {csvParse.skipped.length} skipped
                               </span>
                             )}
@@ -446,7 +446,7 @@ export default function CampaignWizardModal({
                             {csvParse.headers ? (
                               <>
                                 header detected, variables:{' '}
-                                <span className="font-mono">
+                                <span className="tabular-nums">
                                   {Array.from(
                                     new Set(csvParse.recipients.flatMap((r) => Object.keys(r.variables)))
                                   )
@@ -459,7 +459,7 @@ export default function CampaignWizardModal({
                             )}
                           </p>
                           {csvParse.skipped.slice(0, 5).map((sk) => (
-                            <p key={`${sk.line}-${sk.value}`} className="font-mono text-amber-700 dark:text-amber-300 truncate">
+                            <p key={`${sk.line}-${sk.value}`} className="tabular-nums text-amber-700 dark:text-amber-300 truncate">
                               Line {sk.line}:{' '}
                               {sk.reason === 'duplicate'
                                 ? `duplicate ${sk.value}`
@@ -469,7 +469,7 @@ export default function CampaignWizardModal({
                             </p>
                           ))}
                           {csvParse.skipped.length > 5 && (
-                            <p className="text-slate-500">…and {csvParse.skipped.length - 5} more</p>
+                            <p className="text-secondary">…and {csvParse.skipped.length - 5} more</p>
                           )}
                         </div>
                       )}
@@ -482,7 +482,7 @@ export default function CampaignWizardModal({
                           <label
                             key={`${item.sourceId}-${item.email}`}
                             title={item.suppressed ? 'On the suppression list (unsubscribed or bounced)' : undefined}
-                            className={`flex items-center justify-between gap-3 py-2 px-2 rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.03] ${
+                            className={`flex items-center justify-between gap-3 py-2 px-2 rounded-lg hover:bg-surface-raised ${
                               item.suppressed ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                             }`}
                           >
@@ -492,22 +492,22 @@ export default function CampaignWizardModal({
                                 checked={checked}
                                 disabled={item.suppressed}
                                 onChange={() => toggleRecipient(item)}
-                                className="rounded border-slate-400 accent-[#6324FC]"
+                                className="rounded border-slate-400 accent-brand"
                               />
                               <div className="min-w-0">
-                                <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                                <div className="text-xs font-semibold text-primary truncate">
                                   {item.company || item.name || item.email}
                                 </div>
-                                <div className="text-[11px] font-mono text-slate-500 truncate">
+                                <div className="text-[13px] text-secondary truncate">
                                   {item.email}
                                 </div>
                               </div>
                             </div>
                             <span
-                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                              className={`text-[13px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                                 item.suppressed
                                   ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
-                                  : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                                  : 'bg-surface-raised text-secondary'
                               }`}
                             >
                               {item.suppressed ? 'Suppressed' : item.status}
@@ -516,7 +516,7 @@ export default function CampaignWizardModal({
                         );
                       })}
                       {(audienceTab === 'prospects' ? filteredProspects : clients).length === 0 && (
-                        <div className="py-8 text-center text-xs text-slate-500">
+                        <div className="py-8 text-center text-xs text-secondary">
                           No contacts found in this source. You can also use Paste CSV.
                         </div>
                       )}
@@ -531,11 +531,11 @@ export default function CampaignWizardModal({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-slate-500">Merge Variables:</span>
+                  <span className="text-[13px] font-semibold text-secondary">Merge Variables:</span>
                   {MERGE_VARS.map((v) => (
                     <span
                       key={v}
-                      className="px-2 py-0.5 rounded-md bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-mono text-[11px]"
+                      className="px-2 py-0.5 rounded-md bg-brand/10 text-brand-ink text-[13px]"
                     >
                       {v}
                     </span>
@@ -544,7 +544,7 @@ export default function CampaignWizardModal({
                 <button
                   type="button"
                   onClick={() => setShowPreview((p) => !p)}
-                  className="h-8 px-3 rounded-lg border border-black/10 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 px-3 rounded-lg border border-line text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Eye size={13} /> {showPreview ? 'Edit Mode' : 'Live Preview'}
                 </button>
@@ -553,15 +553,15 @@ export default function CampaignWizardModal({
               {steps.map((s, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl border border-black/10 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] space-y-3"
+                  className="p-4 rounded-xl border border-line bg-surface-raised space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#6324FC] text-white text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-brand text-white text-xs font-bold">
                         Step {idx + 1}
                       </span>
                       {idx > 0 && (
-                        <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                        <div className="flex items-center gap-1.5 text-xs text-secondary">
                           <Clock size={13} /> Wait
                           <input
                             type="number"
@@ -575,7 +575,7 @@ export default function CampaignWizardModal({
                                 )
                               )
                             }
-                            className="w-14 h-7 px-2 rounded-lg bg-white dark:bg-black/40 border border-black/10 dark:border-white/10 text-xs text-center"
+                            className="w-14 h-7 px-2 rounded-lg bg-surface border border-line text-xs text-center"
                           />
                           days if no reply
                         </div>
@@ -588,7 +588,7 @@ export default function CampaignWizardModal({
                           onChange={(e) => {
                             if (e.target.value) applyTemplateToStep(idx, e.target.value);
                           }}
-                          className="h-8 px-2.5 rounded-lg bg-white dark:bg-[#14151f] border border-black/10 dark:border-white/10 text-xs"
+                          className="h-8 px-2.5 rounded-lg bg-white dark:bg-surface-raised border border-line text-xs"
                         >
                           <option value="">Load Template...</option>
                           {templates.map((t) => (
@@ -602,7 +602,7 @@ export default function CampaignWizardModal({
                         <button
                           type="button"
                           onClick={() => setSteps((prev) => prev.filter((_, i) => i !== idx))}
-                          className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                          className="p-1.5 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -611,15 +611,15 @@ export default function CampaignWizardModal({
                   </div>
 
                   {showPreview ? (
-                    <div className="p-4 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 space-y-2">
-                      <div className="text-xs font-semibold text-slate-500">
-                        Preview for: <span className="text-slate-900 dark:text-white">{sampleRecipient.email}</span>
+                    <div className="p-4 rounded-xl bg-surface border border-line space-y-2">
+                      <div className="text-xs font-semibold text-secondary">
+                        Preview for: <span className="text-primary">{sampleRecipient.email}</span>
                       </div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">
+                      <div className="text-sm font-bold text-primary">
                         Subject: {renderPreviewText(s.subject)}
                       </div>
                       <div
-                        className="prose prose-sm dark:prose-invert max-w-none text-xs pt-2 border-t border-black/5 dark:border-white/10"
+                        className="prose prose-sm dark:prose-invert max-w-none text-xs pt-2 border-t border-line"
                         dangerouslySetInnerHTML={{ __html: renderPreviewText(s.bodyHtml) }}
                       />
                     </div>
@@ -634,7 +634,7 @@ export default function CampaignWizardModal({
                           )
                         }
                         placeholder="Email subject..."
-                        className="w-full h-9 px-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:border-[#6324FC]"
+                        className="w-full h-9 px-3 rounded-xl bg-surface border border-line text-xs focus:outline-none focus:border-brand"
                       />
                       <textarea
                         rows={5}
@@ -645,7 +645,7 @@ export default function CampaignWizardModal({
                           )
                         }
                         placeholder="Write HTML or plain message using {{name}}, {{company}}..."
-                        className="w-full p-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-[#6324FC]"
+                        className="w-full p-3 rounded-xl bg-surface border border-line text-xs tabular-nums focus:outline-none focus:border-brand"
                       />
                     </>
                   )}
@@ -655,7 +655,7 @@ export default function CampaignWizardModal({
               <button
                 type="button"
                 onClick={addFollowUpStep}
-                className="w-full h-10 rounded-xl border border-dashed border-[#6324FC]/50 text-[#6324FC] dark:text-[#00E5FF] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#6324FC]/5 cursor-pointer"
+                className="w-full h-10 rounded-xl border border-dashed border-brand/50 text-brand-ink text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-brand/5 cursor-pointer"
               >
                 <Plus size={14} /> Add Follow-Up Step (Auto-stops on Reply)
               </button>
@@ -665,7 +665,7 @@ export default function CampaignWizardModal({
           {step === 3 && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                <h3 className="text-xs font-bold text-secondary mb-2">
                   Select Sender Pool (Select Multiple for Inbox Rotation)
                 </h3>
                 {senders.length === 0 ? (
@@ -683,19 +683,19 @@ export default function CampaignWizardModal({
                           onClick={() => toggleSender(s._id)}
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
                             active
-                              ? 'border-[#6324FC] bg-[#6324FC]/10'
-                              : 'border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20'
+                              ? 'border-brand bg-brand/10'
+                              : 'border-line hover:border-black/20 dark:hover:border-white/20'
                           }`}
                         >
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            <div className="text-xs font-bold text-primary truncate">
                               {s.name}
                             </div>
-                            <div className="text-[11px] font-mono text-slate-500 truncate">
+                            <div className="text-[13px] text-secondary truncate">
                               {s.email} • {s.providerType.toUpperCase()}
                             </div>
                           </div>
-                          {active && <CheckCircle2 size={16} className="text-[#6324FC] shrink-0" />}
+                          {active && <CheckCircle2 size={16} className="text-brand-ink shrink-0" />}
                         </button>
                       );
                     })}
@@ -705,33 +705,33 @@ export default function CampaignWizardModal({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Start Hour (0-23)</label>
+                  <label className="block text-xs font-semibold text-secondary mb-1">Start Hour (0-23)</label>
                   <input
                     type="number"
                     min={0}
                     max={23}
                     value={startHour}
                     onChange={(e) => setStartHour(Number(e.target.value))}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">End Hour (0-23)</label>
+                  <label className="block text-xs font-semibold text-secondary mb-1">End Hour (0-23)</label>
                   <input
                     type="number"
                     min={0}
                     max={23}
                     value={endHour}
                     onChange={(e) => setEndHour(Number(e.target.value))}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Timezone</label>
+                  <label className="block text-xs font-semibold text-secondary mb-1">Timezone</label>
                   <select
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#14151f] border border-black/10 dark:border-white/10 text-xs"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs"
                   >
                     <option value="UTC">UTC</option>
                     <option value="America/New_York">America/New_York (EST)</option>
@@ -752,13 +752,13 @@ export default function CampaignWizardModal({
                 ].map((opt) => (
                   <label
                     key={opt.label}
-                    className="flex items-center gap-2 p-3 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                    className="flex items-center gap-2 p-3 rounded-xl border border-line text-xs font-semibold cursor-pointer"
                   >
                     <input
                       type="checkbox"
                       checked={opt.val}
                       onChange={(e) => opt.set(e.target.checked)}
-                      className="accent-[#6324FC]"
+                      className="accent-brand"
                     />
                     <span>{opt.label}</span>
                   </label>
@@ -769,11 +769,11 @@ export default function CampaignWizardModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-black/5 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02]">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-line bg-surface-raised">
           <button
             type="button"
             onClick={() => (step > 1 ? setStep((step - 1) as 1 | 2) : onClose())}
-            className="h-9 px-4 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold cursor-pointer"
+            className="h-9 px-4 rounded-xl border border-line text-xs font-semibold cursor-pointer"
           >
             {step > 1 ? 'Back' : 'Cancel'}
           </button>
@@ -783,7 +783,7 @@ export default function CampaignWizardModal({
               <button
                 type="button"
                 onClick={() => setStep((step + 1) as 2 | 3)}
-                className="h-9 px-5 rounded-xl bg-[#6324FC] text-white text-xs font-bold cursor-pointer"
+                className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold cursor-pointer"
               >
                 Continue
               </button>
@@ -793,7 +793,7 @@ export default function CampaignWizardModal({
                   type="button"
                   disabled={submitting}
                   onClick={() => handleSubmit(false)}
-                  className="h-9 px-4 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  className="h-9 px-4 rounded-xl border border-line text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Save as Draft
                 </button>
@@ -801,7 +801,7 @@ export default function CampaignWizardModal({
                   type="button"
                   disabled={submitting}
                   onClick={() => handleSubmit(true)}
-                  className="h-9 px-5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#00B4D8] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {submitting ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                   Launch Campaign

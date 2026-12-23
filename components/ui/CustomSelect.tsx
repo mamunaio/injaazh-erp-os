@@ -174,10 +174,10 @@ export default function CustomSelect({
         aria-expanded={isOpen}
         className={`group flex items-center justify-between gap-2 rounded-xl border transition-all outline-none select-none text-left ${
           disabled
-            ? 'opacity-50 cursor-not-allowed bg-slate-100 dark:bg-white/[0.02] border-slate-200 dark:border-white/5'
+            ? 'opacity-50 cursor-not-allowed bg-surface-raised border-line'
             : isOpen
-            ? 'border-[#6324FC] dark:border-[#6324FC] shadow-[0_0_0_2px_rgba(99,36,252,0.18)] bg-white dark:bg-[#0c0d14]'
-            : 'border-black/10 dark:border-white/10 bg-slate-50 dark:bg-[#060608] hover:border-[#6324FC]/50 dark:hover:border-white/20 hover:bg-white dark:hover:bg-[#0c0d14]'
+            ? 'border-brand dark:border-brand bg-surface'
+            : 'border-line bg-surface-raised hover:border-brand/50 dark:hover:border-white/20 hover:bg-white dark:hover:bg-surface'
         } ${
           size === 'sm'
             ? 'px-2.5 py-1.5 text-xs'
@@ -190,21 +190,20 @@ export default function CustomSelect({
               className="w-2 h-2 rounded-full shrink-0 shadow-xs"
               style={{
                 backgroundColor: selectedOpt.color,
-                boxShadow: `0 0 6px ${selectedOpt.color}`,
               }}
             />
           )}
           {SelectedIcon && (
-            <SelectedIcon size={14} className="shrink-0 text-slate-500" />
+            <SelectedIcon size={14} className="shrink-0 text-secondary" />
           )}
           {labelPrefix && (
-            <span className="text-slate-400 font-normal shrink-0">{labelPrefix}:</span>
+            <span className="text-secondary font-normal shrink-0">{labelPrefix}:</span>
           )}
-          <span className="font-heading font-bold text-slate-800 dark:text-slate-100 truncate">
+          <span className="font-heading font-bold text-primary truncate">
             {selectedOpt ? selectedOpt.label : placeholder}
           </span>
           {selectedOpt?.badge && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded font-mono bg-black/5 dark:bg-white/10 text-slate-500 shrink-0">
+            <span className="text-[13px] px-1.5 py-0.5 rounded bg-surface-raised text-secondary shrink-0">
               {selectedOpt.badge}
             </span>
           )}
@@ -212,8 +211,8 @@ export default function CustomSelect({
 
         <ChevronDown
           size={14}
-          className={`text-slate-400 shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-[#6324FC]' : 'group-hover:text-slate-600 dark:group-hover:text-slate-200'
+          className={`text-secondary shrink-0 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-brand-ink' : 'group-hover:text-slate-600 dark:group-hover:text-slate-200'
           }`}
         />
       </button>
@@ -233,12 +232,12 @@ export default function CustomSelect({
               width: `${coords.width}px`,
               zIndex: 999999,
             }}
-            className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in-0 zoom-in-95 duration-150 overflow-hidden"
+            className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl animate-in fade-in-0 zoom-in-95 duration-150 overflow-hidden"
           >
             {labelPrefix && (
-              <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1 flex items-center justify-between">
+              <div className="px-3 py-1.5 text-[13px] text-secondary border-b border-line mb-1 flex items-center justify-between">
                 <span>Select {labelPrefix}</span>
-                <span className="text-[9px] text-slate-400">Esc to close</span>
+                <span className="text-[13px] text-secondary">Esc to close</span>
               </div>
             )}
 
@@ -262,10 +261,10 @@ export default function CustomSelect({
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-heading transition-colors text-left ${
                       isSelected
-                        ? 'bg-[#6324FC]/10 dark:bg-[#6324FC]/20 text-[#6324FC] dark:text-[#a782fc] font-bold'
+                        ? 'bg-brand/10 dark:bg-brand/20 text-brand-ink font-bold'
                         : isHighlighted
-                        ? 'bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-medium'
-                        : 'text-slate-700 dark:text-slate-300 font-medium'
+                        ? 'bg-surface-raised text-primary font-medium'
+                        : 'text-primary font-medium'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -274,7 +273,6 @@ export default function CustomSelect({
                           className="w-2 h-2 rounded-full shrink-0 shadow-xs"
                           style={{
                             backgroundColor: opt.color,
-                            boxShadow: isSelected ? `0 0 8px ${opt.color}` : undefined,
                           }}
                         />
                       )}
@@ -283,14 +281,14 @@ export default function CustomSelect({
                       )}
                       <span className="truncate">{opt.label}</span>
                       {opt.badge && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded font-mono bg-black/5 dark:bg-white/10 text-slate-500 shrink-0">
+                        <span className="text-[13px] px-1.5 py-0.5 rounded bg-surface-raised text-secondary shrink-0">
                           {opt.badge}
                         </span>
                       )}
                     </div>
 
                     {isSelected && (
-                      <Check size={14} className="shrink-0 text-[#6324FC] dark:text-[#a782fc]" />
+                      <Check size={14} className="shrink-0 text-brand-ink" />
                     )}
                   </button>
                 );

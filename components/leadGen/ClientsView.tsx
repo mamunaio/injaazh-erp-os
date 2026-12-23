@@ -222,7 +222,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
+        className="flex items-center space-x-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-xs font-semibold text-primary hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
       >
         <div className="flex items-center space-x-1.5">
           {selectedOpt?.color && (
@@ -230,16 +230,15 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
               className="h-2 w-2 rounded-full shrink-0"
               style={{
                 backgroundColor: selectedOpt.color,
-                boxShadow: `0 0 6px ${selectedOpt.color}`,
               }}
             />
           )}
-          <span className="text-slate-400 font-normal">{label}:</span>
-          <span className="font-bold text-slate-900 dark:text-white max-w-[130px] truncate">
+          <span className="text-secondary font-normal">{label}:</span>
+          <span className="font-bold text-primary max-w-[130px] truncate">
             {selectedOpt?.label || value}
           </span>
         </div>
-        <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3.5 w-3.5 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -247,9 +246,9 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={minWidth}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
       >
-        <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
+        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
           {label}
         </div>
         {options.map((opt) => {
@@ -264,8 +263,8 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
               }}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                 isSelected
-                  ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
+                  : 'text-primary hover:bg-surface-raised'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -274,13 +273,12 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{
                       backgroundColor: opt.color,
-                      boxShadow: isSelected ? `0 0 8px ${opt.color}` : undefined,
                     }}
                   />
                 )}
                 <span className="truncate">{opt.label}</span>
               </div>
-              {isSelected && <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />}
+              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
             </button>
           );
         })}
@@ -306,10 +304,10 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition"
+        className="flex items-center space-x-1 rounded-xl border border-line bg-surface-raised px-2.5 py-1 text-xs tabular-nums font-bold text-primary hover:bg-surface-raised transition"
       >
         <span>{pageSize}</span>
-        <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3 w-3 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -317,7 +315,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={90}
-        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1 shadow-2xl backdrop-blur-2xl"
+        className="rounded-xl border border-line bg-surface p-1 shadow-2xl "
       >
         {options.map((opt) => (
           <button
@@ -327,14 +325,14 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
               onSelect(opt);
               setIsOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-mono transition-colors ${
+            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs tabular-nums transition-colors ${
               opt === pageSize
-                ? 'bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                ? 'bg-brand/10 text-brand-ink font-bold'
+                : 'text-primary hover:bg-surface-raised'
             }`}
           >
             <span>{opt}</span>
-            {opt === pageSize && <Check size={12} className="text-[#6324FC] dark:text-[#00E5FF]" />}
+            {opt === pageSize && <Check size={12} className="text-brand-ink" />}
           </button>
         ))}
       </DropdownPortal>
@@ -595,7 +593,7 @@ export default function ClientsView({
   // Delete handler with confirm dialog
   const handleDeleteWithConfirm = async (client: Client) => {
     const confirmed = await confirm({
-      title: 'Delete Client Retainer',
+      title: 'Delete client',
       message: `Are you sure you want to permanently delete "${client.name}" ($${client.monthlyRetainer.toLocaleString()}/mo)? Associated tracking history will be detached.`,
       confirmText: 'Delete Client',
       cancelText: 'Cancel',
@@ -630,16 +628,16 @@ export default function ClientsView({
 
   // Filter dropdown options
   const STATUS_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Statuses', color: '#94A3B8' },
-    { value: 'Active', label: 'Active Retainers', color: '#10B981' },
-    { value: 'Paused', label: 'Paused Agreements', color: '#F59E0B' },
-    { value: 'Churned', label: 'Churned Accounts', color: '#EF4444' },
+    { value: 'ALL', label: 'All Statuses', color: '#74858A' },
+    { value: 'Active', label: 'Active clients', color: '#1A9A6C' },
+    { value: 'Paused', label: 'Paused Agreements', color: '#BF7A10' },
+    { value: 'Churned', label: 'Churned Accounts', color: '#D94545' },
   ];
 
   const YIELD_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Yields', color: '#94A3B8' },
-    { value: 'SAFE', label: `Safe Yield (≥$${hourlyFloor}/hr)`, color: '#10B981' },
-    { value: 'LOW', label: `Low Yield Alert (<$${hourlyFloor}/hr)`, color: '#EF4444' },
+    { value: 'ALL', label: 'All Yields', color: '#74858A' },
+    { value: 'SAFE', label: `Safe Yield (≥$${hourlyFloor}/hr)`, color: '#1A9A6C' },
+    { value: 'LOW', label: `Low Yield Alert (<$${hourlyFloor}/hr)`, color: '#D94545' },
   ];
 
   return (
@@ -647,62 +645,62 @@ export default function ClientsView({
       {/* 1. Top KPI Summary Cards (Matching Prospects & Daily Outreach Pattern) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         {/* Active Paying Clients */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Active Retainers</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
-            {activeClients.length} <span className="text-xs font-normal text-slate-400">/ {clients.length}</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Active clients</span>
+          <p className="text-xl font-black text-primary mt-0.5 tabular-nums">
+            {activeClients.length} <span className="text-xs font-normal text-secondary">/ {clients.length}</span>
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Fulfillment Active</span>
+          <span className="text-[13px] text-secondary">Active</span>
         </div>
 
         {/* Live Monthly Recurring Revenue */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Live Monthly MRR</span>
-          <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Live Monthly MRR</span>
+          <p className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
             ${currentMrr.toLocaleString()}
           </p>
-          <span className="text-[10px] text-emerald-500/80 font-mono">Contracted Recurring</span>
+          <span className="text-[13px] text-secondary">Contracted Recurring</span>
         </div>
 
         {/* Average Retainer Yield */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Avg Retainer</span>
-          <p className="text-xl font-black text-[#6324FC] dark:text-[#00E5FF] mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Average fee</span>
+          <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">
             ${Math.round(avgRetainer).toLocaleString()}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Per active account</span>
+          <span className="text-[13px] text-secondary">Per active account</span>
         </div>
 
         {/* Active Fulfillment Hours */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Fulfilled Hours</span>
-          <p className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5 font-mono">
-            {totalActiveHours.toFixed(1)} <span className="text-xs font-normal text-slate-400">hrs</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Hours worked</span>
+          <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">
+            {totalActiveHours.toFixed(1)} <span className="text-xs font-normal text-secondary">hrs</span>
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">From Time Tracking</span>
+          <span className="text-[13px] text-secondary">From Time Tracking</span>
         </div>
 
         {/* Blended Yield $/hr with Safety Floor Check */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl col-span-2 sm:col-span-1">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Blended Hourly Yield</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm col-span-2 sm:col-span-1">
+          <span className="text-[13px] text-secondary font-semibold">Blended Hourly Yield</span>
           <p
-            className={`text-xl font-black mt-0.5 font-mono ${
+            className={`text-xl font-black mt-0.5 tabular-nums ${
               blendedHourly >= hourlyFloor
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-rose-600 dark:text-rose-400 animate-pulse'
+                ? 'text-emerald-700 dark:text-emerald-300'
+                : 'text-rose-700 dark:text-rose-300 '
             }`}
           >
             ${blendedHourly.toFixed(1)}/hr
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">≥ ${hourlyFloor}/hr floor limit</span>
+          <span className="text-[13px] text-secondary">≥ ${hourlyFloor}/hr floor limit</span>
         </div>
       </div>
 
       {/* 2. Control Bar: Search, Filters, View Mode, Single CTA Button */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 lg:p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-secondary pointer-events-none" />
           <input
             type="text"
             placeholder="Search clients by company name, services, notes..."
@@ -711,13 +709,13 @@ export default function ClientsView({
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition-all"
+            className="w-full rounded-2xl border border-line bg-surface-raised py-2.5 pl-10 pr-9 text-sm text-primary placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
+              className="absolute right-3.5 top-3.5 text-secondary hover:text-slate-600 dark:hover:text-white transition"
               title="Clear Search"
             >
               <X className="h-4 w-4" />
@@ -753,7 +751,7 @@ export default function ClientsView({
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 transition"
+              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition"
               title="Reset all filters"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -762,21 +760,21 @@ export default function ClientsView({
           )}
 
           {/* View Toggle with Animated Pill */}
-          <div className="flex rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black/40 p-1 relative">
+          <div className="flex rounded-xl border border-line bg-surface-raised p-1 relative">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'table'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'text-brand-ink'
+                  : 'text-secondary hover:text-primary'
               }`}
               title="Table View"
             >
               {viewMode === 'table' && (
                 <motion.div
                   layoutId="clientsViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                 />
               )}
@@ -788,15 +786,15 @@ export default function ClientsView({
               onClick={() => setViewMode('cards')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'cards'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'text-brand-ink'
+                  : 'text-secondary hover:text-primary'
               }`}
               title="Directory Cards View"
             >
               {viewMode === 'cards' && (
                 <motion.div
                   layoutId="clientsViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                 />
               )}
@@ -809,7 +807,7 @@ export default function ClientsView({
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#6324FC]/25 transition active:scale-95"
+            className="flex items-center space-x-1.5 rounded-xl bg-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Add New Client</span>
@@ -826,30 +824,30 @@ export default function ClientsView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0c0d14]/90 shadow-sm backdrop-blur-xl"
+            className="rounded-3xl border border-line bg-surface shadow-sm "
           >
             {/* Table Header Mini-Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-line bg-surface-raised">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                <span className="text-xs font-bold text-primary">
                   {totalFiltered} {totalFiltered === 1 ? 'Client Logged' : 'Clients Logged'}
                 </span>
                 {hasActiveFilters && (
-                  <span className="rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-2 py-0.5 text-[11px] font-bold">
+                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[13px] font-bold">
                     Filtered
                   </span>
                 )}
                 {sortField && (
-                  <span className="rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 px-2 py-0.5 text-[11px] font-mono font-medium">
+                  <span className="rounded-full bg-slate-200 dark:bg-white/10 text-primary px-2 py-0.5 text-[13px] font-medium">
                     Sorted: {sortField} ({sortOrder})
                   </span>
                 )}
                 {totalFiltered > 0 && (
                   <>
                     <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">&bull;</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-                      Page <span className="font-bold text-slate-900 dark:text-white font-mono">{safePage}</span> of{' '}
-                      <span className="font-bold text-slate-900 dark:text-white font-mono">{totalPages}</span>
+                    <span className="text-xs text-secondary hidden sm:inline">
+                      Page <span className="font-bold text-primary tabular-nums">{safePage}</span> of{' '}
+                      <span className="font-bold text-primary tabular-nums">{totalPages}</span>
                     </span>
                   </>
                 )}
@@ -858,29 +856,29 @@ export default function ClientsView({
               <div className="flex items-center space-x-3 text-xs font-semibold hidden md:flex">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-slate-600 dark:text-slate-400">{activeClients.length} Active</span>
+                  <span className="text-secondary">{activeClients.length} Active</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#6324FC] dark:bg-[#00E5FF]" />
-                  <span className="text-slate-600 dark:text-slate-400">${currentMrr.toLocaleString()} MRR</span>
+                  <span className="h-2 w-2 rounded-full bg-brand dark:bg-brand-ink" />
+                  <span className="text-secondary">${currentMrr.toLocaleString()} MRR</span>
                 </span>
               </div>
             </div>
 
             {/* Table Container */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300">
-                <thead className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none">
+              <table className="w-full text-left text-sm text-primary">
+                <thead className="border-b border-line bg-surface-raised text-xs font-bold text-secondary select-none">
                   <tr>
                     {/* Client Name */}
                     <th
                       onClick={() => toggleSort('name')}
-                      className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[200px]"
+                      className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-primary transition group min-w-[200px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Client Company</span>
                         {sortField === 'name' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -890,12 +888,12 @@ export default function ClientsView({
                     {/* Start Date */}
                     <th
                       onClick={() => toggleSort('startDate')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Start Date</span>
                         {sortField === 'startDate' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -905,12 +903,12 @@ export default function ClientsView({
                     {/* Monthly Retainer */}
                     <th
                       onClick={() => toggleSort('monthlyRetainer')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[140px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[140px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Monthly Retainer</span>
                         {sortField === 'monthlyRetainer' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -922,15 +920,15 @@ export default function ClientsView({
                       <span>Contracted Services</span>
                     </th>
 
-                    {/* Hours Fulfilled */}
+                    {/* Hours worked */}
                     <th
                       onClick={() => toggleSort('hours')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[120px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[120px]"
                     >
                       <div className="flex items-center space-x-1.5">
-                        <span>Hours Fulfilled</span>
+                        <span>Hours worked</span>
                         {sortField === 'hours' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -940,12 +938,12 @@ export default function ClientsView({
                     {/* Effective Yield */}
                     <th
                       onClick={() => toggleSort('effectiveRate')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Effective Yield</span>
                         {sortField === 'effectiveRate' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -960,12 +958,12 @@ export default function ClientsView({
                     {/* Status */}
                     <th
                       onClick={() => toggleSort('status')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[110px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[110px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Status</span>
                         {sortField === 'status' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -973,7 +971,7 @@ export default function ClientsView({
                     </th>
 
                     {/* Actions Header (Sticky Right) */}
-                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
+                    <th className="sticky right-0 z-20 bg-surface-raised py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
                       Actions
                     </th>
                   </tr>
@@ -983,11 +981,11 @@ export default function ClientsView({
                     <tr>
                       <td colSpan={9} className="py-16 text-center">
                         <div className="flex flex-col items-center justify-center max-w-sm mx-auto text-center">
-                          <div className="h-12 w-12 rounded-2xl bg-[#6324FC]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] mb-3">
+                          <div className="h-12 w-12 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink mb-3">
                             <Briefcase className="h-6 w-6" />
                           </div>
-                          <h4 className="font-bold text-slate-900 dark:text-white text-base">No matching clients found</h4>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+                          <h4 className="font-bold text-primary text-base">No matching clients found</h4>
+                          <p className="text-xs text-secondary mt-1 mb-4">
                             {hasActiveFilters
                               ? 'Try adjusting your search terms or filters.'
                               : 'No clients added yet. Click "+ Add New Client" above to create your first client retainer.'}
@@ -995,7 +993,7 @@ export default function ClientsView({
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset Filters</span>
@@ -1014,22 +1012,22 @@ export default function ClientsView({
                       return (
                         <tr
                           key={client.id}
-                          className={`hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors ${
+                          className={`hover:bg-surface-raised transition-colors ${
                             isUnderFloor ? 'bg-rose-500/[0.03] dark:bg-rose-950/20' : ''
                           }`}
                         >
                           {/* 1. Company Name */}
                           <td className="py-2.5 pl-4 pr-3">
                             <div className="flex items-center space-x-2.5">
-                              <div className="h-8 w-8 rounded-xl bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] shrink-0 font-bold font-mono text-xs border border-[#6324FC]/20 dark:border-[#00E5FF]/20">
+                              <div className="h-8 w-8 rounded-xl bg-brand/10 dark:bg-brand-ink/10 flex items-center justify-center text-brand-ink shrink-0 font-bold tabular-nums text-xs border border-brand/20 dark:border-brand-ink/20">
                                 {client.name.charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
-                                <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm block truncate max-w-[200px]">
+                                <span className="font-bold text-primary text-xs sm:text-sm block truncate max-w-[200px]">
                                   {client.name}
                                 </span>
                                 {client.notes && (
-                                  <span className="text-[11px] text-slate-400 block truncate max-w-[190px]">
+                                  <span className="text-[13px] text-secondary block truncate max-w-[190px]">
                                     {client.notes}
                                   </span>
                                 )}
@@ -1038,19 +1036,19 @@ export default function ClientsView({
                           </td>
 
                           {/* 2. Start Date */}
-                          <td className="px-3 py-2.5 font-mono text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          <td className="px-3 py-2.5 tabular-nums text-xs text-secondary whitespace-nowrap">
                             <div className="flex flex-col">
                               <span>{formatDisplayDate(client.startDate)}</span>
                               {relative && (
-                                <span className="text-[10px] text-slate-400">{relative.label}</span>
+                                <span className="text-[13px] text-secondary">{relative.label}</span>
                               )}
                             </div>
                           </td>
 
                           {/* 3. Monthly Retainer */}
-                          <td className="px-3 py-2.5 font-mono font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                          <td className="px-3 py-2.5 tabular-nums font-bold text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
                             ${client.monthlyRetainer.toLocaleString()}
-                            <span className="text-[10px] font-normal text-slate-400 block font-sans">/ month</span>
+                            <span className="text-[13px] font-normal text-secondary block font-sans">/ month</span>
                           </td>
 
                           {/* 4. Contracted Services */}
@@ -1060,16 +1058,16 @@ export default function ClientsView({
                                 ? client.services.split(',').slice(0, 2).map((s, idx) => (
                                     <span
                                       key={idx}
-                                      className="rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:text-slate-300 truncate max-w-[130px]"
+                                      className="rounded-lg bg-surface-raised border border-line px-2 py-0.5 text-[13px] font-medium text-primary truncate max-w-[130px]"
                                       title={s.trim()}
                                     >
                                       {s.trim()}
                                     </span>
                                   ))
-                                : <span className="text-slate-400 text-xs">Standard Scope</span>}
+                                : <span className="text-secondary text-xs">Standard Scope</span>}
                               {client.services && client.services.split(',').length > 2 && (
                                 <span
-                                  className="rounded-lg bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-1.5 py-0.5 text-[10px] font-bold"
+                                  className="rounded-lg bg-brand/10 text-brand-ink px-1.5 py-0.5 text-[13px] font-bold"
                                   title={client.services}
                                 >
                                   +{client.services.split(',').length - 2}
@@ -1078,17 +1076,17 @@ export default function ClientsView({
                             </div>
                           </td>
 
-                          {/* 5. Hours Fulfilled */}
-                          <td className="px-3 py-2.5 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                          {/* 5. Hours worked */}
+                          <td className="px-3 py-2.5 tabular-nums text-xs font-semibold text-primary whitespace-nowrap">
                             <div className="flex items-center space-x-1.5">
-                              <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                              <Clock className="h-3.5 w-3.5 text-secondary shrink-0" />
                               <span>{hours.toFixed(1)} hrs</span>
                             </div>
                           </td>
 
                           {/* 6. Effective Yield */}
-                          <td className="px-3 py-2.5 font-mono font-bold text-xs sm:text-sm whitespace-nowrap">
-                            <span className={isUnderFloor ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}>
+                          <td className="px-3 py-2.5 tabular-nums font-bold text-xs sm:text-sm whitespace-nowrap">
+                            <span className={isUnderFloor ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'}>
                               ${effectiveRate.toFixed(1)}/hr
                             </span>
                           </td>
@@ -1096,12 +1094,12 @@ export default function ClientsView({
                           {/* 7. Floor Check Status */}
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             {isUnderFloor ? (
-                              <span className="inline-flex items-center space-x-1 rounded-full bg-rose-500/10 border border-rose-500/30 px-2.5 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                              <span className="inline-flex items-center space-x-1 rounded-full bg-rose-500/10 border border-rose-500/30 px-2.5 py-0.5 text-[13px] font-bold text-rose-700 dark:text-rose-300">
                                 <ShieldAlert className="h-3 w-3" />
                                 <span>Low Yield</span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center space-x-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                              <span className="inline-flex items-center space-x-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-[13px] font-bold text-emerald-700 dark:text-emerald-300">
                                 <ShieldCheck className="h-3 w-3" />
                                 <span>Safe Yield</span>
                               </span>
@@ -1111,18 +1109,18 @@ export default function ClientsView({
                           {/* 8. Status */}
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                              className={`inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-bold border ${
                                 client.status === 'Active'
-                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                                   : client.status === 'Paused'
-                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                                  : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400'
+                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                  : 'border-line bg-surface-raised text-secondary'
                               }`}
                             >
                               <span
                                 className={`h-1.5 w-1.5 rounded-full ${
                                   client.status === 'Active'
-                                    ? 'bg-emerald-500 animate-pulse'
+                                    ? 'bg-emerald-500 '
                                     : client.status === 'Paused'
                                     ? 'bg-amber-500'
                                     : 'bg-slate-400'
@@ -1133,12 +1131,12 @@ export default function ClientsView({
                           </td>
 
                           {/* 9. Actions Column (Sticky Right) */}
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          <td className="sticky right-0 z-10 bg-surface py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1">
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(client)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-[#6324FC]/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition"
                                 title="Edit Client Details"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1146,7 +1144,7 @@ export default function ClientsView({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteWithConfirm(client)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
                                 title="Delete Client"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1163,12 +1161,12 @@ export default function ClientsView({
 
             {/* Table Footer: Pagination */}
             {totalFiltered > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-black/5 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01]">
-                <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-line bg-surface-raised">
+                <div className="flex items-center space-x-2 text-xs text-secondary">
                   <span>
-                    Showing <span className="font-bold font-mono text-slate-900 dark:text-white">{startDisplay}</span>-
-                    <span className="font-bold font-mono text-slate-900 dark:text-white">{endIndex}</span> of{' '}
-                    <span className="font-bold font-mono text-slate-900 dark:text-white">{totalFiltered}</span> records
+                    Showing <span className="font-bold tabular-nums text-primary">{startDisplay}</span>-
+                    <span className="font-bold tabular-nums text-primary">{endIndex}</span> of{' '}
+                    <span className="font-bold tabular-nums text-primary">{totalFiltered}</span> records
                   </span>
                   <span className="text-slate-300 dark:text-slate-600">&bull;</span>
                   <div className="flex items-center space-x-1">
@@ -1188,7 +1186,7 @@ export default function ClientsView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage(1)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="First Page"
                   >
                     <ChevronsLeft className="h-4 w-4" />
@@ -1197,7 +1195,7 @@ export default function ClientsView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Previous Page"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -1206,7 +1204,7 @@ export default function ClientsView({
                   <div className="flex items-center space-x-1 px-1">
                     {pageNumbers.map((p, idx) =>
                       p === '...' ? (
-                        <span key={`dots-${idx}`} className="px-1.5 text-xs text-slate-400">
+                        <span key={`dots-${idx}`} className="px-1.5 text-xs text-secondary">
                           ...
                         </span>
                       ) : (
@@ -1214,10 +1212,10 @@ export default function ClientsView({
                           key={`page-${p}`}
                           type="button"
                           onClick={() => setCurrentPage(Number(p))}
-                          className={`min-w-[28px] h-7 rounded-lg text-xs font-mono font-bold transition-all ${
+                          className={`min-w-[28px] h-7 rounded-lg text-xs tabular-nums font-bold transition-all ${
                             p === safePage
-                              ? 'bg-[#6324FC] text-white shadow-sm shadow-[#6324FC]/30'
-                              : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                              ? 'bg-brand text-white shadow-sm '
+                              : 'text-secondary hover:bg-surface-raised'
                           }`}
                         >
                           {p}
@@ -1230,7 +1228,7 @@ export default function ClientsView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Next Page"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -1239,7 +1237,7 @@ export default function ClientsView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage(totalPages)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Last Page"
                   >
                     <ChevronsRight className="h-4 w-4" />
@@ -1259,14 +1257,14 @@ export default function ClientsView({
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             {filteredAndSorted.length === 0 ? (
-              <div className="col-span-full py-16 text-center rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-8 shadow-sm backdrop-blur-xl">
-                <Briefcase className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                <h4 className="font-bold text-slate-900 dark:text-white text-base">No matching clients found</h4>
-                <p className="text-xs text-slate-400 mt-1 mb-4">Try resetting filters or adding a new client retainer.</p>
+              <div className="col-span-full py-16 text-center rounded-3xl border border-line bg-surface p-8 shadow-sm ">
+                <Briefcase className="h-8 w-8 text-secondary mx-auto mb-2" />
+                <h4 className="font-bold text-primary text-base">No matching clients found</h4>
+                <p className="text-xs text-secondary mt-1 mb-4">Reset the filters or add a client.</p>
                 {hasActiveFilters && (
                   <button
                     onClick={handleResetFilters}
-                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset Filters</span>
@@ -1282,34 +1280,34 @@ export default function ClientsView({
                 return (
                   <div
                     key={client.id}
-                    className={`rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-[#0c0d14]/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl flex flex-col justify-between ${
+                    className={`rounded-3xl border border-line bg-surface p-5 shadow-sm transition-all flex flex-col justify-between ${
                       isUnderFloor ? 'border-l-4 border-l-rose-500' : ''
                     }`}
                   >
                     <div>
                       {/* Card Header */}
-                      <div className="flex items-start justify-between pb-3 border-b border-black/5 dark:border-white/10">
+                      <div className="flex items-start justify-between pb-3 border-b border-line">
                         <div className="flex items-center space-x-3">
-                          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#6324FC]/15 to-[#4F46E5]/10 dark:from-[#00E5FF]/15 dark:to-[#6324FC]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] font-bold font-mono text-sm border border-[#6324FC]/20">
+                          <div className="h-10 w-10 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink font-bold tabular-nums text-sm border border-brand/20">
                             {client.name.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <h4 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate max-w-[170px]">
+                            <h4 className="font-heading font-extrabold text-sm sm:text-base text-primary truncate max-w-[170px]">
                               {client.name}
                             </h4>
-                            <span className="text-[11px] text-slate-400 font-mono">
+                            <span className="text-[13px] text-secondary">
                               Started {formatDisplayDate(client.startDate)}
                             </span>
                           </div>
                         </div>
 
                         <span
-                          className={`inline-flex items-center space-x-1 rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                          className={`inline-flex items-center space-x-1 rounded-full px-2 py-0.5 text-[13px] font-bold border ${
                             client.status === 'Active'
-                              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                               : client.status === 'Paused'
-                              ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                              : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-400'
+                              ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                              : 'border-line bg-surface-raised text-slate-400'
                           }`}
                         >
                           <span
@@ -1327,32 +1325,32 @@ export default function ClientsView({
 
                       {/* Financials & Yield Strip */}
                       <div className="grid grid-cols-2 gap-2 my-3.5">
-                        <div className="rounded-xl border border-black/5 dark:border-white/5 bg-slate-50 dark:bg-black/30 p-2.5">
-                          <span className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block">Retainer</span>
-                          <span className="text-base font-black font-mono text-emerald-600 dark:text-emerald-400">
+                        <div className="rounded-xl border border-line bg-surface-raised p-2.5">
+                          <span className="text-[13px] text-secondary block">Retainer</span>
+                          <span className="text-base font-black tabular-nums text-emerald-700 dark:text-emerald-300">
                             ${client.monthlyRetainer.toLocaleString()}
                           </span>
-                          <span className="text-[10px] text-slate-400 block">/ month recurring</span>
+                          <span className="text-[13px] text-secondary block">/ month recurring</span>
                         </div>
 
-                        <div className="rounded-xl border border-black/5 dark:border-white/5 bg-slate-50 dark:bg-black/30 p-2.5">
-                          <span className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block">Hourly Yield</span>
+                        <div className="rounded-xl border border-line bg-surface-raised p-2.5">
+                          <span className="text-[13px] text-secondary block">Hourly Yield</span>
                           <span
-                            className={`text-base font-black font-mono ${
-                              isUnderFloor ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+                            className={`text-base font-black tabular-nums ${
+                              isUnderFloor ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'
                             }`}
                           >
                             ${effectiveRate.toFixed(1)}/hr
                           </span>
-                          <span className="text-[10px] text-slate-400 block">
-                            {hours.toFixed(1)} hrs fulfilled
+                          <span className="text-[13px] text-secondary block">
+                            {hours.toFixed(1)} hours worked
                           </span>
                         </div>
                       </div>
 
                       {/* Contracted Services Chips */}
                       <div className="space-y-1.5 my-3">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">
+                        <span className="text-[13px] text-secondary block">
                           Contracted Scope
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -1360,33 +1358,33 @@ export default function ClientsView({
                             ? client.services.split(',').map((s, idx) => (
                                 <span
                                   key={idx}
-                                  className="rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:text-slate-300"
+                                  className="rounded-lg bg-surface-raised border border-line px-2 py-0.5 text-[13px] font-medium text-primary"
                                 >
                                   {s.trim()}
                                 </span>
                               ))
-                            : <span className="text-slate-400 text-xs">Standard Operations</span>}
+                            : <span className="text-secondary text-xs">Standard Operations</span>}
                         </div>
                       </div>
 
                       {/* Strategy Notes Snippet */}
                       {client.notes && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-black/5 dark:bg-white/5 p-2 rounded-xl mb-3">
+                        <p className="text-xs text-secondary italic bg-surface-raised p-2 rounded-xl mb-3">
                           "{client.notes}"
                         </p>
                       )}
                     </div>
 
                     {/* Card Footer Actions */}
-                    <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between">
+                    <div className="pt-3 border-t border-line flex items-center justify-between">
                       <div className="flex items-center space-x-1.5">
                         {isUnderFloor ? (
-                          <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                          <span className="text-[13px] font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1">
                             <ShieldAlert size={12} />
                             <span>Rate Warning</span>
                           </span>
                         ) : (
-                          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                          <span className="text-[13px] font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                             <ShieldCheck size={12} />
                             <span>Yield Safe</span>
                           </span>
@@ -1397,14 +1395,14 @@ export default function ClientsView({
                         <button
                           type="button"
                           onClick={() => handleStartEdit(client)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] bg-[#6324FC]/10 hover:bg-[#6324FC]/20 transition"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-brand-ink bg-brand/10 hover:bg-brand/20 transition"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteWithConfirm(client)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition"
                         >
                           Delete
                         </button>
@@ -1428,7 +1426,7 @@ export default function ClientsView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseModal}
-              className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md"
+              className="absolute inset-0 bg-black/60 dark:bg-black/80 "
             />
 
             {/* Modal Dialog Card */}
@@ -1437,20 +1435,20 @@ export default function ClientsView({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0c0d14] p-5 sm:p-7 shadow-2xl backdrop-blur-2xl z-10 custom-scrollbar"
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-line bg-surface p-5 sm:p-7 shadow-2xl z-10 custom-scrollbar"
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#6324FC] to-[#4F46E5] flex items-center justify-center text-white shadow-md shadow-[#6324FC]/30">
+                  <div className="h-10 w-10 rounded-2xl bg-brand flex items-center justify-center text-white shadow-md ">
                     <Briefcase className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-slate-900 dark:text-white">
-                      {editingClient ? 'Edit Client Retainer' : 'Add New Client Retainer'}
+                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-primary">
+                      {editingClient ? 'Edit client' : 'Add client'}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Configure monthly retainer agreement, scope, and enforce hourly floor yields.
+                    <p className="text-xs text-secondary">
+                      Monthly fee, services and hours
                     </p>
                   </div>
                 </div>
@@ -1458,7 +1456,7 @@ export default function ClientsView({
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="rounded-full p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition"
+                  className="rounded-full p-2 text-secondary hover:text-slate-600 dark:hover:text-white hover:bg-surface-raised transition"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1467,17 +1465,17 @@ export default function ClientsView({
               {/* Form Content */}
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 {/* SECTION 1: Client Identity & Timeline */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
-                    <Building size={14} className="text-[#6324FC] dark:text-[#00E5FF]" />
-                    <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
+                    <Building size={14} className="text-brand-ink" />
+                    <h3 className="text-xs font-heading font-bold text-primary">
                       Client Profile &amp; Agreement Status
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div className="sm:col-span-2">
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Client Company Name *
                       </label>
                       <input
@@ -1486,30 +1484,30 @@ export default function ClientsView({
                         placeholder="e.g. Apex Comfort HVAC & Refrigeration"
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-primary font-medium outline-none transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Agreement Start Date *
                       </label>
                       <DatePicker
                         value={formStartDate}
                         onChange={setFormStartDate}
-                        color="#6324FC"
+                        color="#0E8A8F"
                         placeholder="Select start date"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Retainer Status *
                       </label>
                       <select
                         value={formStatus}
                         onChange={(e) => setFormStatus(e.target.value as 'Active' | 'Paused' | 'Churned')}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs text-primary outline-none transition-colors font-medium"
                       >
                         <option value="Active">Active (Paying &amp; Fulfilled)</option>
                         <option value="Paused">Paused (Billing Suspended)</option>
@@ -1520,26 +1518,26 @@ export default function ClientsView({
                 </div>
 
                 {/* SECTION 2: Retainer & Live Hourly Yield Simulator */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-line">
                     <div className="flex items-center gap-2">
-                      <DollarSign size={14} className="text-emerald-500" />
-                      <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                      <DollarSign size={14} className="text-emerald-700 dark:text-emerald-300" />
+                      <h3 className="text-xs font-heading font-bold text-primary">
                         Monthly Retainer &amp; Yield Simulation
                       </h3>
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400">
+                    <span className="text-[13px] text-secondary">
                       Floor Safety: ≥${hourlyFloor}/hr
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Monthly Retainer Fee ($) *
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-xs">$</span>
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary tabular-nums text-xs">$</span>
                         <input
                           type="number"
                           min="0"
@@ -1547,17 +1545,17 @@ export default function ClientsView({
                           required
                           value={formRetainer}
                           onChange={(e) => setFormRetainer(Number(e.target.value))}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-8 pr-4 py-2.5 text-xs text-slate-900 dark:text-white font-mono font-bold outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl pl-8 pr-4 py-2.5 text-xs text-primary tabular-nums font-bold outline-none transition-colors"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Estimated Monthly Hours *
                       </label>
                       <div className="relative">
-                        <Clock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                        <Clock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                         <input
                           type="number"
                           min="1"
@@ -1565,7 +1563,7 @@ export default function ClientsView({
                           required
                           value={formEstimatedHours}
                           onChange={(e) => setFormEstimatedHours(Number(e.target.value))}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-900 dark:text-white font-mono font-bold outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl pl-9 pr-4 py-2.5 text-xs text-primary tabular-nums font-bold outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -1581,18 +1579,18 @@ export default function ClientsView({
                   >
                     <div className="flex items-center space-x-2.5">
                       {isSimSafe ? (
-                        <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
+                        <ShieldCheck className="h-5 w-5 text-emerald-700 dark:text-emerald-300 shrink-0" />
                       ) : (
-                        <ShieldAlert className="h-5 w-5 text-rose-500 shrink-0 animate-pulse" />
+                        <ShieldAlert className="h-5 w-5 text-rose-700 dark:text-rose-300 shrink-0 " />
                       )}
                       <div>
-                        <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                        <span className="text-xs font-bold text-primary block">
                           Simulated Effective Yield:{' '}
-                          <span className={isSimSafe ? 'text-emerald-600 dark:text-emerald-400 font-mono' : 'text-rose-600 dark:text-rose-400 font-mono'}>
+                          <span className={isSimSafe ? 'text-emerald-700 dark:text-emerald-300 tabular-nums' : 'text-rose-700 dark:text-rose-300 tabular-nums'}>
                             ${simYield.toFixed(1)}/hr
                           </span>
                         </span>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                        <span className="text-[13px] text-secondary">
                           {isSimSafe
                             ? `Exceeds minimum safety floor ($${hourlyFloor}/hr) by +$${(simYield - hourlyFloor).toFixed(1)}/hr`
                             : `Under required safety floor limit ($${hourlyFloor}/hr) by -$${(hourlyFloor - simYield).toFixed(1)}/hr`}
@@ -1601,7 +1599,7 @@ export default function ClientsView({
                     </div>
 
                     <span
-                      className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg uppercase ${
+                      className={`text-[13px] font-bold px-2 py-0.5 rounded-lg ${
                         isSimSafe
                           ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                           : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
@@ -1613,15 +1611,15 @@ export default function ClientsView({
                 </div>
 
                 {/* SECTION 3: Contracted Services & Scope */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-line">
                     <div className="flex items-center gap-2">
-                      <Layers size={14} className="text-[#6324FC] dark:text-[#00E5FF]" />
-                      <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                        Contracted Fulfillment Services
+                      <Layers size={14} className="text-brand-ink" />
+                      <h3 className="text-xs font-heading font-bold text-primary">
+                        Services
                       </h3>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-mono">Comma separated</span>
+                    <span className="text-[13px] text-secondary">Comma separated</span>
                   </div>
 
                   <input
@@ -1629,12 +1627,12 @@ export default function ClientsView({
                     placeholder="GBP Optimization, Local City Pages, Monthly AI Visibility Report..."
                     value={formServices}
                     onChange={(e) => setFormServices(e.target.value)}
-                    className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white outline-none transition-colors"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-primary outline-none transition-colors"
                   />
 
                   {/* Preset Quick Chips */}
                   <div>
-                    <span className="text-[10px] font-mono text-slate-400 block mb-1.5 uppercase">
+                    <span className="text-[13px] text-secondary block mb-1.5">
                       Quick Scope Presets:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1645,10 +1643,10 @@ export default function ClientsView({
                             key={srv}
                             type="button"
                             onClick={() => handleToggleService(srv)}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
+                            className={`rounded-lg px-2.5 py-1 text-[13px] font-medium transition-all ${
                               isIncluded
-                                ? 'bg-[#6324FC]/20 text-[#6324FC] dark:text-[#00E5FF] border border-[#6324FC]/40 font-bold'
-                                : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10 hover:border-slate-300'
+                                ? 'bg-brand/20 text-brand-ink border border-brand/40 font-bold'
+                                : 'bg-surface text-secondary border border-line hover:border-slate-300'
                             }`}
                           >
                             {isIncluded ? `✓ ${srv}` : `+ ${srv}`}
@@ -1660,8 +1658,8 @@ export default function ClientsView({
                 </div>
 
                 {/* SECTION 4: Internal Strategy Notes & Churn Risk */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-2">
-                  <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2">
+                  <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                     Internal Strategy Notes &amp; Churn Risk
                   </label>
                   <textarea
@@ -1669,18 +1667,18 @@ export default function ClientsView({
                     placeholder="e.g. Owner requested monthly Zoom check-in on the 1st; renewal scheduled for next quarter..."
                     value={formNotes}
                     onChange={(e) => setFormNotes(e.target.value)}
-                    className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl p-3 text-xs text-slate-900 dark:text-white outline-none transition-colors resize-none leading-relaxed"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl p-3 text-xs text-primary outline-none transition-colors resize-none leading-relaxed"
                   />
                 </div>
 
                 {/* Modal Footer Controls */}
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-line flex items-center justify-between gap-3">
                   <div>
                     {editingClient && (
                       <button
                         type="button"
                         onClick={() => handleDeleteWithConfirm(editingClient)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
                       >
                         <Trash2 size={13} />
                         <span>Delete Client</span>
@@ -1692,16 +1690,16 @@ export default function ClientsView({
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5 border border-black/10 dark:border-white/10 transition"
+                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised border border-line transition"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 shadow-md shadow-[#6324FC]/25 transition disabled:opacity-50 active:scale-95"
+                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-brand hover:opacity-95 shadow-md transition disabled:opacity-50 active:scale-95"
                     >
-                      {submitting ? 'Saving...' : editingClient ? 'Update Client Retainer' : 'Save Client Retainer'}
+                      {submitting ? 'Saving...' : editingClient ? 'Save changes' : 'Save client'}
                     </button>
                   </div>
                 </div>

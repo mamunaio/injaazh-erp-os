@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import Sidebar from '@/components/layout/Sidebar';
 import Topbar from '@/components/layout/Topbar';
 import AppleDock from '@/components/layout/AppleDock';
-import { SidebarProvider } from '@/components/layout/SidebarContext';
 import { AppearanceProvider, useAppearance } from '@/components/layout/AppearanceContext';
 import { UserProvider } from '@/components/layout/UserContext';
 import { ConfirmDialogProvider } from '@/components/layout/ConfirmDialogProvider';
@@ -44,7 +43,13 @@ export default function AppLayoutWrapper({ children, initialUser }: { children: 
     return (
       <UserProvider initialUser={initialUser}>
         <GlobalModalScrollLock />
-        <main className="min-h-screen bg-slate-50 dark:bg-[#0A0A0B]">{children}</main>
+        {/* Ambient light behind sign-in and client-facing pages */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <div className="absolute left-1/2 top-[-15%] h-[55vw] max-w-[1200px] w-[90vw] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#6324FC]/15 via-[#8B5CF6]/5 to-transparent blur-[160px]" />
+          <div className="absolute right-[-5%] top-[-5%] h-[40vw] max-w-[600px] w-[45vw] rounded-full bg-[#00E5FF]/[0.035] blur-[140px]" />
+          <div className="absolute bottom-[-10%] left-[-10%] h-[40vw] max-w-[500px] w-[40vw] rounded-full bg-[#10B981]/[0.025] blur-[150px]" />
+        </div>
+        <main className="public-page min-h-screen bg-slate-50 dark:bg-[#0A0A0B]">{children}</main>
       </UserProvider>
     );
   }
@@ -53,12 +58,10 @@ export default function AppLayoutWrapper({ children, initialUser }: { children: 
     <AppearanceProvider>
       <UserProvider initialUser={initialUser}>
         <ConfirmDialogProvider>
-          <SidebarProvider>
             <GlobalModalScrollLock />
             <AppContent initialUser={initialUser}>
               {children}
             </AppContent>
-          </SidebarProvider>
         </ConfirmDialogProvider>
       </UserProvider>
     </AppearanceProvider>
@@ -68,6 +71,7 @@ export default function AppLayoutWrapper({ children, initialUser }: { children: 
 function AppContent({ children }: { children: React.ReactNode, initialUser?: any }) {
   const { sidebarLayout, mounted } = useAppearance();
   const isDock = mounted && sidebarLayout === 'dock';
+  const isWide = mounted && sidebarLayout === 'expanded';
   const pathname = usePathname();
   
   // Keep lead-gen as a unified layout boundary so sub-tab route changes don't re-trigger full page entrance animation
@@ -77,24 +81,20 @@ function AppContent({ children }: { children: React.ReactNode, initialUser?: any
     <>
       <Sidebar />
       <Topbar />
-      <main className={`pt-[100px] pr-4 transition-all duration-300 relative ${
-        isDock 
-          ? 'pl-4 lg:pl-6 pb-28 max-w-[1600px] mx-auto' 
-          : sidebarLayout === 'collapsed' 
-            ? 'pl-4 lg:pl-[88px] pb-6' 
-            : 'pl-4 lg:pl-[288px] pb-6'
+      <main className={`relative pt-[88px] pb-44 px-3 sm:px-5 lg:pb-24 ${
+        isDock ? 'lg:px-6' : isWide ? 'lg:pl-[260px]' : 'lg:pl-[104px]'
       }`}>
         <motion.div
           key={routeAnimationKey}
-          initial={{ opacity: 0, y: 16, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="w-full"
         >
           {children}
         </motion.div>
       </main>
-      {isDock && <AppleDock />}
+      {isDock && <div className="hidden lg:block"><AppleDock /></div>}
     </>
   );
 }

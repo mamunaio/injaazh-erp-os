@@ -119,10 +119,10 @@ export default function ActionCenter({
         run(id, onClick);
       }}
       title={readOnly ? 'Read-only account' : label}
-      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-heading font-bold transition disabled:opacity-40 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] font-heading font-bold transition disabled:opacity-40 disabled:cursor-not-allowed ${
         primary
-          ? 'bg-[#6324FC] text-white hover:bg-[#5219e0]'
-          : 'border border-black/10 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10'
+          ? 'bg-brand text-white hover:brightness-110'
+          : 'border border-line text-primary hover:bg-surface-raised'
       }`}
     >
       {busy === id ? <Loader2 size={12} className="animate-spin" /> : <Icon size={12} />}
@@ -131,9 +131,9 @@ export default function ActionCenter({
   );
 
   return (
-    <Panel accent="#F59E0B" className="h-full flex flex-col">
+    <Panel className="h-full flex flex-col">
       <PanelHeader
-        icon={<BellRing className="h-4.5 w-4.5 text-amber-500" size={18} />}
+        icon={<BellRing className="h-4.5 w-4.5 text-amber-700 dark:text-amber-300" size={18} />}
         title="Action Center"
         subtitle={
           items.length === 0
@@ -149,13 +149,13 @@ export default function ActionCenter({
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-heading font-bold border transition ${
+              className={`rounded-lg px-2.5 py-1 text-[13px] font-heading font-bold border transition ${
                 filter === f
                   ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white'
-                  : 'border-black/10 dark:border-white/10 text-secondary hover:text-slate-900 dark:hover:text-white'
+                  : 'border-line text-secondary hover:text-primary'
               }`}
             >
-              {f === 'all' ? 'All' : KIND_META[f].label} <span className="font-mono opacity-70">{counts[f]}</span>
+              {f === 'all' ? 'All' : KIND_META[f].label} <span className="tabular-nums opacity-70">{counts[f]}</span>
             </button>
           ))}
         </div>
@@ -163,8 +163,8 @@ export default function ActionCenter({
 
       {items.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center py-10 text-center">
-          <CheckCircle2 className="h-10 w-10 text-emerald-500/80 mb-2" />
-          <p className="text-sm font-heading font-bold text-slate-900 dark:text-white">All clear</p>
+          <CheckCircle2 className="h-10 w-10 text-secondary mb-2" />
+          <p className="text-sm font-heading font-bold text-primary">All clear</p>
           <p className="text-xs text-secondary mt-1">No overdue follow-ups, deliverables, invoices or blocked tasks.</p>
         </div>
       ) : (
@@ -177,30 +177,30 @@ export default function ActionCenter({
               <li
                 key={item.id}
                 onClick={item.kind === 'followup' ? () => handlers.onOpenProspect(item.refId) : undefined}
-                className={`flex flex-col sm:flex-row sm:items-center gap-2.5 rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/80 dark:bg-[#11131a] p-3 transition ${
-                  item.kind === 'followup' ? 'cursor-pointer hover:border-[#6324FC]/30' : ''
+                className={`flex flex-col sm:flex-row sm:items-center gap-2.5 rounded-2xl border border-line bg-surface-raised p-3 transition ${
+                  item.kind === 'followup' ? 'cursor-pointer hover:border-brand/30' : ''
                 }`}
               >
                 <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center shrink-0 text-secondary">
+                  <div className="w-8 h-8 rounded-xl bg-surface-raised flex items-center justify-center shrink-0 text-secondary">
                     <KindIcon size={15} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-heading font-bold text-slate-900 dark:text-white truncate">{item.title}</p>
-                    <p className="text-[11px] text-secondary truncate">
+                    <p className="text-sm font-heading font-bold text-primary truncate">{item.title}</p>
+                    <p className="text-[13px] text-secondary truncate">
                       {item.subtitle}
-                      {item.amount !== undefined && <span className="font-mono font-bold"> · {money(item.amount)}</span>}
+                      {item.amount !== undefined && <span className="tabular-nums font-bold"> · {money(item.amount)}</span>}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 flex-wrap sm:justify-end shrink-0">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-heading font-bold ${sev.className}`}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[13px] font-heading font-bold ${sev.className}`}
                   >
                     <SevIcon size={11} />
                     {sev.label}
-                    {item.due && item.severity !== 'today' && <span className="font-mono">· {dueText(item)}</span>}
+                    {item.due && item.severity !== 'today' && <span className="tabular-nums">· {dueText(item)}</span>}
                   </span>
 
                   {item.kind === 'followup' && (
@@ -258,7 +258,7 @@ export default function ActionCenter({
         <button
           type="button"
           onClick={() => setShowAll((s) => !s)}
-          className="mt-3 text-xs font-heading font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline self-start"
+          className="mt-3 text-xs font-heading font-bold text-brand-ink hover:underline self-start"
         >
           {showAll ? 'Show less' : `Show all ${visible.length}`}
         </button>

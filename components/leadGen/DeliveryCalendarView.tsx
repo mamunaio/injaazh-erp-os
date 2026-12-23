@@ -83,31 +83,31 @@ const FREQUENCY_CONFIG: Record<
 > = {
   Weekly: {
     label: 'Weekly',
-    color: '#6324FC',
-    bgLight: 'rgba(99, 36, 252, 0.08)',
-    border: 'rgba(99, 36, 252, 0.25)',
+    color: '#0E8A8F',
+    bgLight: 'rgba(12,107,111, 0.08)',
+    border: 'rgba(12,107,111, 0.25)',
   },
   'Bi-weekly': {
     label: 'Bi-weekly',
-    color: '#00E5FF',
+    color: '#3B7DD8',
     bgLight: 'rgba(0, 229, 255, 0.08)',
     border: 'rgba(0, 229, 255, 0.25)',
   },
   Monthly: {
     label: 'Monthly',
-    color: '#10B981',
+    color: '#1A9A6C',
     bgLight: 'rgba(16, 185, 129, 0.08)',
     border: 'rgba(16, 185, 129, 0.25)',
   },
   Quarterly: {
     label: 'Quarterly',
-    color: '#F59E0B',
+    color: '#BF7A10',
     bgLight: 'rgba(245, 158, 11, 0.08)',
     border: 'rgba(245, 158, 11, 0.25)',
   },
   'Bi-annual': {
     label: 'Bi-annual (6 Mo)',
-    color: '#EC4899',
+    color: '#D2478A',
     bgLight: 'rgba(236, 72, 153, 0.08)',
     border: 'rgba(236, 72, 153, 0.25)',
   },
@@ -278,7 +278,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
+        className="flex items-center space-x-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-xs font-semibold text-primary hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
       >
         <div className="flex items-center space-x-1.5">
           {selectedOpt?.color && (
@@ -286,16 +286,15 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
               className="h-2 w-2 rounded-full shrink-0"
               style={{
                 backgroundColor: selectedOpt.color,
-                boxShadow: `0 0 6px ${selectedOpt.color}`,
               }}
             />
           )}
-          <span className="text-slate-400 font-normal">{label}:</span>
-          <span className="font-bold text-slate-900 dark:text-white max-w-[130px] truncate">
+          <span className="text-secondary font-normal">{label}:</span>
+          <span className="font-bold text-primary max-w-[130px] truncate">
             {selectedOpt?.label || value}
           </span>
         </div>
-        <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3.5 w-3.5 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -303,9 +302,9 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={minWidth}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
       >
-        <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
+        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
           {label}
         </div>
         <div className="max-h-60 overflow-y-auto custom-scrollbar">
@@ -321,8 +320,8 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                 }}
                 className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                   isSelected
-                    ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                    ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
+                    : 'text-primary hover:bg-surface-raised'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -331,13 +330,12 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{
                         backgroundColor: opt.color,
-                        boxShadow: isSelected ? `0 0 8px ${opt.color}` : undefined,
                       }}
                     />
                   )}
                   <span className="truncate">{opt.label}</span>
                 </div>
-                {isSelected && <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />}
+                {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
               </button>
             );
           })}
@@ -364,10 +362,10 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition"
+        className="flex items-center space-x-1 rounded-xl border border-line bg-surface-raised px-2.5 py-1 text-xs tabular-nums font-bold text-primary hover:bg-surface-raised transition"
       >
         <span>{pageSize}</span>
-        <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3 w-3 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -375,7 +373,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={90}
-        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1 shadow-2xl backdrop-blur-2xl"
+        className="rounded-xl border border-line bg-surface p-1 shadow-2xl "
       >
         {options.map((opt) => (
           <button
@@ -385,14 +383,14 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
               onSelect(opt);
               setIsOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-mono transition-colors ${
+            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs tabular-nums transition-colors ${
               opt === pageSize
-                ? 'bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                ? 'bg-brand/10 text-brand-ink font-bold'
+                : 'text-primary hover:bg-surface-raised'
             }`}
           >
             <span>{opt}</span>
-            {opt === pageSize && <Check size={12} className="text-[#6324FC] dark:text-[#00E5FF]" />}
+            {opt === pageSize && <Check size={12} className="text-brand-ink" />}
           </button>
         ))}
       </DropdownPortal>
@@ -663,7 +661,7 @@ export default function DeliveryCalendarView({
 
   const handleDeleteWithConfirm = async (item: DeliveryItem) => {
     const confirmed = await confirm({
-      title: 'Delete Deliverable SOP',
+      title: 'Delete task',
       message: `Are you sure you want to permanently delete "${item.task}" for "${item.client}"? Next due alerts will be removed.`,
       confirmText: 'Delete SOP',
       cancelText: 'Cancel',
@@ -680,20 +678,20 @@ export default function DeliveryCalendarView({
   // Dropdown filter options
   const CLIENT_OPTIONS: FilterOption[] = useMemo(() => {
     const opts: FilterOption[] = [
-      { value: 'ALL', label: 'All Retainer Clients', color: '#94A3B8' },
+      { value: 'ALL', label: 'All clients', color: '#74858A' },
     ];
     clients.forEach((c) => {
       opts.push({
         value: c.name,
         label: c.name,
-        color: c.status === 'Active' ? '#10B981' : '#F59E0B',
+        color: c.status === 'Active' ? '#1A9A6C' : '#BF7A10',
       });
     });
     return opts;
   }, [clients]);
 
   const CADENCE_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Cadences', color: '#94A3B8' },
+    { value: 'ALL', label: 'All Cadences', color: '#74858A' },
     { value: 'Weekly', label: 'Weekly Cadence', color: FREQUENCY_CONFIG.Weekly.color },
     { value: 'Bi-weekly', label: 'Bi-weekly Cadence', color: FREQUENCY_CONFIG['Bi-weekly'].color },
     { value: 'Monthly', label: 'Monthly Cadence', color: FREQUENCY_CONFIG.Monthly.color },
@@ -702,10 +700,10 @@ export default function DeliveryCalendarView({
   ];
 
   const STATUS_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Schedules', color: '#94A3B8' },
-    { value: 'OVERDUE', label: 'Overdue Alert ⚠️', color: '#EF4444' },
-    { value: 'DUE_SOON', label: 'Due Soon (≤ 3d) ⏳', color: '#F59E0B' },
-    { value: 'ON_TRACK', label: 'On Track & Ahead ✅', color: '#10B981' },
+    { value: 'ALL', label: 'All Schedules', color: '#74858A' },
+    { value: 'OVERDUE', label: 'Overdue Alert ⚠️', color: '#D94545' },
+    { value: 'DUE_SOON', label: 'Due Soon (≤ 3d) ⏳', color: '#BF7A10' },
+    { value: 'ON_TRACK', label: 'On Track & Ahead ✅', color: '#1A9A6C' },
   ];
 
   return (
@@ -713,90 +711,90 @@ export default function DeliveryCalendarView({
       {/* 1. Top KPI Summary Cards (Matching Standard Lead Gen Pattern) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {/* Total Deliverables */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Scheduled SOPs</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Scheduled SOPs</span>
+          <p className="text-xl font-black text-primary mt-0.5 tabular-nums">
             {totalDeliverables}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Active Recurring Deliverables</span>
+          <span className="text-[13px] text-secondary">Active tasks</span>
         </div>
 
-        {/* Overdue Deliverables Alert */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Overdue Deliverables</span>
+        {/* Overdue tasks Alert */}
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Overdue tasks</span>
           <p
-            className={`text-xl font-black mt-0.5 font-mono ${
-              overdueDeliverables.length > 0 ? 'text-rose-600 dark:text-rose-400 animate-pulse' : 'text-slate-700 dark:text-slate-300'
+            className={`text-xl font-black mt-0.5 tabular-nums ${
+              overdueDeliverables.length > 0 ? 'text-rose-700 dark:text-rose-300 ' : 'text-primary'
             }`}
           >
             {overdueDeliverables.length}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">
+          <span className="text-[13px] text-secondary">
             {overdueDeliverables.length === 0 ? 'Zero Overdue' : 'Needs Immediate Action'}
           </span>
         </div>
 
         {/* Due Soon (≤ 3d) */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Due Soon (≤ 3d)</span>
-          <p className="text-xl font-black text-amber-500 dark:text-amber-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Due Soon (≤ 3d)</span>
+          <p className="text-xl font-black text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
             {dueSoonDeliverables.length}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Coming Up This Week</span>
+          <span className="text-[13px] text-secondary">Coming Up This Week</span>
         </div>
 
         {/* Weekly Deliverables */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Weekly Cadence</span>
-          <p className="text-xl font-black text-[#6324FC] dark:text-[#00E5FF] mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Weekly Cadence</span>
+          <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">
             {weeklyDeliverables.length}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">GBP Posts &amp; Offers</span>
+          <span className="text-[13px] text-secondary">GBP Posts &amp; Offers</span>
         </div>
 
         {/* Bi-Weekly / Monthly */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Bi-Weekly / Mo</span>
-          <p className="text-xl font-black text-teal-600 dark:text-teal-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Bi-Weekly / Mo</span>
+          <p className="text-xl font-black text-teal-700 dark:text-teal-300 mt-0.5 tabular-nums">
             {biweeklyOrMonthly.length}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">City Pages &amp; Reports</span>
+          <span className="text-[13px] text-secondary">City Pages &amp; Reports</span>
         </div>
 
         {/* Fulfillment Health Rate */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Schedule Health</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Schedule Health</span>
           <p
-            className={`text-xl font-black mt-0.5 font-mono ${
-              fulfillmentHealthPct >= 90 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'
+            className={`text-xl font-black mt-0.5 tabular-nums ${
+              fulfillmentHealthPct >= 90 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
             }`}
           >
             {fulfillmentHealthPct}%
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">On-Time SLA Rating</span>
+          <span className="text-[13px] text-secondary">On-Time SLA Rating</span>
         </div>
       </div>
 
       {/* 2. Control Bar: Search, Filters, View Mode, Single CTA Button */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 lg:p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-secondary pointer-events-none" />
           <input
             type="text"
-            placeholder="Search deliverables by client, task title, notes, or date..."
+            placeholder="Search by client, task or date"
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition-all"
+            className="w-full rounded-2xl border border-line bg-surface-raised py-2.5 pl-10 pr-9 text-sm text-primary placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
+              className="absolute right-3.5 top-3.5 text-secondary hover:text-slate-600 dark:hover:text-white transition"
               title="Clear Search"
             >
               <X className="h-4 w-4" />
@@ -846,7 +844,7 @@ export default function DeliveryCalendarView({
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 transition"
+              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition"
               title="Reset all filters"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -855,21 +853,21 @@ export default function DeliveryCalendarView({
           )}
 
           {/* View Toggle with Animated Pill */}
-          <div className="flex rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black/40 p-1 relative">
+          <div className="flex rounded-xl border border-line bg-surface-raised p-1 relative">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'table'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'text-brand-ink'
+                  : 'text-secondary hover:text-primary'
               }`}
               title="Table View"
             >
               {viewMode === 'table' && (
                 <motion.div
                   layoutId="deliverySopsViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                 />
               )}
@@ -881,15 +879,15 @@ export default function DeliveryCalendarView({
               onClick={() => setViewMode('cards')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'cards'
-                  ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'text-brand-ink'
+                  : 'text-secondary hover:text-primary'
               }`}
               title="SOP Cadence Cards View"
             >
               {viewMode === 'cards' && (
                 <motion.div
                   layoutId="deliverySopsViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                 />
               )}
@@ -898,14 +896,14 @@ export default function DeliveryCalendarView({
             </button>
           </div>
 
-          {/* Single Primary CTA Button: + Add Deliverable SOP */}
+          {/* Single Primary CTA Button: + Add task */}
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#6324FC]/25 transition active:scale-95"
+            className="flex items-center space-x-1.5 rounded-xl bg-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
-            <span>Add Deliverable SOP</span>
+            <span>Add task</span>
           </button>
         </div>
       </div>
@@ -919,30 +917,30 @@ export default function DeliveryCalendarView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0c0d14]/90 shadow-sm backdrop-blur-xl"
+            className="rounded-3xl border border-line bg-surface shadow-sm "
           >
             {/* Table Header Mini-Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-line bg-surface-raised">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {totalFiltered} {totalFiltered === 1 ? 'Deliverable SOP Active' : 'Deliverable SOPs Active'}
+                <span className="text-xs font-bold text-primary">
+                  {totalFiltered} {totalFiltered === 1 ? 'task active' : 'tasks active'}
                 </span>
                 {hasActiveFilters && (
-                  <span className="rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-2 py-0.5 text-[11px] font-bold">
+                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[13px] font-bold">
                     Filtered
                   </span>
                 )}
                 {sortField && (
-                  <span className="rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 px-2 py-0.5 text-[11px] font-mono font-medium">
+                  <span className="rounded-full bg-slate-200 dark:bg-white/10 text-primary px-2 py-0.5 text-[13px] font-medium">
                     Sorted: {sortField} ({sortOrder})
                   </span>
                 )}
                 {totalFiltered > 0 && (
                   <>
                     <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">&bull;</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-                      Page <span className="font-bold text-slate-900 dark:text-white font-mono">{safePage}</span> of{' '}
-                      <span className="font-bold text-slate-900 dark:text-white font-mono">{totalPages}</span>
+                    <span className="text-xs text-secondary hidden sm:inline">
+                      Page <span className="font-bold text-primary tabular-nums">{safePage}</span> of{' '}
+                      <span className="font-bold text-primary tabular-nums">{totalPages}</span>
                     </span>
                   </>
                 )}
@@ -951,16 +949,16 @@ export default function DeliveryCalendarView({
               <div className="flex items-center space-x-3 text-xs font-semibold hidden md:flex">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-slate-600 dark:text-slate-400">{onTrackDeliverables.length} On Track</span>
+                  <span className="text-secondary">{onTrackDeliverables.length} On Track</span>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-amber-400" />
-                  <span className="text-slate-600 dark:text-slate-400">{dueSoonDeliverables.length} Due Soon</span>
+                  <span className="text-secondary">{dueSoonDeliverables.length} Due Soon</span>
                 </span>
                 {overdueDeliverables.length > 0 && (
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
-                    <span className="text-rose-600 dark:text-rose-400 font-bold">{overdueDeliverables.length} Overdue</span>
+                    <span className="h-2 w-2 rounded-full bg-rose-500 " />
+                    <span className="text-rose-700 dark:text-rose-300 font-bold">{overdueDeliverables.length} Overdue</span>
                   </span>
                 )}
               </div>
@@ -968,18 +966,18 @@ export default function DeliveryCalendarView({
 
             {/* Table Container */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300">
-                <thead className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none">
+              <table className="w-full text-left text-sm text-primary">
+                <thead className="border-b border-line bg-surface-raised text-xs font-bold text-secondary select-none">
                   <tr>
                     {/* Client Company */}
                     <th
                       onClick={() => toggleSort('client')}
-                      className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[180px]"
+                      className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-primary transition group min-w-[180px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Client Account</span>
                         {sortField === 'client' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -989,12 +987,12 @@ export default function DeliveryCalendarView({
                     {/* Recurring Task */}
                     <th
                       onClick={() => toggleSort('task')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[240px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[240px]"
                     >
                       <div className="flex items-center space-x-1.5">
-                        <span>Deliverable Task SOP</span>
+                        <span>Task</span>
                         {sortField === 'task' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1004,12 +1002,12 @@ export default function DeliveryCalendarView({
                     {/* Cadence */}
                     <th
                       onClick={() => toggleSort('frequency')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[120px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[120px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Cadence</span>
                         {sortField === 'frequency' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1019,12 +1017,12 @@ export default function DeliveryCalendarView({
                     {/* Last Done */}
                     <th
                       onClick={() => toggleSort('lastDone')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[120px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[120px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Last Done</span>
                         {sortField === 'lastDone' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1034,12 +1032,12 @@ export default function DeliveryCalendarView({
                     {/* Next Due */}
                     <th
                       onClick={() => toggleSort('nextDue')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Next Due Date</span>
                         {sortField === 'nextDue' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1049,12 +1047,12 @@ export default function DeliveryCalendarView({
                     {/* Countdown / Health */}
                     <th
                       onClick={() => toggleSort('countdown')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[140px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[140px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Countdown</span>
                         {sortField === 'countdown' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1064,12 +1062,12 @@ export default function DeliveryCalendarView({
                     {/* Status */}
                     <th
                       onClick={() => toggleSort('status')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[110px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[110px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Status</span>
                         {sortField === 'status' ? (
-                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
+                          sortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                         ) : (
                           <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                         )}
@@ -1077,7 +1075,7 @@ export default function DeliveryCalendarView({
                     </th>
 
                     {/* Actions Header (Sticky Right) */}
-                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[140px]">
+                    <th className="sticky right-0 z-20 bg-surface-raised py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[140px]">
                       Actions
                     </th>
                   </tr>
@@ -1087,19 +1085,19 @@ export default function DeliveryCalendarView({
                     <tr>
                       <td colSpan={8} className="py-16 text-center">
                         <div className="flex flex-col items-center justify-center max-w-sm mx-auto text-center">
-                          <div className="h-12 w-12 rounded-2xl bg-[#6324FC]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] mb-3">
+                          <div className="h-12 w-12 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink mb-3">
                             <CalendarDays className="h-6 w-6" />
                           </div>
-                          <h4 className="font-bold text-slate-900 dark:text-white text-base">No deliverable SOPs found</h4>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+                          <h4 className="font-bold text-primary text-base">No tasks found</h4>
+                          <p className="text-xs text-secondary mt-1 mb-4">
                             {hasActiveFilters
                               ? 'Try adjusting your search terms or filters.'
-                              : 'No deliverable SOPs scheduled yet. Click "+ Add Deliverable SOP" above to configure your first client cadence.'}
+                              : 'No deliverable SOPs scheduled yet. Click "+ Add task" above to configure your first client cadence.'}
                           </p>
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset Filters</span>
@@ -1118,30 +1116,30 @@ export default function DeliveryCalendarView({
                       return (
                         <tr
                           key={item.id}
-                          className={`hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors ${
+                          className={`hover:bg-surface-raised transition-colors ${
                             isOverdue ? 'bg-rose-500/[0.03] dark:bg-rose-950/20' : ''
                           }`}
                         >
                           {/* 1. Client Company */}
                           <td className="py-2.5 pl-4 pr-3 whitespace-nowrap">
                             <div className="flex items-center space-x-2">
-                              <div className="h-7 w-7 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] font-bold font-mono text-[11px] border border-slate-200 dark:border-white/10 shrink-0">
+                              <div className="h-7 w-7 rounded-xl bg-surface-raised flex items-center justify-center text-brand-ink font-bold text-[13px] border border-line shrink-0">
                                 {item.client.charAt(0).toUpperCase()}
                               </div>
-                              <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate max-w-[160px]">
+                              <span className="font-bold text-primary text-xs sm:text-sm truncate max-w-[160px]">
                                 {item.client}
                               </span>
                             </div>
                           </td>
 
-                          {/* 2. Deliverable Task SOP */}
+                          {/* 2. Task */}
                           <td className="px-3 py-2.5 max-w-[280px]">
                             <div className="min-w-0">
-                              <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm block truncate" title={item.task}>
+                              <span className="font-bold text-primary text-xs sm:text-sm block truncate" title={item.task}>
                                 {item.task}
                               </span>
                               {item.notes && (
-                                <span className="text-[11px] text-slate-400 block truncate mt-0.5 italic" title={item.notes}>
+                                <span className="text-[13px] text-secondary block truncate mt-0.5 italic" title={item.notes}>
                                   {item.notes}
                                 </span>
                               )}
@@ -1151,9 +1149,9 @@ export default function DeliveryCalendarView({
                           {/* 3. Cadence */}
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <span
-                              className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold border"
+                              className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-bold border"
                               style={{
-                                color: cadenceCfg.color,
+                                color: `color-mix(in srgb, ${cadenceCfg.color} 65%, var(--text-primary))`,
                                 backgroundColor: cadenceCfg.bgLight,
                                 borderColor: cadenceCfg.border,
                               }}
@@ -1163,13 +1161,13 @@ export default function DeliveryCalendarView({
                           </td>
 
                           {/* 4. Last Done */}
-                          <td className="px-3 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          <td className="px-3 py-2.5 tabular-nums text-xs text-secondary whitespace-nowrap">
                             {item.lastDone ? formatDisplayDate(item.lastDone) : '—'}
                           </td>
 
                           {/* 5. Next Due Date */}
-                          <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap">
-                            <span className={isOverdue ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-800 dark:text-slate-200 font-semibold'}>
+                          <td className="px-3 py-2.5 tabular-nums text-xs whitespace-nowrap">
+                            <span className={isOverdue ? 'text-rose-700 dark:text-rose-300 font-bold' : 'text-primary font-semibold'}>
                               {formatDisplayDate(item.nextDue)}
                             </span>
                           </td>
@@ -1179,13 +1177,13 @@ export default function DeliveryCalendarView({
                             <span
                               className={`inline-flex items-center gap-1 font-bold text-xs ${
                                 isOverdue
-                                  ? 'text-rose-600 dark:text-rose-400'
+                                  ? 'text-rose-700 dark:text-rose-300'
                                   : isDueSoon
-                                  ? 'text-amber-500 dark:text-amber-400'
-                                  : 'text-slate-600 dark:text-slate-300'
+                                  ? 'text-amber-700 dark:text-amber-300'
+                                  : 'text-secondary'
                               }`}
                             >
-                              {isOverdue && <AlertTriangle size={12} className="animate-pulse shrink-0" />}
+                              {isOverdue && <AlertTriangle size={12} className=" shrink-0" />}
                               {isDueSoon && !isOverdue && <Clock size={12} className="shrink-0" />}
                               <span>
                                 {isOverdue
@@ -1202,18 +1200,18 @@ export default function DeliveryCalendarView({
                           {/* 7. Status */}
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                              className={`inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-bold border ${
                                 isOverdue
-                                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
                                   : isDueSoon
-                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300'
-                                  : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                  : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                               }`}
                             >
                               <span
                                 className={`h-1.5 w-1.5 rounded-full ${
                                   isOverdue
-                                    ? 'bg-rose-500 animate-pulse'
+                                    ? 'bg-rose-500 '
                                     : isDueSoon
                                     ? 'bg-amber-500'
                                     : 'bg-emerald-500'
@@ -1224,13 +1222,13 @@ export default function DeliveryCalendarView({
                           </td>
 
                           {/* 8. Actions (Sticky Right) */}
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          <td className="sticky right-0 z-10 bg-surface py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1.5">
                               {/* 1-Click Fast Done Button */}
                               <button
                                 type="button"
                                 onClick={() => handleMarkDoneToday(item)}
-                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 shadow-sm transition active:scale-95"
+                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-white bg-emerald-700 hover:opacity-95 shadow-sm transition active:scale-95"
                                 title="Mark Completed Today & Advance Cadence"
                               >
                                 <Check className="h-3 w-3" />
@@ -1240,16 +1238,16 @@ export default function DeliveryCalendarView({
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(item)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-[#6324FC]/10 transition"
-                                title="Edit SOP Deliverable"
+                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition"
+                                title="Edit task"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteWithConfirm(item)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
-                                title="Delete SOP Deliverable"
+                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
+                                title="Delete task"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -1265,12 +1263,12 @@ export default function DeliveryCalendarView({
 
             {/* Table Footer: Pagination */}
             {totalFiltered > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-black/5 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01]">
-                <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-line bg-surface-raised">
+                <div className="flex items-center space-x-2 text-xs text-secondary">
                   <span>
-                    Showing <span className="font-bold font-mono text-slate-900 dark:text-white">{startDisplay}</span>-
-                    <span className="font-bold font-mono text-slate-900 dark:text-white">{endIndex}</span> of{' '}
-                    <span className="font-bold font-mono text-slate-900 dark:text-white">{totalFiltered}</span> records
+                    Showing <span className="font-bold tabular-nums text-primary">{startDisplay}</span>-
+                    <span className="font-bold tabular-nums text-primary">{endIndex}</span> of{' '}
+                    <span className="font-bold tabular-nums text-primary">{totalFiltered}</span> records
                   </span>
                   <span className="text-slate-300 dark:text-slate-600">&bull;</span>
                   <div className="flex items-center space-x-1">
@@ -1290,7 +1288,7 @@ export default function DeliveryCalendarView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage(1)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="First Page"
                   >
                     <ChevronsLeft className="h-4 w-4" />
@@ -1299,7 +1297,7 @@ export default function DeliveryCalendarView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Previous Page"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -1308,7 +1306,7 @@ export default function DeliveryCalendarView({
                   <div className="flex items-center space-x-1 px-1">
                     {pageNumbers.map((p, idx) =>
                       p === '...' ? (
-                        <span key={`dots-${idx}`} className="px-1.5 text-xs text-slate-400">
+                        <span key={`dots-${idx}`} className="px-1.5 text-xs text-secondary">
                           ...
                         </span>
                       ) : (
@@ -1316,10 +1314,10 @@ export default function DeliveryCalendarView({
                           key={`page-${p}`}
                           type="button"
                           onClick={() => setCurrentPage(Number(p))}
-                          className={`min-w-[28px] h-7 rounded-lg text-xs font-mono font-bold transition-all ${
+                          className={`min-w-[28px] h-7 rounded-lg text-xs tabular-nums font-bold transition-all ${
                             p === safePage
-                              ? 'bg-[#6324FC] text-white shadow-sm shadow-[#6324FC]/30'
-                              : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                              ? 'bg-brand text-white shadow-sm '
+                              : 'text-secondary hover:bg-surface-raised'
                           }`}
                         >
                           {p}
@@ -1332,7 +1330,7 @@ export default function DeliveryCalendarView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Next Page"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -1341,7 +1339,7 @@ export default function DeliveryCalendarView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage(totalPages)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Last Page"
                   >
                     <ChevronsRight className="h-4 w-4" />
@@ -1361,14 +1359,14 @@ export default function DeliveryCalendarView({
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             {filteredAndSorted.length === 0 ? (
-              <div className="col-span-full py-16 text-center rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-8 shadow-sm backdrop-blur-xl">
-                <CalendarDays className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                <h4 className="font-bold text-slate-900 dark:text-white text-base">No deliverable SOPs found</h4>
-                <p className="text-xs text-slate-400 mt-1 mb-4">Try resetting filters or adding a recurring deliverable.</p>
+              <div className="col-span-full py-16 text-center rounded-3xl border border-line bg-surface p-8 shadow-sm ">
+                <CalendarDays className="h-8 w-8 text-secondary mx-auto mb-2" />
+                <h4 className="font-bold text-primary text-base">No tasks found</h4>
+                <p className="text-xs text-secondary mt-1 mb-4">Reset the filters or add a task.</p>
                 {hasActiveFilters && (
                   <button
                     onClick={handleResetFilters}
-                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset Filters</span>
@@ -1385,24 +1383,24 @@ export default function DeliveryCalendarView({
                 return (
                   <div
                     key={item.id}
-                    className={`rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-[#0c0d14]/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl flex flex-col justify-between ${
+                    className={`rounded-3xl border border-line bg-surface p-5 shadow-sm transition-all flex flex-col justify-between ${
                       isOverdue ? 'border-l-4 border-l-rose-500' : ''
                     }`}
                   >
                     <div>
                       {/* Card Header: Client & Cadence */}
-                      <div className="flex items-start justify-between pb-3 border-b border-black/5 dark:border-white/10 gap-2">
+                      <div className="flex items-start justify-between pb-3 border-b border-line gap-2">
                         <div className="flex items-center space-x-2.5">
-                          <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#6324FC]/15 to-[#4F46E5]/10 dark:from-[#00E5FF]/15 dark:to-[#6324FC]/10 flex items-center justify-center text-[#6324FC] dark:text-[#00E5FF] font-bold font-mono text-xs border border-[#6324FC]/20">
+                          <div className="h-9 w-9 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink font-bold tabular-nums text-xs border border-brand/20">
                             {item.client.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <h4 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate max-w-[150px]">
+                            <h4 className="font-heading font-extrabold text-sm sm:text-base text-primary truncate max-w-[150px]">
                               {item.client}
                             </h4>
                             <span
-                              className="inline-block text-[10px] font-bold mt-0.5"
-                              style={{ color: cadenceCfg.color }}
+                              className="inline-block text-[13px] font-bold mt-0.5"
+                              style={{ color: `color-mix(in srgb, ${cadenceCfg.color} 65%, var(--text-primary))` }}
                             >
                               {item.frequency} Cadence
                             </span>
@@ -1410,12 +1408,12 @@ export default function DeliveryCalendarView({
                         </div>
 
                         <span
-                          className={`inline-flex items-center space-x-1 rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                          className={`inline-flex items-center space-x-1 rounded-full px-2 py-0.5 text-[13px] font-bold border ${
                             isOverdue
-                              ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                              ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
                               : isDueSoon
-                              ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300'
-                              : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                              ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                              : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                           }`}
                         >
                           <span>{isOverdue ? 'Overdue' : isDueSoon ? 'Due Soon' : 'On Track'}</span>
@@ -1424,28 +1422,28 @@ export default function DeliveryCalendarView({
 
                       {/* Task SOP Title */}
                       <div className="my-3 space-y-1">
-                        <h4 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">
+                        <h4 className="font-heading font-extrabold text-sm sm:text-base text-primary leading-snug">
                           {item.task}
                         </h4>
                         {item.notes && (
-                          <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-black/5 dark:bg-white/5 p-2 rounded-xl mt-2">
+                          <p className="text-xs text-secondary italic bg-surface-raised p-2 rounded-xl mt-2">
                             "{item.notes}"
                           </p>
                         )}
                       </div>
 
                       {/* Schedule Countdown Grid */}
-                      <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400 mb-2">
-                        <div className="rounded-xl bg-slate-50 dark:bg-black/30 p-2">
-                          <span className="text-[10px] font-mono uppercase text-slate-400 block">Next Due</span>
-                          <span className={`font-bold font-mono text-xs sm:text-sm block ${isOverdue ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'}`}>
+                      <div className="grid grid-cols-2 gap-2 text-xs text-secondary mb-2">
+                        <div className="rounded-xl bg-surface-raised p-2">
+                          <span className="text-[13px] text-secondary block">Next Due</span>
+                          <span className={`font-bold tabular-nums text-xs sm:text-sm block ${isOverdue ? 'text-rose-700 dark:text-rose-300' : 'text-primary'}`}>
                             {formatDisplayDate(item.nextDue)}
                           </span>
                         </div>
 
-                        <div className="rounded-xl bg-slate-50 dark:bg-black/30 p-2">
-                          <span className="text-[10px] font-mono uppercase text-slate-400 block">Countdown</span>
-                          <span className={`font-bold text-xs sm:text-sm block ${isOverdue ? 'text-rose-600 dark:text-rose-400' : isDueSoon ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                        <div className="rounded-xl bg-surface-raised p-2">
+                          <span className="text-[13px] text-secondary block">Countdown</span>
+                          <span className={`font-bold text-xs sm:text-sm block ${isOverdue ? 'text-rose-700 dark:text-rose-300' : isDueSoon ? 'text-amber-500' : 'text-emerald-700 dark:text-emerald-300'}`}>
                             {isOverdue
                               ? `${Math.abs(daysLeft)}d Overdue!`
                               : daysLeft === 0
@@ -1457,11 +1455,11 @@ export default function DeliveryCalendarView({
                     </div>
 
                     {/* Card Footer: Fast Done & Actions */}
-                    <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => handleMarkDoneToday(item)}
-                        className="flex items-center space-x-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 shadow-sm transition active:scale-95"
+                        className="flex items-center space-x-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:opacity-95 shadow-sm transition active:scale-95"
                       >
                         <Check size={13} />
                         <span>Done Today</span>
@@ -1471,14 +1469,14 @@ export default function DeliveryCalendarView({
                         <button
                           type="button"
                           onClick={() => handleStartEdit(item)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] bg-[#6324FC]/10 hover:bg-[#6324FC]/20 transition"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-brand-ink bg-brand/10 hover:bg-brand/20 transition"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteWithConfirm(item)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition"
                         >
                           Delete
                         </button>
@@ -1492,7 +1490,7 @@ export default function DeliveryCalendarView({
         )}
       </AnimatePresence>
 
-      {/* 4. Luxury Add / Edit Deliverable SOP Modal */}
+      {/* 4. Luxury Add / Edit task Modal */}
       <AnimatePresence>
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
@@ -1502,7 +1500,7 @@ export default function DeliveryCalendarView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseModal}
-              className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md"
+              className="absolute inset-0 bg-black/60 dark:bg-black/80 "
             />
 
             {/* Modal Dialog Card */}
@@ -1511,20 +1509,20 @@ export default function DeliveryCalendarView({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0c0d14] p-5 sm:p-7 shadow-2xl backdrop-blur-2xl z-10 custom-scrollbar"
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-line bg-surface p-5 sm:p-7 shadow-2xl z-10 custom-scrollbar"
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#6324FC] to-[#4F46E5] flex items-center justify-center text-white shadow-md shadow-[#6324FC]/30">
+                  <div className="h-10 w-10 rounded-2xl bg-brand flex items-center justify-center text-white shadow-md ">
                     <CalendarDays className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-slate-900 dark:text-white">
-                      {editingItem ? 'Edit Deliverable SOP' : 'Add Recurring Deliverable SOP'}
+                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-primary">
+                      {editingItem ? 'Edit task' : 'Add task'}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Configure client retainer deliverables, cadence schedules, and countdown alerts.
+                    <p className="text-xs text-secondary">
+                      What to deliver, to whom and how often
                     </p>
                   </div>
                 </div>
@@ -1532,7 +1530,7 @@ export default function DeliveryCalendarView({
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="rounded-full p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition"
+                  className="rounded-full p-2 text-secondary hover:text-slate-600 dark:hover:text-white hover:bg-surface-raised transition"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1541,24 +1539,24 @@ export default function DeliveryCalendarView({
               {/* Form Content */}
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 {/* SECTION 1: Client & Cadence */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
-                    <Building size={14} className="text-[#6324FC] dark:text-[#00E5FF]" />
-                    <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
+                    <Building size={14} className="text-brand-ink" />
+                    <h3 className="text-xs font-heading font-bold text-primary">
                       Client Retainer &amp; Cadence
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Client Company *
                       </label>
                       {clients.length > 0 ? (
                         <select
                           value={formClient}
                           onChange={(e) => setFormClient(e.target.value)}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                         >
                           {clients.map((c) => (
                             <option key={c.id} value={c.name}>
@@ -1573,19 +1571,19 @@ export default function DeliveryCalendarView({
                           placeholder="e.g. Apex Comfort HVAC"
                           value={formClient}
                           onChange={(e) => setFormClient(e.target.value)}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                         />
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
-                        Fulfillment Cadence *
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
+                        How often *
                       </label>
                       <select
                         value={formFrequency}
                         onChange={(e) => setFormFrequency(e.target.value as CadenceFrequency)}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                       >
                         <option value="Weekly">Weekly (Every 7 Days)</option>
                         <option value="Bi-weekly">Bi-weekly (Every 14 Days)</option>
@@ -1598,15 +1596,15 @@ export default function DeliveryCalendarView({
                 </div>
 
                 {/* SECTION 2: Task Description & Quick Presets */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-line">
                     <div className="flex items-center gap-2">
-                      <Sparkles size={14} className="text-[#6324FC] dark:text-[#00E5FF]" />
-                      <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                        Deliverable Task SOP &amp; Deliverable Title
+                      <Sparkles size={14} className="text-brand-ink" />
+                      <h3 className="text-xs font-heading font-bold text-primary">
+                        Task &amp; Deliverable Title
                       </h3>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-mono">Standard Operating Procedure</span>
+                    <span className="text-[13px] text-secondary">Standard Operating Procedure</span>
                   </div>
 
                   <input
@@ -1615,12 +1613,12 @@ export default function DeliveryCalendarView({
                     placeholder="e.g. Weekly GBP offer post & geo-tagged photo..."
                     value={formTask}
                     onChange={(e) => setFormTask(e.target.value)}
-                    className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                   />
 
                   {/* Preset Quick Chips */}
                   <div>
-                    <span className="text-[10px] font-mono text-slate-400 block mb-1.5 uppercase">
+                    <span className="text-[13px] text-secondary block mb-1.5">
                       Quick SOP Presets:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1629,7 +1627,7 @@ export default function DeliveryCalendarView({
                           key={pst}
                           type="button"
                           onClick={() => setFormTask(pst)}
-                          className="rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 px-2 py-1 text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+                          className="rounded-lg bg-surface border border-line hover:border-slate-300 dark:hover:border-white/20 px-2 py-1 text-[13px] text-secondary hover:text-primary transition"
                         >
                           + {pst}
                         </button>
@@ -1639,38 +1637,38 @@ export default function DeliveryCalendarView({
                 </div>
 
                 {/* SECTION 3: Next Due Date & Schedule */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
-                    <Clock size={14} className="text-[#6324FC] dark:text-[#00E5FF]" />
-                    <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
+                    <Clock size={14} className="text-brand-ink" />
+                    <h3 className="text-xs font-heading font-bold text-primary">
                       Schedule &amp; Next Due Target
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Next Due Date *
                       </label>
                       <DatePicker
                         value={formNextDue}
                         onChange={setFormNextDue}
-                        color="#6324FC"
+                        color="#0E8A8F"
                         placeholder="Select Next Due Date"
                       />
                     </div>
 
                     <div className="flex flex-col justify-center">
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        When marked <strong className="text-emerald-600 dark:text-emerald-400">"Done"</strong> in the dashboard, the next due date will automatically advance forward by your selected cadence (<strong className="text-slate-900 dark:text-white">{formFrequency}</strong>).
+                      <span className="text-xs text-secondary">
+                        When marked <strong className="text-emerald-700 dark:text-emerald-300">"Done"</strong> in the dashboard, the next due date will automatically advance forward by your selected cadence (<strong className="text-primary">{formFrequency}</strong>).
                       </span>
                     </div>
                   </div>
                 </div>
 
                 {/* SECTION 4: SOP Documentation & Asset Links */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-2">
-                  <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2">
+                  <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                     SOP Notes, Asset Links &amp; Standard Instructions
                   </label>
                   <textarea
@@ -1678,18 +1676,18 @@ export default function DeliveryCalendarView({
                     placeholder="e.g. Canva design template: https://canva.com/..., Geo-imgr upload folder attached in client hub..."
                     value={formNotes}
                     onChange={(e) => setFormNotes(e.target.value)}
-                    className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl p-3 text-xs text-slate-900 dark:text-white outline-none transition-colors resize-none leading-relaxed"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl p-3 text-xs text-primary outline-none transition-colors resize-none leading-relaxed"
                   />
                 </div>
 
                 {/* Modal Footer Controls */}
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-line flex items-center justify-between gap-3">
                   <div>
                     {editingItem && (
                       <button
                         type="button"
                         onClick={() => handleDeleteWithConfirm(editingItem)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
                       >
                         <Trash2 size={13} />
                         <span>Delete SOP</span>
@@ -1701,16 +1699,16 @@ export default function DeliveryCalendarView({
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5 border border-black/10 dark:border-white/10 transition"
+                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised border border-line transition"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] hover:opacity-95 shadow-md shadow-[#6324FC]/25 transition disabled:opacity-50 active:scale-95"
+                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-brand hover:opacity-95 shadow-md transition disabled:opacity-50 active:scale-95"
                     >
-                      {submitting ? 'Saving...' : editingItem ? 'Update SOP Deliverable' : 'Save SOP Deliverable'}
+                      {submitting ? 'Saving...' : editingItem ? 'Save changes' : 'Save task'}
                     </button>
                   </div>
                 </div>

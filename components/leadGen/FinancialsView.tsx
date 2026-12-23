@@ -228,7 +228,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
+        className="flex items-center space-x-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-xs font-semibold text-primary hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
       >
         <div className="flex items-center space-x-1.5">
           {selectedOpt?.color && (
@@ -236,16 +236,15 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
               className="h-2 w-2 rounded-full shrink-0"
               style={{
                 backgroundColor: selectedOpt.color,
-                boxShadow: `0 0 6px ${selectedOpt.color}`,
               }}
             />
           )}
-          <span className="text-slate-400 font-normal">{label}:</span>
-          <span className="font-bold text-slate-900 dark:text-white max-w-[130px] truncate">
+          <span className="text-secondary font-normal">{label}:</span>
+          <span className="font-bold text-primary max-w-[130px] truncate">
             {selectedOpt?.label || value}
           </span>
         </div>
-        <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3.5 w-3.5 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -253,9 +252,9 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={minWidth}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
       >
-        <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
+        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
           {label}
         </div>
         <div className="max-h-60 overflow-y-auto custom-scrollbar">
@@ -271,8 +270,8 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                 }}
                 className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                   isSelected
-                    ? 'bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                    ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
+                    : 'text-primary hover:bg-surface-raised'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -281,13 +280,12 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{
                         backgroundColor: opt.color,
-                        boxShadow: isSelected ? `0 0 8px ${opt.color}` : undefined,
                       }}
                     />
                   )}
                   <span className="truncate">{opt.label}</span>
                 </div>
-                {isSelected && <Check size={13} className="shrink-0 text-[#6324FC] dark:text-[#00E5FF]" />}
+                {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
               </button>
             );
           })}
@@ -314,10 +312,10 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition"
+        className="flex items-center space-x-1 rounded-xl border border-line bg-surface-raised px-2.5 py-1 text-xs tabular-nums font-bold text-primary hover:bg-surface-raised transition"
       >
         <span>{pageSize}</span>
-        <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3 w-3 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -325,7 +323,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={90}
-        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0c0d14] p-1 shadow-2xl backdrop-blur-2xl"
+        className="rounded-xl border border-line bg-surface p-1 shadow-2xl "
       >
         {options.map((opt) => (
           <button
@@ -335,14 +333,14 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
               onSelect(opt);
               setIsOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-mono transition-colors ${
+            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs tabular-nums transition-colors ${
               opt === pageSize
-                ? 'bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-bold'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                ? 'bg-brand/10 text-brand-ink font-bold'
+                : 'text-primary hover:bg-surface-raised'
             }`}
           >
             <span>{opt}</span>
-            {opt === pageSize && <Check size={12} className="text-[#6324FC] dark:text-[#00E5FF]" />}
+            {opt === pageSize && <Check size={12} className="text-brand-ink" />}
           </button>
         ))}
       </DropdownPortal>
@@ -788,39 +786,39 @@ export default function FinancialsView({
 
   // Filter options
   const INVOICE_STATUS_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Statuses', color: '#94A3B8' },
-    { value: 'Paid', label: 'Cash Paid', color: '#10B981' },
-    { value: 'Sent', label: 'Awaiting Payment (Sent)', color: '#F59E0B' },
+    { value: 'ALL', label: 'All Statuses', color: '#74858A' },
+    { value: 'Paid', label: 'Cash Paid', color: '#1A9A6C' },
+    { value: 'Sent', label: 'Awaiting Payment (Sent)', color: '#BF7A10' },
     { value: 'Draft', label: 'Draft Invoices', color: '#64748B' },
-    { value: 'Overdue', label: 'Overdue Invoices', color: '#EF4444' },
+    { value: 'Overdue', label: 'Overdue Invoices', color: '#D94545' },
   ];
 
   const CLIENT_OPTIONS: FilterOption[] = useMemo(() => {
-    const opts: FilterOption[] = [{ value: 'ALL', label: 'All Clients', color: '#94A3B8' }];
+    const opts: FilterOption[] = [{ value: 'ALL', label: 'All Clients', color: '#74858A' }];
     clients.forEach((c) => {
       opts.push({
         value: c.name,
         label: c.name,
-        color: c.status === 'Active' ? '#10B981' : '#F59E0B',
+        color: c.status === 'Active' ? '#1A9A6C' : '#BF7A10',
       });
     });
     return opts;
   }, [clients]);
 
   const EXPENSE_CATEGORY_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Categories', color: '#94A3B8' },
-    { value: 'Domains & Inboxes', label: 'Domains & Inboxes', color: '#6324FC' },
-    { value: 'Email Warmup & Sending', label: 'Email Warmup & Sending', color: '#00E5FF' },
-    { value: 'Lead Verification & Scraping', label: 'Lead Verification & Scraping', color: '#10B981' },
-    { value: 'Software & Subscriptions', label: 'Software & Subscriptions', color: '#EC4899' },
-    { value: 'Team & Freelancers', label: 'Team & Freelancers', color: '#F59E0B' },
+    { value: 'ALL', label: 'All Categories', color: '#74858A' },
+    { value: 'Domains & Inboxes', label: 'Domains & Inboxes', color: '#0E8A8F' },
+    { value: 'Email Warmup & Sending', label: 'Email Warmup & Sending', color: '#3B7DD8' },
+    { value: 'Lead Verification & Scraping', label: 'Lead Verification & Scraping', color: '#1A9A6C' },
+    { value: 'Software & Subscriptions', label: 'Software & Subscriptions', color: '#D2478A' },
+    { value: 'Team & Freelancers', label: 'Team & Freelancers', color: '#BF7A10' },
     { value: 'Other', label: 'Other', color: '#64748B' },
   ];
 
   const EXPENSE_RECURRING_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Types', color: '#94A3B8' },
-    { value: 'RECURRING', label: 'Monthly Subscriptions', color: '#6324FC' },
-    { value: 'ONE_TIME', label: 'One-time Payments', color: '#94A3B8' },
+    { value: 'ALL', label: 'All Types', color: '#74858A' },
+    { value: 'RECURRING', label: 'Monthly Subscriptions', color: '#0E8A8F' },
+    { value: 'ONE_TIME', label: 'One-time Payments', color: '#74858A' },
   ];
 
   return (
@@ -828,71 +826,71 @@ export default function FinancialsView({
       {/* 1. Top KPI Summary Cards (Matching Standard Lead Gen Pattern) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {/* Cash Collected */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Cash Collected</span>
-          <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Cash Collected</span>
+          <p className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
             ${totalCollected.toLocaleString()}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Realized Revenue</span>
+          <span className="text-[13px] text-secondary">Money received</span>
         </div>
 
         {/* Total Invoiced */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Total Invoiced</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Total Invoiced</span>
+          <p className="text-xl font-black text-primary mt-0.5 tabular-nums">
             ${totalInvoiced.toLocaleString()}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">{invoices.length} Invoices Generated</span>
+          <span className="text-[13px] text-secondary">{invoices.length} Invoices Generated</span>
         </div>
 
         {/* Operating Expenses */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Tool &amp; Infra OPEX</span>
-          <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Tool &amp; Infra OPEX</span>
+          <p className="text-xl font-black text-rose-700 dark:text-rose-300 mt-0.5 tabular-nums">
             ${totalExpenses.toLocaleString()}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">{expenses.length} Expense Logs</span>
+          <span className="text-[13px] text-secondary">{expenses.length} Expense Logs</span>
         </div>
 
         {/* Net Profit */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Bottom-Line Net Profit</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Bottom-Line Net Profit</span>
           <p
-            className={`text-xl font-black mt-0.5 font-mono ${
-              netProfit >= 0 ? 'text-[#6324FC] dark:text-[#00E5FF]' : 'text-rose-600 dark:text-rose-400 animate-pulse'
+            className={`text-xl font-black mt-0.5 tabular-nums ${
+              netProfit >= 0 ? 'text-brand-ink' : 'text-rose-700 dark:text-rose-300 '
             }`}
           >
             ${netProfit.toLocaleString()}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Collected - OPEX</span>
+          <span className="text-[13px] text-secondary">Collected - OPEX</span>
         </div>
 
         {/* Net Margin % */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Net Profit Margin</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Net Profit Margin</span>
           <p
-            className={`text-xl font-black mt-0.5 font-mono ${
-              profitMarginPct >= 60 ? 'text-emerald-600 dark:text-emerald-400' : profitMarginPct > 0 ? 'text-[#6324FC] dark:text-[#00E5FF]' : 'text-rose-500'
+            className={`text-xl font-black mt-0.5 tabular-nums ${
+              profitMarginPct >= 60 ? 'text-emerald-700 dark:text-emerald-300' : profitMarginPct > 0 ? 'text-brand-ink' : 'text-rose-700 dark:text-rose-300'
             }`}
           >
             {profitMarginPct}%
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Profitability Rate</span>
+          <span className="text-[13px] text-secondary">Profitability Rate</span>
         </div>
 
         {/* Pending Receivables */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Outstanding Balance</span>
-          <p className="text-xl font-black text-amber-500 dark:text-amber-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Outstanding Balance</span>
+          <p className="text-xl font-black text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
             ${pendingReceivables.toLocaleString()}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Pending Collection</span>
+          <span className="text-[13px] text-secondary">Pending Collection</span>
         </div>
       </div>
 
       {/* 2. Sub-Tabs Bar with Framer Motion Animated Layout Pill */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-2.5 lg:p-3 backdrop-blur-xl shadow-sm">
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-black/40 relative">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-2.5 lg:p-3 shadow-sm">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-raised relative">
           <button
             type="button"
             onClick={() => {
@@ -901,14 +899,14 @@ export default function FinancialsView({
             }}
             className={`relative flex items-center space-x-2 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
               subTab === 'pnl'
-                ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'text-brand-ink'
+                : 'text-secondary hover:text-primary'
             }`}
           >
             {subTab === 'pnl' && (
               <motion.div
                 layoutId="financialsSubTabPill"
-                className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                 transition={{ type: 'spring', stiffness: 380, damping: 28 }}
               />
             )}
@@ -924,14 +922,14 @@ export default function FinancialsView({
             }}
             className={`relative flex items-center space-x-2 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
               subTab === 'invoices'
-                ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'text-brand-ink'
+                : 'text-secondary hover:text-primary'
             }`}
           >
             {subTab === 'invoices' && (
               <motion.div
                 layoutId="financialsSubTabPill"
-                className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                 transition={{ type: 'spring', stiffness: 380, damping: 28 }}
               />
             )}
@@ -947,14 +945,14 @@ export default function FinancialsView({
             }}
             className={`relative flex items-center space-x-2 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
               subTab === 'expenses'
-                ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'text-brand-ink'
+                : 'text-secondary hover:text-primary'
             }`}
           >
             {subTab === 'expenses' && (
               <motion.div
                 layoutId="financialsSubTabPill"
-                className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                 transition={{ type: 'spring', stiffness: 380, damping: 28 }}
               />
             )}
@@ -968,7 +966,7 @@ export default function FinancialsView({
           <button
             type="button"
             onClick={handleOpenAddInvoice}
-            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-500/20 transition active:scale-95"
+            className="flex items-center space-x-1.5 rounded-xl bg-brand hover:brightness-110 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Create Invoice</span>
@@ -977,7 +975,7 @@ export default function FinancialsView({
           <button
             type="button"
             onClick={handleOpenAddExpense}
-            className="flex items-center space-x-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-rose-500/20 transition active:scale-95"
+            className="flex items-center space-x-1.5 rounded-xl border border-line bg-surface hover:bg-surface-raised px-3.5 py-2 text-xs sm:text-sm font-bold text-primary shadow-md transition active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Log Expense</span>
@@ -987,10 +985,10 @@ export default function FinancialsView({
 
       {/* 3. Control Bar for Invoices & Expenses */}
       {subTab !== 'pnl' && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0d14]/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 lg:p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
           {/* Search */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
+            <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-secondary pointer-events-none" />
             <input
               type="text"
               placeholder={
@@ -1003,13 +1001,13 @@ export default function FinancialsView({
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-[#6324FC] focus:outline-none transition-all"
+              className="w-full rounded-2xl border border-line bg-surface-raised py-2.5 pl-10 pr-9 text-sm text-primary placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
+                className="absolute right-3.5 top-3.5 text-secondary hover:text-slate-600 dark:hover:text-white transition"
                 title="Clear Search"
               >
                 <X className="h-4 w-4" />
@@ -1073,7 +1071,7 @@ export default function FinancialsView({
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 transition"
+                className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition"
                 title="Reset all filters"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -1082,21 +1080,21 @@ export default function FinancialsView({
             )}
 
             {/* View Toggle with Animated Pill */}
-            <div className="flex rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black/40 p-1 relative">
+            <div className="flex rounded-xl border border-line bg-surface-raised p-1 relative">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
                 className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                   viewMode === 'table'
-                    ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-brand-ink'
+                    : 'text-secondary hover:text-primary'
                 }`}
                 title="Table View"
               >
                 {viewMode === 'table' && (
                   <motion.div
                     layoutId="financialsViewModePill"
-                    className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                    className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                     transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                   />
                 )}
@@ -1108,15 +1106,15 @@ export default function FinancialsView({
                 onClick={() => setViewMode('cards')}
                 className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                   viewMode === 'cards'
-                    ? 'text-[#6324FC] dark:text-[#00E5FF]'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-brand-ink'
+                    : 'text-secondary hover:text-primary'
                 }`}
                 title="Cards View"
               >
                 {viewMode === 'cards' && (
                   <motion.div
                     layoutId="financialsViewModePill"
-                    className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                    className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                     transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                   />
                 )}
@@ -1130,19 +1128,19 @@ export default function FinancialsView({
 
       {/* 4. Tab 1: Monthly PnL Summary */}
       {subTab === 'pnl' && (
-        <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0c0d14]/90 shadow-sm backdrop-blur-xl overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
-            <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+        <div className="rounded-3xl border border-line bg-surface shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3 border-b border-line bg-surface-raised">
+            <h3 className="text-xs font-bold text-primary">
               Monthly Agency Profit &amp; Loss Breakdown
             </h3>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-              Cumulative: <strong className="text-[#6324FC] dark:text-[#00E5FF]">${netProfit.toLocaleString()}</strong>
+            <span className="text-xs text-secondary tabular-nums">
+              Cumulative: <strong className="text-brand-ink">${netProfit.toLocaleString()}</strong>
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300">
-              <thead className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none">
+            <table className="w-full text-left text-sm text-primary">
+              <thead className="border-b border-line bg-surface-raised text-xs font-bold text-secondary select-none">
                 <tr>
                   <th className="py-3.5 pl-5 pr-3">Month</th>
                   <th className="px-3 py-3.5">Invoiced ($)</th>
@@ -1157,25 +1155,25 @@ export default function FinancialsView({
                   <tr>
                     <td colSpan={6} className="py-16 text-center">
                       <div className="flex flex-col items-center justify-center max-w-sm mx-auto text-center">
-                        <PieChart className="h-10 w-10 text-slate-400 mb-2" />
-                        <h4 className="font-bold text-slate-900 dark:text-white text-base">No financial records found</h4>
-                        <p className="text-xs text-slate-400 mt-1">Create invoices or record expenses to populate your agency PnL.</p>
+                        <PieChart className="h-10 w-10 text-secondary mb-2" />
+                        <h4 className="font-bold text-primary text-base">No financial records found</h4>
+                        <p className="text-xs text-secondary mt-1">Create invoices or record expenses to populate your agency PnL.</p>
                       </div>
                     </td>
                   </tr>
                 ) : (
                   pnlRows.map((r) => (
-                    <tr key={r.month} className="hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors">
-                      <td className="py-3.5 pl-5 pr-3 font-bold text-slate-900 dark:text-white font-mono">{r.month}</td>
-                      <td className="px-3 py-3.5 font-mono">${r.invoiced.toLocaleString()}</td>
-                      <td className="px-3 py-3.5 font-bold text-emerald-600 dark:text-emerald-400 font-mono">${r.collected.toLocaleString()}</td>
-                      <td className="px-3 py-3.5 font-mono text-rose-600 dark:text-rose-400">${r.expenses.toLocaleString()}</td>
-                      <td className="px-3 py-3.5 font-bold font-mono">
-                        <span className={r.net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
+                    <tr key={r.month} className="hover:bg-surface-raised transition-colors">
+                      <td className="py-3.5 pl-5 pr-3 font-bold text-primary tabular-nums">{r.month}</td>
+                      <td className="px-3 py-3.5 tabular-nums">${r.invoiced.toLocaleString()}</td>
+                      <td className="px-3 py-3.5 font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">${r.collected.toLocaleString()}</td>
+                      <td className="px-3 py-3.5 tabular-nums text-rose-700 dark:text-rose-300">${r.expenses.toLocaleString()}</td>
+                      <td className="px-3 py-3.5 font-bold tabular-nums">
+                        <span className={r.net >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}>
                           ${r.net.toLocaleString()}
                         </span>
                       </td>
-                      <td className="py-3.5 pl-3 pr-5 font-bold font-mono text-[#6324FC] dark:text-[#00E5FF]">
+                      <td className="py-3.5 pl-3 pr-5 font-bold tabular-nums text-brand-ink">
                         ${r.cumulative.toLocaleString()}
                       </td>
                     </tr>
@@ -1197,47 +1195,47 @@ export default function FinancialsView({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0c0d14]/90 shadow-sm backdrop-blur-xl overflow-hidden"
+              className="rounded-3xl border border-line bg-surface shadow-sm overflow-hidden"
             >
               {/* Table Mini Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-line bg-surface-raised">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <span className="text-xs font-bold text-primary">
                     {filteredAndSortedInvoices.length} Invoices Found
                   </span>
                   {hasActiveFilters && (
-                    <span className="rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-2 py-0.5 text-[11px] font-bold">
+                    <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[13px] font-bold">
                       Filtered
                     </span>
                   )}
                   {filteredAndSortedInvoices.length > 0 && (
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Page <strong className="text-slate-900 dark:text-white font-mono">{safePage}</strong> of{' '}
-                      <strong className="text-slate-900 dark:text-white font-mono">{totalPages}</strong>
+                    <span className="text-xs text-secondary">
+                      Page <strong className="text-primary tabular-nums">{safePage}</strong> of{' '}
+                      <strong className="text-primary tabular-nums">{totalPages}</strong>
                     </span>
                   )}
                 </div>
 
-                <div className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                <div className="text-xs tabular-nums font-semibold text-emerald-700 dark:text-emerald-300">
                   Total Value: ${filteredAndSortedInvoices.reduce((a, b) => a + b.amount, 0).toLocaleString()}
                 </div>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300">
-                  <thead className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none">
+                <table className="w-full text-left text-sm text-primary">
+                  <thead className="border-b border-line bg-surface-raised text-xs font-bold text-secondary select-none">
                     <tr>
                       <th
                         onClick={() => {
                           if (invSortField === 'invoiceNumber') setInvSortOrder(invSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setInvSortField('invoiceNumber'); setInvSortOrder('asc'); }
                         }}
-                        className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                        className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-primary transition group min-w-[130px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Invoice #</span>
                           {invSortField === 'invoiceNumber' ? (
-                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
@@ -1248,12 +1246,12 @@ export default function FinancialsView({
                           if (invSortField === 'client') setInvSortOrder(invSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setInvSortField('client'); setInvSortOrder('asc'); }
                         }}
-                        className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[170px]"
+                        className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[170px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Client</span>
                           {invSortField === 'client' ? (
-                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
@@ -1264,12 +1262,12 @@ export default function FinancialsView({
                           if (invSortField === 'issueDate') setInvSortOrder(invSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setInvSortField('issueDate'); setInvSortOrder('desc'); }
                         }}
-                        className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                        className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Issue Date</span>
                           {invSortField === 'issueDate' ? (
-                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
@@ -1280,12 +1278,12 @@ export default function FinancialsView({
                           if (invSortField === 'amount') setInvSortOrder(invSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setInvSortField('amount'); setInvSortOrder('desc'); }
                         }}
-                        className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                        className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Amount ($)</span>
                           {invSortField === 'amount' ? (
-                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
@@ -1296,19 +1294,19 @@ export default function FinancialsView({
                           if (invSortField === 'dueDate') setInvSortOrder(invSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setInvSortField('dueDate'); setInvSortOrder('asc'); }
                         }}
-                        className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                        className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Due Date</span>
                           {invSortField === 'dueDate' ? (
-                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            invSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
                         </div>
                       </th>
                       <th className="px-3 py-2.5 min-w-[110px]">Status</th>
-                      <th className="sticky right-0 z-10 bg-slate-50/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[140px]">
+                      <th className="sticky right-0 z-10 bg-surface-raised py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[140px]">
                         Actions
                       </th>
                     </tr>
@@ -1318,13 +1316,13 @@ export default function FinancialsView({
                       <tr>
                         <td colSpan={7} className="py-16 text-center">
                           <div className="flex flex-col items-center justify-center max-w-sm mx-auto text-center">
-                            <Receipt className="h-10 w-10 text-slate-400 mb-2" />
-                            <h4 className="font-bold text-slate-900 dark:text-white text-base">No invoices found</h4>
-                            <p className="text-xs text-slate-400 mt-1 mb-4">Try adjusting your search terms or filters.</p>
+                            <Receipt className="h-10 w-10 text-secondary mb-2" />
+                            <h4 className="font-bold text-primary text-base">No invoices found</h4>
+                            <p className="text-xs text-secondary mt-1 mb-4">Try adjusting your search terms or filters.</p>
                             {hasActiveFilters && (
                               <button
                                 onClick={handleResetFilters}
-                                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                               >
                                 <RotateCcw className="h-3.5 w-3.5" />
                                 <span>Reset Filters</span>
@@ -1335,35 +1333,35 @@ export default function FinancialsView({
                       </tr>
                     ) : (
                       paginatedInvoices.map((inv) => (
-                        <tr key={inv.id} className="hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors">
-                          <td className="py-2.5 pl-4 pr-3 font-mono font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
+                        <tr key={inv.id} className="hover:bg-surface-raised transition-colors">
+                          <td className="py-2.5 pl-4 pr-3 tabular-nums font-bold text-primary text-xs sm:text-sm">
                             {inv.invoiceNumber}
                           </td>
-                          <td className="px-3 py-2.5 font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
+                          <td className="px-3 py-2.5 font-bold text-primary text-xs sm:text-sm">
                             <div className="flex items-center space-x-2">
-                              <Building className="h-3.5 w-3.5 text-[#6324FC] dark:text-[#00E5FF] shrink-0" />
+                              <Building className="h-3.5 w-3.5 text-brand-ink shrink-0" />
                               <span className="truncate max-w-[160px]">{inv.client}</span>
                             </div>
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-xs text-slate-600 dark:text-slate-300">
+                          <td className="px-3 py-2.5 tabular-nums text-xs text-secondary">
                             {formatDisplayDate(inv.issueDate)}
                           </td>
-                          <td className="px-3 py-2.5 font-bold font-mono text-emerald-600 dark:text-emerald-400 text-sm sm:text-base">
+                          <td className="px-3 py-2.5 font-bold tabular-nums text-emerald-700 dark:text-emerald-300 text-sm sm:text-base">
                             ${inv.amount.toLocaleString()}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-xs text-slate-600 dark:text-slate-300">
+                          <td className="px-3 py-2.5 tabular-nums text-xs text-secondary">
                             {formatDisplayDate(inv.dueDate)}
                           </td>
                           <td className="px-3 py-2.5">
                             <span
-                              className={`inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                              className={`inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-bold border ${
                                 inv.status === 'Paid'
-                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                                   : inv.status === 'Sent'
-                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                                   : inv.status === 'Overdue'
-                                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                                  : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400'
+                                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                  : 'border-line bg-surface-raised text-secondary'
                               }`}
                             >
                               <span
@@ -1380,13 +1378,13 @@ export default function FinancialsView({
                               <span>{inv.status}</span>
                             </span>
                           </td>
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          <td className="sticky right-0 z-10 bg-surface py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1.5">
                               {inv.status !== 'Paid' && (
                                 <button
                                   type="button"
                                   onClick={() => handleMarkPaid(inv)}
-                                  className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 shadow-sm transition active:scale-95"
+                                  className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-white bg-emerald-700 hover:opacity-95 shadow-sm transition active:scale-95"
                                   title="Mark Paid"
                                 >
                                   <Check className="h-3 w-3" />
@@ -1396,7 +1394,7 @@ export default function FinancialsView({
                               <button
                                 type="button"
                                 onClick={() => handleStartEditInvoice(inv)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-[#6324FC]/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition"
                                 title="Edit Invoice"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1404,7 +1402,7 @@ export default function FinancialsView({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteInvoiceWithConfirm(inv)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
                                 title="Delete Invoice"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1420,12 +1418,12 @@ export default function FinancialsView({
 
               {/* Pagination */}
               {filteredAndSortedInvoices.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-black/5 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01]">
-                  <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-line bg-surface-raised">
+                  <div className="flex items-center space-x-2 text-xs text-secondary">
                     <span>
-                      Showing <span className="font-bold font-mono text-slate-900 dark:text-white">{startDisplay}</span>-
-                      <span className="font-bold font-mono text-slate-900 dark:text-white">{endIndex}</span> of{' '}
-                      <span className="font-bold font-mono text-slate-900 dark:text-white">{currentListLength}</span> invoices
+                      Showing <span className="font-bold tabular-nums text-primary">{startDisplay}</span>-
+                      <span className="font-bold tabular-nums text-primary">{endIndex}</span> of{' '}
+                      <span className="font-bold tabular-nums text-primary">{currentListLength}</span> invoices
                     </span>
                     <span className="text-slate-300 dark:text-slate-600">&bull;</span>
                     <div className="flex items-center space-x-1">
@@ -1445,7 +1443,7 @@ export default function FinancialsView({
                       type="button"
                       disabled={safePage <= 1}
                       onClick={() => setCurrentPage(1)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                      className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     >
                       <ChevronsLeft className="h-4 w-4" />
                     </button>
@@ -1453,7 +1451,7 @@ export default function FinancialsView({
                       type="button"
                       disabled={safePage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                      className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -1461,16 +1459,16 @@ export default function FinancialsView({
                     <div className="flex items-center space-x-1 px-1">
                       {pageNumbers.map((p, idx) =>
                         p === '...' ? (
-                          <span key={`dots-${idx}`} className="px-1.5 text-xs text-slate-400">...</span>
+                          <span key={`dots-${idx}`} className="px-1.5 text-xs text-secondary">...</span>
                         ) : (
                           <button
                             key={`page-${p}`}
                             type="button"
                             onClick={() => setCurrentPage(Number(p))}
-                            className={`min-w-[28px] h-7 rounded-lg text-xs font-mono font-bold transition-all ${
+                            className={`min-w-[28px] h-7 rounded-lg text-xs tabular-nums font-bold transition-all ${
                               p === safePage
-                                ? 'bg-[#6324FC] text-white shadow-sm shadow-[#6324FC]/30'
-                                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                                ? 'bg-brand text-white shadow-sm '
+                                : 'text-secondary hover:bg-surface-raised'
                             }`}
                           >
                             {p}
@@ -1483,7 +1481,7 @@ export default function FinancialsView({
                       type="button"
                       disabled={safePage >= totalPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                      className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -1491,7 +1489,7 @@ export default function FinancialsView({
                       type="button"
                       disabled={safePage >= totalPages}
                       onClick={() => setCurrentPage(totalPages)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                      className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     >
                       <ChevronsRight className="h-4 w-4" />
                     </button>
@@ -1512,23 +1510,23 @@ export default function FinancialsView({
               {paginatedInvoices.map((inv) => (
                 <div
                   key={inv.id}
-                  className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-[#0c0d14]/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl flex flex-col justify-between"
+                  className="rounded-3xl border border-line bg-surface p-5 shadow-sm transition-all flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-start justify-between pb-3 border-b border-black/5 dark:border-white/10">
+                    <div className="flex items-start justify-between pb-3 border-b border-line">
                       <div>
-                        <span className="font-mono text-xs font-bold text-slate-400 block">{inv.invoiceNumber}</span>
-                        <h4 className="font-heading font-extrabold text-base text-slate-900 dark:text-white mt-0.5">
+                        <span className="tabular-nums text-xs font-bold text-secondary block">{inv.invoiceNumber}</span>
+                        <h4 className="font-heading font-extrabold text-base text-primary mt-0.5">
                           {inv.client}
                         </h4>
                       </div>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                        className={`rounded-full px-2.5 py-0.5 text-[13px] font-bold border ${
                           inv.status === 'Paid'
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                             : inv.status === 'Sent'
-                            ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300'
-                            : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400'
+                            ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                            : 'border-line bg-surface-raised text-secondary'
                         }`}
                       >
                         {inv.status}
@@ -1537,38 +1535,38 @@ export default function FinancialsView({
 
                     <div className="my-3.5 space-y-2">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs text-slate-400 font-medium">Invoice Total:</span>
-                        <span className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs text-secondary font-medium">Invoice Total:</span>
+                        <span className="text-2xl font-black tabular-nums text-emerald-700 dark:text-emerald-300">
                           ${inv.amount.toLocaleString()}
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-black/30 p-2.5 rounded-xl">
+                      <div className="grid grid-cols-2 gap-2 text-xs tabular-nums text-secondary bg-surface-raised p-2.5 rounded-xl">
                         <div>
-                          <span className="text-[10px] uppercase text-slate-400 block">Issued</span>
+                          <span className="text-[13px] text-secondary block">Issued</span>
                           <span>{formatDisplayDate(inv.issueDate)}</span>
                         </div>
                         <div>
-                          <span className="text-[10px] uppercase text-slate-400 block">Due Date</span>
+                          <span className="text-[13px] text-secondary block">Due Date</span>
                           <span>{formatDisplayDate(inv.dueDate)}</span>
                         </div>
                       </div>
 
                       {inv.note && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-black/5 dark:bg-white/5 p-2 rounded-xl">
+                        <p className="text-xs text-secondary italic bg-surface-raised p-2 rounded-xl">
                           "{inv.note}"
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between">
+                  <div className="pt-3 border-t border-line flex items-center justify-between">
                     <div>
                       {inv.status !== 'Paid' && (
                         <button
                           type="button"
                           onClick={() => handleMarkPaid(inv)}
-                          className="inline-flex items-center space-x-1 rounded-xl px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 shadow-sm transition active:scale-95"
+                          className="inline-flex items-center space-x-1 rounded-xl px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:opacity-95 shadow-sm transition active:scale-95"
                         >
                           <Check size={12} />
                           <span>Mark Paid</span>
@@ -1580,14 +1578,14 @@ export default function FinancialsView({
                       <button
                         type="button"
                         onClick={() => handleStartEditInvoice(inv)}
-                        className="px-2.5 py-1 rounded-lg text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] bg-[#6324FC]/10 hover:bg-[#6324FC]/20 transition"
+                        className="px-2.5 py-1 rounded-lg text-xs font-bold text-brand-ink bg-brand/10 hover:bg-brand/20 transition"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteInvoiceWithConfirm(inv)}
-                        className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition"
+                        className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition"
                       >
                         Delete
                       </button>
@@ -1610,47 +1608,47 @@ export default function FinancialsView({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0c0d14]/90 shadow-sm backdrop-blur-xl overflow-hidden"
+              className="rounded-3xl border border-line bg-surface shadow-sm overflow-hidden"
             >
               {/* Table Mini Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-line bg-surface-raised">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <span className="text-xs font-bold text-primary">
                     {filteredAndSortedExpenses.length} OPEX Logs Found
                   </span>
                   {hasActiveFilters && (
-                    <span className="rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] px-2 py-0.5 text-[11px] font-bold">
+                    <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[13px] font-bold">
                       Filtered
                     </span>
                   )}
                   {filteredAndSortedExpenses.length > 0 && (
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Page <strong className="text-slate-900 dark:text-white font-mono">{safePage}</strong> of{' '}
-                      <strong className="text-slate-900 dark:text-white font-mono">{totalPages}</strong>
+                    <span className="text-xs text-secondary">
+                      Page <strong className="text-primary tabular-nums">{safePage}</strong> of{' '}
+                      <strong className="text-primary tabular-nums">{totalPages}</strong>
                     </span>
                   )}
                 </div>
 
-                <div className="text-xs font-mono font-semibold text-rose-600 dark:text-rose-400">
+                <div className="text-xs tabular-nums font-semibold text-rose-700 dark:text-rose-300">
                   Total Expenses: ${filteredAndSortedExpenses.reduce((a, b) => a + b.amount, 0).toLocaleString()}
                 </div>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300">
-                  <thead className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none">
+                <table className="w-full text-left text-sm text-primary">
+                  <thead className="border-b border-line bg-surface-raised text-xs font-bold text-secondary select-none">
                     <tr>
                       <th
                         onClick={() => {
                           if (expSortField === 'date') setExpSortOrder(expSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setExpSortField('date'); setExpSortOrder('desc'); }
                         }}
-                        className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                        className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-primary transition group min-w-[130px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Date</span>
                           {expSortField === 'date' ? (
-                            expSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            expSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
@@ -1661,12 +1659,12 @@ export default function FinancialsView({
                           if (expSortField === 'category') setExpSortOrder(expSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setExpSortField('category'); setExpSortOrder('asc'); }
                         }}
-                        className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[180px]"
+                        className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[180px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Category</span>
                           {expSortField === 'category' ? (
-                            expSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            expSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
@@ -1677,12 +1675,12 @@ export default function FinancialsView({
                           if (expSortField === 'vendor') setExpSortOrder(expSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setExpSortField('vendor'); setExpSortOrder('asc'); }
                         }}
-                        className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[150px]"
+                        className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[150px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Vendor</span>
                           {expSortField === 'vendor' ? (
-                            expSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            expSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
@@ -1693,12 +1691,12 @@ export default function FinancialsView({
                           if (expSortField === 'amount') setExpSortOrder(expSortOrder === 'asc' ? 'desc' : 'asc');
                           else { setExpSortField('amount'); setExpSortOrder('desc'); }
                         }}
-                        className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[120px]"
+                        className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[120px]"
                       >
                         <div className="flex items-center space-x-1.5">
                           <span>Amount ($)</span>
                           {expSortField === 'amount' ? (
-                            expSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-[#6324FC]" /> : <ArrowDown className="h-3.5 w-3.5 text-[#6324FC]" />
+                            expSortOrder === 'asc' ? <ArrowUp className="h-3.5 w-3.5 text-brand-ink" /> : <ArrowDown className="h-3.5 w-3.5 text-brand-ink" />
                           ) : (
                             <ArrowUpDown className="h-3 w-3 opacity-0 group-hover:opacity-60 transition" />
                           )}
@@ -1706,7 +1704,7 @@ export default function FinancialsView({
                       </th>
                       <th className="px-3 py-2.5 min-w-[140px]">Type</th>
                       <th className="px-3 py-2.5 min-w-[180px]">Note</th>
-                      <th className="sticky right-0 z-10 bg-slate-50/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
+                      <th className="sticky right-0 z-10 bg-surface-raised py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
                         Actions
                       </th>
                     </tr>
@@ -1716,13 +1714,13 @@ export default function FinancialsView({
                       <tr>
                         <td colSpan={7} className="py-16 text-center">
                           <div className="flex flex-col items-center justify-center max-w-sm mx-auto text-center">
-                            <CreditCard className="h-10 w-10 text-slate-400 mb-2" />
-                            <h4 className="font-bold text-slate-900 dark:text-white text-base">No expenses found</h4>
-                            <p className="text-xs text-slate-400 mt-1 mb-4">Try adjusting your search terms or filters.</p>
+                            <CreditCard className="h-10 w-10 text-secondary mb-2" />
+                            <h4 className="font-bold text-primary text-base">No expenses found</h4>
+                            <p className="text-xs text-secondary mt-1 mb-4">Try adjusting your search terms or filters.</p>
                             {hasActiveFilters && (
                               <button
                                 onClick={handleResetFilters}
-                                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#6324FC] to-[#4F46E5] shadow-md hover:opacity-95 transition"
+                                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                               >
                                 <RotateCcw className="h-3.5 w-3.5" />
                                 <span>Reset Filters</span>
@@ -1733,40 +1731,40 @@ export default function FinancialsView({
                       </tr>
                     ) : (
                       paginatedExpenses.map((exp) => (
-                        <tr key={exp.id} className="hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors">
-                          <td className="py-2.5 pl-4 pr-3 font-mono text-xs text-slate-600 dark:text-slate-300">
+                        <tr key={exp.id} className="hover:bg-surface-raised transition-colors">
+                          <td className="py-2.5 pl-4 pr-3 tabular-nums text-xs text-secondary">
                             {formatDisplayDate(exp.date)}
                           </td>
-                          <td className="px-3 py-2.5 font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
+                          <td className="px-3 py-2.5 font-bold text-primary text-xs sm:text-sm">
                             {exp.category}
                           </td>
-                          <td className="px-3 py-2.5 text-[#6324FC] dark:text-[#00E5FF] font-bold text-xs sm:text-sm">
+                          <td className="px-3 py-2.5 text-brand-ink font-bold text-xs sm:text-sm">
                             {exp.vendor}
                           </td>
-                          <td className="px-3 py-2.5 font-bold font-mono text-rose-600 dark:text-rose-400 text-sm sm:text-base">
+                          <td className="px-3 py-2.5 font-bold tabular-nums text-rose-700 dark:text-rose-300 text-sm sm:text-base">
                             ${exp.amount.toLocaleString()}
                           </td>
                           <td className="px-3 py-2.5">
                             <span
-                              className={`inline-flex items-center space-x-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                              className={`inline-flex items-center space-x-1 rounded-full px-2.5 py-0.5 text-[13px] font-bold border ${
                                 exp.isRecurring
-                                  ? 'border-[#6324FC]/30 bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF]'
-                                  : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400'
+                                  ? 'border-brand/30 bg-brand/10 text-brand-ink'
+                                  : 'border-line bg-surface-raised text-secondary'
                               }`}
                             >
                               {exp.isRecurring && <Repeat size={10} />}
                               <span>{exp.isRecurring ? 'Recurring / Mo' : 'One-time'}</span>
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 text-xs text-slate-400 truncate max-w-xs" title={exp.note}>
+                          <td className="px-3 py-2.5 text-xs text-secondary truncate max-w-xs" title={exp.note}>
                             {exp.note || '—'}
                           </td>
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-[#0c0d14]/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          <td className="sticky right-0 z-10 bg-surface py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleStartEditExpense(exp)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-[#6324FC]/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition"
                                 title="Edit Expense"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1774,7 +1772,7 @@ export default function FinancialsView({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteExpenseWithConfirm(exp)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
                                 title="Delete Expense"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1790,12 +1788,12 @@ export default function FinancialsView({
 
               {/* Pagination */}
               {filteredAndSortedExpenses.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-black/5 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01]">
-                  <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-line bg-surface-raised">
+                  <div className="flex items-center space-x-2 text-xs text-secondary">
                     <span>
-                      Showing <span className="font-bold font-mono text-slate-900 dark:text-white">{startDisplay}</span>-
-                      <span className="font-bold font-mono text-slate-900 dark:text-white">{endIndex}</span> of{' '}
-                      <span className="font-bold font-mono text-slate-900 dark:text-white">{currentListLength}</span> expenses
+                      Showing <span className="font-bold tabular-nums text-primary">{startDisplay}</span>-
+                      <span className="font-bold tabular-nums text-primary">{endIndex}</span> of{' '}
+                      <span className="font-bold tabular-nums text-primary">{currentListLength}</span> expenses
                     </span>
                     <span className="text-slate-300 dark:text-slate-600">&bull;</span>
                     <div className="flex items-center space-x-1">
@@ -1815,7 +1813,7 @@ export default function FinancialsView({
                       type="button"
                       disabled={safePage <= 1}
                       onClick={() => setCurrentPage(1)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                      className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     >
                       <ChevronsLeft className="h-4 w-4" />
                     </button>
@@ -1823,7 +1821,7 @@ export default function FinancialsView({
                       type="button"
                       disabled={safePage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                      className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -1831,16 +1829,16 @@ export default function FinancialsView({
                     <div className="flex items-center space-x-1 px-1">
                       {pageNumbers.map((p, idx) =>
                         p === '...' ? (
-                          <span key={`dots-${idx}`} className="px-1.5 text-xs text-slate-400">...</span>
+                          <span key={`dots-${idx}`} className="px-1.5 text-xs text-secondary">...</span>
                         ) : (
                           <button
                             key={`page-${p}`}
                             type="button"
                             onClick={() => setCurrentPage(Number(p))}
-                            className={`min-w-[28px] h-7 rounded-lg text-xs font-mono font-bold transition-all ${
+                            className={`min-w-[28px] h-7 rounded-lg text-xs tabular-nums font-bold transition-all ${
                               p === safePage
-                                ? 'bg-[#6324FC] text-white shadow-sm shadow-[#6324FC]/30'
-                                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                                ? 'bg-brand text-white shadow-sm '
+                                : 'text-secondary hover:bg-surface-raised'
                             }`}
                           >
                             {p}
@@ -1853,7 +1851,7 @@ export default function FinancialsView({
                       type="button"
                       disabled={safePage >= totalPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                      className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -1861,7 +1859,7 @@ export default function FinancialsView({
                       type="button"
                       disabled={safePage >= totalPages}
                       onClick={() => setCurrentPage(totalPages)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                      className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     >
                       <ChevronsRight className="h-4 w-4" />
                     </button>
@@ -1882,21 +1880,21 @@ export default function FinancialsView({
               {paginatedExpenses.map((exp) => (
                 <div
                   key={exp.id}
-                  className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-[#0c0d14]/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl flex flex-col justify-between"
+                  className="rounded-3xl border border-line bg-surface p-5 shadow-sm transition-all flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-start justify-between pb-3 border-b border-black/5 dark:border-white/10">
+                    <div className="flex items-start justify-between pb-3 border-b border-line">
                       <div>
-                        <span className="text-[10px] font-mono text-slate-400 block">{exp.category}</span>
-                        <h4 className="font-heading font-extrabold text-base text-slate-900 dark:text-white mt-0.5">
+                        <span className="text-[13px] text-secondary block">{exp.category}</span>
+                        <h4 className="font-heading font-extrabold text-base text-primary mt-0.5">
                           {exp.vendor}
                         </h4>
                       </div>
                       <span
-                        className={`inline-flex items-center space-x-1 rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                        className={`inline-flex items-center space-x-1 rounded-full px-2 py-0.5 text-[13px] font-bold border ${
                           exp.isRecurring
-                            ? 'border-[#6324FC]/30 bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF]'
-                            : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-400'
+                            ? 'border-brand/30 bg-brand/10 text-brand-ink'
+                            : 'border-line bg-surface-raised text-secondary'
                         }`}
                       >
                         {exp.isRecurring && <Repeat size={10} />}
@@ -1906,37 +1904,37 @@ export default function FinancialsView({
 
                     <div className="my-3.5 space-y-2">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs text-slate-400 font-medium">Expense Amount:</span>
-                        <span className="text-2xl font-black font-mono text-rose-600 dark:text-rose-400">
+                        <span className="text-xs text-secondary font-medium">Expense Amount:</span>
+                        <span className="text-2xl font-black tabular-nums text-rose-700 dark:text-rose-300">
                           ${exp.amount.toLocaleString()}
                         </span>
                       </div>
 
-                      <div className="text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-black/30 p-2.5 rounded-xl">
-                        <span className="text-[10px] uppercase text-slate-400 block">Logged Date</span>
+                      <div className="text-xs tabular-nums text-secondary bg-surface-raised p-2.5 rounded-xl">
+                        <span className="text-[13px] text-secondary block">Logged Date</span>
                         <span>{formatDisplayDate(exp.date)}</span>
                       </div>
 
                       {exp.note && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-black/5 dark:bg-white/5 p-2 rounded-xl">
+                        <p className="text-xs text-secondary italic bg-surface-raised p-2 rounded-xl">
                           "{exp.note}"
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-end space-x-1.5">
+                  <div className="pt-3 border-t border-line flex items-center justify-end space-x-1.5">
                     <button
                       type="button"
                       onClick={() => handleStartEditExpense(exp)}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] bg-[#6324FC]/10 hover:bg-[#6324FC]/20 transition"
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold text-brand-ink bg-brand/10 hover:bg-brand/20 transition"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteExpenseWithConfirm(exp)}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition"
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition"
                     >
                       Delete
                     </button>
@@ -1957,7 +1955,7 @@ export default function FinancialsView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseInvoiceModal}
-              className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md"
+              className="absolute inset-0 bg-black/60 dark:bg-black/80 "
             />
 
             <motion.div
@@ -1965,19 +1963,19 @@ export default function FinancialsView({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0c0d14] p-5 sm:p-7 shadow-2xl backdrop-blur-2xl z-10 custom-scrollbar"
+              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-line bg-surface p-5 sm:p-7 shadow-2xl z-10 custom-scrollbar"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/30">
+                  <div className="h-10 w-10 rounded-2xl bg-emerald-700 flex items-center justify-center text-white shadow-md">
                     <Receipt className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-slate-900 dark:text-white">
-                      {editingInvoice ? `Edit Invoice #${editingInvoice.invoiceNumber}` : 'Create Client Retainer Invoice'}
+                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-primary">
+                      {editingInvoice ? `Edit Invoice #${editingInvoice.invoiceNumber}` : 'New invoice'}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Issue client monthly retainers and track collections.
+                    <p className="text-xs text-secondary">
+                      Bill clients and follow payments
                     </p>
                   </div>
                 </div>
@@ -1985,7 +1983,7 @@ export default function FinancialsView({
                 <button
                   type="button"
                   onClick={handleCloseInvoiceModal}
-                  className="rounded-full p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition"
+                  className="rounded-full p-2 text-secondary hover:text-slate-600 dark:hover:text-white hover:bg-surface-raised transition"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1993,17 +1991,17 @@ export default function FinancialsView({
 
               <form onSubmit={handleInvoiceSubmit} className="mt-5 space-y-4">
                 {/* Client & Amount */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Client Company *
                       </label>
                       {clients.length > 0 ? (
                         <select
                           value={invClient}
                           onChange={(e) => setInvClient(e.target.value)}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                         >
                           {clients.map((c) => (
                             <option key={c.id} value={c.name}>
@@ -2018,17 +2016,17 @@ export default function FinancialsView({
                           placeholder="e.g. Apex Comfort HVAC"
                           value={invClient}
                           onChange={(e) => setInvClient(e.target.value)}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors"
                         />
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Invoice Amount ($) *
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-xs">$</span>
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary tabular-nums text-xs">$</span>
                         <input
                           type="number"
                           min="1"
@@ -2036,7 +2034,7 @@ export default function FinancialsView({
                           required
                           value={invAmount}
                           onChange={(e) => setInvAmount(Number(e.target.value))}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-8 pr-4 py-2 text-xs sm:text-sm text-slate-900 dark:text-white font-mono font-bold outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl pl-8 pr-4 py-2 text-xs sm:text-sm text-primary tabular-nums font-bold outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -2044,7 +2042,7 @@ export default function FinancialsView({
 
                   {/* Preset Amount Chips */}
                   <div>
-                    <span className="text-[10px] font-mono text-slate-400 block mb-1 uppercase">
+                    <span className="text-[13px] text-secondary block mb-1">
                       Quick Amount Presets:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -2053,10 +2051,10 @@ export default function FinancialsView({
                           key={amt}
                           type="button"
                           onClick={() => setInvAmount(amt)}
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-mono font-bold transition-all ${
+                          className={`rounded-lg px-2.5 py-1 text-[13px] font-bold transition-all ${
                             invAmount === amt
-                              ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40'
-                              : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10'
+                              ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
+                              : 'bg-surface text-secondary border border-line'
                           }`}
                         >
                           ${amt.toLocaleString()}
@@ -2067,40 +2065,40 @@ export default function FinancialsView({
                 </div>
 
                 {/* Dates & Status */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Issue Date *
                       </label>
                       <DatePicker
                         value={invIssueDate}
                         onChange={setInvIssueDate}
-                        color="#10B981"
+                        color="#1A9A6C"
                         placeholder="Select Date"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Due Date *
                       </label>
                       <DatePicker
                         value={invDueDate}
                         onChange={setInvDueDate}
-                        color="#10B981"
+                        color="#1A9A6C"
                         placeholder="Select Date"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Status *
                       </label>
                       <select
                         value={invStatus}
                         onChange={(e) => setInvStatus(e.target.value as InvoiceStatus)}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                       >
                         <option value="Sent">Sent (Awaiting Payment)</option>
                         <option value="Paid">Paid (Cash Collected)</option>
@@ -2112,8 +2110,8 @@ export default function FinancialsView({
                 </div>
 
                 {/* Notes */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-2">
-                  <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2">
+                  <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                     Invoice Notes / Transaction Ref (Optional)
                   </label>
                   <input
@@ -2121,18 +2119,18 @@ export default function FinancialsView({
                     placeholder="e.g. Stripe invoice #ch_3Mx..., Wire transfer ref"
                     value={invNote}
                     onChange={(e) => setInvNote(e.target.value)}
-                    className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none transition-colors"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs text-primary outline-none transition-colors"
                   />
                 </div>
 
                 {/* Modal Footer Controls */}
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-line flex items-center justify-between gap-3">
                   <div>
                     {editingInvoice && (
                       <button
                         type="button"
                         onClick={() => handleDeleteInvoiceWithConfirm(editingInvoice)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
                       >
                         <Trash2 size={13} />
                         <span>Delete</span>
@@ -2144,14 +2142,14 @@ export default function FinancialsView({
                     <button
                       type="button"
                       onClick={handleCloseInvoiceModal}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5 border border-black/10 dark:border-white/10 transition"
+                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised border border-line transition"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 shadow-md shadow-emerald-500/20 transition disabled:opacity-50 active:scale-95"
+                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-emerald-700 hover:opacity-95 shadow-md transition disabled:opacity-50 active:scale-95"
                     >
                       {submitting ? 'Saving...' : editingInvoice ? 'Update Invoice' : 'Generate Invoice'}
                     </button>
@@ -2172,7 +2170,7 @@ export default function FinancialsView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseExpenseModal}
-              className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md"
+              className="absolute inset-0 bg-black/60 dark:bg-black/80 "
             />
 
             <motion.div
@@ -2180,18 +2178,18 @@ export default function FinancialsView({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0c0d14] p-5 sm:p-7 shadow-2xl backdrop-blur-2xl z-10 custom-scrollbar"
+              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-line bg-surface p-5 sm:p-7 shadow-2xl z-10 custom-scrollbar"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-white shadow-md shadow-rose-500/30">
+                  <div className="h-10 w-10 rounded-2xl bg-rose-600 flex items-center justify-center text-white shadow-md">
                     <CreditCard className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-slate-900 dark:text-white">
+                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-primary">
                       {editingExpense ? 'Edit Operating Expense' : 'Log Operating Expense'}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-secondary">
                       Track cold email infrastructure, tools, and subscription costs.
                     </p>
                   </div>
@@ -2200,7 +2198,7 @@ export default function FinancialsView({
                 <button
                   type="button"
                   onClick={handleCloseExpenseModal}
-                  className="rounded-full p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition"
+                  className="rounded-full p-2 text-secondary hover:text-slate-600 dark:hover:text-white hover:bg-surface-raised transition"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -2209,7 +2207,7 @@ export default function FinancialsView({
               <form onSubmit={handleExpenseSubmit} className="mt-5 space-y-4">
                 {/* Quick Presets */}
                 <div>
-                  <span className="text-[10px] font-mono text-slate-400 block mb-1.5 uppercase">
+                  <span className="text-[13px] text-secondary block mb-1.5">
                     Quick Vendor Presets:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -2223,7 +2221,7 @@ export default function FinancialsView({
                           setExpAmount(pst.amount);
                           setExpRecurring(pst.isRecurring);
                         }}
-                        className="rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 px-2.5 py-1 text-[11px] text-slate-700 dark:text-slate-300 transition"
+                        className="rounded-lg bg-surface-raised border border-line hover:border-slate-300 dark:hover:border-white/20 px-2.5 py-1 text-[13px] text-primary transition"
                       >
                         + {pst.vendor} (${pst.amount})
                       </button>
@@ -2232,16 +2230,16 @@ export default function FinancialsView({
                 </div>
 
                 {/* Category & Vendor */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Category *
                       </label>
                       <select
                         value={expCategory}
                         onChange={(e) => setExpCategory(e.target.value)}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                       >
                         {EXPENSE_CATEGORIES.map((cat) => (
                           <option key={cat} value={cat}>
@@ -2252,7 +2250,7 @@ export default function FinancialsView({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Vendor Name *
                       </label>
                       <input
@@ -2261,21 +2259,21 @@ export default function FinancialsView({
                         placeholder="e.g. Namecheap, Instantly, Clay"
                         value={expVendor}
                         onChange={(e) => setExpVendor(e.target.value)}
-                        className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs sm:text-sm text-primary outline-none transition-colors"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Amount, Date & Recurrence */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-3.5">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Amount ($) *
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-xs">$</span>
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary tabular-nums text-xs">$</span>
                         <input
                           type="number"
                           min="1"
@@ -2283,13 +2281,13 @@ export default function FinancialsView({
                           required
                           value={expAmount}
                           onChange={(e) => setExpAmount(Number(e.target.value))}
-                          className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-8 pr-4 py-2 text-xs sm:text-sm text-slate-900 dark:text-white font-mono font-bold outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl pl-8 pr-4 py-2 text-xs sm:text-sm text-primary tabular-nums font-bold outline-none transition-colors"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Date *
                       </label>
                       <DatePicker
@@ -2307,17 +2305,17 @@ export default function FinancialsView({
                       id="recurringCheck"
                       checked={expRecurring}
                       onChange={(e) => setExpRecurring(e.target.checked)}
-                      className="rounded border-slate-300 text-[#6324FC] h-4 w-4 cursor-pointer"
+                      className="rounded border-slate-300 text-brand-ink h-4 w-4 cursor-pointer"
                     />
-                    <label htmlFor="recurringCheck" className="text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                    <label htmlFor="recurringCheck" className="text-xs font-semibold text-primary cursor-pointer">
                       Monthly recurring subscription expense
                     </label>
                   </div>
                 </div>
 
                 {/* Note */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-[#11131a]/60 p-4 space-y-2">
-                  <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2">
+                  <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                     Note / Purpose (Optional)
                   </label>
                   <input
@@ -2325,18 +2323,18 @@ export default function FinancialsView({
                     placeholder="e.g. 5 .com domains + Google Workspace mailboxes"
                     value={expNote}
                     onChange={(e) => setExpNote(e.target.value)}
-                    className="w-full bg-white dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none transition-colors"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs text-primary outline-none transition-colors"
                   />
                 </div>
 
                 {/* Modal Footer Controls */}
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-line flex items-center justify-between gap-3">
                   <div>
                     {editingExpense && (
                       <button
                         type="button"
                         onClick={() => handleDeleteExpenseWithConfirm(editingExpense)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
                       >
                         <Trash2 size={13} />
                         <span>Delete</span>
@@ -2348,7 +2346,7 @@ export default function FinancialsView({
                     <button
                       type="button"
                       onClick={handleCloseExpenseModal}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5 border border-black/10 dark:border-white/10 transition"
+                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised border border-line transition"
                     >
                       Cancel
                     </button>

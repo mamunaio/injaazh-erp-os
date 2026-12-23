@@ -36,28 +36,28 @@ const PLATFORMS_MAP: Record<string, { name: string; icon: any; color: string; gr
   direct: { 
     name: 'Direct Client', 
     icon: Users, 
-    color: '#6324FC', 
-    gradient: 'from-[#6324FC] to-[#8B5CF6]',
+    color: '#0E8A8F', 
+    gradient: 'from-brand to-brand',
     glow: 'rgba(99, 36, 252, 0.4)' 
   },
   freelancer: { 
     name: 'Freelancer.com', 
     icon: Globe, 
-    color: '#00E5FF', 
-    gradient: 'from-[#00E5FF] to-[#0099FF]',
+    color: '#3B7DD8', 
+    gradient: 'from-brand-ink to-[#0099FF]',
     glow: 'rgba(0, 229, 255, 0.4)' 
   },
   upwork: { 
     name: 'Upwork', 
     icon: Briefcase, 
-    color: '#10B981', 
+    color: '#1A9A6C', 
     gradient: 'from-[#10B981] to-[#059669]',
     glow: 'rgba(16, 185, 129, 0.4)' 
   },
   fiverr: { 
     name: 'Fiverr', 
     icon: ShoppingCart, 
-    color: '#EC4899', 
+    color: '#D2478A', 
     gradient: 'from-[#EC4899] to-[#D946EF]',
     glow: 'rgba(236, 72, 153, 0.4)' 
   },
@@ -197,7 +197,7 @@ export default function EditMarketplaceProjectModal({
       return;
     }
     setIsGeneratingAi(true);
-    const toastId = toast.loading('AI is crafting scope & deliverable specs...', { id: 'ai-scope' });
+    const toastId = toast.loading('Writing the scope...', { id: 'ai-scope' });
     try {
       const res = await generateMarketplaceProjectScope({
         projectTitle: formData.title,
@@ -216,7 +216,7 @@ export default function EditMarketplaceProjectModal({
         }));
         toast.success(
           res.isFallback
-            ? 'Generated standard deliverables & milestone checklist!'
+            ? 'Milestones written'
             : 'AI successfully crafted custom scope & milestone checklist!',
           { id: toastId }
         );
@@ -281,14 +281,7 @@ export default function EditMarketplaceProjectModal({
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
-        {/* Backdrop */}
-        <motion.div 
-          initial={{ opacity: 0 }} 
-          animate={{ opacity: 1 }} 
-          exit={{ opacity: 0 }} 
-          className="fixed inset-0 bg-black/80 backdrop-blur-xl" 
-          onClick={onClose} 
-        />
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/55" onClick={onClose} />
         
         {/* Modal Window */}
         <motion.div 
@@ -296,42 +289,33 @@ export default function EditMarketplaceProjectModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 16 }}
           transition={{ type: "spring", damping: 28, stiffness: 320 }}
-          className="relative w-full max-w-2xl my-auto bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.25),0_0_30px_rgba(99,36,252,0.12)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_35px_rgba(99,36,252,0.18)] flex flex-col overflow-hidden z-10 max-h-[92vh] overscroll-contain"
+          className="relative w-full max-w-2xl my-auto bg-surface border border-line rounded-3xl flex flex-col overflow-hidden z-10 max-h-[92vh] overscroll-contain"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Top Neon Accent Glow Line */}
-          <div 
-            className="absolute top-0 left-0 right-0 h-[2.5px] z-20"
-            style={{ 
-              backgroundImage: `linear-gradient(to right, transparent, ${platformConfig.color}, transparent)`,
-              boxShadow: `0 0 15px ${platformConfig.color}`
-            }}
-          />
           
           {/* Header */}
-          <div className="relative flex justify-between items-center p-5 md:p-6 border-b border-black/5 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.02]">
+          <div className="relative flex justify-between items-center p-5 md:p-6 border-b border-line bg-surface-raised">
             <div className="flex gap-3.5 items-center">
               <div 
-                className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform hover:scale-105"
+                className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform "
                 style={{
                   backgroundColor: `${platformConfig.color}15`,
                   border: `1px solid ${platformConfig.color}35`,
-                  color: platformConfig.color,
-                  boxShadow: `0 0 15px ${platformConfig.color}25`
+                  color: `color-mix(in srgb, ${platformConfig.color} 65%, var(--text-primary))`,
                 }}
               >
                 <PlatformIcon size={22} />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg md:text-xl font-heading font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  <h2 className="text-lg md:text-xl font-heading font-extrabold text-primary tracking-tight">
                     Edit {platformConfig.name} Project
                   </h2>
                   <span 
-                    className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full uppercase tracking-wider"
+                    className="text-[13px] font-bold px-2 py-0.5 rounded-full"
                     style={{ 
                       backgroundColor: `${platformConfig.color}15`,
-                      color: platformConfig.color,
+                      color: `color-mix(in srgb, ${platformConfig.color} 65%, var(--text-primary))`,
                       border: `1px solid ${platformConfig.color}30`
                     }}
                   >
@@ -339,7 +323,7 @@ export default function EditMarketplaceProjectModal({
                   </span>
                 </div>
                 <p className="text-xs font-sans text-secondary mt-0.5">
-                  Update contract deliverables, client info, milestones & financial terms.
+                  Client, budget and milestones
                 </p>
               </div>
             </div>
@@ -347,7 +331,7 @@ export default function EditMarketplaceProjectModal({
             <button 
               type="button"
               onClick={onClose} 
-              className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-black/5 dark:border-white/5 hover:border-rose-500/30 transition-colors"
+              className="p-2 rounded-xl bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-line hover:border-rose-500/30 transition-colors"
               title="Close modal (Esc)"
             >
               <X size={16} />
@@ -362,8 +346,8 @@ export default function EditMarketplaceProjectModal({
           >
             {/* Project Title */}
             <div>
-              <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
-                <Briefcase size={12} className="text-secondary" /> Project Title <span className="text-rose-500">*</span>
+              <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5 flex items-center gap-1.5">
+                <Briefcase size={12} className="text-secondary" /> Project Title <span className="text-rose-700 dark:text-rose-300">*</span>
               </label>
               <input 
                 type="text" 
@@ -371,18 +355,18 @@ export default function EditMarketplaceProjectModal({
                 value={formData.title}
                 onChange={e => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Next.js ERP Ecosystem Architecture"
-                className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-[#6324FC]/30 font-medium"
+                className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-brand/30 font-medium"
               />
             </div>
 
             {/* Client Selection */}
             <div className="relative" ref={clientSearchRef}>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-1.5">
+                <label className="text-[13px] font-heading font-bold text-secondary flex items-center gap-1.5">
                   <User size={12} className="text-secondary" /> Client / Organization
                 </label>
                 {formData.clientName && (
-                  <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                  <span className="text-[13px] text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                     <Check size={11} /> Linked
                   </span>
                 )}
@@ -406,13 +390,13 @@ export default function EditMarketplaceProjectModal({
                     }
                   }}
                   placeholder="Search existing client or type new name..."
-                  className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-3.5 pr-8 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-[#6324FC]/30"
+                  className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-3.5 pr-8 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-brand/30"
                 />
                 <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none opacity-60" />
 
                 {/* Dropdown Menu */}
                 {showClientDropdown && (
-                  <div className="absolute top-full left-0 w-full mt-1.5 bg-white dark:bg-[#0e0e13] border border-black/10 dark:border-white/15 rounded-2xl shadow-2xl overflow-hidden z-30 max-h-52 overflow-y-auto custom-scrollbar">
+                  <div className="absolute top-full left-0 w-full mt-1.5 bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden z-30 max-h-52 overflow-y-auto custom-scrollbar">
                     {filteredClients.length > 0 ? (
                       filteredClients.map(c => (
                         <button
@@ -423,26 +407,26 @@ export default function EditMarketplaceProjectModal({
                             setClientSearch(c.name);
                             setShowClientDropdown(false);
                           }}
-                          className="w-full text-left px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-between border-b border-black/5 dark:border-white/5 last:border-0 transition-colors group"
+                          className="w-full text-left px-4 py-2.5 hover:bg-surface-raised flex items-center justify-between border-b border-line last:border-0 transition-colors group"
                         >
                           <div className="flex items-center gap-2.5">
                             <div 
-                              className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold font-mono"
+                              className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold tabular-nums"
                               style={{
                                 backgroundColor: `${platformConfig.color}15`,
-                                color: platformConfig.color
+                                color: `color-mix(in srgb, ${platformConfig.color} 65%, var(--text-primary))`
                               }}
                             >
                               {c.name.charAt(0).toUpperCase()}
                             </div>
                             <div>
-                              <div className="font-heading font-bold text-slate-900 dark:text-white text-xs group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors">
+                              <div className="font-heading font-bold text-primary text-xs group-hover:text-brand-ink transition-colors">
                                 {c.name}
                               </div>
-                              {c.company && <div className="text-[10px] text-secondary">{c.company}</div>}
+                              {c.company && <div className="text-[13px] text-secondary">{c.company}</div>}
                             </div>
                           </div>
-                          <span className="text-[9px] uppercase font-mono px-2 py-0.5 rounded bg-black/5 dark:bg-white/5 text-secondary">
+                          <span className="text-[13px] px-2 py-0.5 rounded bg-surface-raised text-secondary">
                             {c.platform || project?.platform || 'Direct'}
                           </span>
                         </button>
@@ -458,7 +442,6 @@ export default function EditMarketplaceProjectModal({
                             className="flex items-center justify-center gap-1.5 w-full px-3 py-2 text-white font-heading font-bold rounded-xl text-xs transition-all shadow-md hover:brightness-110"
                             style={{
                               backgroundColor: platformConfig.color,
-                              boxShadow: `0 0 15px ${platformConfig.glow}`
                             }}
                           >
                             <Plus size={13} /> {isCreatingClient ? 'Registering...' : `Create "${clientSearch.trim()}"`}
@@ -475,11 +458,11 @@ export default function EditMarketplaceProjectModal({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Budget */}
               <div>
-                <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
-                  <DollarSign size={12} className="text-emerald-500" /> Budget (USD)
+                <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5 flex items-center gap-1.5">
+                  <DollarSign size={12} className="text-emerald-700 dark:text-emerald-300" /> Budget (USD)
                 </label>
                 <div className="relative">
-                  <DollarSign size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-500 dark:text-emerald-400 pointer-events-none" />
+                  <DollarSign size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-700 dark:text-emerald-300 pointer-events-none" />
                   <input 
                     type="number" 
                     min="0"
@@ -487,14 +470,14 @@ export default function EditMarketplaceProjectModal({
                     value={formData.budget}
                     onChange={e => setFormData({ ...formData, budget: e.target.value })}
                     placeholder="5000"
-                    className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-mono placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-emerald-500/30 font-semibold"
+                    className="w-full bg-surface-raised border border-line focus:border-emerald-500 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-primary tabular-nums placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-emerald-500/30 font-semibold"
                   />
                 </div>
               </div>
 
               {/* Start Date */}
               <div>
-                <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5 flex items-center gap-1.5">
                   <Calendar size={12} className="text-secondary" /> Start Date
                 </label>
                 <DatePicker 
@@ -510,7 +493,7 @@ export default function EditMarketplaceProjectModal({
 
               {/* Deadline */}
               <div>
-                <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5 flex items-center gap-1.5">
                   <Clock size={12} className="text-secondary" /> Target Deadline
                 </label>
                 <DatePicker 
@@ -528,16 +511,16 @@ export default function EditMarketplaceProjectModal({
             {/* Quick Presets & Duration Banner */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-secondary font-mono mr-1">Presets:</span>
+                <span className="text-[13px] text-secondary mr-1">Presets:</span>
                 {[500, 1000, 2500, 5000, 10000].map(amt => (
                   <button
                     key={amt}
                     type="button"
                     onClick={() => setFormData({ ...formData, budget: String(amt) })}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-mono transition-all border ${
+                    className={`px-2 py-0.5 rounded-lg text-[13px] transition-all border ${
                       formData.budget === String(amt)
-                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold'
-                        : 'border-black/5 dark:border-white/5 bg-black/[0.02] dark:bg-white/[0.02] text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold'
+                        : 'border-line bg-surface-raised text-secondary hover:text-primary hover:bg-surface-raised'
                     }`}
                   >
                     ${amt.toLocaleString()}
@@ -568,21 +551,21 @@ export default function EditMarketplaceProjectModal({
             </div>
 
             {/* AI Scope & Deliverables Copilot Banner */}
-            <div className="p-3 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/25 dark:border-purple-500/30 flex items-center justify-between gap-3 shadow-[0_0_20px_rgba(99,36,252,0.08)]">
+            <div className="p-3 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#6324FC] to-[#EC4899] flex items-center justify-center text-white shrink-0 shadow-md">
+                <div className="w-8 h-8 rounded-xl bg-brand flex items-center justify-center text-white shrink-0 shadow-md">
                   <Sparkles size={15} className={isGeneratingAi ? 'animate-spin' : ''} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-heading font-extrabold text-slate-900 dark:text-white leading-tight">
+                    <span className="text-xs font-heading font-extrabold text-primary leading-tight">
                       AI Scope & Task Copilot
                     </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-500/20">
+                    <span className="text-[13px] px-1.5 py-0.5 rounded-full bg-brand/15 text-brand-ink font-bold border border-brand/25">
                       Smart Assistant
                     </span>
                   </div>
-                  <p className="text-[10px] text-secondary truncate mt-0.5">
+                  <p className="text-[13px] text-secondary truncate mt-0.5">
                     Auto-writes scope specifications & milestone checklists from your project title
                   </p>
                 </div>
@@ -594,7 +577,7 @@ export default function EditMarketplaceProjectModal({
                 disabled={isGeneratingAi || !formData.title.trim()}
                 className="px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold text-white transition-all shadow-md hover:brightness-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center gap-1.5"
                 style={{
-                  background: 'linear-gradient(135deg, #6324FC 0%, #A855F7 50%, #EC4899 100%)',
+                  background: 'var(--brand)',
                   boxShadow: '0 0 14px rgba(99, 36, 252, 0.4)'
                 }}
                 title="Auto-generate both Scope and Initial Tasklist from project title"
@@ -607,21 +590,21 @@ export default function EditMarketplaceProjectModal({
             {/* Scope & Deliverables */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-1.5">
-                  <FileText size={12} className="text-secondary" /> Scope & Deliverable Specifications
+                <label className="text-[13px] font-heading font-bold text-secondary flex items-center gap-1.5">
+                  <FileText size={12} className="text-secondary" /> Scope
                 </label>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleGenerateAi('scope')}
                     disabled={isGeneratingAi || !formData.title.trim()}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-heading font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-all disabled:opacity-50"
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[13px] font-heading font-bold text-brand-ink bg-brand/10 hover:bg-brand/20 border border-brand/25 transition-all disabled:opacity-50"
                     title="Write or polish scope description using AI"
                   >
                     <Sparkles size={10} />
                     <span>AI Scope</span>
                   </button>
-                  <span className="text-[9px] font-mono text-secondary">
+                  <span className="text-[13px] text-secondary">
                     {formData.scope.length} chars
                   </span>
                 </div>
@@ -630,29 +613,29 @@ export default function EditMarketplaceProjectModal({
                 value={formData.scope}
                 onChange={e => setFormData({ ...formData, scope: e.target.value })}
                 rows={3}
-                placeholder="Detailed project requirements, client specifications, contract milestones or deliverable terms..."
-                className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-2xl p-3 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-[#6324FC]/30 resize-none leading-relaxed"
+                placeholder="What will be built and delivered"
+                className="w-full bg-surface-raised border border-line focus:border-brand rounded-2xl p-3 text-xs text-primary placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-brand/30 resize-none leading-relaxed"
               />
             </div>
 
             {/* Tasks / Checklist */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-1.5">
-                  <CheckSquare size={12} style={{ color: platformConfig.color }} /> Initial Task Checklist (Optional)
+                <label className="text-[13px] font-heading font-bold text-secondary flex items-center gap-1.5">
+                  <CheckSquare size={12} style={{ color: `color-mix(in srgb, ${platformConfig.color} 65%, var(--text-primary))` }} /> Initial Task Checklist (Optional)
                 </label>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleGenerateAi('tasks')}
                     disabled={isGeneratingAi || !formData.title.trim()}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-heading font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20 transition-all disabled:opacity-50"
-                    title="Generate milestone deliverables checklist using AI"
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[13px] font-heading font-bold text-purple-700 dark:text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20 transition-all disabled:opacity-50"
+                    title="Write milestones with AI"
                   >
                     <Sparkles size={10} />
                     <span>AI Tasks</span>
                   </button>
-                  <span className="text-[9px] font-mono text-secondary">One item per line</span>
+                  <span className="text-[13px] text-secondary">One item per line</span>
                 </div>
               </div>
               <textarea 
@@ -660,15 +643,15 @@ export default function EditMarketplaceProjectModal({
                 onChange={e => setFormData({ ...formData, tasks: e.target.value })}
                 rows={3}
                 placeholder="1. Setup Github repository & architecture&#10;2. Design modern UI system&#10;3. API endpoint integration & testing"
-                className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-2xl p-3 text-xs text-slate-900 dark:text-white placeholder:text-secondary/60 outline-none font-mono transition-all shadow-inner focus:ring-1 focus:ring-[#6324FC]/30 resize-none leading-relaxed"
+                className="w-full bg-surface-raised border border-line focus:border-brand rounded-2xl p-3 text-xs text-primary placeholder:text-secondary/60 outline-none tabular-nums transition-all shadow-inner focus:ring-1 focus:ring-brand/30 resize-none leading-relaxed"
               />
             </div>
           </form>
 
           {/* Modal Footer */}
-          <div className="p-4 md:px-6 md:py-4 border-t border-black/5 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.02] flex items-center justify-between gap-3 z-20">
-            <div className="hidden sm:flex items-center gap-2 text-[11px] text-secondary">
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-black/5 dark:bg-white/5">
+          <div className="p-4 md:px-6 md:py-4 border-t border-line bg-surface-raised flex items-center justify-between gap-3 z-20">
+            <div className="hidden sm:flex items-center gap-2 text-[13px] text-secondary">
+              <span className="text-[13px] px-2 py-0.5 rounded bg-surface-raised">
                 Ctrl + Enter
               </span>
               <span>to quick save</span>
@@ -678,7 +661,7 @@ export default function EditMarketplaceProjectModal({
               <button 
                 type="button" 
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-slate-900 dark:hover:text-white transition-colors"
+                className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
               >
                 Cancel
               </button>
@@ -689,8 +672,7 @@ export default function EditMarketplaceProjectModal({
                 disabled={isSubmitting || !formData.title.trim()}
                 className="px-6 py-2.5 rounded-xl text-xs font-heading font-bold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 hover:brightness-110 active:scale-95"
                 style={{
-                  background: `linear-gradient(135deg, ${platformConfig.color}, #8B5CF6)`,
-                  boxShadow: `0 0 18px ${platformConfig.glow}`
+                  background: 'var(--brand)',
                 }}
               >
                 {isSubmitting ? (

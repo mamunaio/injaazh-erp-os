@@ -17,13 +17,13 @@ const AppearanceContext = createContext<AppearanceContextType | undefined>(undef
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [accentColor, setAccentColor] = useState<AccentColor>('violet');
-  const [sidebarLayout, setSidebarLayout] = useState<SidebarLayout>('expanded');
+  const [sidebarLayout, setSidebarLayout] = useState<SidebarLayout>('collapsed');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     // Load from localStorage on mount
     const savedAccent = localStorage.getItem('injaazh-accent') as AccentColor;
-    const savedSidebar = localStorage.getItem('injaazh-sidebar') as SidebarLayout;
+    const savedSidebar = localStorage.getItem('injaazh-menu') as SidebarLayout;
     
     if (savedAccent) setAccentColor(savedAccent);
     if (savedSidebar) setSidebarLayout(savedSidebar);
@@ -36,7 +36,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     
     // Save to localStorage
     localStorage.setItem('injaazh-accent', accentColor);
-    localStorage.setItem('injaazh-sidebar', sidebarLayout);
+    localStorage.setItem('injaazh-menu', sidebarLayout);
     
     // Apply CSS variables or data attributes to document.documentElement (html tag)
     document.documentElement.setAttribute('data-accent', accentColor);

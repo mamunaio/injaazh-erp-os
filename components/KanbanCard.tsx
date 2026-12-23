@@ -106,7 +106,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
       onClick={handleCardClick}
       onPointerDown={handlePointerDown}
       suppressHydrationWarning
-      className="group p-4 sm:p-5 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/50 dark:hover:border-[#6324FC]/50 rounded-2xl shadow-sm hover:shadow-xl dark:hover:shadow-[0_0_30px_-5px_rgba(99,36,252,0.25)] transition-all duration-300 cursor-pointer active:cursor-grabbing relative overflow-hidden flex flex-col justify-between"
+      className="group p-4 sm:p-5 bg-surface border border-line hover:border-brand/50 dark:hover:border-brand/50 rounded-2xl shadow-sm transition-all duration-300 cursor-pointer active:cursor-grabbing relative overflow-hidden flex flex-col justify-between"
     >
       <div className="relative z-10">
         {/* Tags & Options Header */}
@@ -115,15 +115,15 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
             {project.techStack?.slice(0, 2).map((tech: string, idx: number) => (
               <span 
                 key={idx} 
-                className={`px-2 py-0.5 text-[9px] font-heading font-bold uppercase tracking-wider rounded-md border ${
-                  TECH_COLORS[tech] || 'bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-black/10 dark:border-white/10'
+                className={`px-2 py-0.5 text-[13px] font-heading font-bold rounded-md border ${
+                  TECH_COLORS[tech] || 'bg-surface-raised text-primary border-line'
                 }`}
               >
                 {tech}
               </span>
             ))}
             {project.tags?.includes('From Lead') && (
-              <span className="px-2 py-0.5 text-[9px] font-heading font-bold uppercase tracking-wider rounded-md border bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF]/30">
+              <span className="px-2 py-0.5 text-[13px] font-heading font-bold rounded-md border bg-brand-ink/10 text-brand-ink border-brand-ink/30">
                 🔗 Lead
               </span>
             )}
@@ -133,7 +133,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
             role="button"
             tabIndex={0}
             data-no-click
-            className="text-secondary hover:text-slate-900 dark:hover:text-white transition-colors p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 relative cursor-pointer shrink-0"
+            className="text-secondary hover:text-primary transition-colors p-1 rounded-lg hover:bg-surface-raised relative cursor-pointer shrink-0"
             onClick={(e) => {
               e.stopPropagation();
               setShowMenu(!showMenu);
@@ -161,14 +161,14 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
                     e.stopPropagation();
                   }}
                 />
-                <div className="absolute right-0 top-7 z-[100] w-44 bg-white dark:bg-[#0e0e13] border border-black/10 dark:border-white/15 rounded-xl shadow-2xl overflow-hidden py-1">
+                <div className="absolute right-0 top-7 z-[100] w-44 bg-surface border border-line rounded-xl shadow-2xl overflow-hidden py-1">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       setShowMenu(false);
                       onEdit?.(project);
                     }}
-                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-heading font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-[#6324FC] dark:hover:text-[#00E5FF] transition-colors"
+                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-heading font-bold text-primary hover:bg-surface-raised hover:text-brand-ink transition-colors"
                   >
                     <Edit size={13} />
                     Edit Project
@@ -181,7 +181,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
                         setShowMenu(false);
                         onResetToLead?.(project);
                       }}
-                      className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-heading font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-colors border-t border-black/5 dark:border-white/5"
+                      className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-heading font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-colors border-t border-line"
                     >
                       <RotateCcw size={13} />
                       Reset to Lead
@@ -194,7 +194,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
                       setShowMenu(false);
                       setShowDeleteConfirm(true);
                     }}
-                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-heading font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors border-t border-black/5 dark:border-white/5"
+                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-heading font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors border-t border-line"
                   >
                     <Trash2 size={13} />
                     Delete
@@ -215,10 +215,10 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
             }}
           >
             <div 
-              className="bg-white dark:bg-[#0a0a0d] rounded-2xl p-5 max-w-sm w-full shadow-2xl border border-rose-500/30"
+              className="bg-surface rounded-2xl p-5 max-w-sm w-full shadow-2xl border border-rose-500/30"
               onClick={(e) => e.stopPropagation()}
             >
-              <h3 className="text-base font-heading font-extrabold text-slate-900 dark:text-white mb-1.5">Delete Project?</h3>
+              <h3 className="text-base font-heading font-extrabold text-primary mb-1.5">Delete Project?</h3>
               <p className="text-xs text-secondary mb-4 leading-relaxed">
                 Are you sure you want to delete "<strong>{project.title}</strong>"? This action cannot be undone.
               </p>
@@ -228,7 +228,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
                     e.stopPropagation();
                     setShowDeleteConfirm(false);
                   }}
-                  className="px-3 py-1.5 text-xs font-heading font-bold text-secondary hover:text-slate-900 dark:hover:text-white transition-colors"
+                  className="px-3 py-1.5 text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
                 >
                   Cancel
                 </button>
@@ -248,14 +248,14 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
         )}
 
         {/* Title */}
-        <h3 className="font-heading font-bold text-sm text-slate-900 dark:text-white mb-2 leading-snug group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors line-clamp-2">
+        <h3 className="font-heading font-bold text-sm text-primary mb-2 leading-snug group-hover:text-brand-ink transition-colors line-clamp-2">
           {project.title}
         </h3>
 
         {/* Client Name */}
         {project.clientName && (
           <p className="text-xs text-secondary mb-3 font-medium flex items-center gap-1.5 truncate">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
             <span className="truncate">{project.clientName}</span>
           </p>
         )}
@@ -263,13 +263,13 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
         {/* Progress Bar */}
         {project.progress > 0 && (
           <div className="mb-3">
-            <div className="flex justify-between text-[10px] font-heading font-bold mb-1">
+            <div className="flex justify-between text-[13px] font-heading font-bold mb-1">
               <span className="text-secondary">Progress</span>
-              <span className="text-slate-900 dark:text-white font-mono">{project.progress}%</span>
+              <span className="text-primary tabular-nums">{project.progress}%</span>
             </div>
-            <div className="w-full h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden border border-black/5 dark:border-white/5">
+            <div className="w-full h-1.5 bg-surface-raised rounded-full overflow-hidden border border-line">
               <div 
-                className="h-full bg-gradient-to-r from-[#6324FC] to-[#00E5FF] rounded-full transition-all duration-500"
+                className="h-full bg-brand rounded-full transition-all duration-500"
                 style={{ width: `${project.progress}%` }}
               />
             </div>
@@ -278,14 +278,14 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
       </div>
 
       {/* Footer Metrics */}
-      <div className="flex items-center justify-between border-t border-black/5 dark:border-white/10 pt-3 mt-2">
+      <div className="flex items-center justify-between border-t border-line pt-3 mt-2">
         {/* Deadline */}
-        <div className={`flex items-center gap-1.5 text-[11px] font-heading font-bold px-2 py-1 rounded-lg transition-all ${
+        <div className={`flex items-center gap-1.5 text-[13px] font-heading font-bold px-2 py-1 rounded-lg transition-all ${
           isUrgent 
             ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30' 
-            : 'text-secondary bg-slate-50 dark:bg-white/5 border border-black/5 dark:border-white/5'
+            : 'text-secondary bg-surface-raised border border-line'
         }`}>
-          {isUrgent ? <Clock size={12} className="animate-pulse text-rose-500" /> : <Calendar size={12} />}
+          {isUrgent ? <Clock size={12} className=" text-rose-700 dark:text-rose-300" /> : <Calendar size={12} />}
           <span>{formatDeadline(project.deadline)}</span>
         </div>
 
@@ -296,7 +296,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
               {project.assignees.slice(0, 3).map((assignee: string, idx: number) => (
                 <div
                   key={idx}
-                  className="w-6 h-6 rounded-full border border-white dark:border-[#0a0a0d] bg-gradient-to-br from-[#6324FC] to-[#8B5CF6] flex items-center justify-center text-white text-[10px] font-bold shadow-sm"
+                  className="w-6 h-6 rounded-full border border-white dark:border-surface bg-brand flex items-center justify-center text-white text-[13px] font-bold shadow-sm"
                   title={assignee}
                 >
                   {assignee.charAt(0).toUpperCase()}

@@ -6,7 +6,7 @@ import { ArrowDownRight, ArrowUpRight, Minus, Table2, BarChart3 } from 'lucide-r
 import type { Delta } from '@/lib/leadGen/dashboardMetrics';
 
 // ----------------------------------------------------------------------------
-// Chart theme: validated categorical pair (violet, orange) stepped per mode,
+// Chart theme: validated categorical pair (teal, orange) stepped per mode,
 // recessive grid/axis inks. Text never uses series colors.
 // ----------------------------------------------------------------------------
 export interface ChartTheme {
@@ -22,11 +22,11 @@ export interface ChartTheme {
 }
 
 const LIGHT: ChartTheme = {
-  series1: '#6a4ce2',
-  series2: '#f47230',
+  series1: '#0C6B6F',
+  series2: '#D2642B',
   grid: 'rgba(15, 23, 42, 0.07)',
   axis: '#64748b',
-  reference: '#94a3b8',
+  reference: '#74858A',
   tooltipBg: '#ffffff',
   tooltipBorder: 'rgba(15, 23, 42, 0.12)',
   text: '#0f172a',
@@ -34,10 +34,10 @@ const LIGHT: ChartTheme = {
 };
 
 const DARK: ChartTheme = {
-  series1: '#9887ef',
-  series2: '#e76624',
+  series1: '#3FB8AF',
+  series2: '#EB8A4E',
   grid: 'rgba(255, 255, 255, 0.07)',
-  axis: '#94a3b8',
+  axis: '#74858A',
   reference: '#64748b',
   tooltipBg: '#111318',
   tooltipBorder: 'rgba(255, 255, 255, 0.12)',
@@ -72,20 +72,14 @@ export const percent = (v: number, digits = 1) => `${v.toFixed(digits)}%`;
 export function Panel({
   children,
   className = '',
-  accent = '#6324FC',
 }: {
   children: React.ReactNode;
   className?: string;
-  accent?: string;
 }) {
   return (
     <section
-      className={`rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0a0a0d] p-5 lg:p-6 relative overflow-hidden shadow-sm ${className}`}
+      className={`rounded-3xl border border-line bg-surface p-5 lg:p-6 relative overflow-hidden shadow-sm ${className}`}
     >
-      <div
-        className="absolute top-0 left-0 right-0 h-[2px] opacity-80"
-        style={{ background: `linear-gradient(to right, transparent, ${accent}, transparent)` }}
-      />
       {children}
     </section>
   );
@@ -107,8 +101,8 @@ export function PanelHeader({
       <div className="flex items-start gap-2.5 min-w-0">
         {icon && <div className="mt-0.5 shrink-0">{icon}</div>}
         <div className="min-w-0">
-          <h3 className="text-sm font-heading font-extrabold text-slate-900 dark:text-white">{title}</h3>
-          {subtitle && <p className="text-[11px] text-secondary mt-0.5">{subtitle}</p>}
+          <h3 className="text-sm font-heading font-extrabold text-primary">{title}</h3>
+          {subtitle && <p className="text-[13px] text-secondary mt-0.5">{subtitle}</p>}
         </div>
       </div>
       {action && <div className="shrink-0">{action}</div>}
@@ -129,7 +123,7 @@ export function DeltaChip({
   format?: 'percent' | 'points';
 }) {
   if (value.percent === null && format === 'percent') {
-    return <span className="text-[11px] font-mono text-secondary">No prior data</span>;
+    return <span className="text-[13px] text-secondary">No prior data</span>;
   }
   const raw = format === 'points' ? value.absolute : (value.percent as number);
   const flat = Math.abs(raw) < 0.05;
@@ -137,13 +131,13 @@ export function DeltaChip({
   const Icon = flat ? Minus : raw > 0 ? ArrowUpRight : ArrowDownRight;
   const tone =
     good === null
-      ? 'text-secondary bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10'
+      ? 'text-secondary bg-surface-raised border-line'
       : good
         ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
         : 'text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/25';
   const text = format === 'points' ? `${raw > 0 ? '+' : ''}${raw.toFixed(1)} pts` : `${raw > 0 ? '+' : ''}${raw.toFixed(0)}%`;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-mono font-bold ${tone}`}>
+    <span className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[13px] font-bold ${tone}`}>
       <Icon size={12} />
       {text}
       <span className="font-sans font-medium opacity-70">{suffix}</span>
@@ -169,7 +163,7 @@ export function ChartFrame({
       <div className="flex items-center justify-between gap-3 mb-2 min-h-[22px]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {(legend || []).map((l) => (
-            <span key={l.label} className="inline-flex items-center gap-1.5 text-[11px] text-secondary">
+            <span key={l.label} className="inline-flex items-center gap-1.5 text-[13px] text-secondary">
               {l.dashed ? (
                 <span className="w-4 border-t-2 border-dashed" style={{ borderColor: l.color }} />
               ) : (
@@ -182,7 +176,7 @@ export function ChartFrame({
         <button
           type="button"
           onClick={() => setShowTable((s) => !s)}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-secondary hover:text-slate-900 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-1 text-[13px] font-bold text-secondary hover:text-primary transition-colors"
           aria-label={showTable ? 'Show chart' : 'Show data table'}
         >
           {showTable ? <BarChart3 size={13} /> : <Table2 size={13} />}
@@ -190,9 +184,9 @@ export function ChartFrame({
         </button>
       </div>
       {showTable ? (
-        <div className="overflow-auto rounded-xl border border-black/5 dark:border-white/10" style={{ maxHeight: height }}>
+        <div className="overflow-auto rounded-xl border border-line" style={{ maxHeight: height }}>
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-slate-50 dark:bg-[#11131a]">
+            <thead className="sticky top-0 bg-surface-raised">
               <tr>
                 {table.columns.map((c, i) => (
                   <th key={c} className={`px-3 py-2 font-heading font-bold text-secondary ${i ? 'text-right' : 'text-left'}`}>
@@ -203,11 +197,11 @@ export function ChartFrame({
             </thead>
             <tbody>
               {table.rows.map((r, ri) => (
-                <tr key={ri} className="border-t border-black/5 dark:border-white/5">
+                <tr key={ri} className="border-t border-line">
                   {r.map((cell, ci) => (
                     <td
                       key={ci}
-                      className={`px-3 py-1.5 font-mono text-slate-700 dark:text-slate-300 ${ci ? 'text-right' : 'text-left'}`}
+                      className={`px-3 py-1.5 tabular-nums text-primary ${ci ? 'text-right' : 'text-left'}`}
                     >
                       {cell}
                     </td>
@@ -244,7 +238,7 @@ export function ChartTooltip({
     >
       {label && <p className="font-heading font-bold mb-1">{label}</p>}
       {rows.map((r) => (
-        <p key={r.label} className="flex items-center gap-2 font-mono">
+        <p key={r.label} className="flex items-center gap-2 tabular-nums">
           {r.color && <span className="w-2 h-2 rounded-[2px]" style={{ background: r.color }} />}
           <span className="opacity-70 font-sans">{r.label}</span>
           <span className="ml-auto font-bold">{r.value}</span>

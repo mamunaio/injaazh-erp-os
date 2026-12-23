@@ -1,5 +1,6 @@
 'use client';
 
+import { AskCopilot, Figures, PageHeader, primaryButton } from '@/components/ui/page';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, LayoutGrid, List, Clock, Calendar, Search, Briefcase, X, Edit2, Trash2, Activity, AlertTriangle, Loader2, PlayCircle, Columns, GitMerge, FileText, CheckCircle, Timer, Sparkles, CheckSquare, Zap, Copy, Shield, Users, Layers, Globe, ShoppingCart, User, ChevronDown, DollarSign } from 'lucide-react';
@@ -48,27 +49,27 @@ type PanelTab = 'overview' | 'notes' | 'timeline';
 
 // ─── Configs & Themes ─────────────────────────────────────────────────────────
 const PLATFORM_CHANNELS = [
-  { id: 'Freelancer', name: 'Freelancer', icon: Globe, color: '#00E5FF' },
-  { id: 'Direct', name: 'Direct Client', icon: Users, color: '#6324FC' },
-  { id: 'Upwork', name: 'Upwork', icon: Briefcase, color: '#10B981' },
-  { id: 'Fiverr', name: 'Fiverr', icon: ShoppingCart, color: '#EC4899' },
-  { id: 'Internal', name: 'Internal Project', icon: Shield, color: '#F59E0B' },
+  { id: 'Freelancer', name: 'Freelancer', icon: Globe, color: '#3B7DD8' },
+  { id: 'Direct', name: 'Direct Client', icon: Users, color: '#0E8A8F' },
+  { id: 'Upwork', name: 'Upwork', icon: Briefcase, color: '#1A9A6C' },
+  { id: 'Fiverr', name: 'Fiverr', icon: ShoppingCart, color: '#D2478A' },
+  { id: 'Internal', name: 'Internal Project', icon: Shield, color: '#BF7A10' },
 ];
 
 const STATUS_OPTIONS = [
-  { id: 'Planning', label: 'Planning', icon: FileText, color: '#00E5FF', bg: 'bg-[#00E5FF]/10', border: 'border-[#00E5FF]/30' },
-  { id: 'In Progress', label: 'In Progress', icon: PlayCircle, color: '#6324FC', bg: 'bg-[#6324FC]/10', border: 'border-[#6324FC]/30' },
-  { id: 'In Review', label: 'In Review', icon: Activity, color: '#8B5CF6', bg: 'bg-[#8B5CF6]/10', border: 'border-[#8B5CF6]/30' },
-  { id: 'Completed', label: 'Completed', icon: CheckCircle, color: '#10B981', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30' },
-  { id: 'On Hold', label: 'On Hold', icon: Clock, color: '#F59E0B', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
-  { id: 'Cancelled', label: 'Cancelled', icon: X, color: '#EF4444', bg: 'bg-rose-500/10', border: 'border-rose-500/30' },
+  { id: 'Planning', label: 'Planning', icon: FileText, color: '#3B7DD8', bg: 'bg-brand-ink/10', border: 'border-brand-ink/30' },
+  { id: 'In Progress', label: 'In Progress', icon: PlayCircle, color: '#0E8A8F', bg: 'bg-brand/10', border: 'border-brand/30' },
+  { id: 'In Review', label: 'In Review', icon: Activity, color: '#8E6BD0', bg: 'bg-brand/10', border: 'border-brand/30' },
+  { id: 'Completed', label: 'Completed', icon: CheckCircle, color: '#1A9A6C', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30' },
+  { id: 'On Hold', label: 'On Hold', icon: Clock, color: '#BF7A10', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
+  { id: 'Cancelled', label: 'Cancelled', icon: X, color: '#D94545', bg: 'bg-rose-500/10', border: 'border-rose-500/30' },
 ];
 
 const PRIORITY_OPTIONS = [
-  { id: 'Low', label: 'Low', color: '#94A3B8', bg: 'bg-white/5', border: 'border-white/10' },
-  { id: 'Medium', label: 'Medium', color: '#00E5FF', bg: 'bg-[#00E5FF]/10', border: 'border-[#00E5FF]/30' },
-  { id: 'High', label: 'High', color: '#F59E0B', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
-  { id: 'Urgent', label: 'Urgent', color: '#EF4444', bg: 'bg-rose-500/10', border: 'border-rose-500/30' },
+  { id: 'Low', label: 'Low', color: '#74858A', bg: 'bg-white/5', border: 'border-white/10' },
+  { id: 'Medium', label: 'Medium', color: '#3B7DD8', bg: 'bg-brand-ink/10', border: 'border-brand-ink/30' },
+  { id: 'High', label: 'High', color: '#BF7A10', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
+  { id: 'Urgent', label: 'Urgent', color: '#D94545', bg: 'bg-rose-500/10', border: 'border-rose-500/30' },
 ];
 
 const POPULAR_TECH_STACK = [
@@ -93,38 +94,38 @@ const STATUS_CONFIG: Record<string, {
 }> = {
   'Planning': {
     name: 'Planning',
-    color: 'text-[#00E5FF]',
-    hexColor: '#00E5FF',
+    color: 'text-brand-ink',
+    hexColor: '#3B7DD8',
     glowColor: 'rgba(0,229,255,0.25)',
-    bg: 'bg-[#00E5FF]/10',
-    border: 'border-[#00E5FF]/30',
-    dot: 'bg-[#00E5FF]',
+    bg: 'bg-brand-ink/10',
+    border: 'border-brand-ink/30',
+    dot: 'bg-brand-ink',
     icon: FileText
   },
   'In Progress': {
     name: 'In Progress',
-    color: 'text-[#6324FC]',
-    hexColor: '#6324FC',
+    color: 'text-brand-ink',
+    hexColor: '#0E8A8F',
     glowColor: 'rgba(99,36,252,0.25)',
-    bg: 'bg-[#6324FC]/10',
-    border: 'border-[#6324FC]/30',
-    dot: 'bg-[#6324FC]',
+    bg: 'bg-brand/10',
+    border: 'border-brand/30',
+    dot: 'bg-brand',
     icon: PlayCircle
   },
   'In Review': {
     name: 'In Review',
-    color: 'text-[#A78BFA]',
+    color: 'text-brand-ink',
     hexColor: '#A78BFA',
     glowColor: 'rgba(167,139,250,0.25)',
-    bg: 'bg-[#8B5CF6]/10',
-    border: 'border-[#8B5CF6]/30',
-    dot: 'bg-[#8B5CF6]',
+    bg: 'bg-brand/10',
+    border: 'border-brand/30',
+    dot: 'bg-brand',
     icon: Activity
   },
   'Completed': {
     name: 'Completed',
-    color: 'text-emerald-400',
-    hexColor: '#10B981',
+    color: 'text-emerald-700 dark:text-emerald-300',
+    hexColor: '#1A9A6C',
     glowColor: 'rgba(16,185,129,0.25)',
     bg: 'bg-emerald-500/10',
     border: 'border-emerald-500/30',
@@ -133,8 +134,8 @@ const STATUS_CONFIG: Record<string, {
   },
   'On Hold': {
     name: 'On Hold',
-    color: 'text-amber-400',
-    hexColor: '#F59E0B',
+    color: 'text-amber-700 dark:text-amber-300',
+    hexColor: '#BF7A10',
     glowColor: 'rgba(245,158,11,0.25)',
     bg: 'bg-amber-500/10',
     border: 'border-amber-500/30',
@@ -143,8 +144,8 @@ const STATUS_CONFIG: Record<string, {
   },
   'Cancelled': {
     name: 'Cancelled',
-    color: 'text-rose-400',
-    hexColor: '#EF4444',
+    color: 'text-rose-700 dark:text-rose-300',
+    hexColor: '#D94545',
     glowColor: 'rgba(239,68,68,0.25)',
     bg: 'bg-rose-500/10',
     border: 'border-rose-500/30',
@@ -159,9 +160,9 @@ function getStatusConfig(s: string) {
 
 const PRIORITY_CONFIG: Record<string, { color: string; bg: string; border: string }> = {
   'Low':    { color: 'text-secondary', bg: 'bg-white/5', border: 'border-white/10' },
-  'Medium': { color: 'text-[#00E5FF]', bg: 'bg-[#00E5FF]/10', border: 'border-[#00E5FF]/30' },
-  'High':   { color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
-  'Urgent': { color: 'text-rose-400', bg: 'bg-rose-500/10', border: 'border-rose-500/30' },
+  'Medium': { color: 'text-brand-ink', bg: 'bg-brand-ink/10', border: 'border-brand-ink/30' },
+  'High':   { color: 'text-amber-700 dark:text-amber-300', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
+  'Urgent': { color: 'text-rose-700 dark:text-rose-300', bg: 'bg-rose-500/10', border: 'border-rose-500/30' },
 };
 
 function getPriorityConfig(p?: string) {
@@ -208,18 +209,18 @@ const checkOverdue = (deadline?: string, status?: string) => {
 
 const getProjectHealth = (p: Project) => {
   if (p.status === 'Completed' || (p.progress || 0) === 100) {
-    return { label: 'Completed', bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/30' };
+    return { label: 'Completed', bg: 'bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-500/30' };
   }
   if (checkOverdue(p.deadline, p.status)) {
-    return { label: 'Overdue', bg: 'bg-rose-500/10', text: 'text-rose-400', border: 'border-rose-500/30' };
+    return { label: 'Overdue', bg: 'bg-rose-500/10', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-500/30' };
   }
   if (p.deadline) {
     const daysLeft = (new Date(p.deadline).getTime() - new Date().getTime()) / (1000 * 3600 * 24);
     if (daysLeft < 3 && (p.progress || 0) < 80) {
-      return { label: 'At Risk', bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/30' };
+      return { label: 'At Risk', bg: 'bg-amber-500/10', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-500/30' };
     }
   }
-  return { label: 'On Track', bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/30' };
+  return { label: 'On Track', bg: 'bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-500/30' };
 };
 
 const containerVariants = {
@@ -242,30 +243,23 @@ function DroppableColumn({ id, title, items }: { id: string, title: string, item
   const Icon = conf.icon;
 
   return (
-    <div className="flex flex-col w-[320px] shrink-0 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-2xl overflow-hidden shadow-md dark:shadow-lg">
+    <div className="flex flex-col w-[320px] shrink-0 bg-surface border border-line rounded-2xl overflow-hidden shadow-md dark:shadow-lg">
       {/* Header */}
-      <div className={`p-4 border-b border-black/10 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-white/[0.02] ${isOver ? 'bg-[#6324FC]/10' : ''} transition-colors relative`}>
-        <div
-          className="absolute top-0 left-0 right-0 h-[2px]"
-          style={{
-            backgroundImage: `linear-gradient(to right, transparent, ${conf.hexColor}, transparent)`,
-            boxShadow: `0 0 10px ${conf.hexColor}`
-          }}
-        />
+      <div className={`p-4 border-b border-line flex items-center justify-between bg-surface-raised ${isOver ? 'bg-brand/10' : ''} transition-colors relative`}>
         <div className="flex items-center gap-2.5">
           <div
             className="w-8 h-8 rounded-xl flex items-center justify-center border"
             style={{
               backgroundColor: `${conf.hexColor}15`,
               borderColor: `${conf.hexColor}35`,
-              color: conf.hexColor
+              color: `color-mix(in srgb, ${conf.hexColor} 65%, var(--text-primary))`
             }}
           >
             <Icon size={14} />
           </div>
-          <h3 className="font-heading font-extrabold text-slate-900 dark:text-white text-xs tracking-wide">{title}</h3>
+          <h3 className="font-heading font-extrabold text-primary text-xs">{title}</h3>
         </div>
-        <span className="px-2.5 py-0.5 bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg text-xs font-mono font-bold text-slate-900 dark:text-white">
+        <span className="px-2.5 py-0.5 bg-surface-raised border border-line rounded-lg text-xs tabular-nums font-bold text-primary">
           {items.length}
         </span>
       </div>
@@ -274,14 +268,14 @@ function DroppableColumn({ id, title, items }: { id: string, title: string, item
       <div
         ref={setNodeRef}
         className={`p-3 flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-3 min-h-[200px] max-h-[calc(100vh-320px)] transition-colors ${
-          isOver ? 'bg-[#6324FC]/5 ring-1 ring-[#6324FC]/30' : ''
+          isOver ? 'bg-brand/5 ring-1 ring-brand/30' : ''
         }`}
       >
         <SortableContext id={id} items={items.map(i => i._id)} strategy={verticalListSortingStrategy}>
           {items.map(p => <SortableProjectCard key={p._id} project={p} />)}
         </SortableContext>
         {items.length === 0 && (
-          <div className="h-[120px] rounded-xl border border-dashed border-black/10 dark:border-white/10 flex items-center justify-center text-xs font-heading font-bold text-secondary">
+          <div className="h-[120px] rounded-xl border border-dashed border-line flex items-center justify-center text-xs font-heading font-bold text-secondary">
             {isOver ? 'Drop project here' : 'Empty Stage'}
           </div>
         )}
@@ -305,51 +299,36 @@ function SortableProjectCard({ project }: { project: Project }) {
       style={style}
       {...attributes}
       {...listeners}
-      className="group glass-card rounded-2xl p-4 flex flex-col gap-3 cursor-grab active:cursor-grabbing relative overflow-hidden transition-all duration-300 hover:-translate-y-1 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/25 shadow-sm dark:shadow-md select-none"
+      className="group glass-card rounded-2xl p-4 flex flex-col gap-3 cursor-grab active:cursor-grabbing relative overflow-hidden transition-all duration-300 bg-surface border border-line hover:border-black/20 dark:hover:border-white/25 shadow-sm dark:shadow-md select-none"
     >
-      {/* Radial Hover Spotlight */}
-      <div
-        className="absolute -top-10 -right-10 w-28 h-28 blur-[30px] rounded-full opacity-20 dark:opacity-30 group-hover:opacity-90 group-hover:scale-150 transition-all duration-500 pointer-events-none"
-        style={{ backgroundColor: conf.hexColor }}
-      />
 
-      {/* Top Accent Neon Line - Expands on hover */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-10 group-hover:w-full h-[2px] transition-all duration-500 opacity-80 group-hover:opacity-100"
-        style={{
-          backgroundImage: `linear-gradient(to right, transparent, ${conf.hexColor}, transparent)`,
-          boxShadow: `0 0 10px ${conf.hexColor}`
-        }}
-      />
 
-      {/* Subtle Card Glass Sheen Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/[0.02] dark:from-white/[0.04] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
       {/* Card Header: Title & Health Badge */}
       <div className="relative z-10 flex justify-between items-start gap-2">
-        <h4 className="text-xs font-heading font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors">
+        <h4 className="text-xs font-heading font-extrabold text-primary leading-snug line-clamp-2 group-hover:text-brand-ink transition-colors">
           {cleanTitle}
         </h4>
-        <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider border shrink-0 ${health.bg} ${health.text} ${health.border}`}>
+        <span className={`px-2 py-0.5 rounded-md text-[13px] font-bold border shrink-0 ${health.bg} ${health.text} ${health.border}`}>
           {health.label}
         </span>
       </div>
 
       {/* Client & Deadline */}
-      <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-secondary">
+      <div className="relative z-10 flex items-center justify-between text-[13px] text-secondary">
         {project.clientName ? (
           <div className="flex items-center gap-1.5 truncate">
-            <div className="w-4 h-4 rounded bg-[#6324FC]/20 text-[#6324FC] dark:text-[#00E5FF] flex items-center justify-center text-[7px] font-bold shrink-0">
+            <div className="w-4 h-4 rounded bg-brand/20 text-brand-ink flex items-center justify-center text-[12px] font-bold shrink-0">
               {getInitials(project.clientName)}
             </div>
-            <span className="truncate max-w-[110px] text-slate-900 dark:text-white font-medium">{project.clientName}</span>
+            <span className="truncate max-w-[110px] text-primary font-medium">{project.clientName}</span>
           </div>
         ) : (
           <span className="text-secondary/60 italic">Internal</span>
         )}
 
         {project.deadline && (
-          <span className={`flex items-center gap-1 ${health.label === 'Overdue' ? 'text-rose-500 dark:text-rose-400 font-bold' : 'text-secondary'}`}>
+          <span className={`flex items-center gap-1 ${health.label === 'Overdue' ? 'text-rose-700 dark:text-rose-300 font-bold' : 'text-secondary'}`}>
             <Calendar size={10} /> {fmtShortDate(project.deadline)}
           </span>
         )}
@@ -357,23 +336,23 @@ function SortableProjectCard({ project }: { project: Project }) {
 
       {/* Progress Bar */}
       <div className="relative z-10 space-y-1">
-        <div className="flex items-center justify-between text-[10px] font-mono">
+        <div className="flex items-center justify-between text-[13px]">
           <span className="text-secondary">Progress</span>
-          <span className="text-slate-900 dark:text-white font-bold">{project.progress || 0}%</span>
+          <span className="text-primary font-bold">{project.progress || 0}%</span>
         </div>
-        <div className="h-1.5 w-full bg-slate-100 dark:bg-[#060608] rounded-full overflow-hidden border border-black/5 dark:border-white/5">
+        <div className="h-1.5 w-full bg-surface-raised rounded-full overflow-hidden border border-line">
           <div
             className="h-full rounded-full transition-all duration-300"
             style={{
               width: `${project.progress || 0}%`,
-              backgroundColor: isComplete ? '#10B981' : conf.hexColor
+              backgroundColor: isComplete ? '#1A9A6C' : conf.hexColor
             }}
           />
         </div>
       </div>
 
       {/* Footer: Timer & Assignees */}
-      <div className="relative z-10 flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5">
+      <div className="relative z-10 flex items-center justify-between pt-2 border-t border-line">
         <button
           type="button"
           onClick={(e) => {
@@ -381,7 +360,7 @@ function SortableProjectCard({ project }: { project: Project }) {
             window.dispatchEvent(new CustomEvent('start-project-timer', { detail: { projectName: project.title } }));
             toast.success(`Timer started for "${cleanTitle}"`);
           }}
-          className="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-heading font-bold flex items-center gap-1 transition-colors border border-emerald-500/20"
+          className="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[13px] font-heading font-bold flex items-center gap-1 transition-colors border border-emerald-500/20"
         >
           <Timer size={10} /> Timer
         </button>
@@ -391,7 +370,7 @@ function SortableProjectCard({ project }: { project: Project }) {
             {(project.assignees || []).slice(0, 3).map((a, i) => (
               <div
                 key={i}
-                className="w-5 h-5 rounded-full bg-purple-500/15 dark:bg-[#6324FC]/20 text-[#6324FC] dark:text-[#00E5FF] border border-black/10 dark:border-white/10 flex items-center justify-center text-[7px] font-bold shadow-sm"
+                className="w-5 h-5 rounded-full bg-purple-500/15 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold shadow-sm"
                 title={a}
               >
                 {getInitials(a)}
@@ -399,7 +378,7 @@ function SortableProjectCard({ project }: { project: Project }) {
             ))}
           </div>
         ) : (
-          <span className="text-[9px] text-secondary font-mono">No team</span>
+          <span className="text-[13px] text-secondary">No team</span>
         )}
       </div>
     </div>
@@ -532,7 +511,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
   const handleGenerateAiTasks = async () => {
     if (!formData.title || isGeneratingAiTasks) return;
     setIsGeneratingAiTasks(true);
-    toast.loading('Generating sprint deliverables with Gemini AI...', { id: 'ai-tasks' });
+    toast.loading('Writing tasks...', { id: 'ai-tasks' });
     try {
       const res = await generateProjectTaskChecklist({
         projectTitle: formData.title,
@@ -541,12 +520,12 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
       });
       if (res.success && res.tasks) {
         setAiTasks(res.tasks);
-        toast.success(`Generated ${res.tasks.length} actionable sprint tasks!`, { id: 'ai-tasks' });
+        toast.success(`Generated ${res.tasks.length} tasks written`, { id: 'ai-tasks' });
       } else {
-        toast.error(res.error || 'Failed to generate sprint tasks', { id: 'ai-tasks' });
+        toast.error(res.error || 'Could not write the tasks', { id: 'ai-tasks' });
       }
     } catch {
-      toast.error('Error generating sprint tasks', { id: 'ai-tasks' });
+      toast.error('Could not write the tasks', { id: 'ai-tasks' });
     } finally {
       setIsGeneratingAiTasks(false);
     }
@@ -772,263 +751,45 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
   const totalBudget = projects.reduce((acc, p) => acc + (p.budget || 0), 0);
   const completionRate = totalCount > 0 ? Math.round((compCount / totalCount) * 100) : 0;
 
-  const kpis = [
-    {
-      id: 'Active',
-      label: 'Active Operations',
-      value: activeCount,
-      color: '#00E5FF',
-      icon: PlayCircle,
-      badge: 'In Flight',
-      subtitle: 'In-flight sprints & reviews'
-    },
-    {
-      id: 'Monetized',
-      label: 'Pipeline Contract Value',
-      value: fmtCurrency(totalBudget),
-      color: '#10B981',
-      icon: DollarSign,
-      badge: `${projects.filter(p => (p.budget || 0) > 0).length} Contracts`,
-      subtitle: 'Total portfolio volume'
-    },
-    {
-      id: 'Completed',
-      label: 'Delivered Projects',
-      value: compCount,
-      color: '#6324FC',
-      icon: CheckCircle,
-      badge: `${completionRate}% Done`,
-      subtitle: 'Completed deliverables'
-    },
-    {
-      id: 'Overdue',
-      label: 'Overdue / At-Risk',
-      value: overdueCount,
-      color: '#EF4444',
-      icon: AlertTriangle,
-      badge: overdueCount > 0 ? `${overdueCount} Alerts` : 'All On Track',
-      subtitle: overdueCount > 0 ? 'Urgent intervention needed' : 'Zero overdue milestones'
-    },
-    {
-      id: 'On Hold',
-      label: 'On Hold / Paused',
-      value: onHoldCount,
-      color: '#F59E0B',
-      icon: Clock,
-      badge: 'Paused',
-      subtitle: 'Awaiting client or assets'
-    },
-    {
-      id: 'All',
-      label: 'Total Pipeline',
-      value: totalCount,
-      color: '#8B5CF6',
-      icon: Layers,
-      badge: 'All Stages',
-      subtitle: 'Enterprise operations roster'
-    },
-  ];
 
   const currentPlatformObj = PLATFORM_CHANNELS.find(p => p.id.toLowerCase() === (formData.platform || 'Freelancer').toLowerCase()) || PLATFORM_CHANNELS[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#060608] text-slate-900 dark:text-white p-4 md:p-8 pt-6 pb-24 font-sans selection:bg-[#6324FC] selection:text-white">
+    <div className="text-primary">
 
-      {/* Ambient background glows */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/6 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[#6324FC]/10 rounded-full blur-[140px]" />
-        <div className="absolute bottom-1/3 right-1/4 w-[500px] h-[500px] bg-[#00E5FF]/5 rounded-full blur-[130px]" />
-      </div>
 
-      <div className="max-w-[1750px] mx-auto relative z-10 space-y-6">
+      <div className="mx-auto w-full max-w-[1600px] space-y-5">
 
         {/* ── Executive Header & Live Telemetry Bar (Standardized to Match Dashboard) ── */}
         <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6">
-          <motion.div variants={itemVariants} className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 relative z-10 pb-2 border-b border-black/5 dark:border-white/5">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5 mb-2">
-              <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#6324FC]/10 border border-[#6324FC]/25 text-[#6324FC] dark:text-[#00E5FF] text-[10px] font-heading font-bold tracking-widest uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] dark:bg-[#00E5FF] animate-pulse shadow-[0_0_8px_#6324FC] dark:shadow-[0_0_8px_#00E5FF]" />
-                INJAAZH GLOBAL OS // OPERATIONS SUITE
-              </div>
-              <span className="text-xs font-sans text-secondary">
-                {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-              Projects &amp; Operations Engine
-            </h1>
-            <p className="text-xs sm:text-sm font-sans text-secondary mt-1 max-w-2xl">
-              Enterprise sprint execution, Kanban pipelines, client deliverables, milestones &amp; team performance.
-            </p>
-          </div>
-
-          {/* Quick Action Controls */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            {/* Command shortcut button */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 text-secondary hover:text-slate-900 dark:hover:text-white text-xs font-heading font-semibold transition-all group"
-            >
-              <Search size={14} className="group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors" />
-              <span>Command</span>
-              <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-black/40 border border-black/10 dark:border-white/10 text-[10px] font-mono text-secondary">⌘K</kbd>
-            </button>
-
-            {/* AI Copilot Dispatch */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-ai-chat', { detail: { initialPrompt: 'Review my active projects and highlight urgent deadlines or bottlenecks' } }))}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#6324FC]/10 border border-[#6324FC]/30 hover:border-[#6324FC] text-slate-800 dark:text-[#edeae2] text-xs font-heading font-semibold transition-all hover:shadow-[0_0_15px_rgba(99,36,252,0.3)] shadow-sm"
-            >
-              <Sparkles size={14} className="text-[#6324FC] dark:text-[#00E5FF] animate-pulse" />
-              <span>AI Copilot</span>
-            </button>
-
-            {/* + New Project Laser Beam CTA (Symmetrically Calibrated Clockwise Single Stream) */}
-            <button
-              type="button"
-              onClick={openAdd}
-              className="h-9 group relative p-[2px] rounded-xl overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 shadow-[0_0_20px_rgba(99,36,252,0.35)] hover:shadow-[0_0_35px_rgba(0,229,255,0.5),0_0_20px_rgba(236,72,153,0.35)]"
-            >
-              {/* Perfectly Centered Square Conic Glow Aura (Uniform Distance on All 4 Sides) */}
-              <span
-                className="absolute top-1/2 left-1/2 w-[450%] aspect-square -translate-x-1/2 -translate-y-1/2 animate-[spin_3s_linear_infinite] blur-[8px] opacity-85 pointer-events-none"
-                style={{
-                  background: 'conic-gradient(from 0deg, transparent 0deg, transparent 60deg, #00e5ff 110deg, #6324fc 140deg, #ec4899 170deg, transparent 210deg, transparent 360deg)'
-                }}
-              />
-
-              {/* Crisp Symmetrical Single Laser Beam Stream (Clockwise: Left to Right Loop) */}
-              <span
-                className="absolute top-1/2 left-1/2 w-[450%] aspect-square -translate-x-1/2 -translate-y-1/2 animate-[spin_3s_linear_infinite] opacity-100 pointer-events-none"
-                style={{
-                  background: 'conic-gradient(from 0deg, transparent 0deg, transparent 60deg, #00e5ff 110deg, #6324fc 140deg, #ec4899 170deg, transparent 210deg, transparent 360deg)'
-                }}
-              />
-
-              {/* Inner High-Contrast Surface: Concentric 10px radius matching outer 12px minus 2px */}
-              <div className="relative z-10 w-full h-full px-3.5 rounded-[10px] bg-white dark:bg-[#0a0a0d] group-hover:bg-slate-50 dark:group-hover:bg-[#121218] text-slate-900 dark:text-white font-heading font-bold text-xs flex items-center gap-2 transition-all">
-                <Briefcase size={14} className="text-[#00E5FF] group-hover:rotate-6 group-hover:scale-110 drop-shadow-[0_0_6px_#00E5FF] transition-transform duration-300" />
-                <span className="tracking-wide group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-slate-900 group-hover:to-[#6324FC] dark:group-hover:from-white dark:group-hover:via-[#00E5FF] dark:group-hover:to-[#EC4899] transition-all">
-                  + New Project
-                </span>
-              </div>
-            </button>
-          </div>
-        </motion.div>
+          <PageHeader title="Projects" note="What is running, what is late and what is delivered">
+            <AskCopilot prompt="Review my active projects and highlight urgent deadlines or bottlenecks" />
+            <button type="button" onClick={openAdd} className={primaryButton}><Plus className="h-4 w-4" /> New project</button>
+          </PageHeader>
 
         {/* ── High-Level Operations Telemetry Section (Dashboard Matching) ── */}
-        <motion.div variants={itemVariants} className="space-y-3">
-          <div className="flex items-center justify-between mb-1">
-            <h2 className="text-sm font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-2.5">
-              <Activity size={16} className="text-[#6324FC]" /> High-Level Operations Telemetry
-            </h2>
-            <div className="flex items-center gap-2 text-xs font-mono text-secondary">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10B981]" />
-              <span>Live Engine Connected</span>
-            </div>
-          </div>
-
-          {/* 6 Metric Cards Matching Dashboard 1:1 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 lg:gap-5">
-            {kpis.map((k) => {
-              const isSelected = statusFilter === k.id;
-              const KIcon = k.icon;
-              return (
-                <div
-                  key={k.id}
-                  onClick={() => setStatusFilter(statusFilter === k.id ? 'All' : k.id)}
-                  className={`group glass-card rounded-2xl p-5 lg:p-6 min-h-[175px] flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-2 bg-white dark:bg-[#0a0a0d] border ${
-                    isSelected
-                      ? 'ring-2 ring-purple-500/50'
-                      : 'border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/25'
-                  }`}
-                  style={{
-                    borderColor: isSelected ? k.color : undefined,
-                    boxShadow: isSelected
-                      ? `0 0 25px ${k.color}35`
-                      : undefined,
-                  }}
-                >
-                  {/* Radial Hover Spotlight */}
-                  <div
-                    className="absolute -top-10 -right-10 w-36 h-36 blur-[35px] rounded-full opacity-30 dark:opacity-40 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none"
-                    style={{ backgroundColor: `${k.color}40` }}
-                  />
-
-                  {/* Top Accent Neon Line - Expands on hover */}
-                  <div
-                    className="absolute top-0 left-1/2 -translate-x-1/2 w-14 group-hover:w-full h-[2.5px] transition-all duration-500 opacity-90"
-                    style={{
-                      backgroundImage: `linear-gradient(to right, transparent, ${k.color}, transparent)`,
-                      boxShadow: `0 0 10px ${k.color}`,
-                    }}
-                  />
-
-                  {/* Subtle Card Glass Sheen Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-                  {/* Top Row: Icon Container & Pill Badge */}
-                  <div className="flex justify-between items-start mb-4 relative z-10">
-                    <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-all duration-300 shadow-sm border"
-                      style={{
-                        backgroundColor: `${k.color}15`,
-                        borderColor: `${k.color}30`,
-                        color: k.color,
-                      }}
-                    >
-                      <KIcon size={21} />
-                    </div>
-
-                    <span
-                      className="text-xs font-heading font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-colors"
-                      style={{
-                        backgroundColor: `${k.color}15`,
-                        borderColor: `${k.color}30`,
-                        color: k.color,
-                      }}
-                    >
-                      {isSelected ? '● Selected' : k.badge}
-                    </span>
-                  </div>
-
-                  {/* Bottom Content */}
-                  <div className="relative z-10">
-                    <p className="text-xs font-heading font-bold text-secondary uppercase tracking-wider mb-1">
-                      {k.label}
-                    </p>
-                    <p
-                      className="text-2xl lg:text-3xl font-heading font-extrabold text-slate-900 dark:text-white font-mono tracking-tight mt-0.5 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white transition-all"
-                      style={{
-                        color: k.color,
-                      }}
-                    >
-                      {k.value}
-                    </p>
-                    <p className="text-xs font-sans text-secondary/80 mt-1.5 truncate">
-                      {k.subtitle}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
+        <Figures
+          items={[
+            { label: 'Active', value: activeCount, onClick: () => setStatusFilter('Active'), active: statusFilter === 'Active' },
+            { label: 'Overdue', value: overdueCount, tone: overdueCount ? 'bad' : undefined, onClick: () => setStatusFilter('Overdue'), active: statusFilter === 'Overdue' },
+            { label: 'On hold', value: onHoldCount, onClick: () => setStatusFilter('On Hold'), active: statusFilter === 'On Hold' },
+            { label: 'Completed', value: compCount, note: `${completionRate}% of all projects`, onClick: () => setStatusFilter('Completed'), active: statusFilter === 'Completed' },
+            { label: 'Total budget', value: fmtCurrency(totalBudget), note: `${projects.filter((p) => (p.budget || 0) > 0).length} with a budget`, onClick: () => setStatusFilter('Monetized'), active: statusFilter === 'Monetized' },
+            { label: 'All projects', value: totalCount, onClick: () => setStatusFilter('All'), active: statusFilter === 'All' },
+          ]}
+        />
 
           {/* ── Filter Bar & View Switcher ──────────────────────────────────── */}
-          <div className="p-4 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-2xl space-y-3.5 shadow-sm dark:shadow-lg">
+          <div className="p-4 bg-surface border border-line rounded-2xl space-y-3.5 shadow-sm dark:shadow-lg">
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
 
               {/* View Switcher Tabs */}
-              <div className="flex items-center bg-slate-100 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl p-1 overflow-x-auto scrollbar-none">
+              <div className="flex items-center bg-surface-raised border border-line rounded-xl p-1 overflow-x-auto scrollbar-none">
                 {[
-                  { id: 'grid', icon: LayoutGrid, label: 'Grid View' },
-                  { id: 'list', icon: List, label: 'List Table' },
-                  { id: 'kanban', icon: Columns, label: 'Kanban Sprints' },
-                  { id: 'timeline', icon: GitMerge, label: 'Milestone Timeline' }
+                  { id: 'grid', icon: LayoutGrid, label: 'Cards' },
+                  { id: 'list', icon: List, label: 'Table' },
+                  { id: 'kanban', icon: Columns, label: 'Board' },
+                  { id: 'timeline', icon: GitMerge, label: 'Timeline' }
                 ].map(v => (
                   <button
                     key={v.id}
@@ -1036,8 +797,8 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                     onClick={() => setViewMode(v.id as ViewMode)}
                     className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-heading font-bold transition-all whitespace-nowrap ${
                       viewMode === v.id
-                        ? 'text-white bg-[#6324FC] shadow-[0_0_12px_rgba(99,36,252,0.5)]'
-                        : 'text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/5'
+                        ? 'text-white bg-brand '
+                        : 'text-secondary hover:text-primary hover:bg-surface-raised'
                     }`}
                   >
                     <v.icon size={14} />
@@ -1051,18 +812,18 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
 
                 {/* Search Box */}
                 <div className="relative flex-1 min-w-[200px] group">
-                  <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary group-focus-within:text-[#6324FC] dark:group-focus-within:text-[#00E5FF] transition-colors pointer-events-none" />
+                  <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary group-focus-within:text-brand-ink dark:group-focus-within:text-brand-ink transition-colors pointer-events-none" />
                   <input
                     type="text"
-                    placeholder="Search projects, clients, tech stack..."
+                    placeholder="Search projects or clients"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-10 pr-9 py-2 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-all shadow-inner"
+                    className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-9 py-2 text-xs text-primary placeholder:text-secondary outline-none transition-all shadow-inner"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
                     >
                       <X size={12} />
                     </button>
@@ -1073,7 +834,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                 <select
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-heading font-bold text-slate-800 dark:text-secondary focus:text-slate-900 dark:focus:text-white outline-none cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-all"
+                  className="bg-surface-raised border border-line rounded-xl px-3 py-2 text-xs font-heading font-bold text-slate-800 dark:text-secondary focus:text-slate-900 dark:focus:text-white outline-none cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-all"
                 >
                   <option value="All">All Priorities</option>
                   <option value="Urgent">Urgent Priority</option>
@@ -1086,12 +847,12 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-heading font-bold text-slate-800 dark:text-secondary focus:text-slate-900 dark:focus:text-white outline-none cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-all"
+                  className="bg-surface-raised border border-line rounded-xl px-3 py-2 text-xs font-heading font-bold text-slate-800 dark:text-secondary focus:text-slate-900 dark:focus:text-white outline-none cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-all"
                 >
                   <option value="Active">Active Projects</option>
                   <option value="All">All Projects</option>
-                  <option value="Monetized">Monetized Contracts</option>
-                  <option value="Overdue">Overdue / At-Risk</option>
+                  <option value="Monetized">With a budget</option>
+                  <option value="Overdue">Overdue</option>
                   {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
 
@@ -1099,9 +860,9 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
             </div>
 
             {/* Active Filters Summary */}
-            <div className="flex items-center justify-between text-[11px] font-mono text-secondary pt-1 border-t border-black/5 dark:border-white/5">
+            <div className="flex items-center justify-between text-[13px] text-secondary pt-1 border-t border-line">
               <div>
-                Showing <span className="text-slate-900 dark:text-white font-bold">{filteredProjects.length}</span> of <span className="text-slate-900 dark:text-white font-bold">{projects.length}</span> total projects
+                Showing <span className="text-primary font-bold">{filteredProjects.length}</span> of <span className="text-primary font-bold">{projects.length}</span> total projects
               </div>
               {(searchQuery || statusFilter !== 'Active' || priorityFilter !== 'All') && (
                 <button
@@ -1110,7 +871,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                     setStatusFilter('Active');
                     setPriorityFilter('All');
                   }}
-                  className="text-[#6324FC] dark:text-[#00E5FF] hover:underline font-bold"
+                  className="text-brand-ink hover:underline font-bold"
                 >
                   Reset Filters
                 </button>
@@ -1125,20 +886,20 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-12 md:p-16 rounded-3xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 text-center flex flex-col items-center justify-center shadow-md dark:shadow-xl"
+            className="p-12 md:p-16 rounded-3xl bg-surface border border-line text-center flex flex-col items-center justify-center shadow-md dark:shadow-xl"
           >
-            <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-secondary mb-4">
+            <div className="w-16 h-16 rounded-2xl bg-surface-raised border border-line flex items-center justify-center text-secondary mb-4">
               <Briefcase size={28} />
             </div>
-            <h3 className="text-base sm:text-lg font-heading font-bold text-slate-900 dark:text-white mb-1">
+            <h3 className="text-base sm:text-lg font-heading font-bold text-primary mb-1">
               No projects matched your criteria
             </h3>
             <p className="text-xs text-secondary max-w-sm mb-6">
-              Adjust your status filter, search query, or initialize a new project sprint.
+              Change the filters or add a project.
             </p>
             <button
               onClick={openAdd}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6324FC] hover:bg-[#521bd6] text-white text-xs font-heading font-bold transition-all shadow-[0_0_15px_rgba(99,36,252,0.4)]"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-heading font-bold transition-all"
             >
               <Plus size={14} /> Create Project
             </button>
@@ -1168,66 +929,50 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                       key={p._id}
                       variants={itemVariants}
                       onClick={() => openPanel(p)}
-                      className="group glass-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/25 shadow-sm dark:shadow-lg"
+                      className="group glass-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 bg-surface border border-line hover:border-black/20 dark:hover:border-white/25 shadow-sm dark:shadow-lg"
                     >
-                      {/* Radial Hover Spotlight */}
-                      <div
-                        className="absolute -top-10 -right-10 w-32 h-32 blur-[35px] rounded-full opacity-20 dark:opacity-35 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none"
-                        style={{ backgroundColor: conf.hexColor }}
-                      />
 
-                      {/* Top Accent Neon Line - Expands on hover */}
-                      <div
-                        className="absolute top-0 left-1/2 -translate-x-1/2 w-12 group-hover:w-full h-[2px] transition-all duration-500 opacity-90"
-                        style={{
-                          backgroundImage: `linear-gradient(to right, transparent, ${conf.hexColor}, transparent)`,
-                          boxShadow: `0 0 10px ${conf.hexColor}`
-                        }}
-                      />
 
-                      {/* Subtle Card Glass Sheen Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-b from-black/[0.02] dark:from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                       {/* Card Header: Icon & Health Badge */}
                       <div className="relative z-10">
                         <div className="flex items-start justify-between gap-3 mb-3.5">
                           <div className="flex items-center gap-3 min-w-0">
                             <div
-                              className="w-10 h-10 rounded-xl flex items-center justify-center font-heading font-extrabold text-xs shrink-0 shadow-sm transition-all duration-300 group-hover:scale-110 border"
+                              className="w-10 h-10 rounded-xl flex items-center justify-center font-heading font-extrabold text-xs shrink-0 shadow-sm transition-all duration-300 border"
                               style={{
                                 backgroundColor: `${conf.hexColor}15`,
                                 borderColor: `${conf.hexColor}35`,
-                                color: conf.hexColor,
-                                boxShadow: `0 0 10px ${conf.hexColor}20`
+                                color: `color-mix(in srgb, ${conf.hexColor} 65%, var(--text-primary))`,
                               }}
                             >
                               <conf.icon size={17} />
                             </div>
                             <div className="min-w-0">
-                              <span className={`inline-block px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider border mb-1 ${health.bg} ${health.text} ${health.border}`}>
+                              <span className={`inline-block px-2 py-0.5 rounded-md text-[13px] font-bold border mb-1 ${health.bg} ${health.text} ${health.border}`}>
                                 {health.label}
                               </span>
-                              <p className="text-[10px] text-secondary truncate flex items-center gap-1 font-mono">
+                              <p className="text-[13px] text-secondary truncate flex items-center gap-1">
                                 {p.clientName ? (
                                   <>
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] dark:bg-[#00E5FF]" />
-                                    <span className="text-slate-900 dark:text-white font-medium truncate">{p.clientName}</span>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-brand dark:bg-brand-ink" />
+                                    <span className="text-primary font-medium truncate">{p.clientName}</span>
                                   </>
                                 ) : (
-                                  <span className="text-secondary/60 uppercase">Internal Operation</span>
+                                  <span className="text-secondary/60">Internal Operation</span>
                                 )}
                               </p>
                             </div>
                           </div>
 
-                          <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase border shrink-0 ${prioConf.bg} ${prioConf.color} ${prioConf.border}`}>
+                          <span className={`px-2 py-0.5 rounded-md text-[13px] font-bold border shrink-0 ${prioConf.bg} ${prioConf.color} ${prioConf.border}`}>
                             {p.priority || 'Medium'}
                           </span>
                         </div>
 
                         {/* Title */}
-                        <h3 className="text-sm font-heading font-extrabold text-slate-900 dark:text-white line-clamp-2 leading-snug mb-3">
-                          <span className="group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-all">
+                        <h3 className="text-sm font-heading font-extrabold text-primary line-clamp-2 leading-snug mb-3">
+                          <span className="group-hover:text-brand-ink transition-all">
                             {cleanTitle}
                           </span>
                         </h3>
@@ -1236,38 +981,38 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         {p.techStack && p.techStack.length > 0 && (
                           <div className="flex items-center gap-1 flex-wrap mb-4">
                             {p.techStack.slice(0, 3).map((tech, idx) => (
-                              <span key={idx} className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 border border-black/5 dark:border-white/10 text-[9px] font-mono text-slate-700 dark:text-secondary">
+                              <span key={idx} className="px-2 py-0.5 rounded bg-surface-raised border border-line text-[13px] text-slate-700 dark:text-secondary">
                                 {tech}
                               </span>
                             ))}
                             {p.techStack.length > 3 && (
-                              <span className="text-[9px] font-mono text-secondary">+{p.techStack.length - 3}</span>
+                              <span className="text-[13px] text-secondary">+{p.techStack.length - 3}</span>
                             )}
                           </div>
                         )}
                       </div>
 
                       {/* Card Footer: Progress, Deadline & Timer */}
-                      <div className="relative z-10 space-y-3 pt-3 border-t border-black/5 dark:border-white/5">
+                      <div className="relative z-10 space-y-3 pt-3 border-t border-line">
                         <div>
-                          <div className="flex items-center justify-between mb-1 text-[10px] font-mono">
-                            <span className="text-secondary uppercase">Progress</span>
-                            <span className="text-slate-900 dark:text-white font-bold">{p.progress || 0}%</span>
+                          <div className="flex items-center justify-between mb-1 text-[13px]">
+                            <span className="text-secondary">Progress</span>
+                            <span className="text-primary font-bold">{p.progress || 0}%</span>
                           </div>
-                          <div className="h-1.5 w-full bg-slate-100 dark:bg-[#060608] rounded-full overflow-hidden border border-black/5 dark:border-white/5">
+                          <div className="h-1.5 w-full bg-surface-raised rounded-full overflow-hidden border border-line">
                             <div
                               className="h-full rounded-full transition-all duration-300"
                               style={{
                                 width: `${p.progress || 0}%`,
-                                backgroundColor: isComplete ? '#10B981' : conf.hexColor
+                                backgroundColor: isComplete ? '#1A9A6C' : conf.hexColor
                               }}
                             />
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between pt-1 text-[10px] font-mono">
+                        <div className="flex items-center justify-between pt-1 text-[13px]">
                           {p.deadline ? (
-                            <span className={`flex items-center gap-1 font-bold ${health.label === 'Overdue' ? 'text-rose-500 dark:text-rose-400' : 'text-secondary'}`}>
+                            <span className={`flex items-center gap-1 font-bold ${health.label === 'Overdue' ? 'text-rose-700 dark:text-rose-300' : 'text-secondary'}`}>
                               <Calendar size={11} /> {fmtShortDate(p.deadline)}
                             </span>
                           ) : (
@@ -1275,14 +1020,14 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                           )}
 
                           {p.budget ? (
-                            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                               {fmtCurrency(p.budget)}
                             </span>
                           ) : null}
                         </div>
 
                         {/* Button Action Bar */}
-                        <div className="flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5">
+                        <div className="flex items-center justify-between pt-2 border-t border-line">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1290,7 +1035,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                               window.dispatchEvent(new CustomEvent('start-project-timer', { detail: { projectName: p.title } }));
                               toast.success(`Timer started for "${cleanTitle}"`);
                             }}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-emerald-500/20 text-secondary hover:text-emerald-600 dark:hover:text-emerald-400 text-[10px] font-heading font-bold flex items-center gap-1 transition-all border border-black/5 dark:border-white/5 hover:border-emerald-500/30"
+                            className="px-2.5 py-1.5 rounded-lg bg-surface-raised hover:bg-emerald-500/20 text-secondary hover:text-emerald-600 dark:hover:text-emerald-400 text-[13px] font-heading font-bold flex items-center gap-1 transition-all border border-line hover:border-emerald-500/30"
                           >
                             <Timer size={11} /> Start Timer
                           </button>
@@ -1300,7 +1045,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                               {(p.assignees || []).slice(0, 3).map((a, j) => (
                                 <div
                                   key={j}
-                                  className="w-6 h-6 rounded-full bg-purple-500/15 dark:bg-[#6324FC]/20 text-[#6324FC] dark:text-[#00E5FF] border border-black/10 dark:border-white/10 flex items-center justify-center text-[8px] font-bold shadow-sm"
+                                  className="w-6 h-6 rounded-full bg-purple-500/15 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold shadow-sm"
                                   title={a}
                                 >
                                   {getInitials(a)}
@@ -1308,7 +1053,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                               ))}
                             </div>
                           ) : (
-                            <span className="text-[9px] text-secondary font-mono">No team</span>
+                            <span className="text-[13px] text-secondary">No team</span>
                           )}
                         </div>
                       </div>
@@ -1326,28 +1071,28 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="overflow-hidden bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-2xl shadow-sm dark:shadow-xl"
+                className="overflow-hidden bg-surface border border-line rounded-2xl shadow-sm dark:shadow-xl"
               >
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#060608] border-b border-black/10 dark:border-white/10">
+                    <thead className="sticky top-0 z-10 bg-surface-raised border-b border-line">
                       <tr>
-                        <th className="pl-5 pr-4 py-3.5 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest min-w-[240px]">
+                        <th className="pl-5 pr-4 py-3.5 text-[13px] font-heading font-bold text-secondary min-w-[240px]">
                           Project & Client
                         </th>
-                        <th className="pr-4 py-3.5 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest min-w-[120px]">
+                        <th className="pr-4 py-3.5 text-[13px] font-heading font-bold text-secondary min-w-[120px]">
                           Status
                         </th>
-                        <th className="pr-4 py-3.5 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest min-w-[140px]">
+                        <th className="pr-4 py-3.5 text-[13px] font-heading font-bold text-secondary min-w-[140px]">
                           Progress
                         </th>
-                        <th className="pr-4 py-3.5 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest min-w-[120px]">
+                        <th className="pr-4 py-3.5 text-[13px] font-heading font-bold text-secondary min-w-[120px]">
                           Deadline
                         </th>
-                        <th className="pr-4 py-3.5 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest min-w-[100px] text-right">
+                        <th className="pr-4 py-3.5 text-[13px] font-heading font-bold text-secondary min-w-[100px] text-right">
                           Budget
                         </th>
-                        <th className="pr-5 py-3.5 text-[10px] font-heading font-bold text-secondary uppercase tracking-widest text-right w-32">
+                        <th className="pr-5 py-3.5 text-[13px] font-heading font-bold text-secondary text-right w-32">
                           Team & Actions
                         </th>
                       </tr>
@@ -1359,7 +1104,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                           <motion.tr
                             key={p._id}
                             onClick={() => openPanel(p)}
-                            className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
+                            className="hover:bg-surface-raised transition-colors cursor-pointer group"
                           >
                             <td className="pl-5 pr-4 py-3.5">
                               <div className="flex items-center gap-3">
@@ -1368,16 +1113,16 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                   style={{
                                     backgroundColor: `${conf.hexColor}15`,
                                     borderColor: `${conf.hexColor}35`,
-                                    color: conf.hexColor
+                                    color: `color-mix(in srgb, ${conf.hexColor} 65%, var(--text-primary))`
                                   }}
                                 >
                                   <conf.icon size={14} />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="font-heading font-bold text-slate-900 dark:text-white truncate group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors">
+                                  <p className="font-heading font-bold text-primary truncate group-hover:text-brand-ink transition-colors">
                                     {p.title}
                                   </p>
-                                  <p className="text-[10px] text-secondary font-mono truncate mt-0.5">
+                                  <p className="text-[13px] text-secondary truncate mt-0.5">
                                     {p.clientName || 'Internal Operation'}
                                   </p>
                                 </div>
@@ -1385,14 +1130,14 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                             </td>
 
                             <td className="pr-4 py-3.5">
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border ${conf.bg} ${conf.border} ${conf.color}`}>
+                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[13px] font-bold border ${conf.bg} ${conf.border} ${conf.color}`}>
                                 <span className={`w-1.5 h-1.5 rounded-full ${conf.dot}`} /> {p.status}
                               </span>
                             </td>
 
                             <td className="pr-4 py-3.5">
                               <div className="flex items-center gap-2.5 max-w-[120px]">
-                                <div className="flex-1 h-1.5 bg-slate-100 dark:bg-[#060608] rounded-full overflow-hidden border border-black/5 dark:border-white/5">
+                                <div className="flex-1 h-1.5 bg-surface-raised rounded-full overflow-hidden border border-line">
                                   <div
                                     className="h-full rounded-full"
                                     style={{
@@ -1401,24 +1146,24 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                     }}
                                   />
                                 </div>
-                                <span className="text-[10px] font-mono font-bold text-slate-900 dark:text-white">{p.progress || 0}%</span>
+                                <span className="text-[13px] font-bold text-primary">{p.progress || 0}%</span>
                               </div>
                             </td>
 
                             <td className="pr-4 py-3.5">
                               <div className="flex items-center gap-1.5 text-xs">
                                 {checkOverdue(p.deadline, p.status) ? (
-                                  <AlertTriangle size={12} className="text-rose-500 dark:text-rose-400 shrink-0" />
+                                  <AlertTriangle size={12} className="text-rose-700 dark:text-rose-300 shrink-0" />
                                 ) : (
                                   <Calendar size={12} className="text-secondary shrink-0" />
                                 )}
-                                <span className={`font-mono text-xs font-medium ${checkOverdue(p.deadline, p.status) ? 'text-rose-500 dark:text-rose-400 font-bold' : 'text-slate-900 dark:text-white'}`}>
+                                <span className={`tabular-nums text-xs font-medium ${checkOverdue(p.deadline, p.status) ? 'text-rose-700 dark:text-rose-300 font-bold' : 'text-primary'}`}>
                                   {fmtShortDate(p.deadline)}
                                 </span>
                               </div>
                             </td>
 
-                            <td className="pr-4 py-3.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                            <td className="pr-4 py-3.5 text-right tabular-nums font-bold text-emerald-700 dark:text-emerald-300">
                               {p.budget ? fmtCurrency(p.budget) : '—'}
                             </td>
 
@@ -1427,7 +1172,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                 {(p.assignees || []).length > 0 && (
                                   <div className="flex -space-x-1.5">
                                     {(p.assignees || []).slice(0, 2).map((a, j) => (
-                                      <div key={j} className="w-6 h-6 rounded-full bg-purple-500/15 dark:bg-[#6324FC]/20 text-[#6324FC] dark:text-[#00E5FF] border border-black/10 dark:border-white/10 flex items-center justify-center text-[7px] font-bold">
+                                      <div key={j} className="w-6 h-6 rounded-full bg-purple-500/15 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold">
                                         {getInitials(a)}
                                       </div>
                                     ))}
@@ -1436,7 +1181,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                 <button
                                   type="button"
                                   onClick={() => openPanel(p)}
-                                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-secondary hover:text-slate-900 dark:hover:text-white transition-colors"
+                                  className="p-1.5 rounded-lg bg-surface-raised hover:bg-surface-raised text-secondary hover:text-primary transition-colors"
                                   title="Edit Project"
                                 >
                                   <Edit2 size={12} />
@@ -1445,7 +1190,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                   <button
                                     type="button"
                                     onClick={(e) => handleDelete(p._id, e)}
-                                    className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
+                                    className="p-1.5 rounded-lg bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
                                     title="Delete Project"
                                   >
                                     <Trash2 size={12} />
@@ -1499,13 +1244,13 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-6"
+                className="bg-surface border border-line rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-6"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
-                  <h3 className="text-xs font-heading font-extrabold text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
-                    <GitMerge size={14} className="text-[#6324FC] dark:text-[#00E5FF]" /> Project Schedule & Milestone Nodes
+                <div className="flex items-center justify-between pb-3 border-b border-line">
+                  <h3 className="text-xs font-heading font-extrabold text-primary flex items-center gap-2">
+                    <GitMerge size={14} className="text-brand-ink" /> Project Schedule & Milestone Nodes
                   </h3>
-                  <span className="text-[10px] font-mono text-secondary">Ordered by target deadline</span>
+                  <span className="text-[13px] text-secondary">Ordered by target deadline</span>
                 </div>
 
                 <div className="space-y-4">
@@ -1520,22 +1265,22 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                             <div
                               className={`w-3.5 h-3.5 rounded-full border-2 transition-all ${
                                 overdue
-                                  ? 'bg-rose-500 border-rose-500/40 shadow-[0_0_8px_#EF4444]'
-                                  : 'bg-[#6324FC] border-[#6324FC]/40 shadow-[0_0_8px_#6324FC]'
+                                  ? 'bg-rose-500 border-rose-500/40 '
+                                  : 'bg-brand border-brand/40 '
                               }`}
                             />
                             {i !== arr.length - 1 && (
-                              <div className="w-px h-16 bg-black/10 dark:bg-white/10 mt-2 group-hover:bg-[#6324FC] transition-colors" />
+                              <div className="w-px h-16 bg-black/10 dark:bg-white/10 mt-2 group-hover:bg-brand transition-colors" />
                             )}
                           </div>
 
-                          <div className="flex-1 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 group-hover:border-black/20 dark:group-hover:border-white/20 rounded-xl p-4 transition-all flex items-center justify-between gap-4">
+                          <div className="flex-1 bg-surface-raised border border-line group-hover:border-black/20 dark:group-hover:border-white/20 rounded-xl p-4 transition-all flex items-center justify-between gap-4">
                             <div>
-                              <h4 className="text-xs font-heading font-extrabold text-slate-900 dark:text-white group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors">
+                              <h4 className="text-xs font-heading font-extrabold text-primary group-hover:text-brand-ink transition-colors">
                                 {p.title}
                               </h4>
-                              <p className="text-[10px] font-mono text-secondary mt-1 flex items-center gap-2">
-                                <span className={overdue ? 'text-rose-500 dark:text-rose-400 font-bold' : ''}>
+                              <p className="text-[13px] text-secondary mt-1 flex items-center gap-2">
+                                <span className={overdue ? 'text-rose-700 dark:text-rose-300 font-bold' : ''}>
                                   {p.status === 'Completed' ? 'Completed ' : 'Target: '}{fmtDate(p.deadline)}
                                 </span>
                                 <span>·</span>
@@ -1543,12 +1288,12 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                 {p.clientName && (
                                   <>
                                     <span>·</span>
-                                    <span className="text-slate-900 dark:text-white">{p.clientName}</span>
+                                    <span className="text-primary">{p.clientName}</span>
                                   </>
                                 )}
                               </p>
                             </div>
-                            <span className="text-xs font-mono font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-white/5 px-2.5 py-1 rounded-lg border border-black/10 dark:border-white/10">
+                            <span className="text-xs tabular-nums font-bold text-primary bg-surface-raised px-2.5 py-1 rounded-lg border border-line">
                               {p.progress || 0}%
                             </span>
                           </div>
@@ -1566,14 +1311,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
         <AnimatePresence>
           {(isAddOpen || selectedProject) && (
             <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-              {/* Backdrop */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/85 backdrop-blur-xl"
-                onClick={() => { setIsAddOpen(false); setSelectedProject(null); }}
-              />
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/55" onClick={() => { setIsAddOpen(false); setSelectedProject(null); }} />
 
               {/* Modal Box */}
               <motion.div
@@ -1581,42 +1319,33 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 15 }}
                 transition={{ type: "spring", damping: 28, stiffness: 320 }}
-                className="relative w-full max-w-2xl my-auto bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.3),0_0_35px_rgba(99,36,252,0.15)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.95),0_0_35px_rgba(99,36,252,0.3)] flex flex-col overflow-hidden z-10 max-h-[92vh]"
+                className="relative w-full max-w-2xl my-auto bg-surface border border-line rounded-3xl flex flex-col overflow-hidden z-10 max-h-[92vh]"
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* Dynamic Top Glow Line matching chosen Platform */}
-                <div
-                  className="absolute top-0 left-0 right-0 h-[2.5px] z-20 transition-all duration-300"
-                  style={{
-                    backgroundImage: `linear-gradient(to right, transparent, ${currentPlatformObj.color}, transparent)`,
-                    boxShadow: `0 0 15px ${currentPlatformObj.color}`
-                  }}
-                />
 
                 {/* Modal Header */}
-                <div className="p-5 md:p-6 border-b border-black/10 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02] flex items-center justify-between shrink-0">
+                <div className="p-5 md:p-6 border-b border-line bg-surface-raised flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-3.5">
                     <div
                       className="w-11 h-11 rounded-xl flex items-center justify-center shadow-md shrink-0 transition-all duration-300 border"
                       style={{
                         backgroundColor: `${currentPlatformObj.color}15`,
                         borderColor: `${currentPlatformObj.color}35`,
-                        color: currentPlatformObj.color,
-                        boxShadow: `0 0 15px ${currentPlatformObj.color}25`
+                        color: `color-mix(in srgb, ${currentPlatformObj.color} 65%, var(--text-primary))`,
                       }}
                     >
                       {isAddOpen ? <Plus size={20} /> : <Briefcase size={20} />}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="text-lg md:text-xl font-heading font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        <h2 className="text-lg md:text-xl font-heading font-extrabold text-primary tracking-tight">
                           {isAddOpen ? `New ${currentPlatformObj.name} Project` : 'Edit Project Pipeline'}
                         </h2>
                         <span
-                          className="text-[9px] font-mono font-bold px-2 py-0.5 rounded uppercase"
+                          className="text-[13px] font-bold px-2 py-0.5 rounded"
                           style={{
                             backgroundColor: `${currentPlatformObj.color}15`,
-                            color: currentPlatformObj.color,
+                            color: `color-mix(in srgb, ${currentPlatformObj.color} 65%, var(--text-primary))`,
                             border: `1px solid ${currentPlatformObj.color}30`
                           }}
                         >
@@ -1624,7 +1353,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         </span>
                       </div>
                       <p className="text-xs text-secondary mt-0.5">
-                        Configure project deliverables, client details, tech stack & AI sprint breakdown.
+                        Client, dates, budget and tasks
                       </p>
                     </div>
                   </div>
@@ -1634,7 +1363,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                       <button
                         type="button"
                         onClick={(e) => handleDelete(selectedProject._id, e)}
-                        className="p-2 rounded-xl text-rose-500 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-all"
+                        className="p-2 rounded-xl text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-all"
                         title="Delete Project"
                       >
                         <Trash2 size={16} />
@@ -1642,7 +1371,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                     )}
                     <button
                       onClick={() => { setIsAddOpen(false); setSelectedProject(null); }}
-                      className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-black/5 dark:border-white/5 hover:border-rose-500/30 transition-colors"
+                      className="p-2 rounded-xl bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-line hover:border-rose-500/30 transition-colors"
                     >
                       <X size={16} />
                     </button>
@@ -1654,8 +1383,8 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
 
                   {/* Channel / Platform Selector Buttons */}
                   <div>
-                    <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
-                      Platform Channel / Ecosystem
+                    <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
+                      Platform
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                       {PLATFORM_CHANNELS.map((plat) => {
@@ -1668,16 +1397,15 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                             onClick={() => setFormData({ ...formData, platform: plat.id })}
                             className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-heading font-bold transition-all border ${
                               isSelected
-                                ? 'bg-[#6324FC]/10 text-[#6324FC] dark:text-white dark:bg-white/10 border-purple-500/40 shadow-sm'
-                                : 'bg-slate-50 dark:bg-[#060608] text-secondary hover:text-slate-900 dark:hover:text-white border-black/10 dark:border-white/5 hover:border-black/20 dark:hover:border-white/15'
+                                ? 'bg-brand/10 text-brand-ink dark:text-white dark:bg-white/10 border-purple-500/40 shadow-sm'
+                                : 'bg-surface-raised text-secondary hover:text-primary border-line hover:border-black/20 dark:hover:border-white/15'
                             }`}
                             style={{
                               borderColor: isSelected ? plat.color : undefined,
-                              boxShadow: isSelected ? `0 0 12px ${plat.color}30` : undefined,
                               color: isSelected ? (plat.color) : undefined
                             }}
                           >
-                            <PIcon size={13} style={{ color: plat.color }} />
+                            <PIcon size={13} style={{ color: `color-mix(in srgb, ${plat.color} 65%, var(--text-primary))` }} />
                             <span className="truncate">{plat.name}</span>
                           </button>
                         );
@@ -1687,8 +1415,8 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
 
                   {/* Project Title */}
                   <div>
-                    <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
-                      Project Title <span className="text-rose-500 dark:text-rose-400">*</span>
+                    <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
+                      Project Title <span className="text-rose-700 dark:text-rose-300">*</span>
                     </label>
                     <div className="relative">
                       <Briefcase size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -1698,14 +1426,14 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         value={formData.title || ''}
                         onChange={e => setFormData({ ...formData, title: e.target.value })}
                         placeholder="e.g. Next.js ERP Platform & Payment Gateway Integration..."
-                        className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-colors"
+                        className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
                       />
                     </div>
                   </div>
 
                   {/* Client / Company Searchable Selection */}
                   <div className="relative" ref={clientSearchRef}>
-                    <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
+                    <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                       Client / Company
                     </label>
                     <div className="relative">
@@ -1720,13 +1448,13 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         }}
                         onFocus={() => setShowClientDropdown(true)}
                         placeholder="Search existing client or type new client name..."
-                        className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-10 pr-8 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-colors"
+                        className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-8 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
                       />
                       <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none opacity-60" />
 
                       {/* Dropdown Menu */}
                       {showClientDropdown && (
-                        <div className="absolute top-full left-0 w-full mt-1.5 bg-white dark:bg-[#0e0e13] border border-black/10 dark:border-white/15 rounded-xl shadow-2xl overflow-hidden z-30 max-h-52 overflow-y-auto custom-scrollbar">
+                        <div className="absolute top-full left-0 w-full mt-1.5 bg-surface border border-line rounded-xl shadow-2xl overflow-hidden z-30 max-h-52 overflow-y-auto custom-scrollbar">
                           {filteredClientsList.length > 0 ? (
                             filteredClientsList.map(c => (
                               <button
@@ -1737,13 +1465,13 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                   setClientSearch(c.name);
                                   setShowClientDropdown(false);
                                 }}
-                                className="w-full text-left px-4 py-2.5 hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-between border-b border-black/5 dark:border-white/5 last:border-0 transition-colors group"
+                                className="w-full text-left px-4 py-2.5 hover:bg-surface-raised flex items-center justify-between border-b border-line last:border-0 transition-colors group"
                               >
                                 <div>
-                                  <div className="font-heading font-bold text-slate-900 dark:text-white text-xs group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors">{c.name}</div>
-                                  {c.company && <div className="text-[10px] text-secondary">{c.company}</div>}
+                                  <div className="font-heading font-bold text-primary text-xs group-hover:text-brand-ink transition-colors">{c.name}</div>
+                                  {c.company && <div className="text-[13px] text-secondary">{c.company}</div>}
                                 </div>
-                                <span className="text-[9px] uppercase font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-secondary">{c.platform || 'Direct'}</span>
+                                <span className="text-[13px] px-2 py-0.5 rounded bg-surface-raised text-secondary">{c.platform || 'Direct'}</span>
                               </button>
                             ))
                           ) : (
@@ -1754,7 +1482,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                   type="button"
                                   onClick={handleCreateClientOnTheFly}
                                   disabled={isCreatingClient}
-                                  className="flex items-center justify-center gap-1.5 w-full px-3 py-2 bg-[#6324FC] hover:bg-[#521bd6] text-white font-heading font-bold rounded-lg text-xs transition-all shadow-md"
+                                  className="flex items-center justify-center gap-1.5 w-full px-3 py-2 bg-brand hover:brightness-110 text-white font-heading font-bold rounded-lg text-xs transition-all shadow-md"
                                 >
                                   <Plus size={13} /> {isCreatingClient ? 'Creating...' : `Create "${clientSearch}"`}
                                 </button>
@@ -1771,7 +1499,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
 
                     {/* Status Pills */}
                     <div>
-                      <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Operational Status
                       </label>
                       <div className="grid grid-cols-3 gap-1.5">
@@ -1783,10 +1511,10 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                               key={st.id}
                               type="button"
                               onClick={() => setFormData({ ...formData, status: st.id })}
-                              className={`flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-heading font-bold transition-all border ${
+                              className={`flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[13px] font-heading font-bold transition-all border ${
                                 isSelected
-                                  ? `${st.bg} ${st.border} text-slate-900 dark:text-white shadow-sm`
-                                  : 'bg-slate-50 dark:bg-[#060608] text-secondary hover:text-slate-900 dark:hover:text-white border-black/10 dark:border-white/5'
+                                  ? `${st.bg} ${st.border} text-primary shadow-sm`
+                                  : 'bg-surface-raised text-secondary hover:text-primary border-line'
                               }`}
                               style={{
                                 color: isSelected ? st.color : undefined,
@@ -1803,8 +1531,8 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
 
                     {/* Priority Pills */}
                     <div>
-                      <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
-                        Execution Priority
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
+                        Priority
                       </label>
                       <div className="grid grid-cols-4 gap-1.5">
                         {PRIORITY_OPTIONS.map((pr) => {
@@ -1814,10 +1542,10 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                               key={pr.id}
                               type="button"
                               onClick={() => setFormData({ ...formData, priority: pr.id })}
-                              className={`flex items-center justify-center py-2 rounded-xl text-[11px] font-heading font-bold transition-all border ${
+                              className={`flex items-center justify-center py-2 rounded-xl text-[13px] font-heading font-bold transition-all border ${
                                 isSelected
-                                  ? `${pr.bg} ${pr.border} text-slate-900 dark:text-white shadow-sm`
-                                  : 'bg-slate-50 dark:bg-[#060608] text-secondary hover:text-slate-900 dark:hover:text-white border-black/10 dark:border-white/5'
+                                  ? `${pr.bg} ${pr.border} text-primary shadow-sm`
+                                  : 'bg-surface-raised text-secondary hover:text-primary border-line'
                               }`}
                               style={{
                                 color: isSelected ? pr.color : undefined,
@@ -1836,11 +1564,11 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                   {/* Financial & Dates Grid (Budget, Start Date, Deadline) */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Budget (USD)
                       </label>
                       <div className="relative">
-                        <DollarSign size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-400 pointer-events-none" />
+                        <DollarSign size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-700 dark:text-emerald-300 pointer-events-none" />
                         <input
                           type="number"
                           step="0.01"
@@ -1848,13 +1576,13 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                           value={formData.budget || ''}
                           onChange={e => setFormData({ ...formData, budget: e.target.value })}
                           placeholder="2500"
-                          className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-mono placeholder:text-secondary outline-none transition-colors"
+                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-primary tabular-nums placeholder:text-secondary outline-none transition-colors"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Start Date
                       </label>
                       <DatePicker
@@ -1869,7 +1597,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Target Deadline
                       </label>
                       <DatePicker
@@ -1887,10 +1615,10 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                   {/* Progress Slider */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest">
+                      <label className="text-[13px] font-heading font-bold text-secondary">
                         Project Progress Completion
                       </label>
-                      <span className="text-xs font-mono font-bold text-[#6324FC] dark:text-[#00E5FF]">{formData.progress || 0}%</span>
+                      <span className="text-xs tabular-nums font-bold text-brand-ink">{formData.progress || 0}%</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <input
@@ -1899,7 +1627,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         max="100"
                         value={formData.progress || 0}
                         onChange={e => setFormData({ ...formData, progress: Number(e.target.value) })}
-                        className="w-full h-2 bg-slate-200 dark:bg-[#060608] rounded-lg appearance-none cursor-pointer accent-[#6324FC]"
+                        className="w-full h-2 bg-slate-200 dark:bg-background rounded-lg appearance-none cursor-pointer accent-brand"
                       />
                       <input
                         type="number"
@@ -1907,7 +1635,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         max="100"
                         value={formData.progress || 0}
                         onChange={e => setFormData({ ...formData, progress: Number(e.target.value) })}
-                        className="w-16 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-lg px-2 py-1 text-xs font-mono text-center text-slate-900 dark:text-white"
+                        className="w-16 bg-surface-raised border border-line rounded-lg px-2 py-1 text-xs tabular-nums text-center text-primary"
                       />
                     </div>
                   </div>
@@ -1915,10 +1643,10 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                   {/* Interactive Tech Stack Tag Selector */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-1.5">
-                        <Layers size={13} className="text-[#6324FC] dark:text-[#00E5FF]" /> Tech Stack & Deliverable Tags
+                      <label className="text-[13px] font-heading font-bold text-secondary flex items-center gap-1.5">
+                        <Layers size={13} className="text-brand-ink" /> Tags
                       </label>
-                      <span className="text-[9px] font-mono text-secondary">Click tags or type custom</span>
+                      <span className="text-[13px] text-secondary">Click tags or type custom</span>
                     </div>
 
                     {/* Quick Suggestions Chips */}
@@ -1933,10 +1661,10 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                             key={tech}
                             type="button"
                             onClick={() => toggleTechStackTag(tech)}
-                            className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all border ${
+                            className={`px-2.5 py-1 rounded-lg text-[13px] font-bold transition-all border ${
                               isSelected
-                                ? 'bg-[#6324FC]/10 text-[#6324FC] dark:bg-[#6324FC]/20 dark:text-[#00E5FF] border-[#6324FC]/40 dark:border-[#6324FC]/50 shadow-sm'
-                                : 'bg-slate-50 dark:bg-[#060608] text-secondary hover:text-slate-900 dark:hover:text-white border-black/10 dark:border-white/5 hover:border-black/20 dark:hover:border-white/15'
+                                ? 'bg-brand/10 text-brand-ink dark:bg-brand/20 dark:text-brand-ink border-brand/40 dark:border-brand/50 shadow-sm'
+                                : 'bg-surface-raised text-secondary hover:text-primary border-line hover:border-black/20 dark:hover:border-white/15'
                             }`}
                           >
                             {isSelected ? '✓ ' : '+ '}{tech}
@@ -1952,7 +1680,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                       onChange={e => setCustomTechInput(e.target.value)}
                       onKeyDown={handleCustomTechAdd}
                       placeholder="Type custom tech and press Enter (e.g. TailwindCSS, GraphQL, Redis)..."
-                      className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-colors"
+                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
                     />
 
                     {/* Selected Tech Stack Badges */}
@@ -1961,7 +1689,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         {formData.techStack.map((t: string) => (
                           <span
                             key={t}
-                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 border border-black/10 dark:border-white/15 text-[10px] font-mono text-slate-900 dark:text-white"
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-surface-raised border border-line text-[13px] text-primary"
                           >
                             <span>{t}</span>
                             <button
@@ -1980,10 +1708,10 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                   {/* Team Assignees Quick Selector */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-[10px] font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-1.5">
-                        <Users size={13} className="text-purple-600 dark:text-[#A78BFA]" /> Team Assignees & Roles
+                      <label className="text-[13px] font-heading font-bold text-secondary flex items-center gap-1.5">
+                        <Users size={13} className="text-purple-600 dark:text-brand-ink" /> Team Assignees & Roles
                       </label>
-                      <span className="text-[9px] font-mono text-secondary">Assign team members</span>
+                      <span className="text-[13px] text-secondary">Assign team members</span>
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap mb-2">
@@ -1997,13 +1725,13 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                             key={name}
                             type="button"
                             onClick={() => toggleAssignee(name)}
-                            className={`px-2.5 py-1 rounded-lg text-[10px] font-heading font-bold transition-all border flex items-center gap-1 ${
+                            className={`px-2.5 py-1 rounded-lg text-[13px] font-heading font-bold transition-all border flex items-center gap-1 ${
                               isSelected
-                                ? 'bg-purple-500/15 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 border-purple-500/40 dark:border-purple-500/50 shadow-sm'
-                                : 'bg-slate-50 dark:bg-[#060608] text-secondary hover:text-slate-900 dark:hover:text-white border-black/10 dark:border-white/5 hover:border-black/20 dark:hover:border-white/15'
+                                ? 'bg-purple-500/15 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 border-brand/25 shadow-sm'
+                                : 'bg-surface-raised text-secondary hover:text-primary border-line hover:border-black/20 dark:hover:border-white/15'
                             }`}
                           >
-                            <span className="w-4 h-4 rounded bg-black/10 dark:bg-white/10 flex items-center justify-center text-[8px]">{getInitials(name)}</span>
+                            <span className="w-4 h-4 rounded bg-black/10 dark:bg-white/10 flex items-center justify-center text-[12px]">{getInitials(name)}</span>
                             <span>{name}</span>
                           </button>
                         );
@@ -2015,51 +1743,51 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                       value={Array.isArray(formData.assignees) ? formData.assignees.join(', ') : (formData.assignees || '')}
                       onChange={e => setFormData({ ...formData, assignees: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
                       placeholder="Comma separated names or roles..."
-                      className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-colors"
+                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
                     />
                   </div>
 
-                  {/* Scope & Deliverable Notes */}
+                  {/* Notes */}
                   <div>
-                    <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">
-                      Scope & Deliverable Notes
+                    <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
+                      Notes
                     </label>
                     <textarea
                       rows={3}
                       value={formData.description || ''}
                       onChange={e => setFormData({ ...formData, description: e.target.value })}
                       placeholder="Overview of requirements, milestones, client specifications or contract terms..."
-                      className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl p-3 text-xs text-slate-900 dark:text-white placeholder:text-secondary outline-none transition-colors resize-none leading-relaxed"
+                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl p-3 text-xs text-primary placeholder:text-secondary outline-none transition-colors resize-none leading-relaxed"
                     />
                   </div>
 
                   {/* AI Sprint Task Breakdown Generator Engine */}
-                  <div className="p-4 rounded-2xl bg-gradient-to-br from-[#6324FC]/10 via-purple-500/5 to-transparent dark:from-[#6324FC]/15 dark:via-purple-900/10 dark:to-transparent border border-purple-500/20 dark:border-[#6324FC]/30 space-y-3 shadow-sm">
+                  <div className="p-4 rounded-2xl bg-brand/10 border border-brand/25 space-y-3 shadow-sm">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-purple-500/15 dark:bg-[#6324FC]/25 border border-purple-500/30 dark:border-[#6324FC]/40 text-[#6324FC] dark:text-[#00E5FF] flex items-center justify-center shadow-sm">
+                        <div className="w-8 h-8 rounded-xl bg-purple-500/15 dark:bg-brand/25 border border-brand/25 text-brand-ink flex items-center justify-center shadow-sm">
                           <Sparkles size={16} />
                         </div>
                         <div>
-                          <h4 className="text-xs font-heading font-extrabold text-slate-900 dark:text-white">Gemini AI Sprint Breakdown</h4>
-                          <p className="text-[10px] text-secondary">Auto-generate actionable sprint tasks, hour estimates & priorities</p>
+                          <h4 className="text-xs font-heading font-extrabold text-primary">Tasks from Copilot</h4>
+                          <p className="text-[13px] text-secondary">Copilot writes tasks with hours and priority</p>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={handleGenerateAiTasks}
                         disabled={isGeneratingAiTasks || !formData.title?.trim()}
-                        className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#8B5CF6] hover:brightness-110 text-white font-heading font-bold text-xs transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(99,36,252,0.4)] disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="px-3.5 py-2 rounded-xl bg-brand hover:brightness-110 text-white font-heading font-bold text-xs transition-all flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {isGeneratingAiTasks ? <Loader2 size={13} className="animate-spin" /> : <Zap size={13} />}
-                        <span>{aiTasks.length > 0 ? 'Regenerate Tasks' : 'Generate Sprint Tasks'}</span>
+                        <span>{aiTasks.length > 0 ? 'Regenerate Tasks' : 'Write tasks'}</span>
                       </button>
                     </div>
 
                     {aiTasks.length > 0 && (
-                      <div className="space-y-2 pt-2 border-t border-black/10 dark:border-white/10">
+                      <div className="space-y-2 pt-2 border-t border-line">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-mono text-secondary uppercase tracking-wider font-bold">
+                          <span className="text-[13px] text-secondary font-bold">
                             {aiTasks.length} Actionable Subtasks
                           </span>
                           <div className="flex items-center gap-2">
@@ -2071,7 +1799,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                 setFormData({ ...formData, description: `${prevDesc}Sprint Tasks:\n${taskText}` });
                                 toast.success('Tasks added to project notes!');
                               }}
-                              className="text-[10px] font-heading font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                              className="text-[13px] font-heading font-bold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1"
                             >
                               + Apply to Notes
                             </button>
@@ -2080,9 +1808,9 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                               onClick={() => {
                                 const taskText = aiTasks.map((t, idx) => `${idx + 1}. [${t.priority || 'Medium'}] ${t.title} (${t.estimatedHours || 2}h)`).join('\n');
                                 navigator.clipboard.writeText(taskText);
-                                toast.success('Sprint tasks copied to clipboard!');
+                                toast.success('Tasks copied');
                               }}
-                              className="text-[10px] font-heading font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline flex items-center gap-1"
+                              className="text-[13px] font-heading font-bold text-brand-ink hover:underline flex items-center gap-1"
                             >
                               <Copy size={11} /> Copy All
                             </button>
@@ -2091,21 +1819,21 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
 
                         <div className="space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar pr-1">
                           {aiTasks.map((task, idx) => (
-                            <div key={idx} className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#060608] border border-black/5 dark:border-white/5 hover:border-black/15 dark:hover:border-white/15 flex items-center justify-between text-xs transition-colors">
+                            <div key={idx} className="p-2.5 rounded-xl bg-surface-raised border border-line hover:border-black/15 dark:hover:border-white/15 flex items-center justify-between text-xs transition-colors">
                               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                <CheckSquare size={13} className="text-[#6324FC] dark:text-[#00E5FF] shrink-0" />
-                                <span className="text-slate-900 dark:text-white font-medium truncate text-xs">{task.title}</span>
+                                <CheckSquare size={13} className="text-brand-ink shrink-0" />
+                                <span className="text-primary font-medium truncate text-xs">{task.title}</span>
                               </div>
                               <div className="flex items-center gap-2 shrink-0 ml-2">
-                                <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded border ${
-                                  task.priority === 'High' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30' :
-                                  task.priority === 'Medium' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30' :
-                                  'bg-slate-100 dark:bg-white/5 text-secondary border-black/10 dark:border-white/10'
+                                <span className={`text-[13px] font-bold px-2 py-0.5 rounded border ${
+                                  task.priority === 'High' ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30' :
+                                  task.priority === 'Medium' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30' :
+                                  'bg-surface-raised text-secondary border-line'
                                 }`}>
                                   {task.priority || 'Medium'}
                                 </span>
                                 {task.estimatedHours && (
-                                  <span className="text-[10px] font-mono text-secondary bg-slate-100 dark:bg-white/5 px-1.5 py-0.5 rounded">{task.estimatedHours}h</span>
+                                  <span className="text-[13px] text-secondary bg-surface-raised px-1.5 py-0.5 rounded">{task.estimatedHours}h</span>
                                 )}
                               </div>
                             </div>
@@ -2118,11 +1846,11 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                 </form>
 
                 {/* Modal Footer */}
-                <div className="p-4 md:px-6 md:py-4 border-t border-black/10 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02] flex items-center justify-end gap-3 shrink-0">
+                <div className="p-4 md:px-6 md:py-4 border-t border-line bg-surface-raised flex items-center justify-end gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => { setIsAddOpen(false); setSelectedProject(null); }}
-                    className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-slate-900 dark:hover:text-white transition-colors"
+                    className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
                   >
                     Cancel
                   </button>
@@ -2130,7 +1858,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                     type="submit"
                     form="project-edit-form"
                     disabled={isSubmitting || !formData.title?.trim()}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#8B5CF6] hover:brightness-110 disabled:opacity-50 text-xs font-heading font-bold text-white transition-all shadow-[0_0_15px_rgba(99,36,252,0.4)] flex items-center gap-2"
+                    className="px-6 py-2.5 rounded-xl bg-brand hover:brightness-110 disabled:opacity-50 text-xs font-heading font-bold text-white transition-all flex items-center gap-2"
                   >
                     {isSubmitting ? (
                       <>

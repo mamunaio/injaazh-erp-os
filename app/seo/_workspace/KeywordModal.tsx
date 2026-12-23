@@ -23,25 +23,25 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
       {/* ========================================================================= */}
       {isKeywordModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#0E0F17] rounded-3xl border border-black/10 dark:border-white/10 shadow-2xl max-w-xl w-full overflow-hidden text-slate-900 dark:text-white animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-surface rounded-3xl border border-line shadow-2xl max-w-xl w-full overflow-hidden text-primary animate-in fade-in zoom-in-95 duration-150">
 
             {/* Modal Header */}
-            <div className="p-6 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
+            <div className="p-6 border-b border-line flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full bg-[#6324FC]" />
-                  <span className="text-[10px] font-mono font-bold text-[#6324FC] dark:text-[#00E5FF] uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-brand" />
+                  <span className="text-[13px] font-bold text-brand-ink">
                     TARGET KEYWORD &amp; URL MAPPING
                   </span>
                 </div>
-                <h3 className="text-lg font-heading font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-lg font-heading font-extrabold text-primary">
                   {editingKeyword ? 'Edit Target Keyword Mapping' : 'Add Target Search Keyword'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsKeywordModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
               >
                 <X size={18} />
               </button>
@@ -51,7 +51,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
             <form onSubmit={handleSaveKeyword} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto custom-scrollbar">
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[13px] font-bold text-secondary mb-1">
                   Target Search Keyword *
                 </label>
                 <input
@@ -60,13 +60,13 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. wedding photographer new jersey"
                   value={keywordForm.keyword}
                   onChange={(e) => setKeywordForm({ ...keywordForm, keyword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold focus:outline-hidden focus:border-[#6324FC]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs font-bold focus:outline-hidden focus:border-brand"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Keyword Role * (Strategic)
                   </label>
                   <CustomSelect
@@ -79,7 +79,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Keyword Type
                   </label>
                   <CustomSelect
@@ -94,7 +94,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
 
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Search Intent
                   </label>
                   <CustomSelect
@@ -108,7 +108,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[13px] font-bold text-secondary mb-1">
                   Target Landing Page URL
                 </label>
                 <input
@@ -116,13 +116,13 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. https://hectorriveraphotography.com/pricing"
                   value={keywordForm.targetUrl}
                   onChange={(e) => setKeywordForm({ ...keywordForm, targetUrl: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-hidden focus:border-[#6324FC]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Search Volume (Mo.)
                   </label>
                   <input
@@ -131,12 +131,12 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 1200"
                     value={keywordForm.searchVolume || ''}
                     onChange={(e) => setKeywordForm({ ...keywordForm, searchVolume: parseInt(e.target.value) || 0 })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-hidden focus:border-[#6324FC]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Difficulty (0-100)
                   </label>
                   <input
@@ -146,12 +146,12 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 42"
                     value={keywordForm.keywordDifficulty || ''}
                     onChange={(e) => setKeywordForm({ ...keywordForm, keywordDifficulty: parseInt(e.target.value) || 0 })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-hidden focus:border-[#6324FC]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Target Location
                   </label>
                   <input
@@ -159,14 +159,14 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. New Jersey, US"
                     value={keywordForm.targetLocation}
                     onChange={(e) => setKeywordForm({ ...keywordForm, targetLocation: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs focus:outline-hidden focus:border-[#6324FC]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Current Google Rank
                   </label>
                   <input
@@ -175,12 +175,12 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 18 (leave empty if unranked)"
                     value={keywordForm.currentPosition}
                     onChange={(e) => setKeywordForm({ ...keywordForm, currentPosition: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-hidden focus:border-[#6324FC]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Target Goal Rank
                   </label>
                   <input
@@ -189,14 +189,14 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 3"
                     value={keywordForm.targetPosition}
                     onChange={(e) => setKeywordForm({ ...keywordForm, targetPosition: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-hidden focus:border-[#6324FC]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Priority
                   </label>
                   <CustomSelect
@@ -209,7 +209,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     Mapping Status
                   </label>
                   <CustomSelect
@@ -223,7 +223,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[13px] font-bold text-secondary mb-1">
                   Selection Rationale (Why this keyword was selected)
                 </label>
                 <textarea
@@ -231,12 +231,12 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Matches core wedding photography service in Passaic County, high local purchase intent..."
                   value={keywordForm.selectionRationale}
                   onChange={(e) => setKeywordForm({ ...keywordForm, selectionRationale: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs focus:outline-hidden focus:border-[#6324FC]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[13px] font-bold text-secondary mb-1">
                   Strategy Notes (Technical &amp; Content Notes)
                 </label>
                 <textarea
@@ -244,23 +244,23 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Align H1, meta description, and alt tags with NJ wedding portfolio gallery..."
                   value={keywordForm.notes}
                   onChange={(e) => setKeywordForm({ ...keywordForm, notes: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs focus:outline-hidden focus:border-[#6324FC]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
                 />
               </div>
 
               {/* Modal Footer Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsKeywordModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-black dark:hover:text-white transition-colors"
+                  className="px-4 py-2 text-xs font-bold text-secondary hover:text-black dark:hover:text-white transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingKeyword}
-                  className="px-5 py-2.5 rounded-xl bg-[#6324FC] hover:bg-[#521bd6] text-white text-xs font-bold shadow-md shadow-[#6324FC]/25 flex items-center gap-1.5 transition-all disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all disabled:opacity-50"
                 >
                   {isSubmittingKeyword ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   <span>{editingKeyword ? 'Update Keyword Mapping' : 'Save Keyword'}</span>

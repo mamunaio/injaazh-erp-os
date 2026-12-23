@@ -1,10 +1,11 @@
 'use client';
 
+import { Figures, PageHeader, quietButton, Tabs } from '@/components/ui/page';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Clock, Briefcase, ShoppingCart, Globe, Users, CheckCircle2, Circle, UploadCloud, FileText, Search, DollarSign, Check, MoreHorizontal, Pencil, Archive, Trash, ChevronDown, Lock, XCircle, AlertTriangle, Plus, File, Download, CheckSquare, User, Copy, Edit3, Sparkles } from 'lucide-react';
+import { ArrowLeft, Clock, Briefcase, ShoppingCart, Globe, Users, CheckCircle2, Circle, UploadCloud, FileText, Search, Check, MoreHorizontal, Pencil, Archive, Trash, ChevronDown, Lock, XCircle, AlertTriangle, Plus, File, Download, Copy, Edit3, Sparkles } from 'lucide-react';
 import EditMarketplaceProjectModal from '@/components/EditMarketplaceProjectModal';
 import { getMarketplaceProjectById, updateMarketplaceProject, deleteMarketplaceProject } from '@/app/actions/marketplaceActions';
 import DatePicker from '@/components/ui/DatePicker';
@@ -164,34 +165,34 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
       case 'upwork': return { 
         name: 'Upwork', 
         icon: <Briefcase size={14} />,
-        color: '#10B981',
+        color: '#1A9A6C',
         glowColor: 'rgba(16,185,129,0.25)',
-        badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-        accent: 'text-emerald-600 dark:text-emerald-400'
+        badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+        accent: 'text-emerald-700 dark:text-emerald-300'
       };
       case 'fiverr': return { 
         name: 'Fiverr', 
         icon: <ShoppingCart size={14} />,
-        color: '#EC4899',
+        color: '#D2478A',
         glowColor: 'rgba(236,72,153,0.25)',
-        badge: 'bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/30',
-        accent: 'text-pink-600 dark:text-pink-400'
+        badge: 'bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-500/30',
+        accent: 'text-pink-700 dark:text-pink-300'
       };
       case 'freelancer': return { 
         name: 'Freelancer', 
         icon: <Globe size={14} />,
-        color: '#00E5FF',
+        color: '#3B7DD8',
         glowColor: 'rgba(0,229,255,0.25)',
-        badge: 'bg-[#00E5FF]/10 text-cyan-600 dark:text-[#00E5FF] border-[#00E5FF]/30',
-        accent: 'text-cyan-600 dark:text-[#00E5FF]'
+        badge: 'bg-brand-ink/10 text-cyan-600 dark:text-brand-ink border-brand-ink/30',
+        accent: 'text-cyan-600 dark:text-brand-ink'
       };
       case 'direct': default: return { 
         name: 'Direct Client', 
         icon: <Users size={14} />,
-        color: '#6324FC',
+        color: '#0E8A8F',
         glowColor: 'rgba(99,36,252,0.25)',
-        badge: 'bg-[#6324FC]/10 text-indigo-600 dark:text-[#A78BFA] border-[#6324FC]/30',
-        accent: 'text-indigo-600 dark:text-[#A78BFA]'
+        badge: 'bg-brand/10 text-brand-ink border-brand/30',
+        accent: 'text-brand-ink'
       };
     }
   };
@@ -257,77 +258,24 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
     }
   };
   
-  const getDynamicBadgeStyle = () => {
-    switch (currentStatus) {
-      case 'Planning':
-        return 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30';
-      case 'Completed':
-        return 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
-      case 'Cancelled':
-        return 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/30';
-      case 'Private':
-        return 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/30';
-      case 'In Progress':
-      default:
-        return pConf.badge;
-    }
-  };
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 md:p-8 bg-slate-50 dark:bg-[#060608] text-slate-900 dark:text-white flex flex-col items-center relative overflow-hidden">
+    <div className="text-primary">
 
-      {/* Ambient background glow */}
-      <div 
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] blur-[140px] pointer-events-none opacity-40 dark:opacity-20"
-        style={{
-          background: `radial-gradient(ellipse at top, ${pConf.color}, transparent 70%)`
-        }}
-      />
       
-      <div className="w-full max-w-6xl relative z-10">
+      <div className="mx-auto w-full max-w-[1600px] space-y-5">
         {/* Executive Glass Navigation Bar */}
-        <div className="flex items-center justify-between gap-4 mb-6">
-          <Link 
-            href={`/marketplace/${platform.toLowerCase()}`}
-            className="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/60 dark:hover:border-[#00E5FF]/60 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs font-heading font-bold shadow-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(99,36,252,0.25)] hover:-translate-x-1"
-          >
-            <div className="w-5 h-5 rounded-lg bg-black/5 dark:bg-white/5 group-hover:bg-[#6324FC]/15 dark:group-hover:bg-[#00E5FF]/15 flex items-center justify-center text-secondary group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-all duration-300">
-              <ArrowLeft size={12} className="group-hover:-translate-x-0.5 transition-transform" />
-            </div>
-            <span>Back to {pConf.name} Directory</span>
-            <span className="text-secondary/40 font-mono text-[11px]">•</span>
-            <span className="text-secondary font-mono text-[11px]">Deliverables Hub</span>
-          </Link>
-
-          <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/60 dark:bg-[#0a0a0d]/60 backdrop-blur-md border border-black/5 dark:border-white/5 text-xs font-mono text-secondary">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10B981]" />
-            <span>Marketplace</span>
-            <span className="opacity-40">/</span>
-            <span>{pConf.name}</span>
-            <span className="opacity-40">/</span>
-            <span className="text-slate-900 dark:text-white font-bold">{generateProjectCode(projectData.title, projectId)}</span>
-          </div>
-        </div>
+        
 
         {/* Dynamic Header & Overview Panel (Executive Glass Banner) */}
-        <div className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 mb-8 relative flex flex-col lg:flex-row gap-6 lg:gap-8 justify-between shadow-lg dark:shadow-2xl overflow-hidden">
-          {/* Top Neon Glow line */}
-          <div 
-            className="absolute top-0 left-0 right-0 h-[2.5px]"
-            style={{ 
-              backgroundImage: `linear-gradient(to right, transparent, ${pConf.color}, transparent)`,
-              boxShadow: `0 0 14px ${pConf.color}`
-            }}
-          />
-
-          {/* Left: Info */}
-          <div className="flex-1 relative z-10">
-            <div className="flex flex-wrap items-center gap-3 mb-3 relative" ref={statusRef}>
+        <PageHeader title={projectData.title || 'Project'} note={`${projectData.client || 'Direct client'} on ${pConf.name}`}>
+          <Link href={`/marketplace/${platform.toLowerCase()}`} className={quietButton}><ArrowLeft className="h-4 w-4" /> {pConf.name}</Link>
+          <div className="relative" ref={statusRef}>
               <button 
                 onClick={() => setIsStatusOpen(!isStatusOpen)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-heading font-bold flex items-center gap-2 border ${getDynamicBadgeStyle()} hover:opacity-90 transition-all outline-none shadow-sm cursor-pointer`}
+                className={quietButton}
               >
-                {pConf.icon} {pConf.name} · {currentStatus} <ChevronDown size={14} className="opacity-60" />
+                {currentStatus} <ChevronDown className="h-4 w-4" />
               </button>
               
               <AnimatePresence>
@@ -337,102 +285,35 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 5, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-[#0e0e13] border border-black/10 dark:border-white/15 rounded-xl z-[100] p-1.5 shadow-2xl backdrop-blur-xl"
+                    className="absolute top-full left-0 mt-2 w-48 bg-surface border border-line rounded-xl z-[100] p-1.5 shadow-2xl "
                   >
                     <div className="flex flex-col gap-1">
-                      <button onClick={() => updateStatus('Planning')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-amber-600 dark:text-amber-400 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2 transition-all cursor-pointer">
+                      <button onClick={() => updateStatus('Planning')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-amber-700 dark:text-amber-300 hover:bg-surface-raised flex items-center gap-2 transition-all cursor-pointer">
                         <Clock size={14} /> Planning
                       </button>
-                      <button onClick={() => updateStatus('In Progress')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-blue-600 dark:text-blue-400 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2 transition-all cursor-pointer">
+                      <button onClick={() => updateStatus('In Progress')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-blue-700 dark:text-blue-300 hover:bg-surface-raised flex items-center gap-2 transition-all cursor-pointer">
                         <Circle size={14} /> In Progress
                       </button>
-                      <button onClick={() => updateStatus('Completed')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-emerald-600 dark:text-emerald-400 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2 transition-all cursor-pointer">
+                      <button onClick={() => updateStatus('Completed')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-emerald-700 dark:text-emerald-300 hover:bg-surface-raised flex items-center gap-2 transition-all cursor-pointer">
                         <CheckCircle2 size={14} /> Completed
                       </button>
-                      <button onClick={() => updateStatus('Cancelled')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-red-600 dark:text-red-400 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2 transition-all cursor-pointer">
+                      <button onClick={() => updateStatus('Cancelled')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-red-700 dark:text-red-300 hover:bg-surface-raised flex items-center gap-2 transition-all cursor-pointer">
                         <XCircle size={14} /> Cancelled
                       </button>
-                      <div className="h-px w-full bg-black/5 dark:bg-white/5 my-0.5" />
-                      <button onClick={() => updateStatus('Private')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-slate-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2 transition-all cursor-pointer">
+                      <div className="h-px w-full bg-surface-raised my-0.5" />
+                      <button onClick={() => updateStatus('Private')} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-slate-600 dark:text-gray-400 hover:bg-surface-raised flex items-center gap-2 transition-all cursor-pointer">
                         <Lock size={14} /> Private
                       </button>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              <span className="text-xs font-mono text-secondary px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5">
-                ID: {generateProjectCode(projectData.title, projectId)}
-              </span>
             </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
-              {projectData.title}
-            </h1>
-            <p className="text-lg sm:text-xl font-heading font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2 font-mono">
-              <span className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
-                <DollarSign size={16} />
-              </span>
-              <span>{projectData.budget}</span>
-              <span className="text-xs font-sans text-secondary font-normal">Allocated Budget</span>
-            </p>
-          </div>
-
-          {/* Right: Client & Progress Widgets */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 relative z-10 justify-end">
-            {/* Client Profile Widget */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 min-w-[160px] flex flex-col justify-center relative overflow-hidden group transition-all shadow-sm">
-              <p className="text-[10px] font-heading font-bold text-secondary uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <User size={12} className={pConf.accent} /> Client Account
-              </p>
-              <p className="text-base font-heading font-bold text-slate-900 dark:text-white truncate">{projectData.client || 'Direct Client'}</p>
-              {projectData.deadline && (
-                <div className="mt-2 flex items-center gap-1.5 text-[11px] font-mono text-secondary bg-black/5 dark:bg-white/5 w-fit px-2 py-0.5 rounded-md border border-black/5 dark:border-white/5">
-                  <Clock size={11} className={pConf.accent} />
-                  <span>
-                    Due: {new Date(projectData.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Global Progress Widget */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 flex flex-col items-center justify-center min-w-[130px] relative overflow-hidden group transition-all shadow-sm">
-              <p className="text-[10px] font-heading font-bold text-secondary uppercase tracking-wider mb-2">Completion</p>
-              
-              <div className="relative w-14 h-14 flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90 drop-shadow-sm" viewBox="0 0 36 36">
-                  <path
-                    className="text-black/10 dark:text-white/10"
-                    strokeWidth="3"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <motion.path
-                    className={pConf.accent}
-                    strokeWidth="3"
-                    strokeDasharray="100, 100"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    initial={{ strokeDashoffset: 100 }}
-                    animate={{ strokeDashoffset: 100 - progressPercentage }}
-                    transition={{ duration: 0.8, ease: "easeOut" }}
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center font-mono font-bold text-xs text-slate-900 dark:text-white">
-                  {progressPercentage}%
-                </div>
-              </div>
-            </div>
-
-            {/* Project Actions Button */}
-            <div className="relative z-50" ref={actionsRef}>
+          <div className="relative z-50" ref={actionsRef}>
               <button 
                 onClick={() => setIsActionsOpen(!isActionsOpen)}
-                className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 flex items-center justify-center text-secondary hover:text-slate-900 dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 transition-all outline-none shadow-sm cursor-pointer"
+                aria-label="Project actions"
+                className={`${quietButton} px-3`}
                 title="Project Actions"
               >
                 <MoreHorizontal size={18} />
@@ -445,55 +326,49 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 5, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full right-0 mt-2 w-56 bg-white dark:bg-[#0e0e13] border border-black/10 dark:border-white/15 rounded-xl z-[100] p-1.5 shadow-2xl backdrop-blur-xl"
+                    className="absolute top-full right-0 mt-2 w-56 bg-surface border border-line rounded-xl z-[100] p-1.5 shadow-2xl "
                   >
                     <div className="flex flex-col gap-1">
-                      <button onClick={() => { setIsEditModalOpen(true); setIsActionsOpen(false); }} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-slate-700 dark:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-3 transition-all cursor-pointer">
+                      <button onClick={() => { setIsEditModalOpen(true); setIsActionsOpen(false); }} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-slate-700 dark:text-gray-200 hover:bg-surface-raised flex items-center gap-3 transition-all cursor-pointer">
                         <Pencil size={15} className="text-secondary" /> Edit Project Details
                       </button>
-                      <button onClick={() => { setIsArchiveModalOpen(true); setIsActionsOpen(false); }} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-slate-700 dark:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-3 transition-all cursor-pointer">
+                      <button onClick={() => { setIsArchiveModalOpen(true); setIsActionsOpen(false); }} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-slate-700 dark:text-gray-200 hover:bg-surface-raised flex items-center gap-3 transition-all cursor-pointer">
                         <Archive size={15} className="text-secondary" /> Archive Project
                       </button>
-                      <div className="h-px w-full bg-black/5 dark:bg-white/5 my-0.5" />
+                      <div className="h-px w-full bg-surface-raised my-0.5" />
                       <button onClick={() => { setIsDeleteModalOpen(true); setIsActionsOpen(false); }} className="w-full px-3 py-2 rounded-lg text-left text-xs font-heading font-bold text-red-600 hover:bg-red-500/10 dark:text-red-400 flex items-center gap-3 transition-all cursor-pointer">
-                        <Trash size={15} className="text-red-500 dark:text-red-400" /> Delete Project
+                        <Trash size={15} className="text-red-700 dark:text-red-300" /> Delete Project
                       </button>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-          </div>
-        </div>
+        </PageHeader>
+        <Figures
+          items={[
+            { label: 'Budget', value: projectData.budget || 'Not set' },
+            { label: 'Due', value: projectData.deadline ? new Date(projectData.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Not set' },
+            { label: 'Tasks done', value: `${progressPercentage}%` },
+            { label: 'Project code', value: generateProjectCode(projectData.title, projectId) },
+          ]}
+        />
 
         {/* Sliding Navigation Tabs */}
-        <div className="flex items-center gap-1.5 p-1.5 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-2xl mb-8 w-max overflow-x-auto max-w-full shadow-sm">
-          {['Details', 'Payments', 'Tasklists', 'Files'].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab as any)}
-              className="relative px-4 sm:px-6 py-2.5 text-xs font-heading font-bold rounded-xl outline-none transition-all duration-300 flex-shrink-0 cursor-pointer"
-            >
-              <span className={`relative z-10 flex items-center gap-2 ${activeTab === tab ? 'text-indigo-600 dark:text-[#00E5FF]' : 'text-secondary hover:text-slate-900 dark:hover:text-white'}`}>
-                {tab === 'Details' && <FileText size={14} className={activeTab === tab ? 'opacity-100' : 'opacity-70'} />}
-                {tab === 'Payments' && <DollarSign size={14} className={activeTab === tab ? 'opacity-100' : 'opacity-70'} />}
-                {tab === 'Tasklists' && <CheckSquare size={14} className={activeTab === tab ? 'opacity-100' : 'opacity-70'} />}
-                {tab === 'Files' && <UploadCloud size={14} className={activeTab === tab ? 'opacity-100' : 'opacity-70'} />}
-                {tab}
-              </span>
-              {activeTab === tab && (
-                <motion.div
-                  layoutId="activeTabDetails"
-                  className="absolute inset-0 bg-slate-100 dark:bg-white/10 border border-black/5 dark:border-white/15 rounded-xl shadow-sm"
-                  transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          label="Project"
+          value={activeTab}
+          onChange={setActiveTab}
+          items={[
+            { id: 'Details', label: 'Scope' },
+            { id: 'Payments', label: 'Payments' },
+            { id: 'Tasklists', label: 'Tasks' },
+            { id: 'Files', label: 'Files' },
+          ]}
+        />
 
         {/* Tab Contents */}
-        <div className="rounded-3xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 min-h-[500px] relative overflow-hidden shadow-sm dark:shadow-xl">
+        <div className="rounded-3xl bg-surface border border-line min-h-[500px] relative overflow-hidden shadow-sm dark:shadow-xl">
           <AnimatePresence mode="wait">
             
             {activeTab === 'Tasklists' && (
@@ -507,14 +382,14 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               >
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-lg font-heading font-extrabold text-slate-900 dark:text-white">Project Deliverables</h2>
-                    <span className="px-3 py-1 bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 rounded-full text-xs font-mono text-secondary">
+                    <h2 className="text-lg font-heading font-extrabold text-primary">Project Deliverables</h2>
+                    <span className="px-3 py-1 bg-surface-raised border border-line rounded-full text-xs tabular-nums text-secondary">
                       {completedTasks} of {tasks.length} Completed
                     </span>
                   </div>
                   <button 
                     onClick={() => { setEditingTask(null); setIsTaskModalOpen(true); }}
-                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold bg-[#6324FC] hover:bg-[#521bd9] text-white shadow-[0_0_15px_rgba(99,36,252,0.35)] transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold bg-brand hover:brightness-110 text-white transition-all flex items-center gap-2 cursor-pointer active:scale-95"
                   >
                     <Plus size={14} /> Add Task
                   </button>
@@ -527,22 +402,22 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       onClick={() => handleTaskToggle(task.id)}
                       className={`group flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all border ${
                         task.completed 
-                          ? 'bg-black/[0.02] dark:bg-white/[0.02] border-black/5 dark:border-white/5 opacity-75' 
-                          : 'bg-slate-50 dark:bg-[#060608] border-black/10 dark:border-white/10 hover:border-[#6324FC]/40 hover:-translate-y-0.5 shadow-sm'
+                          ? 'bg-surface-raised border-line opacity-75' 
+                          : 'bg-surface-raised border-line hover:border-brand/40 shadow-sm'
                       }`}
                     >
                       <div className="flex items-center gap-3.5">
                         <div className={`w-5 h-5 rounded-md flex items-center justify-center border transition-all flex-shrink-0 ${
                           task.completed 
-                            ? 'bg-emerald-500 border-emerald-500 text-white shadow-[0_0_8px_#10B981]' 
-                            : 'border-black/20 dark:border-white/20 group-hover:border-[#6324FC]'
+                            ? 'bg-emerald-500 border-emerald-500 text-white ' 
+                            : 'border-line group-hover:border-brand'
                         }`}>
                           {task.completed && <Check size={12} strokeWidth={3} />}
                         </div>
                         <span className={`text-sm font-medium transition-colors ${
                           task.completed 
                             ? 'text-secondary line-through' 
-                            : 'text-slate-800 dark:text-slate-200'
+                            : 'text-primary'
                         }`}>
                           {task.title}
                         </span>
@@ -552,7 +427,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button 
                           onClick={(e) => { e.stopPropagation(); setEditingTask(task); setIsTaskModalOpen(true); }}
-                          className="p-1.5 text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-secondary hover:text-primary hover:bg-surface-raised rounded-lg transition-colors cursor-pointer"
                           title="Edit Task"
                         >
                           <Pencil size={14} />
@@ -568,7 +443,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                     </div>
                   ))}
                   {tasks.length === 0 && (
-                    <div className="text-center p-10 bg-slate-50/50 dark:bg-white/[0.02] rounded-2xl border border-dashed border-black/10 dark:border-white/10">
+                    <div className="text-center p-10 bg-surface-raised rounded-2xl border border-dashed border-line">
                       <p className="text-xs font-heading text-secondary font-bold">No tasks found. Click &quot;Add Task&quot; to begin tracking milestones.</p>
                     </div>
                   )}
@@ -587,36 +462,26 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               >
                 <div className="max-w-4xl mx-auto space-y-6">
                   {/* Scope Header Card */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-black/5 dark:border-white/10">
+                  <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-line">
                     <div className="flex items-center gap-3.5">
                       <div 
                         className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm"
                         style={{
                           backgroundColor: `${pConf.color}15`,
                           border: `1px solid ${pConf.color}35`,
-                          color: pConf.color,
+                          color: `color-mix(in srgb, ${pConf.color} 65%, var(--text-primary))`,
                         }}
                       >
                         <FileText size={22} />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h2 className="text-xl font-heading font-extrabold text-slate-900 dark:text-white">
-                            Project Scope & Statement of Work
+                          <h2 className="text-xl font-heading font-extrabold text-primary">
+                            Project scope
                           </h2>
-                          <span 
-                            className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full uppercase tracking-wider hidden sm:inline-block"
-                            style={{
-                              backgroundColor: `${pConf.color}15`,
-                              color: pConf.color,
-                              border: `1px solid ${pConf.color}30`
-                            }}
-                          >
-                            Active SOW
-                          </span>
                         </div>
                         <p className="text-xs font-sans text-secondary mt-0.5">
-                          Deliverable specifications, system architecture, milestones & contract parameters.
+                          What will be built and delivered
                         </p>
                       </div>
                     </div>
@@ -632,11 +497,11 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                             toast.success('Scope statement copied to clipboard');
                             setTimeout(() => setIsCopiedScope(false), 2000);
                           }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/5 border border-black/5 dark:border-white/10 hover:border-black/15 dark:hover:border-white/20 transition-all shadow-sm"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary bg-surface-raised border border-line hover:border-black/15 dark:hover:border-white/20 transition-all shadow-sm"
                           title="Copy scope text to clipboard"
                         >
-                          {isCopiedScope ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
-                          <span>{isCopiedScope ? 'Copied' : 'Copy SOW'}</span>
+                          {isCopiedScope ? <Check size={13} className="text-emerald-700 dark:text-emerald-300" /> : <Copy size={13} />}
+                          <span>{isCopiedScope ? 'Copied' : 'Copy'}</span>
                         </button>
                       )}
 
@@ -645,34 +510,33 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                         onClick={() => setIsEditModalOpen(true)}
                         className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold text-white transition-all shadow-md hover:brightness-110 active:scale-95"
                         style={{
-                          backgroundColor: pConf.color,
-                          boxShadow: `0 0 14px ${pConf.glowColor}`
+                          backgroundColor: 'var(--brand)',
                         }}
                         title="Edit scope details or re-generate with AI"
                       >
                         <Edit3 size={13} />
-                        <span>Edit Scope</span>
+                        <span>Edit scope</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Scope Content Render */}
                   {!projectData.scope || !projectData.scope.trim() ? (
-                    <div className="text-center py-12 px-4 rounded-3xl border border-dashed border-black/10 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01]">
+                    <div className="text-center py-12 px-4 rounded-3xl border border-dashed border-line bg-surface-raised">
                       <FileText size={32} className="mx-auto text-secondary mb-3 opacity-40" />
-                      <h3 className="text-sm font-heading font-bold text-slate-800 dark:text-slate-200">
-                        No project scope defined yet
+                      <h3 className="text-sm font-heading font-bold text-primary">
+                        No scope yet
                       </h3>
                       <p className="text-xs text-secondary mt-1 max-w-sm mx-auto">
-                        Use the AI Copilot to generate a client-ready scope statement and sprint deliverables.
+                        Copilot can write a first version for you to edit.
                       </p>
                       <button
                         onClick={() => setIsEditModalOpen(true)}
                         className="mt-4 px-4 py-2 rounded-xl text-xs font-heading font-bold text-white transition-all shadow-md hover:brightness-110 flex items-center gap-1.5 mx-auto"
-                        style={{ backgroundColor: pConf.color }}
+                        style={{ backgroundColor: 'var(--brand)' }}
                       >
                         <Sparkles size={13} />
-                        <span>✨ Generate Scope with AI</span>
+                        <span>Write scope with AI</span>
                       </button>
                     </div>
                   ) : (
@@ -703,13 +567,13 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                                 return (
                                   <div 
                                     key={idx}
-                                    className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-[#0c0d12] border border-black/5 dark:border-white/10 shadow-sm transition-all hover:border-black/15 dark:hover:border-white/20 flex items-start gap-3.5 group"
+                                    className="p-4 sm:p-5 rounded-2xl bg-surface-raised border border-line shadow-sm transition-all hover:border-black/15 dark:hover:border-white/20 flex items-start gap-3.5 group"
                                   >
                                     <div 
-                                      className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm transition-transform group-hover:scale-105"
+                                      className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm transition-transform "
                                       style={{
                                         backgroundColor: `${pConf.color}15`,
-                                        color: pConf.color,
+                                        color: `color-mix(in srgb, ${pConf.color} 65%, var(--text-primary))`,
                                         border: `1px solid ${pConf.color}30`
                                       }}
                                     >
@@ -718,13 +582,13 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                                     <div className="flex-1 min-w-0">
                                       {title && (
                                         <h4 
-                                          className="text-xs font-heading font-bold uppercase tracking-wider mb-1"
-                                          style={{ color: pConf.color }}
+                                          className="text-xs font-heading font-bold mb-1"
+                                          style={{ color: `color-mix(in srgb, ${pConf.color} 65%, var(--text-primary))` }}
                                         >
                                           {title}
                                         </h4>
                                       )}
-                                      <p className="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-sans">
+                                      <p className="text-xs sm:text-sm leading-relaxed text-primary font-sans">
                                         {desc}
                                       </p>
                                     </div>
@@ -764,13 +628,13 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                               return (
                                 <div 
                                   key={idx}
-                                  className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-[#0c0d12] border border-black/5 dark:border-white/10 shadow-sm transition-all hover:border-black/15 dark:hover:border-white/20 flex items-start gap-3.5 group"
+                                  className="p-4 sm:p-5 rounded-2xl bg-surface-raised border border-line shadow-sm transition-all hover:border-black/15 dark:hover:border-white/20 flex items-start gap-3.5 group"
                                 >
                                   <div 
-                                    className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm transition-transform group-hover:scale-105"
+                                    className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm transition-transform "
                                     style={{
                                       backgroundColor: `${pConf.color}15`,
-                                      color: pConf.color,
+                                      color: `color-mix(in srgb, ${pConf.color} 65%, var(--text-primary))`,
                                       border: `1px solid ${pConf.color}30`
                                     }}
                                   >
@@ -778,12 +642,12 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                                   </div>
                                   <div className="flex-1 min-w-0">
                                     <h4 
-                                      className="text-xs font-heading font-bold uppercase tracking-wider mb-1"
-                                      style={{ color: pConf.color }}
+                                      className="text-xs font-heading font-bold mb-1"
+                                      style={{ color: `color-mix(in srgb, ${pConf.color} 65%, var(--text-primary))` }}
                                     >
                                       {label}
                                     </h4>
-                                    <p className="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-sans">
+                                    <p className="text-xs sm:text-sm leading-relaxed text-primary font-sans">
                                       {chunk}
                                     </p>
                                   </div>
@@ -810,7 +674,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               >
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                   <div>
-                    <h2 className="text-lg font-heading font-extrabold text-slate-900 dark:text-white">Milestone Payments</h2>
+                    <h2 className="text-lg font-heading font-extrabold text-primary">Milestone Payments</h2>
                     <p className="text-xs font-sans text-secondary">Payment escrow, milestone releases, and financial tracking.</p>
                   </div>
                   <button 
@@ -819,15 +683,15 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       setMilestoneDate('');
                       setIsMilestoneModalOpen(true); 
                     }}
-                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold bg-[#6324FC] hover:bg-[#521bd9] text-white shadow-[0_0_15px_rgba(99,36,252,0.35)] transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold bg-brand hover:brightness-110 text-white transition-all flex items-center gap-2 cursor-pointer active:scale-95"
                   >
                     <Plus size={14} /> Add Milestone
                   </button>
                 </div>
                 
-                <div className="overflow-hidden rounded-2xl bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 shadow-sm">
+                <div className="overflow-hidden rounded-2xl bg-surface-raised border border-line shadow-sm">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-100 dark:bg-[#0e0e13] border-b border-black/10 dark:border-white/10 text-slate-600 dark:text-secondary uppercase tracking-wider font-heading font-bold">
+                    <thead className="bg-surface-raised border-b border-line text-slate-600 dark:text-secondary font-heading font-bold">
                       <tr>
                         <th className="p-4">Description</th>
                         <th className="p-4 w-32">Date</th>
@@ -838,19 +702,19 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                     </thead>
                     <tbody className="divide-y divide-black/5 dark:divide-white/5">
                       {milestones.map((milestone) => (
-                        <tr key={milestone.id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors group">
-                          <td className="p-4 text-slate-900 dark:text-slate-100 font-semibold">{milestone.description}</td>
-                          <td className="p-4 text-secondary font-mono">{new Date(milestone.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                        <tr key={milestone.id} className="hover:bg-surface-raised transition-colors group">
+                          <td className="p-4 text-primary font-semibold">{milestone.description}</td>
+                          <td className="p-4 text-secondary tabular-nums">{new Date(milestone.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
                           <td className="p-4">
-                            <span className={`px-2.5 py-1 text-[11px] font-heading font-bold rounded-lg border ${
-                              milestone.status === 'Paid' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' : 
-                              milestone.status === 'Pending' ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20' :
-                              'bg-black/5 text-secondary dark:bg-white/5 border-black/10 dark:border-white/10'
+                            <span className={`px-2.5 py-1 text-[13px] font-heading font-bold rounded-lg border ${
+                              milestone.status === 'Paid' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' : 
+                              milestone.status === 'Pending' ? 'bg-brand/10 text-brand-ink border-brand/25' :
+                              'bg-black/5 text-secondary dark:bg-white/5 border-line'
                             }`}>
                               {milestone.status}
                             </span>
                           </td>
-                          <td className="p-4 text-slate-900 dark:text-white font-bold font-mono text-right">${milestone.amount.toLocaleString()}</td>
+                          <td className="p-4 text-primary font-bold tabular-nums text-right">${milestone.amount.toLocaleString()}</td>
                           <td className="p-4 text-right">
                             <div className="flex justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                               <button 
@@ -859,7 +723,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                                   setMilestoneDate(milestone.date);
                                   setIsMilestoneModalOpen(true); 
                                 }}
-                                className="p-1.5 text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                                className="p-1.5 text-secondary hover:text-primary hover:bg-surface-raised rounded-lg transition-colors cursor-pointer"
                                 title="Edit Milestone"
                               >
                                 <Pencil size={13} />
@@ -904,20 +768,20 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       value={fileSearchQuery}
                       onChange={(e) => setFileSearchQuery(e.target.value)}
                       placeholder="Search files..." 
-                      className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl text-xs outline-none transition-colors" 
+                      className="w-full pl-9 pr-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs outline-none transition-colors" 
                     />
                   </div>
                   
                   <div className="flex flex-col gap-1 mt-2">
-                    <p className="text-[10px] font-heading font-bold text-secondary uppercase tracking-wider mb-2 px-2">Categories</p>
+                    <p className="text-[13px] font-heading font-bold text-secondary mb-2 px-2">Categories</p>
                     {['All Files', 'Design Assets', 'Documents', 'Invoices'].map((cat) => (
                       <button 
                         key={cat} 
                         onClick={() => setActiveFileCategory(cat)}
                         className={`text-left px-3.5 py-2.5 rounded-xl text-xs font-heading font-bold transition-all cursor-pointer ${
                           activeFileCategory === cat 
-                            ? 'bg-[#6324FC] text-white shadow-sm' 
-                            : 'text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                            ? 'bg-brand text-white shadow-sm' 
+                            : 'text-secondary hover:text-primary hover:bg-surface-raised'
                         }`}
                       >
                         {cat}
@@ -931,7 +795,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                   {/* Drag and Drop Zone */}
                   <div 
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full rounded-2xl border-2 border-dashed border-black/15 dark:border-white/15 hover:border-[#6324FC] dark:hover:border-[#00E5FF] bg-slate-50/50 dark:bg-[#060608]/50 flex flex-col items-center justify-center p-8 text-center group transition-all cursor-pointer shadow-sm"
+                    className="w-full rounded-2xl border-2 border-dashed border-line hover:border-brand dark:hover:border-brand-ink bg-surface-raised flex flex-col items-center justify-center p-8 text-center group transition-all cursor-pointer shadow-sm"
                   >
                     <input 
                       type="file" 
@@ -939,10 +803,10 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       className="hidden" 
                       onChange={handleFileUpload} 
                     />
-                    <div className="w-12 h-12 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:border-[#6324FC] transition-all">
-                      <UploadCloud size={22} className="text-secondary group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors" />
+                    <div className="w-12 h-12 rounded-2xl bg-surface-raised border border-line flex items-center justify-center mb-3 group-hover:border-brand transition-all">
+                      <UploadCloud size={22} className="text-secondary group-hover:text-brand-ink transition-colors" />
                     </div>
-                    <h3 className="text-sm font-heading font-bold text-slate-900 dark:text-white mb-1">Upload Project Assets</h3>
+                    <h3 className="text-sm font-heading font-bold text-primary mb-1">Upload Project Assets</h3>
                     <p className="text-secondary text-xs max-w-sm">
                       Drag and drop your files here, or click to browse. Supports PDF, PNG, JPG, ZIP up to 50MB.
                     </p>
@@ -951,14 +815,14 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                   {/* File List */}
                   <div className="flex flex-col gap-3 overflow-y-auto pr-2 max-h-[300px]">
                     {filteredFiles.map(file => (
-                      <div key={file.id} className="group flex items-center justify-between p-4 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-2xl transition-all hover:-translate-y-0.5 shadow-sm">
+                      <div key={file.id} className="group flex items-center justify-between p-4 bg-surface-raised border border-line rounded-2xl transition-all shadow-sm">
                         <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 bg-indigo-50 dark:bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-500 dark:text-indigo-400 border border-indigo-500/20">
+                          <div className="w-10 h-10 bg-brand/10 rounded-xl flex items-center justify-center text-brand-ink border border-brand/25">
                             <File size={18} />
                           </div>
                           <div>
-                            <p className="text-xs font-heading font-bold text-slate-900 dark:text-slate-100">{file.name}</p>
-                            <div className="flex items-center gap-2.5 text-[11px] font-mono text-secondary mt-0.5">
+                            <p className="text-xs font-heading font-bold text-primary">{file.name}</p>
+                            <div className="flex items-center gap-2.5 text-[13px] text-secondary mt-0.5">
                               <span>{file.size}</span>
                               <span className="w-1 h-1 rounded-full bg-black/20 dark:bg-white/20" />
                               <span>{new Date(file.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
@@ -969,11 +833,11 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                         </div>
                         <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                           {file.url ? (
-                            <a href={file.url} download className="p-2 text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors inline-flex cursor-pointer">
+                            <a href={file.url} download className="p-2 text-secondary hover:text-primary hover:bg-surface-raised rounded-lg transition-colors inline-flex cursor-pointer">
                               <Download size={14} />
                             </a>
                           ) : (
-                            <button className="p-2 text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer">
+                            <button className="p-2 text-secondary hover:text-primary hover:bg-surface-raised rounded-lg transition-colors cursor-pointer">
                               <Download size={14} />
                             </button>
                           )}
@@ -992,7 +856,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       </div>
                     ))}
                     {filteredFiles.length === 0 && (
-                      <div className="text-center p-8 bg-slate-50/50 dark:bg-white/[0.02] rounded-2xl border border-dashed border-black/10 dark:border-white/10">
+                      <div className="text-center p-8 bg-surface-raised rounded-2xl border border-dashed border-line">
                         <p className="text-secondary text-xs font-heading font-bold">No files found matching criteria.</p>
                       </div>
                     )}
@@ -1056,27 +920,26 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsDeleteModalOpen(false)}
-              className="absolute inset-0 bg-slate-950/70 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-950/70 "
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-md bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-2xl overflow-hidden"
+              className="relative w-full max-w-md bg-surface border border-line rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-2xl overflow-hidden"
             >
-              <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_12px_#EF4444]" />
-              <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4 text-red-500 shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4 text-red-700 dark:text-red-300 shadow-sm">
                 <AlertTriangle size={28} />
               </div>
-              <h3 className="text-xl font-heading font-extrabold text-slate-900 dark:text-white mb-2">Delete Project</h3>
+              <h3 className="text-xl font-heading font-extrabold text-primary mb-2">Delete Project</h3>
               <p className="text-xs font-sans text-secondary mb-6 leading-relaxed">
                 Are you sure? All deliverables, milestone payments, and attached files will be permanently erased. This action cannot be reversed.
               </p>
               <div className="flex gap-3 w-full">
                 <button 
                   onClick={() => setIsDeleteModalOpen(false)}
-                  className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#121218] border border-black/10 dark:border-white/10 rounded-xl transition-all cursor-pointer"
+                  className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-primary bg-surface-raised border border-line rounded-xl transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1091,7 +954,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       toast.error(res.error || 'Failed to delete project', { id: loadingToast });
                     }
                   }}
-                  className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-heading font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(239,68,68,0.4)] cursor-pointer"
+                  className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-heading font-bold rounded-xl transition-all cursor-pointer"
                 >
                   Confirm Delete
                 </button>
@@ -1110,33 +973,32 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsArchiveModalOpen(false)}
-              className="absolute inset-0 bg-slate-950/70 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-950/70 "
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-md bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-2xl overflow-hidden"
+              className="relative w-full max-w-md bg-surface border border-line rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-2xl overflow-hidden"
             >
-              <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-amber-500 to-transparent shadow-[0_0_12px_#F59E0B]" />
-              <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4 text-amber-500 shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4 text-amber-700 dark:text-amber-300 shadow-sm">
                 <Archive size={28} />
               </div>
-              <h3 className="text-xl font-heading font-extrabold text-slate-900 dark:text-white mb-2">Archive Project?</h3>
+              <h3 className="text-xl font-heading font-extrabold text-primary mb-2">Archive Project?</h3>
               <p className="text-xs font-sans text-secondary mb-6 leading-relaxed">
                 Archiving will hide this project from active platform boards. You can restore it later from workspace settings.
               </p>
               <div className="flex gap-3 w-full">
                 <button 
                   onClick={() => setIsArchiveModalOpen(false)}
-                  className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#121218] border border-black/10 dark:border-white/10 rounded-xl transition-all cursor-pointer"
+                  className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-primary bg-surface-raised border border-line rounded-xl transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button 
                   onClick={() => router.push(`/marketplace/${platform.toLowerCase()}`)}
-                  className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-heading font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.4)] cursor-pointer"
+                  className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-heading font-bold rounded-xl transition-all cursor-pointer"
                 >
                   Archive It
                 </button>
@@ -1155,23 +1017,22 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMilestoneModalOpen(false)}
-              className="absolute inset-0 bg-slate-950/70 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-950/70 "
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-lg bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col shadow-2xl overflow-hidden"
+              className="relative w-full max-w-lg bg-surface border border-line rounded-3xl p-6 sm:p-8 flex flex-col shadow-2xl overflow-hidden"
             >
-              <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#6324FC] to-transparent shadow-[0_0_12px_#6324FC]" />
               <div className="flex items-center justify-between mb-5">
-                <h3 className="text-xl font-heading font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-xl font-heading font-extrabold text-primary">
                   {editingMilestone ? 'Edit Milestone' : 'Add Milestone'}
                 </h3>
                 <button 
                   onClick={() => setIsMilestoneModalOpen(false)}
-                  className="p-1.5 rounded-lg text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                  className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
                 >
                   <XCircle size={18} />
                 </button>
@@ -1201,31 +1062,31 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               }} className="flex flex-col gap-4">
                 
                 <div>
-                  <label className="block text-xs font-heading font-bold text-slate-700 dark:text-slate-300 mb-1.5">Description</label>
+                  <label className="block text-xs font-heading font-bold text-primary mb-1.5">Description</label>
                   <input 
                     name="description" 
                     required 
                     defaultValue={editingMilestone?.description} 
                     type="text" 
                     placeholder="e.g. Initial UI & Discovery Release" 
-                    className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl text-xs text-slate-900 dark:text-white outline-none transition-colors" 
+                    className="w-full px-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs text-primary outline-none transition-colors" 
                   />
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-heading font-bold text-slate-700 dark:text-slate-300 mb-1.5">Amount ($)</label>
+                    <label className="block text-xs font-heading font-bold text-primary mb-1.5">Amount ($)</label>
                     <input 
                       name="amount" 
                       required 
                       defaultValue={editingMilestone?.amount} 
                       type="number" 
                       placeholder="1500" 
-                      className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl text-xs text-slate-900 dark:text-white outline-none transition-colors" 
+                      className="w-full px-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs text-primary outline-none transition-colors" 
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-heading font-bold text-slate-700 dark:text-slate-300 mb-1.5">Expected Date</label>
+                    <label className="block text-xs font-heading font-bold text-primary mb-1.5">Expected Date</label>
                     <DatePicker 
                       name="date"
                       value={milestoneDate}
@@ -1235,11 +1096,11 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                 </div>
 
                 <div>
-                  <label className="block text-xs font-heading font-bold text-slate-700 dark:text-slate-300 mb-1.5">Status</label>
+                  <label className="block text-xs font-heading font-bold text-primary mb-1.5">Status</label>
                   <select 
                     name="status" 
                     defaultValue={editingMilestone?.status || 'Pending'} 
-                    className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl text-xs text-slate-900 dark:text-white outline-none cursor-pointer transition-colors"
+                    className="w-full px-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs text-primary outline-none cursor-pointer transition-colors"
                   >
                     <option value="Paid">Paid</option>
                     <option value="Pending">Pending</option>
@@ -1251,13 +1112,13 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                   <button 
                     type="button"
                     onClick={() => setIsMilestoneModalOpen(false)}
-                    className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#121218] border border-black/10 dark:border-white/10 rounded-xl transition-all cursor-pointer"
+                    className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-primary bg-surface-raised border border-line rounded-xl transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit"
-                    className="flex-1 py-2.5 bg-[#6324FC] hover:bg-[#521bd9] text-white text-xs font-heading font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(99,36,252,0.4)] cursor-pointer"
+                    className="flex-1 py-2.5 bg-brand hover:brightness-110 text-white text-xs font-heading font-bold rounded-xl transition-all cursor-pointer"
                   >
                     {editingMilestone ? 'Save Changes' : 'Create Milestone'}
                   </button>
@@ -1277,23 +1138,22 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsTaskModalOpen(false)}
-              className="absolute inset-0 bg-slate-950/70 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-950/70 "
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-lg bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col shadow-2xl overflow-hidden"
+              className="relative w-full max-w-lg bg-surface border border-line rounded-3xl p-6 sm:p-8 flex flex-col shadow-2xl overflow-hidden"
             >
-              <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#6324FC] to-transparent shadow-[0_0_12px_#6324FC]" />
               <div className="flex items-center justify-between mb-5">
-                <h3 className="text-xl font-heading font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-xl font-heading font-extrabold text-primary">
                   {editingTask ? 'Edit Task' : 'Add Task'}
                 </h3>
                 <button 
                   onClick={() => setIsTaskModalOpen(false)}
-                  className="p-1.5 rounded-lg text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                  className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
                 >
                   <XCircle size={18} />
                 </button>
@@ -1322,14 +1182,14 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               }} className="flex flex-col gap-4">
                 
                 <div>
-                  <label className="block text-xs font-heading font-bold text-slate-700 dark:text-slate-300 mb-1.5">Task Deliverable</label>
+                  <label className="block text-xs font-heading font-bold text-primary mb-1.5">Task Deliverable</label>
                   <input 
                     name="title" 
                     required 
                     defaultValue={editingTask?.title} 
                     type="text" 
                     placeholder="e.g. Design System Implementation & Tokens" 
-                    className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 focus:border-[#6324FC] rounded-xl text-xs text-slate-900 dark:text-white outline-none transition-colors" 
+                    className="w-full px-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs text-primary outline-none transition-colors" 
                   />
                 </div>
 
@@ -1337,13 +1197,13 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                   <button 
                     type="button"
                     onClick={() => setIsTaskModalOpen(false)}
-                    className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#121218] border border-black/10 dark:border-white/10 rounded-xl transition-all cursor-pointer"
+                    className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-primary bg-surface-raised border border-line rounded-xl transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit"
-                    className="flex-1 py-2.5 bg-[#6324FC] hover:bg-[#521bd9] text-white text-xs font-heading font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(99,36,252,0.4)] cursor-pointer"
+                    className="flex-1 py-2.5 bg-brand hover:brightness-110 text-white text-xs font-heading font-bold rounded-xl transition-all cursor-pointer"
                   >
                     {editingTask ? 'Save Changes' : 'Create Task'}
                   </button>
