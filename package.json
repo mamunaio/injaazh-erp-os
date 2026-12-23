@@ -125,6 +125,9 @@
     "wait-on": "^9.0.10"
   },
   "overrides": {
+    "htmlparser2": {
+      "domutils": "^4.1.2"
+    },
     "utf7": {
       "semver": "^5.7.2"
     },
