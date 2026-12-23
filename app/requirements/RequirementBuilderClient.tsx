@@ -384,9 +384,9 @@ export default function RequirementBuilderClient({ initialData }: { initialData?
                               onChange={(e) => setFeature(i, j, { description: e.target.value })}
                             />
                           </div>
-                          <div className="flex flex-wrap items-start gap-2 md:w-[150px] md:flex-col">
-                            <CustomSelect value={f.priority || 'Must Have'} onChange={(v) => setFeature(i, j, { priority: v as DocFeature['priority'] })} options={PRIORITY_OPTIONS} size="sm" minWidth={150} />
-                            <CustomSelect value={f.status || 'Included'} onChange={(v) => setFeature(i, j, { status: v as DocFeature['status'] })} options={STATUS_OPTIONS} size="sm" minWidth={150} />
+                          <div className="flex flex-wrap items-start gap-2 md:w-[172px] md:flex-col">
+                            <CustomSelect value={f.priority || 'Must Have'} onChange={(v) => setFeature(i, j, { priority: v as DocFeature['priority'] })} options={PRIORITY_OPTIONS} size="sm" minWidth={172} className="min-w-[140px] flex-1 md:w-full md:flex-none" triggerClassName="min-h-11 w-full" />
+                            <CustomSelect value={f.status || 'Included'} onChange={(v) => setFeature(i, j, { status: v as DocFeature['status'] })} options={STATUS_OPTIONS} size="sm" minWidth={172} className="min-w-[140px] flex-1 md:w-full md:flex-none" triggerClassName="min-h-11 w-full" />
                             <button
                               type="button"
                               onClick={() => setModule(i, { features: removeAt(m.features, j) })}

@@ -106,14 +106,23 @@ export default function RequirementDocument({ doc, signAction, idPrefix = '' }: 
 
   return (
     <article style={sheetStyle} className="requirement-sheet @container bg-white tracking-normal text-slate-900">
-      <div className="px-5 pb-10 pt-7 @xl:px-14 @xl:pt-12 print:p-0">
+      <div className="px-5 pb-10 pt-7 @xl:px-14 @xl:pt-12 print:p-0!">
         {/* Who it is from */}
         <div data-block className="flex flex-col gap-5 @xl:flex-row @xl:items-start @xl:justify-between">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={INJAAZH_LOGO_BASE64} alt={companyName} className="h-11 w-auto self-start object-contain" />
           <address className="text-[13px] not-italic leading-relaxed text-slate-600 @xl:max-w-[19rem] @xl:text-right">
             <span className="block font-semibold text-slate-900">{companyName}</span>
-            {COMPANY.address && <span className="block text-balance">{COMPANY.address}</span>}
+            {COMPANY.address && (
+              <span className="block text-balance">
+                {/* Breaks after a comma, never inside "Pabna Sadar" */}
+                {COMPANY.address.split(', ').map((part, i, all) => (
+                  <React.Fragment key={part}>
+                    <span className="whitespace-nowrap">{part}{i < all.length - 1 ? ',' : ''}</span>{' '}
+                  </React.Fragment>
+                ))}
+              </span>
+            )}
             <span className="block">{doc.companyEmail || COMPANY.email}</span>
             <span className="block">{doc.companyWebsite || COMPANY.website}</span>
           </address>
@@ -139,7 +148,7 @@ export default function RequirementDocument({ doc, signAction, idPrefix = '' }: 
 
         <dl
           data-block
-          className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-slate-300 py-4 @xl:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]"
+          className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-slate-300 py-4 @xl:grid-cols-[1.2fr_0.6fr_1.4fr_1.6fr]"
         >
           <Fact label="Document">{doc.docNumber || 'Set when saved'}</Fact>
           <Fact label="Version">{doc.version || 'v1.0'}</Fact>
@@ -184,7 +193,7 @@ export default function RequirementDocument({ doc, signAction, idPrefix = '' }: 
               <ol data-block className="mb-2 grid gap-x-10 border-b border-slate-200 pb-5 text-[15px] @xl:grid-cols-2">
                 {modules.map((m, i) => (
                   <li key={i} className="flex gap-3 py-1 leading-snug">
-                    <span className="w-5 shrink-0 text-right tabular-nums text-slate-500">{i + 1}</span>
+                    <span className="w-5 shrink-0 tabular-nums text-slate-500">{i + 1}</span>
                     <a href={`#${idPrefix}module-${i + 1}`} className="min-w-0 text-slate-900 underline-offset-4 hover:underline [overflow-wrap:anywhere]">
                       {m.name}
                     </a>
@@ -196,7 +205,7 @@ export default function RequirementDocument({ doc, signAction, idPrefix = '' }: 
             {modules.map((m, i) => (
               <section key={i} id={`${idPrefix}module-${i + 1}`} className="scroll-mt-20 pt-6 first-of-type:pt-0">
                 <div data-block data-keep={(m.features || []).length > 0 || undefined} className="flex gap-3 break-after-avoid pb-3">
-                  <span className="w-5 shrink-0 text-right text-[17px] font-bold tabular-nums leading-snug text-[#6324FC]">{i + 1}</span>
+                  <span className="w-5 shrink-0 text-[17px] font-bold tabular-nums leading-snug text-[#6324FC]">{i + 1}</span>
                   <div className="min-w-0">
                     <h3 className="text-[17px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere]">{m.name}</h3>
                     {m.description && (
