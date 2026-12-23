@@ -211,10 +211,10 @@ export default function Topbar() {
         
         {/* Demo Mode Badge */}
         {user?.role === 'viewer' && (
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-mono font-bold tracking-tight shadow-[0_0_15px_rgba(245,158,11,0.15)]">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 whitespace-nowrap text-xs font-bold">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="hidden sm:inline">Demo Mode (Read-Only)</span>
-            <span className="sm:hidden">Demo</span>
+            <span className="hidden xl:inline">Demo Mode (Read-Only)</span>
+            <span className="xl:hidden">Demo</span>
           </div>
         )}
 
@@ -231,7 +231,7 @@ export default function Topbar() {
           type="button"
           onClick={handleOpenAiChat}
           title="Open AI Business Copilot"
-          className="hidden h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-primary transition-colors hover:border-brand-ink sm:flex"
+          className="hidden h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-primary transition-colors hover:border-brand-ink sm:flex"
         >
           <Sparkles className="h-4 w-4 text-brand-ink" /> AI Copilot
         </button>
@@ -353,7 +353,7 @@ export default function Topbar() {
             onClick={() => { setShowProfile(!showProfile); setShowNotifications(false); }}
             className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand/30 to-brand-ink/20 border border-brand/40 p-[2px] shadow-sm relative">
+            <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-brand/30 to-brand-ink/20 border border-brand/40 p-[2px] shadow-sm relative">
               <div className="w-full h-full rounded-[8px] bg-background flex items-center justify-center overflow-hidden">
                 <Image 
                   src={user?.image || `/assets/mamun.ceo.webp`} 
@@ -365,7 +365,7 @@ export default function Topbar() {
                 />
               </div>
             </div>
-            <div className="hidden md:block text-left">
+            <div className="hidden whitespace-nowrap text-left lg:block">
               <p className="text-xs font-heading font-extrabold text-slate-900 dark:text-white leading-tight">{user?.name || 'Mamun'}</p>
               <p className="text-[10px] font-mono font-bold text-brand-ink uppercase tracking-wider">
                 {user?.role === 'owner' ? 'Founder / CEO' : user?.role === 'admin' ? 'Admin' : user?.role === 'editor' ? 'Editor' : 'Team Member'}

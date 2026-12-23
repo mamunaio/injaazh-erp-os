@@ -175,7 +175,7 @@ export default function ProspectsFocus({
                       <span className={`truncate text-xs font-bold ${active ? 'text-primary lg:text-white' : 'text-primary'}`}>{p.company}</span>
                       <span
                         className={`whitespace-nowrap text-xs ${
-                          active ? 'lg:text-white' : ''
+                          active ? 'lg:text-white lg:dark:text-white' : ''
                         } ${late ? 'font-bold text-rose-700 dark:text-rose-300' : 'text-secondary'}`}
                       >
                         {late || key === 'later' ? dueLabel(p.nextFollowUp, today) : ''}
@@ -194,7 +194,7 @@ export default function ProspectsFocus({
             <div className="px-4 py-10 text-center">
               <h2 className="text-sm font-bold text-primary">{total ? 'Nothing matches' : 'No prospects yet'}</h2>
               <p className="mt-1 text-xs text-secondary">
-                {total ? 'Clear the search and filters to see every prospect.' : 'Add your first one, or import a spreadsheet.'}
+                {total ? 'Clear the search and filters to see every prospect.' : readOnly ? 'Nothing has been added yet.' : 'Add your first one, or import a spreadsheet.'}
               </p>
               <div className="mt-4 flex justify-center gap-2">
                 {total ? (

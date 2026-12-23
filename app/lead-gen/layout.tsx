@@ -45,7 +45,9 @@ function LeadGenShell({ children }: { children: React.ReactNode }) {
 
   // Keep the open tab in view when the row scrolls sideways on small screens.
   useEffect(() => {
-    activeTabRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const tab = activeTabRef.current;
+    const row = tab?.parentElement;
+    if (tab && row) row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
   }, [pathname]);
 
   return (
