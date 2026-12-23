@@ -68,7 +68,6 @@
     "@tiptap/starter-kit": "^3.27.1",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/mailparser": "^3.4.6",
-    "@types/papaparse": "^5.5.2",
     "@types/react-datepicker": "^6.2.0",
     "bcryptjs": "^3.0.3",
     "canvas-confetti": "^1.9.4",
@@ -90,7 +89,6 @@
     "node-cron": "^4.4.1",
     "nodemailer": "^10.1.2",
     "otplib": "^13.4.0",
-    "papaparse": "^5.5.4",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-datepicker": "^9.1.0",
@@ -127,6 +125,9 @@
     "wait-on": "^9.0.10"
   },
   "overrides": {
+    "htmlparser2": {
+      "domutils": "^4.1.2"
+    },
     "utf7": {
       "semver": "^5.7.2"
     },
