@@ -3,6 +3,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { notify } from '@/lib/notify';
 import { prospectTitle, statusPatch } from '@/lib/leadGen/channels';
+import { undoPatch, type UndoPatch } from '@/lib/leadGen/steps';
+import { undoToast } from '@/components/leadGen/undoToast';
 import { localDateStr } from '@/lib/leadGen/dashboardMetrics';
 import {
   DatabaseState,
@@ -41,7 +43,8 @@ interface LeadGenContextType {
   handleDeleteProspect: (id: string) => Promise<void>;
   handleUpdateStatus: (id: string, newStatus: ProspectStatus) => Promise<void>;
   handleUpdateReplyTag: (id: string, newTag: ReplyTag) => Promise<void>;
-  handleUpdateProspect: (id: string, patch: Partial<Prospect>) => Promise<boolean>;
+  handleUpdateProspect: (id: string, patch: Partial<Prospect> | UndoPatch) => Promise<boolean>;
+  handleScheduleProspects: (dates: { id: string; nextFollowUp: string }[]) => Promise<boolean>;
 
   handleAddDailyLog: (logData: Omit<DailyLog, 'id'>) => Promise<void>;
   handleUpdateDailyLog: (id: string, patch: Partial<DailyLog>) => Promise<void>;
@@ -131,7 +134,7 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
     const res = await fetch(editing ? `/api/lead-gen/prospects/${editing.id}` : '/api/lead-gen/prospects', {
       method: editing ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData),
+      body: JSON.stringify(editing ? { ...formData, today: localDateStr() } : formData),
     });
     if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error || 'Could not save the prospect');
 
@@ -175,16 +178,17 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
   const handleUpdateStatus = async (id: string, newStatus: ProspectStatus) => {
     const p = data?.prospects.find((x) => x.id === id);
     const saved = await handleUpdateProspect(id, statusPatch(p, newStatus, localDateStr()));
-    if (!saved) return;
+    if (!saved || !p) return;
     if (newStatus === 'Won') {
       notify.instant({
         type: 'payment',
         sound: 'income',
-        message: `Deal closed: ${p?.company || 'Prospect'} marked as Won`,
+        message: `Deal closed: ${p.company || 'Prospect'} marked as Won`,
         link: '/lead-gen/clients',
       });
     } else {
-      notify.edit(`Status changed to ${newStatus}`);
+      // Statuses feed the counts, so a slip has to be easy to take back.
+      undoToast(`${prospectTitle(p)}: ${newStatus}`, () => void handleUpdateProspect(id, undoPatch(p)));
     }
   };
 
@@ -194,18 +198,24 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
   };
 
   // Partial update behind every inline change. Rolls back on failure.
-  const handleUpdateProspect = async (id: string, patch: Partial<Prospect>): Promise<boolean> => {
+  const handleUpdateProspect = async (id: string, patch: Partial<Prospect> | UndoPatch): Promise<boolean> => {
     const previous = data?.prospects.find((p) => p.id === id);
-    setData((prev) =>
-      prev ? { ...prev, prospects: prev.prospects.map((p) => (p.id === id ? { ...p, ...patch } : p)) } : null
-    );
+    const merge = (fields: Partial<Prospect>) =>
+      setData((prev) =>
+        prev ? { ...prev, prospects: prev.prospects.map((p) => (p.id === id ? { ...p, ...fields } : p)) } : null
+      );
+    const { undo: _undo, ...fields } = patch as UndoPatch;
+    merge(fields);
     try {
       const res = await fetch(`/api/lead-gen/prospects/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch),
+        body: JSON.stringify({ ...patch, today: localDateStr() }),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error || 'Update failed');
+      // The server decides which steps were reached; the counts on screen follow from them.
+      const saved: Prospect = await res.json();
+      merge({ steps: saved.steps, replySynced: saved.replySynced });
       return true;
     } catch (err) {
       if (previous) {
@@ -216,6 +226,29 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
       notify.error((err as Error).message || 'Could not update prospect');
       return false;
     }
+  };
+
+  // Sets several follow-up dates in one request. Rolls back on failure.
+  const handleScheduleProspects = async (dates: { id: string; nextFollowUp: string }[]): Promise<boolean> => {
+    const apply = (list: { id: string; nextFollowUp?: string }[]) => {
+      const byId = new Map(list.map((d) => [d.id, d.nextFollowUp || '']));
+      setData((prev) =>
+        prev
+          ? { ...prev, prospects: prev.prospects.map((p) => (byId.has(p.id) ? { ...p, nextFollowUp: byId.get(p.id) } : p)) }
+          : null
+      );
+    };
+    const before = (data?.prospects || []).filter((p) => dates.some((d) => d.id === p.id));
+    apply(dates);
+    const res = await fetch('/api/lead-gen/prospects', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updates: dates }),
+    }).catch(() => null);
+    if (res?.ok) return true;
+    apply(before);
+    notify.error('Could not save the follow-up dates');
+    return false;
   };
 
   // Daily Log Handlers
@@ -681,6 +714,7 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
         handleUpdateStatus,
         handleUpdateReplyTag,
         handleUpdateProspect,
+        handleScheduleProspects,
         handleAddDailyLog,
         handleUpdateDailyLog,
         handleDeleteDailyLog,

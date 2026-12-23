@@ -26,7 +26,7 @@ export default function SopChecklist({
 }) {
   const steps: Step[] = useMemo(
     () => [
-      { id: 1, title: 'Log today’s outreach stats', desc: 'Sent, bounced, replies and calls in the Daily Log.', tab: 'daily-log' },
+      { id: 1, title: 'Log today’s outreach stats', desc: 'Emails sent and bounced. LinkedIn is counted from Prospects.', tab: 'daily-log' },
       { id: 2, title: 'Tag new replies', desc: 'Update reply tags. Unsubscribe requests → Suppressed.', tab: 'prospects' },
       { id: 3, title: 'Log team hours', desc: 'Protect each client’s effective hourly rate.', tab: 'time-log' },
       { id: 4, title: 'Clear the Action Center', desc: 'Overdue follow-ups, deliverables and blocked tasks.', tab: 'tasks' },

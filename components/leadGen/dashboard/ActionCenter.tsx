@@ -13,6 +13,7 @@ import {
   ListTodo,
   Loader2,
   PhoneOutgoing,
+  UserCheck,
   UserRound,
 } from 'lucide-react';
 import type { ActionItem, ActionKind, ActionSeverity } from '@/lib/leadGen/dashboardMetrics';
@@ -20,6 +21,8 @@ import { Panel, PanelHeader, money } from './parts';
 
 export interface ActionHandlers {
   onContacted: (prospectId: string) => Promise<void>;
+  /** A LinkedIn invitation was accepted. */
+  onAccepted: (prospectId: string) => Promise<void>;
   onSnooze: (prospectId: string, days: number) => Promise<void>;
   onOpenProspect: (prospectId: string) => void;
   onDeliverableDone: (itemId: string) => Promise<void>;
@@ -205,16 +208,26 @@ export default function ActionCenter({
 
                   {item.kind === 'followup' && (
                     <>
-                      <ActionButton
-                        id={`${item.id}-contacted`}
-                        label="Contacted"
-                        icon={PhoneOutgoing}
-                        primary
-                        onClick={() => handlers.onContacted(item.refId)}
-                      />
+                      {item.awaitingInvite ? (
+                        <ActionButton
+                          id={`${item.id}-accepted`}
+                          label="Accepted"
+                          icon={UserCheck}
+                          primary
+                          onClick={() => handlers.onAccepted(item.refId)}
+                        />
+                      ) : (
+                        <ActionButton
+                          id={`${item.id}-contacted`}
+                          label="Contacted"
+                          icon={PhoneOutgoing}
+                          primary
+                          onClick={() => handlers.onContacted(item.refId)}
+                        />
+                      )}
                       <ActionButton
                         id={`${item.id}-snooze`}
-                        label="+2 days"
+                        label={item.awaitingInvite ? 'Not yet, +2 days' : '+2 days'}
                         icon={Clock}
                         onClick={() => handlers.onSnooze(item.refId, 2)}
                       />

@@ -16,31 +16,14 @@ import type {
   TeamTask,
 } from '@/types/leadGen';
 import { prospectTitle } from '@/lib/leadGen/channels';
+import { addDays, fromUtc, isValidDate, localDateStr, toUtc } from '@/lib/leadGen/dates';
+import { needsMessage } from '@/lib/leadGen/steps';
 
 // ============================================================================
 // Dates (all as YYYY-MM-DD strings; arithmetic in UTC to avoid DST drift)
 // ============================================================================
 
-/** Today's date in the browser's local time zone (not UTC). */
-export function localDateStr(d: Date = new Date()): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function toUtc(dateStr: string): number {
-  const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
-  return Date.UTC(y, (m || 1) - 1, d || 1);
-}
-
-function fromUtc(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10);
-}
-
-export function addDays(dateStr: string, days: number): string {
-  return fromUtc(toUtc(dateStr) + days * 86_400_000);
-}
+export { addDays, localDateStr };
 
 export function addMonths(dateStr: string, months: number): string {
   const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
@@ -53,10 +36,6 @@ export function addMonths(dateStr: string, months: number): string {
 /** Whole days from `a` to `b` (positive when b is later). */
 export function diffDays(a: string, b: string): number {
   return Math.round((toUtc(b) - toUtc(a)) / 86_400_000);
-}
-
-function isValidDate(value: unknown): value is string {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value);
 }
 
 const monthKey = (dateStr: string) => dateStr.slice(0, 7);
@@ -157,7 +136,7 @@ export function earliestRecordDate(data: DatabaseState): string | null {
 }
 
 // ============================================================================
-// Outreach (from Daily Logs)
+// Email outreach (from Daily Logs)
 // ============================================================================
 
 export interface OutreachTotals {
@@ -176,8 +155,9 @@ export interface OutreachTotals {
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const pct = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0);
 
+/** Email only: LinkedIn rows stay out, or their replies would inflate the reply rate of the emails. */
 export function outreachTotals(logs: DailyLog[], range: DateRange | null): OutreachTotals {
-  const rows = range ? logs.filter((l) => inRange(l.date, range)) : [];
+  const rows = range ? logs.filter((l) => l.channel !== 'linkedin' && inRange(l.date, range)) : [];
   const sent = rows.reduce((a, l) => a + num(l.emailsSent), 0);
   const bounced = rows.reduce((a, l) => a + num(l.bounced), 0);
   const replies = rows.reduce((a, l) => a + num(l.replies), 0);
@@ -308,10 +288,12 @@ export interface ActivityPoint {
   replies: number;
   positive: number;
   bounced: number;
+  /** LinkedIn invitations. */
+  invites: number;
 }
 
 /**
- * Emails per day (ranges up to 92 days) or per week (longer ranges), with empty
+ * Emails and LinkedIn invitations per day (ranges up to 92 days) or per week (longer ranges), with empty
  * buckets filled in so gaps in logging are visible instead of silently skipped.
  */
 export function activitySeries(logs: DailyLog[], range: DateRange, earliest: string | null): ActivityPoint[] {
@@ -330,6 +312,7 @@ export function activitySeries(logs: DailyLog[], range: DateRange, earliest: str
       replies: 0,
       positive: 0,
       bounced: 0,
+      invites: 0,
     };
     buckets.push(point);
     index.set(d, point);
@@ -347,6 +330,7 @@ export function activitySeries(logs: DailyLog[], range: DateRange, earliest: str
     point.replies += num(log.replies);
     point.positive += num(log.positiveReplies);
     point.bounced += num(log.bounced);
+    point.invites += num(log.invites);
   }
   return buckets;
 }
@@ -489,6 +473,8 @@ export interface ActionItem {
   daysLate: number;
   amount?: number;
   refId: string;
+  /** A LinkedIn invitation that hasn't been accepted: the job is to look, not to write. */
+  awaitingInvite?: boolean;
 }
 
 const CLOSED_PROSPECT = new Set(['Won', 'Lost', 'Suppressed']);
@@ -528,7 +514,9 @@ export function buildActionItems(
   const items: ActionItem[] = [];
 
   data.prospects.forEach((p: Prospect) => {
-    if (!isValidDate(p.nextFollowUp) || CLOSED_PROSPECT.has(p.status)) return;
+    // LinkedIn leads that are owed a message have their own list on the dashboard.
+    if (!isValidDate(p.nextFollowUp) || CLOSED_PROSPECT.has(p.status) || needsMessage(p, today)) return;
+    const awaitingInvite = p.status === 'Invite sent';
     const due = p.nextFollowUp.slice(0, 10);
     if (due > today) return;
     items.push({
@@ -536,10 +524,11 @@ export function buildActionItems(
       kind: 'followup',
       severity: due < today ? 'overdue' : 'today',
       title: prospectTitle(p),
-      subtitle: `Follow-up · ${p.status}${p.city ? ` · ${p.city}${p.state ? `, ${p.state}` : ''}` : ''}`,
+      subtitle: `${awaitingInvite ? 'Check if they accepted' : 'Follow-up'} · ${p.status}${p.city ? ` · ${p.city}${p.state ? `, ${p.state}` : ''}` : ''}`,
       due,
       daysLate: diffDays(due, today),
       refId: p.id,
+      ...(awaitingInvite ? { awaitingInvite } : {}),
     });
   });
 

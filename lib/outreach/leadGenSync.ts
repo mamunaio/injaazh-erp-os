@@ -73,6 +73,15 @@ export async function syncOutreachToLeadGen(params: {
       });
       await incrementDailyLogField('emailsSent', 1);
     } else if (eventType === 'replied') {
+      const lead = await LeadGenProspectModel.findOne(query).lean();
+      // A reply marked by hand in Prospects is already counted from there.
+      const countedByHand = Boolean(lead?.steps?.replied) && !lead?.replySynced;
+      if (lead && !countedByHand) {
+        await LeadGenProspectModel.updateOne(
+          { id: lead.id },
+          { $set: { 'steps.replied': lead.steps?.replied || today, replySynced: true } }
+        );
+      }
       await LeadGenProspectModel.updateOne(emailOnly, {
         $set: {
           status: 'Reply received',
@@ -80,7 +89,7 @@ export async function syncOutreachToLeadGen(params: {
           nextFollowUp: '',
         },
       });
-      await incrementDailyLogField('replies', 1);
+      if (!countedByHand) await incrementDailyLogField('replies', 1);
     } else if (eventType === 'bounced') {
       await LeadGenProspectModel.updateOne(emailOnly, {
         $set: {

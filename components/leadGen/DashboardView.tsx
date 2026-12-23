@@ -36,9 +36,14 @@ import {
   weeklyRateSeries,
   type RangePreset,
 } from '@/lib/leadGen/dashboardMetrics';
+import { autoDailyLogs, linkedInFunnel, messageQueue, withoutDate } from '@/lib/leadGen/steps';
+import { isLinkedIn } from '@/lib/leadGen/channels';
 import { DeltaChip, Panel, PanelHeader, money, percent } from './dashboard/parts';
 import { CashflowChart, MrrChart, OutreachActivityChart, RatesChart } from './dashboard/Charts';
 import ActionCenter, { type ActionHandlers } from './dashboard/ActionCenter';
+import LinkedInPanel from './dashboard/LinkedInPanel';
+import MessageToday from './dashboard/MessageToday';
+import NoDatePanel from './dashboard/NoDatePanel';
 import GoalForecast from './dashboard/GoalForecast';
 import SopChecklist from './dashboard/SopChecklist';
 
@@ -54,7 +59,11 @@ interface DashboardViewProps {
   onRefresh: () => void;
   refreshing: boolean;
   readOnly: boolean;
-  actions: Omit<ActionHandlers, 'onOpenProspect'>;
+  actions: Omit<ActionHandlers, 'onOpenProspect'> & {
+    /** The message to a LinkedIn lead went out. */
+    onSent: (prospectId: string) => Promise<void>;
+    onSchedule: (dates: { id: string; nextFollowUp: string }[]) => Promise<void>;
+  };
 }
 
 function useToday(): string {
@@ -134,11 +143,14 @@ export default function DashboardView({
   const minPositive = (settings.minPositiveReplyRate || 0.01) * 100;
 
   const m = useMemo(() => {
-    const earliest = earliestRecordDate(data);
+    // Saved logs hold what was typed in or synced from email; the rest is counted from Prospects.
+    const auto = autoDailyLogs(data.prospects);
+    const logs = [...data.dailyLogs, ...auto];
+    const earliest = earliestRecordDate({ ...data, dailyLogs: logs });
     const { current, previous } = getRange(preset, today, earliest);
 
-    const outreach = outreachTotals(data.dailyLogs, current);
-    const outreachPrev = previous ? outreachTotals(data.dailyLogs, previous) : null;
+    const outreach = outreachTotals(logs, current);
+    const outreachPrev = previous ? outreachTotals(logs, previous) : null;
 
     const mrrNow = currentMrr(data.clients);
     const mrrBefore = previous ? mrrOnDate(data.clients, previous.end) : null;
@@ -168,8 +180,8 @@ export default function DashboardView({
       target,
       openPipeline,
       funnel: buildFunnel(outreach, won.length),
-      activity: activitySeries(data.dailyLogs, current, earliest),
-      rates: weeklyRateSeries(data.dailyLogs, current, earliest),
+      activity: activitySeries(logs, current, earliest),
+      rates: weeklyRateSeries(logs, current, earliest),
       mrrSeries: mrrHistory(data.clients, today, 12),
       cashflow: cashflowSeries(data.invoices, data.expenses, today, 6),
       forecast: mrrForecast(data.clients, today, [
@@ -177,6 +189,14 @@ export default function DashboardView({
         { label: 'Month 12 goal', value: settings.targetMrrMonth12 || 0 },
       ]),
       actionItems: buildActionItems(data, today),
+      linkedin: linkedInFunnel(data.prospects, current),
+      linkedinToday: auto.find((l) => l.channel === 'linkedin' && l.date === today),
+      hasLinkedIn: data.prospects.some(isLinkedIn),
+      toWrite: messageQueue(data.prospects, today),
+      waiting: data.prospects
+        .filter((p) => p.status === 'Invite sent')
+        .sort((a, b) => (a.contactName || a.company).localeCompare(b.contactName || b.company)),
+      noDate: withoutDate(data.prospects, today),
     };
   }, [data, preset, today, settings]);
 
@@ -284,73 +304,56 @@ export default function DashboardView({
         </div>
       )}
 
-      {/* KPI row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <KpiCard icon={DollarSign} label="MRR (active clients)" value={money(m.mrrNow)} accent="#1A9A6C">
-          {m.mrrBefore !== null && <DeltaChip value={delta(m.mrrNow, m.mrrBefore)} suffix={`vs ${m.previous?.end}`} />}
-          <p>
-            {m.won.length} new client{m.won.length === 1 ? '' : 's'} in period
-            {m.wonPrev && <> · {m.wonPrev.length} before</>}
-          </p>
-        </KpiCard>
+      {/* LinkedIn numbers */}
+      {m.hasLinkedIn && (
+        <LinkedInPanel
+          funnel={m.linkedin}
+          today={m.linkedinToday}
+          periodLabel={m.current.label}
+          onOpenProspects={() => onNavigateTab('prospects')}
+        />
+      )}
 
-        <KpiCard icon={Mail} label="Cold emails sent" value={m.outreach.sent.toLocaleString()} accent="#0E8A8F">
-          {m.outreachPrev && <DeltaChip value={delta(m.outreach.sent, m.outreachPrev.sent)} />}
-          <div>
-            <div className="flex justify-between mb-1">
-              <span>Pace vs {m.target.toLocaleString()} target</span>
-              <span className="tabular-nums font-bold text-primary">
-                {m.target > 0 ? Math.round((m.outreach.sent / m.target) * 100) : 0}%
-              </span>
-            </div>
-            <div className="h-1.5 rounded-full bg-surface-raised overflow-hidden">
-              <div
-                className="h-full rounded-full bg-brand"
-                style={{ width: `${m.target > 0 ? Math.min(100, (m.outreach.sent / m.target) * 100) : 0}%` }}
+      {/* Today's work: who to write to, who has no date, everything that is due */}
+      {(m.hasLinkedIn || m.noDate.length > 0) && (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          {m.hasLinkedIn && (
+            <div className={m.noDate.length ? 'min-w-0 xl:col-span-2' : 'min-w-0 xl:col-span-3'}>
+              <MessageToday
+                queue={m.toWrite}
+                waiting={m.waiting}
+                today={today}
+                readOnly={readOnly}
+                onSent={actions.onSent}
+                onAccepted={actions.onAccepted}
+                onOpen={handlers.onOpenProspect}
               />
             </div>
-          </div>
-        </KpiCard>
-
-        <KpiCard
-          icon={MessageSquareReply}
-          label="Reply rate"
-          value={m.outreach.sent ? percent(m.outreach.replyRate) : '—'}
-          accent="#00B8D9"
-        >
-          {m.outreachPrev && m.outreachPrev.sent > 0 && m.outreach.sent > 0 && (
-            <DeltaChip value={delta(m.outreach.replyRate, m.outreachPrev.replyRate)} format="points" />
           )}
-          <p>
-            Positive <span className="tabular-nums font-bold text-primary">{percent(m.outreach.positiveRate, 2)}</span>
-            {' · '}Bounce{' '}
-            <span
-              className={`tabular-nums font-bold ${
-                m.outreach.bounceRate > maxBounce ? 'text-rose-700 dark:text-rose-300' : 'text-primary'
-              }`}
-            >
-              {percent(m.outreach.bounceRate)}
-            </span>{' '}
-            (max {percent(maxBounce, 0)})
-          </p>
-        </KpiCard>
+          {m.noDate.length > 0 && (
+            <div className={m.hasLinkedIn ? 'min-w-0' : 'min-w-0 xl:col-span-3'}>
+              <NoDatePanel
+                prospects={m.noDate}
+                today={today}
+                readOnly={readOnly}
+                onSchedule={actions.onSchedule}
+                onOpen={handlers.onOpenProspect}
+              />
+            </div>
+          )}
+        </div>
+      )}
 
-        <KpiCard icon={Wallet} label="Net cash (collected − spent)" value={money(m.cash.net)} accent="#BF7A10">
-          {m.cashPrev && <DeltaChip value={delta(m.cash.net, m.cashPrev.net)} />}
-          <p>
-            In <span className="tabular-nums font-bold text-primary">{money(m.cash.collected)}</span> · Out{' '}
-            <span className="tabular-nums font-bold text-primary">{money(m.cash.expenses)}</span> · Unpaid{' '}
-            <span className="tabular-nums font-bold text-primary">{money(m.cash.outstanding)}</span>
-          </p>
-        </KpiCard>
-      </div>
-
-      {/* Action center + goals */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-        <div className="xl:col-span-2">
+        <div className="min-w-0 xl:col-span-2">
           <ActionCenter items={m.actionItems} handlers={handlers} readOnly={readOnly} />
         </div>
-        <GoalForecast forecast={m.forecast} />
+        <SopChecklist
+          today={today}
+          goals={{ m6: settings.targetMrrMonth6 || 0, m12: settings.targetMrrMonth12 || 0 }}
+          readOnly={readOnly}
+          onNavigateTab={onNavigateTab}
+        />
       </div>
 
       {/* Activity + funnel */}
@@ -359,7 +362,7 @@ export default function DashboardView({
           <PanelHeader
             icon={<Activity size={18} className="text-brand-ink" />}
             title="Outreach activity"
-            subtitle={`Emails sent per ${m.activity[0]?.label.startsWith('Wk') ? 'week' : 'day'} · ${m.outreach.daysLogged} day${m.outreach.daysLogged === 1 ? '' : 's'} logged in this period`}
+            subtitle={`Emails and LinkedIn invitations per ${m.activity[0]?.label.startsWith('Wk') ? 'week' : 'day'} · ${m.outreach.daysLogged} day${m.outreach.daysLogged === 1 ? '' : 's'} of cold email in this period`}
           />
           <OutreachActivityChart data={m.activity} />
         </Panel>
@@ -367,7 +370,7 @@ export default function DashboardView({
         <Panel>
           <PanelHeader
             icon={<Filter size={18} className="text-brand-ink" />}
-            title="Conversion funnel"
+            title="Cold email funnel"
             subtitle="From Daily Logs and clients started in this period"
           />
           <div className="space-y-3">
@@ -394,7 +397,7 @@ export default function DashboardView({
             ))}
           </div>
           <p className="text-[13px] text-secondary mt-4 pt-3 border-t border-line">
-            % = conversion from the step above. Open pipeline now:{' '}
+            % = conversion from the step above. Open pipeline, all channels:{' '}
             <button
               type="button"
               onClick={() => onNavigateTab('prospects')}
@@ -406,9 +409,51 @@ export default function DashboardView({
         </Panel>
       </div>
 
-      {/* Rates + MRR */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <Panel>
+      {/* Cold email */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4">
+          <KpiCard icon={Mail} label="Cold emails sent" value={m.outreach.sent.toLocaleString()} accent="#0E8A8F">
+            {m.outreachPrev && <DeltaChip value={delta(m.outreach.sent, m.outreachPrev.sent)} />}
+            <div>
+              <div className="flex justify-between mb-1">
+                <span>Pace vs {m.target.toLocaleString()} target</span>
+                <span className="tabular-nums font-bold text-primary">
+                  {m.target > 0 ? Math.round((m.outreach.sent / m.target) * 100) : 0}%
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-surface-raised overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-brand"
+                  style={{ width: `${m.target > 0 ? Math.min(100, (m.outreach.sent / m.target) * 100) : 0}%` }}
+                />
+              </div>
+            </div>
+          </KpiCard>
+
+          <KpiCard
+            icon={MessageSquareReply}
+            label="Reply rate"
+            value={m.outreach.sent ? percent(m.outreach.replyRate) : '—'}
+            accent="#00B8D9"
+          >
+            {m.outreachPrev && m.outreachPrev.sent > 0 && m.outreach.sent > 0 && (
+              <DeltaChip value={delta(m.outreach.replyRate, m.outreachPrev.replyRate)} format="points" />
+            )}
+            <p>
+              Positive <span className="tabular-nums font-bold text-primary">{percent(m.outreach.positiveRate, 2)}</span>
+              {' · '}Bounce{' '}
+              <span
+                className={`tabular-nums font-bold ${
+                  m.outreach.bounceRate > maxBounce ? 'text-rose-700 dark:text-rose-300' : 'text-primary'
+                }`}
+              >
+                {percent(m.outreach.bounceRate)}
+              </span>{' '}
+              (max {percent(maxBounce, 0)})
+            </p>
+          </KpiCard>
+        </div>
+        <Panel className="xl:col-span-2">
           <PanelHeader
             icon={<MessageSquareReply size={18} className="text-brand-ink" />}
             title="Deliverability & replies"
@@ -416,6 +461,33 @@ export default function DashboardView({
           />
           <RatesChart data={m.rates} maxBounce={maxBounce} minPositive={minPositive} />
         </Panel>
+      </div>
+
+      {/* Money */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4">
+          <KpiCard icon={DollarSign} label="MRR (active clients)" value={money(m.mrrNow)} accent="#1A9A6C">
+            {m.mrrBefore !== null && <DeltaChip value={delta(m.mrrNow, m.mrrBefore)} suffix={`vs ${m.previous?.end}`} />}
+            <p>
+              {m.won.length} new client{m.won.length === 1 ? '' : 's'} in period
+              {m.wonPrev && <> · {m.wonPrev.length} before</>}
+            </p>
+          </KpiCard>
+
+          <KpiCard icon={Wallet} label="Net cash (collected − spent)" value={money(m.cash.net)} accent="#BF7A10">
+            {m.cashPrev && <DeltaChip value={delta(m.cash.net, m.cashPrev.net)} />}
+            <p>
+              In <span className="tabular-nums font-bold text-primary">{money(m.cash.collected)}</span> · Out{' '}
+              <span className="tabular-nums font-bold text-primary">{money(m.cash.expenses)}</span> · Unpaid{' '}
+              <span className="tabular-nums font-bold text-primary">{money(m.cash.outstanding)}</span>
+            </p>
+          </KpiCard>
+        </div>
+        <div className="xl:col-span-2">
+          <GoalForecast forecast={m.forecast} />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Panel>
           <PanelHeader
             icon={<TrendingUp size={18} className="text-emerald-700 dark:text-emerald-300" />}
@@ -424,10 +496,6 @@ export default function DashboardView({
           />
           <MrrChart data={m.mrrSeries} goal={settings.targetMrrMonth12 || 0} goalLabel="Month 12 goal" />
         </Panel>
-      </div>
-
-      {/* Cash flow + SOP */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Panel>
           <PanelHeader
             icon={<Wallet size={18} className="text-amber-700 dark:text-amber-300" />}
@@ -445,12 +513,6 @@ export default function DashboardView({
           />
           <CashflowChart data={m.cashflow} />
         </Panel>
-        <SopChecklist
-          today={today}
-          goals={{ m6: settings.targetMrrMonth6 || 0, m12: settings.targetMrrMonth12 || 0 }}
-          readOnly={readOnly}
-          onNavigateTab={onNavigateTab}
-        />
       </div>
     </div>
   );

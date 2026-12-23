@@ -188,6 +188,16 @@ runner.test('3.2: Action items are filtered, typed and sorted by urgency', () =>
   );
 });
 
+runner.test('3.3: LinkedIn follow-ups ask about the invitation; people owed a message are listed elsewhere', () => {
+  const lead = (id: string, status: Prospect['status'], nextFollowUp: string) =>
+    ({ id, company: 'Oak Realty', contactName: id, channel: 'linkedin', city: '', state: '', status, nextFollowUp }) as Prospect;
+  const items = buildActionItems(
+    { prospects: [lead('invited', 'Invite sent', TODAY), lead('accepted', 'Connected', TODAY), lead('audited', 'Audit sent', TODAY)], deliveryCalendar: [], invoices: [], teamTasks: [] },
+    TODAY
+  );
+  eq(items.map((i) => [i.refId, Boolean(i.awaitingInvite)]), [['invited', true], ['audited', false]], 'items');
+});
+
 // -------------------------------------------------------------------------
 // 4. Forecast & streak
 // -------------------------------------------------------------------------

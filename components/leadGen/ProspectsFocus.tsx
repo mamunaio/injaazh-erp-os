@@ -7,9 +7,8 @@ import { Prospect, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { addDays, localDateStr } from '@/lib/leadGen/dashboardMetrics';
 import { FOCUS_GROUPS, dueLabel, focusGroup, nextInQueue, sortByFollowUp, stageOf } from '@/lib/leadGen/focusQueue';
 import { channelOf, isLinkedIn, linkedInHref, prospectTitle, statusesFor } from '@/lib/leadGen/channels';
-
-/** Days until the next follow-up after a prospect is marked as contacted (same as the Lead Gen dashboard). */
-const FOLLOW_UP_GAP_DAYS = 3;
+import { contactGapDays, sentPatch, undoPatch, type UndoPatch } from '@/lib/leadGen/steps';
+import { undoToast } from './undoToast';
 
 const REPLIES: ReplyTag[] = ['None', 'Positive', 'Neutral', 'Negative', 'Unsubscribe'];
 
@@ -35,7 +34,7 @@ interface ProspectsFocusProps {
   onDelete: (p: Prospect) => void;
   onUpdateStatus: (id: string, status: ProspectStatus) => void;
   onUpdateReplyTag: (id: string, tag: ReplyTag) => void;
-  onUpdateProspect: (id: string, patch: Partial<Prospect>) => Promise<boolean>;
+  onUpdateProspect: (id: string, patch: Partial<Prospect> | UndoPatch) => Promise<boolean>;
 }
 
 export default function ProspectsFocus({
@@ -65,32 +64,22 @@ export default function ProspectsFocus({
   const selected = queue.find((p) => p.id === selectedId) || queue[0] || null;
 
   const reschedule = async (p: Prospect, days: number, contacted: boolean) => {
-    const before = { lastContact: p.lastContact || '', nextFollowUp: p.nextFollowUp || '' };
     const following = nextInQueue(queue, p.id, today);
     if (contacted) setSelectedId(following?.id ?? p.id);
-    const patch: Partial<Prospect> = { nextFollowUp: addDays(today, days) };
-    if (contacted) patch.lastContact = today;
+    // Contacting someone who has just accepted means their first message went out.
+    const patch: Partial<Prospect> = {
+      ...(contacted ? sentPatch(p, today) : null),
+      nextFollowUp: addDays(today, days),
+    };
     const saved = await onUpdateProspect(p.id, patch);
     if (!saved) {
       setSelectedId(p.id);
       return;
     }
-    toast((t) => (
-      <span className="flex items-center gap-3 text-xs">
-        {prospectTitle(p)}: next follow-up {days === 1 ? 'tomorrow' : `in ${days} days`}
-        <button
-          type="button"
-          className="shrink-0 whitespace-nowrap font-bold underline"
-          onClick={() => {
-            toast.dismiss(t.id);
-            setSelectedId(p.id);
-            void onUpdateProspect(p.id, before);
-          }}
-        >
-          Undo
-        </button>
-      </span>
-    ), { duration: 6000 });
+    undoToast(`${prospectTitle(p)}: next follow-up ${days === 1 ? 'tomorrow' : `in ${days} days`}`, () => {
+      setSelectedId(p.id);
+      void onUpdateProspect(p.id, undoPatch(p));
+    });
   };
 
   const copy = async (what: string, value: string) => {
@@ -218,7 +207,7 @@ export default function ProspectsFocus({
             prospect={selected}
             today={today}
             readOnly={readOnly}
-            onContacted={() => reschedule(selected, FOLLOW_UP_GAP_DAYS, true)}
+            onContacted={() => reschedule(selected, contactGapDays(selected), true)}
             onMove={(days) => reschedule(selected, days, false)}
             onCopy={copy}
             onEdit={() => onEdit(selected)}
@@ -362,7 +351,7 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
             disabled={readOnly}
             className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50 sm:w-auto"
           >
-            <Check className="h-5 w-5" /> Contacted, show next
+            <Check className="h-5 w-5" /> {linkedin && p.status === 'Connected' ? 'Message sent, show next' : 'Contacted, show next'}
           </button>
         )}
         <button type="button" className={button} onClick={onEdit} disabled={readOnly}><Pencil className="h-4 w-4" /> Edit</button>

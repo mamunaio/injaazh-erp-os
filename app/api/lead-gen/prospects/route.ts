@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getProspects, createProspect } from '@/lib/leadGenStore';
+import { z } from 'zod';
+import { getProspects, createProspect, scheduleProspects } from '@/lib/leadGenStore';
 import { createNotification } from '@/lib/notificationService';
 import { requireApiAuth, requireApiWriteAuth } from '@/lib/auth';
 
@@ -35,6 +36,29 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(newProspect, { status: 201 });
+  } catch (error) {
+    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+  }
+}
+
+const FollowUpDates = z.object({
+  updates: z
+    .array(z.object({ id: z.string().min(1), nextFollowUp: z.union([z.literal(''), z.iso.date()]) }))
+    .min(1)
+    .max(1000),
+});
+
+/** Sets the next follow-up of several prospects in one go. */
+export async function PATCH(req: Request) {
+  try {
+    const auth = await requireApiWriteAuth(req);
+    if ('errorResponse' in auth) return auth.errorResponse;
+
+    const parsed = FollowUpDates.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Send a list of prospects with a date for each.' }, { status: 400 });
+    }
+    return NextResponse.json({ updated: await scheduleProspects(parsed.data.updates) });
   } catch (error) {
     return NextResponse.json({ error: (error as Error).message }, { status: 500 });
   }
