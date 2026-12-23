@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
+import { COMPANY } from '@/lib/companyInfo';
 import { CheckCircle2, Clock, AlertCircle, Printer, Copy, Check, Loader2, Download, Globe, Gauge, FileText, ShieldCheck, MapPin, Mail, User, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { jsPDF } from 'jspdf';
@@ -367,7 +368,7 @@ export default function SeoReportClientView({ project: initialProject }: { proje
                   </div>
 
                   <div className="text-[10px] text-slate-500 space-y-0.5 font-medium mt-1.5">
-                    <p className="flex items-center gap-1.5"><MapPin size={10} className="text-slate-400 shrink-0" /> 123 Tech Valley, San Francisco, CA 94105</p>
+                    <p className="flex items-center gap-1.5"><MapPin size={10} className="text-slate-400 shrink-0" /> {COMPANY.address}</p>
                     <p className="flex items-center gap-1.5"><Mail size={10} className="text-slate-400 shrink-0" /> seo-strategy@injaazh.com</p>
                     <p className="flex items-center gap-1.5"><Globe size={10} className="text-slate-400 shrink-0" /> www.injaazh.com</p>
                   </div>

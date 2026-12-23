@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, Plus, Trash2, Download, Save, FileText, User, Loader2 } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas-pro';
+import { COMPANY } from '@/lib/companyInfo';
 import { format } from 'date-fns';
 
 const BRANDING = {
@@ -15,7 +16,7 @@ const BRANDING = {
   tagline: 'Empowering Digital Transformation',
   email: 'hello@injaazh.com',
   website: 'www.injaazh.com',
-  address: '123 Tech Valley, San Francisco, CA 94105',
+  address: COMPANY.address,
   signature: 'Injaazh Global Team'
 };
 

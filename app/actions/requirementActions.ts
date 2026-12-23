@@ -12,6 +12,8 @@ import { modelFieldsSchema, objectId, parseInput } from '@/lib/validation';
 // The client sign-off and view tracking are written only by the public review page.
 const requirementInputSchema = modelFieldsSchema(ProjectRequirement, ['clientSignoff', 'viewCount', 'lastViewedAt']);
 
+const NUMBER_TAKEN = 'This document number is already in use. Choose another one, or leave it empty.';
+
 /**
  * Internal helper to generate a URL-friendly slug from title
  */
@@ -213,11 +215,14 @@ export async function createRequirement(rawData: any) {
 
     const data = sanitizeRequirementData(parseInput(requirementInputSchema, rawData));
 
-    // Auto-generate document number if not provided
+    // Auto-generate document number if not provided. After a delete the count is lower than the
+    // last number, so move on until a free one is found.
     if (!data.docNumber) {
-      const count = await ProjectRequirement.countDocuments();
       const year = new Date().getFullYear();
-      data.docNumber = `REQ-${year}-${String(count + 1).padStart(3, '0')}`;
+      let next = (await ProjectRequirement.countDocuments()) + 1;
+      const numberFor = (n: number) => `REQ-${year}-${String(n).padStart(3, '0')}`;
+      while (await ProjectRequirement.findOne({ docNumber: numberFor(next) }).lean()) next++;
+      data.docNumber = numberFor(next);
     }
 
     // Auto-generate URL slug from title
@@ -241,6 +246,7 @@ export async function createRequirement(rawData: any) {
     };
   } catch (error: any) {
     console.error('Error creating requirement document:', error);
+    if (error?.code === 11000) return { success: false, error: NUMBER_TAKEN };
     return { success: false, error: error.message || 'Failed to create requirement document' };
   }
 }
@@ -256,9 +262,9 @@ export async function updateRequirement(id: string, rawData: any) {
 
     const data = sanitizeRequirementData(parseInput(requirementInputSchema, rawData));
 
-    if (data.title && !data.slug) {
-      data.slug = generateRequirementSlug(data.title, data.docNumber);
-    }
+    // The client already has the link, so a new title must not change it.
+    delete data.slug;
+    if (!data.docNumber) delete data.docNumber;
 
     const updated = await ProjectRequirement.findByIdAndUpdate(id, data, { new: true }).lean();
     if (!updated) return { success: false, error: 'Requirement document not found' };
@@ -275,6 +281,7 @@ export async function updateRequirement(id: string, rawData: any) {
     };
   } catch (error: any) {
     console.error('Error updating requirement document:', error);
+    if (error?.code === 11000) return { success: false, error: NUMBER_TAKEN };
     return { success: false, error: error.message || 'Failed to update requirement document' };
   }
 }
@@ -343,7 +350,7 @@ export async function clientApproveRequirementAction(
 
     return {
       success: true,
-      message: 'Project scope approved successfully! Development schedule has been locked.',
+      message: 'Requirements approved',
       data: JSON.parse(JSON.stringify(doc)),
     };
   } catch (error: any) {
@@ -388,7 +395,7 @@ export async function clientRequestChangesAction(
 
     return {
       success: true,
-      message: 'Feedback submitted successfully! Our engineering team will review and contact you.',
+      message: 'Change request sent',
       data: JSON.parse(JSON.stringify(doc)),
     };
   } catch (error: any) {

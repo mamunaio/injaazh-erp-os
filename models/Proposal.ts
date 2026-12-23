@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
+import { COMPANY } from '@/lib/companyInfo';
 
 export interface IProposalItem {
   title: string;
@@ -100,7 +101,7 @@ const ProposalSchema = new Schema<IProposal>(
     companyTagline: { type: String, default: 'Empowering Digital Transformation' },
     companyEmail: { type: String, default: 'hello@injaazh.com' },
     companyWebsite: { type: String, default: 'www.injaazh.com' },
-    companyAddress: { type: String, default: '123 Tech Valley, San Francisco, CA 94105' },
+    companyAddress: { type: String, default: COMPANY.address },
     companyPhone: { type: String, default: '+1 (555) 234-5678' },
     companySignature: { type: String, default: 'Injaazh Global Leadership Team' },
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { cache } from 'react';
 import { getPublicRequirement } from '@/app/actions/requirementActions';
 import RequirementClientView from './RequirementClientView';
 import Link from 'next/link';
@@ -7,23 +7,26 @@ import { AlertCircle, ArrowLeft } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+// The title and the page both need the document. Reading it once also counts one view, not two.
+const loadRequirement = cache(getPublicRequirement);
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const res = await getPublicRequirement(slug);
+  const res = await loadRequirement(slug);
   if (res.success && res.data) {
     return {
-      title: `${res.data.title || 'Project Scope'} | Injaazh Global Requirements`,
-      description: `Official Project Scope & Requirements Specification (${res.data.docNumber || 'PRD'}) prepared for ${res.data.clientName}`,
+      title: `${res.data.title || 'Project requirements'} | Injaazh Global`,
+      description: `Project requirements ${res.data.docNumber || ''} prepared for ${res.data.clientName}`,
     };
   }
   return {
-    title: 'Project Requirements Specification | Injaazh Global',
+    title: 'Project requirements | Injaazh Global',
   };
 }
 
 export default async function PublicRequirementPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const res = await getPublicRequirement(slug);
+  const res = await loadRequirement(slug);
 
   if (!res.success || !res.data) {
     return (
@@ -33,10 +36,10 @@ export default async function PublicRequirementPage({ params }: { params: Promis
             <AlertCircle size={30} />
           </div>
           <h2 className="text-xl font-heading font-black text-slate-900 dark:text-white mb-2">
-            Requirements Document Not Found
+            We could not find this document
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-            The project requirements specification you are trying to view does not exist or the link may have expired. Please verify the URL with the sender.
+            The link may be incomplete, or the document may have been removed. Please check the link with the person who sent it.
           </p>
           <Link
             href="/"
