@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
+import { isRetiredDemoAccount } from '@/lib/retiredAccounts';
 import { getMobileCorsHeaders } from '@/lib/cors';
 
 const getJwtSecretKey = () => {
@@ -55,7 +56,8 @@ export async function proxy(request: NextRequest) {
       if (
         !verified.payload.is2FA &&
         verified.payload.sessionId &&
-        typeof verified.payload.tokenVersion === 'number'
+        typeof verified.payload.tokenVersion === 'number' &&
+        !isRetiredDemoAccount(verified.payload.email)
       ) {
         hasValidToken = true;
       }
