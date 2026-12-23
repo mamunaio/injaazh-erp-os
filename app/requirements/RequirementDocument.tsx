@@ -190,7 +190,7 @@ export default function RequirementDocument({ doc, signAction, idPrefix = '' }: 
             </SectionTitle>
 
             {modules.length > 3 && (
-              <ol data-block className="mb-2 grid gap-x-10 border-b border-slate-200 pb-5 text-[15px] @xl:grid-cols-2">
+              <ol data-block className="mb-4 grid gap-x-10 border-b border-slate-200 pb-3 text-[15px] @xl:grid-cols-2">
                 {modules.map((m, i) => (
                   <li key={i} className="flex gap-3 py-1 leading-snug">
                     <span className="w-5 shrink-0 tabular-nums text-slate-500">{i + 1}</span>
@@ -296,7 +296,7 @@ export default function RequirementDocument({ doc, signAction, idPrefix = '' }: 
             <div className="flex flex-col">
               <p className="text-[14px] text-slate-600">Prepared by</p>
               <p className="mt-1 text-[16px] font-bold text-slate-900">{companyName}</p>
-              <p className="mt-auto border-t border-slate-300 pt-2 text-[14px] text-slate-600 @xl:mt-auto">{longDate(doc.createdAt)}</p>
+              <p className="mt-6 border-t border-slate-300 pt-2 text-[14px] text-slate-600 @xl:mt-auto">{longDate(doc.createdAt)}</p>
             </div>
 
             <div className="flex flex-col">

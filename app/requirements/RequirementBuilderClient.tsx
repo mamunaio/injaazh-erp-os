@@ -86,7 +86,7 @@ export default function RequirementBuilderClient({ initialData }: { initialData?
   const [saved] = useState(() => JSON.stringify(toForm(initialData)));
   const [view, setView] = useState<'write' | 'preview'>('write');
   const [techInput, setTechInput] = useState('');
-  const [issues, setIssues] = useState<FormIssue[]>([]);
+  const [saveTried, setSaveTried] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const leavingRef = useRef(false);
   const uid = useId();
@@ -146,6 +146,8 @@ export default function RequirementBuilderClient({ initialData }: { initialData?
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, techInput]);
 
+  // Shown after the first try to save, and gone as soon as each one is fixed.
+  const issues = useMemo<FormIssue[]>(() => (saveTried ? findBlockingIssues(form) : []), [form, saveTried]);
   const gaps = useMemo(() => findGaps(form), [form]);
   const oldSamples = useMemo(() => findOldSampleText(form), [form]);
   const unusedModules = STARTER_MODULES.filter((s) => !form.modules.some((m) => m.name === s.name));
@@ -164,7 +166,7 @@ export default function RequirementBuilderClient({ initialData }: { initialData?
 
   const save = async (nextStatus: string) => {
     const found = findBlockingIssues(form);
-    setIssues(found);
+    setSaveTried(true);
     if (found.length > 0) {
       toast.error(found.length === 1 ? found[0].message : `${found[0].message}, and ${found.length - 1} more to fix`);
       goTo(found[0].field);
