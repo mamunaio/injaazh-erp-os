@@ -28,6 +28,14 @@ export const E2E_PROSPECT = {
   businessEmail: 'owner@e2e-arctic.test',
 };
 
+/** Invented LinkedIn leads: invited, but without a follow-up date. */
+export const E2E_LEADS = ['Alex Sample', 'Bo Sample', 'Casey Sample'].map((contactName, i) => ({
+  id: `E2E-LEAD-${i + 1}`,
+  contactName,
+  company: `E2E Realty ${i + 1}`,
+  followUpMessage: `Hi ${contactName.split(' ')[0]}, thanks for connecting.`,
+}));
+
 /**
  * E2E must never run against the real database: only a local MongoDB whose
  * database name contains "e2e" or "test" is accepted.
