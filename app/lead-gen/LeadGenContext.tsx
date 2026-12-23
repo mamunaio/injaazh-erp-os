@@ -2,6 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { notify } from '@/lib/notify';
+import { prospectTitle, statusPatch } from '@/lib/leadGen/channels';
+import { localDateStr } from '@/lib/leadGen/dashboardMetrics';
 import {
   DatabaseState,
   Prospect,
@@ -146,12 +148,12 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
     );
     closeLeadModal();
     if (editing) {
-      notify.edit(`Saved ${saved.company}`);
+      notify.edit(`Saved ${prospectTitle(saved)}`);
     } else {
       notify.instant({
         type: 'lead',
         sound: 'edit',
-        message: `New prospect added: ${saved.company}`,
+        message: `New prospect added: ${prospectTitle(saved)}`,
         link: '/lead-gen/prospects',
       });
     }
@@ -171,10 +173,10 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
   };
 
   const handleUpdateStatus = async (id: string, newStatus: ProspectStatus) => {
-    const saved = await handleUpdateProspect(id, { status: newStatus });
+    const p = data?.prospects.find((x) => x.id === id);
+    const saved = await handleUpdateProspect(id, statusPatch(p, newStatus, localDateStr()));
     if (!saved) return;
     if (newStatus === 'Won') {
-      const p = data?.prospects.find((x) => x.id === id);
       notify.instant({
         type: 'payment',
         sound: 'income',

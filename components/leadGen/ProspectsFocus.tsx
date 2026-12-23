@@ -5,15 +5,12 @@ import { ArrowLeft, Check, Copy, ExternalLink, Pencil, Plus, Search, Trash2, X }
 import toast from 'react-hot-toast';
 import { Prospect, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { addDays, localDateStr } from '@/lib/leadGen/dashboardMetrics';
-import { FOCUS_GROUPS, STAGES, dueLabel, focusGroup, nextInQueue, sortByFollowUp, stageIndex } from '@/lib/leadGen/focusQueue';
+import { FOCUS_GROUPS, dueLabel, focusGroup, nextInQueue, sortByFollowUp, stageOf } from '@/lib/leadGen/focusQueue';
+import { channelOf, isLinkedIn, linkedInHref, prospectTitle, statusesFor } from '@/lib/leadGen/channels';
 
 /** Days until the next follow-up after a prospect is marked as contacted (same as the Lead Gen dashboard). */
 const FOLLOW_UP_GAP_DAYS = 3;
 
-const STATUSES: ProspectStatus[] = [
-  'New', 'Verified', 'Email 1 sent', 'Follow-up 1', 'Follow-up 2', 'Reply received',
-  'Audit sent', 'Call booked', 'Won', 'Lost', 'Suppressed',
-];
 const REPLIES: ReplyTag[] = ['None', 'Positive', 'Neutral', 'Negative', 'Unsubscribe'];
 
 const field = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-primary';
@@ -80,7 +77,7 @@ export default function ProspectsFocus({
     }
     toast((t) => (
       <span className="flex items-center gap-3 text-xs">
-        {p.company}: next follow-up {days === 1 ? 'tomorrow' : `in ${days} days`}
+        {prospectTitle(p)}: next follow-up {days === 1 ? 'tomorrow' : `in ${days} days`}
         <button
           type="button"
           className="shrink-0 whitespace-nowrap font-bold underline"
@@ -96,12 +93,12 @@ export default function ProspectsFocus({
     ), { duration: 6000 });
   };
 
-  const copyEmail = async (email: string) => {
+  const copy = async (what: string, value: string) => {
     try {
-      await navigator.clipboard.writeText(email);
-      toast.success('Email copied');
+      await navigator.clipboard.writeText(value);
+      toast.success(`${what} copied`);
     } catch {
-      toast.error('Could not copy the email');
+      toast.error(`Could not copy the ${what.toLowerCase()}`);
     }
   };
 
@@ -130,7 +127,7 @@ export default function ProspectsFocus({
               type="search"
               value={searchTerm}
               onChange={(e) => onSearch(e.target.value)}
-              placeholder="Company, city or email"
+              placeholder="Name, company, city or email"
               aria-label="Search prospects"
               className={`${field} pl-9 font-normal placeholder:text-secondary`}
             />
@@ -172,7 +169,7 @@ export default function ProspectsFocus({
                         active ? 'lg:bg-brand lg:text-white lg:hover:bg-brand' : ''
                       } hover:bg-surface-raised`}
                     >
-                      <span className={`truncate text-xs font-bold ${active ? 'text-primary lg:text-white' : 'text-primary'}`}>{p.company}</span>
+                      <span className={`truncate text-xs font-bold ${active ? 'text-primary lg:text-white' : 'text-primary'}`}>{prospectTitle(p)}</span>
                       <span
                         className={`whitespace-nowrap text-xs ${
                           active ? 'lg:text-white lg:dark:text-white' : ''
@@ -181,7 +178,7 @@ export default function ProspectsFocus({
                         {late || key === 'later' ? dueLabel(p.nextFollowUp, today) : ''}
                       </span>
                       <span className={`col-span-2 truncate text-xs ${active ? 'text-secondary lg:text-white/90' : 'text-secondary'}`}>
-                        {[p.status, [p.city, p.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
+                        {[p.status, prospectTitle(p) !== p.company && p.company, [p.city, p.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
                       </span>
                     </button>
                   );
@@ -210,7 +207,7 @@ export default function ProspectsFocus({
 
       {selected && (
         <article
-          aria-label={selected.company}
+          aria-label={prospectTitle(selected)}
           className={`${detailOpen ? 'block' : 'hidden lg:block'} rounded-3xl border border-line bg-surface p-5 sm:p-7`}
         >
           <button type="button" onClick={() => setDetailOpen(false)} className={`${button} mb-4 lg:hidden`}>
@@ -223,7 +220,7 @@ export default function ProspectsFocus({
             readOnly={readOnly}
             onContacted={() => reschedule(selected, FOLLOW_UP_GAP_DAYS, true)}
             onMove={(days) => reschedule(selected, days, false)}
-            onCopy={() => copyEmail(selected.businessEmail)}
+            onCopy={copy}
             onEdit={() => onEdit(selected)}
             onDelete={() => onDelete(selected)}
             onStatus={(s) => onUpdateStatus(selected.id, s)}
@@ -241,7 +238,7 @@ interface ProspectDetailProps {
   readOnly: boolean;
   onContacted: () => void;
   onMove: (days: number) => void;
-  onCopy: () => void;
+  onCopy: (what: string, value: string) => void;
   onEdit: () => void;
   onDelete: () => void;
   onStatus: (s: ProspectStatus) => void;
@@ -251,7 +248,9 @@ interface ProspectDetailProps {
 function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onCopy, onEdit, onDelete, onStatus, onReply }: ProspectDetailProps) {
   const group = focusGroup(p, today);
   const closed = group === 'closed';
-  const stage = stageIndex(p.status);
+  const linkedin = isLinkedIn(p);
+  const profile = linkedInHref(p.linkedinUrl);
+  const { stages, current } = stageOf(p);
   const site = p.website ? (p.website.startsWith('http') ? p.website : `https://${p.website}`) : '';
   const verified = {
     Yes: <span className="text-emerald-700 dark:text-emerald-300">Verified</span>,
@@ -263,12 +262,22 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
     <>
       <header className="flex flex-wrap items-start gap-3">
         <div className="mr-auto min-w-0">
-          <h2 className="break-words text-xl font-extrabold leading-tight text-primary sm:text-2xl">{p.company}</h2>
+          <h2 className="break-words text-xl font-extrabold leading-tight text-primary sm:text-2xl">{prospectTitle(p)}</h2>
+          {linkedin && (
+            <p className="mt-0.5 break-words text-sm font-semibold text-primary">
+              {[p.contactTitle, p.contactName && p.company].filter(Boolean).join(', ')}
+            </p>
+          )}
           <p className="mt-1 flex flex-wrap gap-x-4 text-xs text-secondary">
             {[p.city, p.state].filter(Boolean).join(', ') || 'No location'}
             {site && (
               <a href={site} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline">
                 Website <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+            {profile && (
+              <a href={profile} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline">
+                LinkedIn <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
           </p>
@@ -284,11 +293,12 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
         )}
       </header>
 
-      <ol className="my-6 grid grid-cols-5 gap-1.5" aria-label="Pipeline stage">
-        {STAGES.map((name, i) => (
-          <li key={name} aria-current={i === stage ? 'step' : undefined} className={`text-xs font-semibold ${i <= stage ? 'text-primary' : 'text-secondary'}`}>
-            <span className={`mb-1.5 block h-2 rounded-full ${i <= stage ? 'bg-brand' : 'bg-surface-elevated'}`} />
-            {name}
+      <ol className="my-6 grid auto-cols-fr grid-flow-col gap-1.5" aria-label="Pipeline stage">
+        {stages.map((name, i) => (
+          <li key={name} aria-current={i === current ? 'step' : undefined} className={`min-w-0 text-xs font-semibold ${i <= current ? 'text-primary' : 'text-secondary'}`}>
+            <span className={`mb-1.5 block h-2 rounded-full ${i <= current ? 'bg-brand' : 'bg-surface-elevated'}`} />
+            {/* Six names don't fit side by side on a phone, so there only the current one shows. */}
+            <span className={stages.length > 5 && i !== current ? 'sr-only sm:not-sr-only' : 'whitespace-nowrap'}>{name}</span>
           </li>
         ))}
       </ol>
@@ -308,25 +318,32 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
       <dl className="my-6 grid grid-cols-1 gap-x-6 gap-y-4 text-xs sm:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <dt className="text-secondary">Email</dt>
-          <dd className="break-words font-semibold text-primary">{p.businessEmail}</dd>
-          <dd className="flex items-center gap-3">
-            {verified}
-            <button type="button" onClick={onCopy} className="inline-flex items-center gap-1 py-1 font-semibold text-brand-ink hover:underline">
-              <Copy className="h-3.5 w-3.5" /> Copy
-            </button>
-          </dd>
+          <dd className="break-words font-semibold text-primary">{p.businessEmail || 'Not known'}</dd>
+          {p.businessEmail && (
+            <dd className="flex items-center gap-3">
+              {verified}
+              <CopyButton onClick={() => onCopy('Email', p.businessEmail)} />
+            </dd>
+          )}
         </div>
-        <div>
-          <dt className="text-secondary">Google</dt>
-          <dd className="font-semibold text-primary">
-            {p.rating ? `${p.rating} from ${p.reviewCount || 0} reviews` : 'Rating not checked'}
-          </dd>
-          {p.mapsRank && <dd className="text-secondary">{p.mapsRank}</dd>}
-        </div>
+        {linkedin ? (
+          <div>
+            <dt className="text-secondary">Invited</dt>
+            <dd className="font-semibold text-primary">{p.invitedOn ? dueLabel(p.invitedOn, today, true) : p.status === 'New' ? 'Not yet' : 'Date not added'}</dd>
+          </div>
+        ) : (
+          <div>
+            <dt className="text-secondary">Google</dt>
+            <dd className="font-semibold text-primary">
+              {p.rating ? `${p.rating} from ${p.reviewCount || 0} reviews` : 'Rating not checked'}
+            </dd>
+            {p.mapsRank && <dd className="text-secondary">{p.mapsRank}</dd>}
+          </div>
+        )}
         <label className="block">
           <span className="text-secondary">Status</span>
           <select value={p.status} disabled={readOnly} onChange={(e) => onStatus(e.target.value as ProspectStatus)} className={`${field} mt-1`}>
-            {STATUSES.map((s) => <option key={s}>{s}</option>)}
+            {statusesFor(channelOf(p)).map((s) => <option key={s}>{s}</option>)}
           </select>
         </label>
         <label className="block">
@@ -353,7 +370,7 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
           type="button"
           onClick={onDelete}
           disabled={readOnly}
-          aria-label={`Delete ${p.company}`}
+          aria-label={`Delete ${prospectTitle(p)}`}
           title="Delete"
           className={`${button} px-3 text-secondary hover:border-rose-500 hover:text-rose-700 dark:hover:text-rose-300`}
         >
@@ -367,8 +384,35 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
           </span>
         )}
       </div>
+      {linkedin && (
+        <div className="mt-6 space-y-3">
+          <Message title="Note with the invitation" text={p.connectionNote} onCopy={(text) => onCopy('Note', text)} />
+          <Message title="Message after they accept" text={p.followUpMessage} onCopy={(text) => onCopy('Message', text)} />
+        </div>
+      )}
       {p.notes && <p className="mt-6 whitespace-pre-wrap text-xs text-primary">{p.notes}</p>}
       {p.lastContact && <p className="mt-4 text-xs text-secondary">Last contacted {dueLabel(p.lastContact, today, true)}</p>}
     </>
+  );
+}
+
+function CopyButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1 py-1 font-semibold text-brand-ink hover:underline">
+      <Copy className="h-3.5 w-3.5" /> Copy
+    </button>
+  );
+}
+
+function Message({ title, text, onCopy }: { title: string; text?: string; onCopy: (text: string) => void }) {
+  if (!text) return null;
+  return (
+    <section className="rounded-2xl border border-line px-4 py-3 text-xs">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-secondary">{title}</h3>
+        <CopyButton onClick={() => onCopy(text)} />
+      </div>
+      <p className="mt-1 whitespace-pre-wrap leading-relaxed text-primary">{text}</p>
+    </section>
   );
 }

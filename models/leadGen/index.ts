@@ -19,7 +19,21 @@ const ProspectSchema = new Schema<Prospect>(
     city: { type: String, default: '' },
     state: { type: String, default: '' },
     website: { type: String, default: '' },
-    businessEmail: { type: String, required: true },
+    channel: { type: String, enum: ['email', 'linkedin'], default: 'email' },
+    contactName: { type: String, default: '' },
+    contactTitle: { type: String, default: '' },
+    linkedinUrl: { type: String, default: '' },
+    invitedOn: { type: String, default: '' },
+    connectionNote: { type: String, default: '' },
+    followUpMessage: { type: String, default: '' },
+    // Most LinkedIn leads have no known email; everyone else still needs one.
+    businessEmail: {
+      type: String,
+      default: '',
+      required: function (this: Prospect) {
+        return this.channel !== 'linkedin';
+      },
+    },
     emailVerified: { type: String, enum: ['Yes', 'No', 'Pending'], default: 'Pending' },
     mapsRank: { type: String, default: '' },
     reviewCount: { type: Number, default: 0 },
@@ -34,6 +48,9 @@ const ProspectSchema = new Schema<Prospect>(
         'Email 1 sent',
         'Follow-up 1',
         'Follow-up 2',
+        'Invite sent',
+        'Connected',
+        'Message sent',
         'Reply received',
         'Audit sent',
         'Call booked',

@@ -42,25 +42,29 @@ export async function syncOutreachToLeadGen(params: {
 }) {
   const { recipient, eventType, stepNumber = 1, nextFollowUpDate, quickSend } = params;
   if (recipient.sourceType !== 'lead_gen_prospect') return;
+  // LinkedIn leads can have an empty email, so an empty address must never be used to look one up.
+  if (!recipient.sourceId && !recipient.email) return;
 
   try {
     const query = recipient.sourceId
       ? { id: recipient.sourceId }
       : { businessEmail: new RegExp(`^${recipient.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') };
 
+    // Email events don't move a LinkedIn lead along its own steps. An unsubscribe still applies to everyone.
+    const emailOnly = { ...query, channel: { $ne: 'linkedin' as const } };
     const today = todayIsoDate();
 
     if (eventType === 'sent' && quickSend) {
       await LeadGenProspectModel.updateOne(query, { $set: { lastContact: today } });
       await LeadGenProspectModel.updateOne(
-        { ...query, status: { $in: ['New', 'Verified'] } },
+        { ...emailOnly, status: { $in: ['New', 'Verified'] } },
         { $set: { status: 'Email 1 sent' } }
       );
       await incrementDailyLogField('emailsSent', 1);
     } else if (eventType === 'sent') {
       const nextStatus =
         stepNumber <= 1 ? 'Email 1 sent' : stepNumber === 2 ? 'Follow-up 1' : 'Follow-up 2';
-      await LeadGenProspectModel.updateOne(query, {
+      await LeadGenProspectModel.updateOne(emailOnly, {
         $set: {
           status: nextStatus,
           lastContact: today,
@@ -69,7 +73,7 @@ export async function syncOutreachToLeadGen(params: {
       });
       await incrementDailyLogField('emailsSent', 1);
     } else if (eventType === 'replied') {
-      await LeadGenProspectModel.updateOne(query, {
+      await LeadGenProspectModel.updateOne(emailOnly, {
         $set: {
           status: 'Reply received',
           lastContact: today,
@@ -78,7 +82,7 @@ export async function syncOutreachToLeadGen(params: {
       });
       await incrementDailyLogField('replies', 1);
     } else if (eventType === 'bounced') {
-      await LeadGenProspectModel.updateOne(query, {
+      await LeadGenProspectModel.updateOne(emailOnly, {
         $set: {
           emailVerified: 'No',
           status: 'Suppressed',
