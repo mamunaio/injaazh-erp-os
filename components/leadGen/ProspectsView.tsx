@@ -4,10 +4,11 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom';
 import { Search, Plus, ExternalLink, Edit2, Trash2, Kanban, PanelLeft, Table as TableIcon, Copy, Check, MapPin, Star, Calendar, ArrowUpDown, ArrowUp, ArrowDown, X, Clock, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Prospect, ProspectStatus, ReplyTag } from '@/types/leadGen';
+import { Prospect, ProspectChannel, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import ProspectsFocus from '@/components/leadGen/ProspectsFocus';
 import { dueLabel } from '@/lib/leadGen/focusQueue';
+import { channelOf, isLinkedIn, linkedInHref, prospectTitle, statusesFor } from '@/lib/leadGen/channels';
 
 interface ProspectsViewProps {
   prospects: Prospect[];
@@ -115,12 +116,21 @@ const STATUS_OPTIONS: { value: string; label: string; color: string; badge: stri
   { value: 'Email 1 sent', label: 'Email 1 sent', color: '#0E8A8F', badge: 'border-brand/25 bg-brand/10 text-brand-ink' },
   { value: 'Follow-up 1', label: 'Follow-up 1', color: '#8E6BD0', badge: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400' },
   { value: 'Follow-up 2', label: 'Follow-up 2', color: '#D2478A', badge: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400' },
+  { value: 'Invite sent', label: 'Invite sent', color: '#2F6FB5', badge: 'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400' },
+  { value: 'Connected', label: 'Connected', color: '#0E8A8F', badge: 'border-brand/25 bg-brand/10 text-brand-ink' },
+  { value: 'Message sent', label: 'Message sent', color: '#8E6BD0', badge: 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-400' },
   { value: 'Reply received', label: 'Reply received', color: '#14B8A6', badge: 'border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-400' },
   { value: 'Audit sent', label: 'Audit sent', color: '#BF7A10', badge: 'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400' },
   { value: 'Call booked', label: 'Call booked', color: '#FF6A00', badge: 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-400' },
   { value: 'Won', label: 'Won', color: '#1A9A6C', badge: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' },
   { value: 'Lost', label: 'Lost', color: '#64748B', badge: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400' },
   { value: 'Suppressed', label: 'Suppressed', color: '#D94545', badge: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400' },
+];
+
+const CHANNEL_OPTIONS = [
+  { value: 'ALL', label: 'Channel', color: '#74858A' },
+  { value: 'email', label: 'Email', color: '#0E8A8F' },
+  { value: 'linkedin', label: 'LinkedIn', color: '#2F6FB5' },
 ];
 
 const VERIFIED_OPTIONS = [
@@ -380,10 +390,12 @@ function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
 // Custom Inline Table Status Dropdown (Portal Powered - Never Clipped)
 interface StatusCellDropdownProps {
   status: ProspectStatus;
+  /** Statuses that make sense for this prospect. */
+  allowed: ProspectStatus[];
   onSelect: (newStatus: ProspectStatus) => void;
 }
 
-function StatusCellDropdown({ status, onSelect }: StatusCellDropdownProps) {
+function StatusCellDropdown({ status, allowed, onSelect }: StatusCellDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -429,7 +441,7 @@ function StatusCellDropdown({ status, onSelect }: StatusCellDropdownProps) {
         <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
           Select Status
         </div>
-        {STATUS_OPTIONS.filter((s) => s.value !== 'ALL').map((opt) => {
+        {STATUS_OPTIONS.filter((s) => allowed.includes(s.value as ProspectStatus)).map((opt) => {
           const isSelected = opt.value === status;
           return (
             <button
@@ -613,6 +625,18 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
   );
 }
 
+/** Profile link of a LinkedIn lead. Renders nothing for email prospects. */
+function LinkedInLink({ prospect }: { prospect: Prospect }) {
+  if (!isLinkedIn(prospect)) return null;
+  const href = linkedInHref(prospect.linkedinUrl);
+  if (!href) return <span className="text-xs text-secondary">LinkedIn, no link yet</span>;
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink hover:underline">
+      LinkedIn profile <ExternalLink className="h-3 w-3" />
+    </a>
+  );
+}
+
 export default function ProspectsView({
   prospects,
   onOpenNewModal,
@@ -628,6 +652,7 @@ export default function ProspectsView({
   const [viewMode, setViewMode] = useState<ViewMode>('focus');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [channelFilter, setChannelFilter] = useState<string>('ALL');
   const [verifiedFilter, setVerifiedFilter] = useState<string>('ALL');
   const [replyTagFilter, setReplyTagFilter] = useState<string>('ALL');
   const [sortField, setSortField] = useState<SortField>(null);
@@ -639,7 +664,7 @@ export default function ProspectsView({
   const handleDeleteWithConfirm = async (p: Prospect) => {
     const confirmed = await confirm({
       title: 'Delete Prospect',
-      message: `Are you sure you want to permanently delete "${p.company}"? This action cannot be undone.`,
+      message: `Are you sure you want to permanently delete "${prospectTitle(p)}"? This action cannot be undone.`,
       confirmText: 'Delete',
       cancelText: 'Cancel',
       variant: 'danger',
@@ -669,12 +694,13 @@ export default function ProspectsView({
   };
 
   const hasActiveFilters = Boolean(
-    searchTerm || statusFilter !== 'ALL' || verifiedFilter !== 'ALL' || replyTagFilter !== 'ALL'
+    searchTerm || channelFilter !== 'ALL' || statusFilter !== 'ALL' || verifiedFilter !== 'ALL' || replyTagFilter !== 'ALL'
   );
 
   const handleResetFilters = () => {
     setSearchTerm('');
     setStatusFilter('ALL');
+    setChannelFilter('ALL');
     setVerifiedFilter('ALL');
     setReplyTagFilter('ALL');
     setCurrentPage(1);
@@ -683,7 +709,7 @@ export default function ProspectsView({
   // Reset pagination to page 1 whenever filters or search or page size change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, statusFilter, verifiedFilter, replyTagFilter, pageSize]);
+  }, [searchTerm, channelFilter, statusFilter, verifiedFilter, replyTagFilter, pageSize]);
 
   // Filter & Sort prospects
   const filteredAndSorted = useMemo(() => {
@@ -692,24 +718,26 @@ export default function ProspectsView({
       const matchesSearch =
         !term ||
         (p.company || '').toLowerCase().includes(term) ||
+        (p.contactName || '').toLowerCase().includes(term) ||
         (p.businessEmail || '').toLowerCase().includes(term) ||
         (p.city || '').toLowerCase().includes(term) ||
         (p.state || '').toLowerCase().includes(term) ||
         (p.gap && p.gap.toLowerCase().includes(term));
 
+      const matchesChannel = channelFilter === 'ALL' || channelOf(p) === channelFilter;
       const matchesStatus = statusFilter === 'ALL' || p.status === statusFilter;
       const matchesVerified = verifiedFilter === 'ALL' || p.emailVerified === verifiedFilter;
       const matchesReplyTag = replyTagFilter === 'ALL' || p.replyTag === replyTagFilter;
 
-      return matchesSearch && matchesStatus && matchesVerified && matchesReplyTag;
+      return matchesSearch && matchesChannel && matchesStatus && matchesVerified && matchesReplyTag;
     });
 
     if (sortField) {
       return [...result].sort((a, b) => {
         if (sortField === 'company') {
           return sortOrder === 'asc'
-            ? a.company.localeCompare(b.company)
-            : b.company.localeCompare(a.company);
+            ? prospectTitle(a).localeCompare(prospectTitle(b))
+            : prospectTitle(b).localeCompare(prospectTitle(a));
         }
         if (sortField === 'rating') {
           const rA = a.rating || 0;
@@ -736,7 +764,7 @@ export default function ProspectsView({
     }
 
     return result;
-  }, [prospects, searchTerm, statusFilter, verifiedFilter, replyTagFilter, sortField, sortOrder]);
+  }, [prospects, searchTerm, channelFilter, statusFilter, verifiedFilter, replyTagFilter, sortField, sortOrder]);
 
   // Summary counts
   const total = prospects.length;
@@ -771,18 +799,33 @@ export default function ProspectsView({
   }, [totalPages, safePage]);
 
   // Every status belongs to exactly one column, so no prospect drops off the board.
+  // The LinkedIn columns stay away until there is a LinkedIn lead to put in them.
+  const linkedInColumns: { title: string; statuses: ProspectStatus[] }[] = prospects.some(isLinkedIn)
+    ? [
+        { title: 'Invited on LinkedIn', statuses: ['Invite sent'] },
+        { title: 'Connected on LinkedIn', statuses: ['Connected', 'Message sent'] },
+      ]
+    : [];
   const kanbanColumns: { title: string; statuses: ProspectStatus[] }[] = [
     { title: 'New', statuses: ['New'] },
     { title: 'Verified', statuses: ['Verified'] },
     { title: 'Emailed', statuses: ['Email 1 sent', 'Follow-up 1', 'Follow-up 2'] },
+    ...linkedInColumns,
     { title: 'Replied', statuses: ['Reply received', 'Audit sent'] },
     { title: 'Call booked', statuses: ['Call booked'] },
     { title: 'Won', statuses: ['Won'] },
     { title: 'Lost or suppressed', statuses: ['Lost', 'Suppressed'] },
   ];
 
+  // Filtered to one channel, the board shows only that channel's steps.
+  const boardColumns =
+    channelFilter === 'ALL'
+      ? kanbanColumns
+      : kanbanColumns.filter((c) => c.statuses.some((s) => statusesFor(channelFilter as ProspectChannel).includes(s)));
+
   const filters = (
     <>
+      <FilterSelect label="Channel" value={channelFilter} onChange={setChannelFilter} options={CHANNEL_OPTIONS} />
       <FilterSelect label="Status" value={statusFilter} onChange={setStatusFilter} options={STATUS_OPTIONS} />
       <FilterSelect label="Email check" value={verifiedFilter} onChange={setVerifiedFilter} options={VERIFIED_OPTIONS} />
       <FilterSelect label="Reply" value={replyTagFilter} onChange={setReplyTagFilter} options={REPLY_OPTIONS} />
@@ -842,7 +885,7 @@ export default function ProspectsView({
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Company, city or email"
+            placeholder="Name, company, city or email"
             aria-label="Search prospects"
             className="h-11 w-full rounded-xl border border-line bg-surface pl-9 pr-3 text-xs text-primary placeholder:text-secondary"
           />
@@ -948,7 +991,7 @@ export default function ProspectsView({
 
                     {/* Business Email */}
                     <th className="px-3 py-2.5 min-w-[170px]">
-                      <span>Business Email</span>
+                      <span>Contact</span>
                     </th>
 
                     {/* Status */}
@@ -1069,7 +1112,7 @@ export default function ProspectsView({
                                     className="font-bold text-primary text-xs sm:text-sm hover:text-brand-ink transition-colors text-left truncate flex items-center group/lead"
                                     title="Click to edit prospect"
                                   >
-                                    <span className="truncate">{p.company}</span>
+                                    <span className="truncate">{prospectTitle(p)}</span>
                                     <Edit2 className="h-3 w-3 ml-1 opacity-0 group-hover/lead:opacity-100 text-brand-ink transition-opacity shrink-0" />
                                   </button>
 
@@ -1086,6 +1129,9 @@ export default function ProspectsView({
                                   )}
                                 </div>
 
+                                {prospectTitle(p) !== p.company && (
+                                  <p className="truncate text-xs text-secondary mt-0.5">{p.company}</p>
+                                )}
                                 <div className="flex items-center space-x-1.5 text-[13px] text-secondary mt-0.5">
                                   <span className="flex items-center gap-1 truncate">
                                     <MapPin className="h-3 w-3 text-secondary shrink-0" />
@@ -1098,6 +1144,8 @@ export default function ProspectsView({
 
                           {/* Business Email & Verification */}
                           <td className="px-3 py-2.5">
+                            <LinkedInLink prospect={p} />
+                            {(p.businessEmail || !isLinkedIn(p)) && (<>
                             <div className="flex items-center space-x-1.5">
                               <span className="tabular-nums text-primary text-xs font-semibold truncate max-w-[150px]">
                                 {p.businessEmail}
@@ -1141,12 +1189,14 @@ export default function ProspectsView({
                                 <span>{p.emailVerified === 'Yes' ? 'Verified' : p.emailVerified === 'No' ? 'Bounced' : 'Not checked'}</span>
                               </span>
                             </div>
+                            </>)}
                           </td>
 
                           {/* Custom Inline Pipeline Status Dropdown (Portal Powered) */}
                           <td className="px-3 py-2.5">
                             <StatusCellDropdown
                               status={p.status}
+                              allowed={statusesFor(channelOf(p))}
                               onSelect={(newStatus) => onUpdateStatus(p.id, newStatus)}
                             />
                           </td>
@@ -1423,7 +1473,7 @@ export default function ProspectsView({
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="flex space-x-5 overflow-x-auto pb-4 no-scrollbar"
           >
-            {kanbanColumns.map((col) => {
+            {boardColumns.map((col) => {
               const colProspects = filteredAndSorted.filter((p) => col.statuses.includes(p.status));
 
               return (
@@ -1473,10 +1523,13 @@ export default function ProspectsView({
                                   className="font-bold text-sm text-primary leading-snug hover:text-brand-ink text-left transition"
                                   title="Click to edit prospect"
                                 >
-                                  {p.company}
+                                  {prospectTitle(p)}
                                 </button>
+                                {prospectTitle(p) !== p.company && (
+                                  <p className="text-xs text-secondary mt-1">{p.company}</p>
+                                )}
                                 <p className="text-xs text-secondary mt-1">
-                                  {p.city}, {p.state}
+                                  {[p.city, p.state].filter(Boolean).join(', ')}
                                 </p>
                               </div>
                               <div className="flex items-center space-x-1 shrink-0">
@@ -1507,7 +1560,7 @@ export default function ProspectsView({
 
                             <div className="mt-3.5 flex items-center justify-between pt-2.5 border-t border-line text-xs">
                               <span className="text-secondary tabular-nums truncate max-w-[140px]">
-                                {p.businessEmail}
+                                {p.businessEmail || <LinkedInLink prospect={p} />}
                               </span>
                               {p.nextFollowUp && (
                                 <span

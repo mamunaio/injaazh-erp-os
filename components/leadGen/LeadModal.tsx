@@ -2,9 +2,10 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ExternalLink, Trash2, X } from 'lucide-react';
-import { Prospect, ProspectStatus, ReplyTag } from '@/types/leadGen';
+import { Prospect, ProspectChannel, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import { addDays, localDateStr } from '@/lib/leadGen/dashboardMetrics';
+import { channelOf, linkedInHref, missingDetails, prospectTitle, statusPatch, statusesFor } from '@/lib/leadGen/channels';
 import { useScrollLock } from '@/lib/useScrollLock';
 
 interface LeadModalProps {
@@ -16,19 +17,17 @@ interface LeadModalProps {
   initialData?: Prospect | null;
 }
 
-const STATUS_OPTIONS: { value: ProspectStatus; label: string }[] = [
-  { value: 'New', label: 'New' },
-  { value: 'Verified', label: 'Contact verified' },
-  { value: 'Email 1 sent', label: 'Email 1 sent' },
-  { value: 'Follow-up 1', label: 'Follow-up 1' },
-  { value: 'Follow-up 2', label: 'Follow-up 2' },
-  { value: 'Reply received', label: 'Reply received' },
-  { value: 'Audit sent', label: 'Audit sent' },
-  { value: 'Call booked', label: 'Call booked' },
-  { value: 'Won', label: 'Won' },
-  { value: 'Lost', label: 'Lost' },
-  { value: 'Suppressed', label: 'Suppressed (do not contact)' },
+const CHANNELS: { value: ProspectChannel; label: string }[] = [
+  { value: 'email', label: 'Email' },
+  { value: 'linkedin', label: 'LinkedIn' },
 ];
+
+/** Statuses whose name alone doesn't say enough in a form. */
+const STATUS_LABELS: Partial<Record<ProspectStatus, string>> = {
+  Verified: 'Contact verified',
+  Connected: 'Connected (invite accepted)',
+  Suppressed: 'Suppressed (do not contact)',
+};
 
 const REPLY_OPTIONS: { value: ReplyTag; label: string }[] = [
   { value: 'None', label: 'No reply yet' },
@@ -46,6 +45,13 @@ const EMAIL_CHECKS: { value: Prospect['emailVerified']; label: string }[] = [
 
 /** Every field as text, so an empty number box stays empty instead of reading 0. */
 interface FormState {
+  channel: ProspectChannel;
+  contactName: string;
+  contactTitle: string;
+  linkedinUrl: string;
+  invitedOn: string;
+  connectionNote: string;
+  followUpMessage: string;
   company: string;
   city: string;
   state: string;
@@ -66,6 +72,13 @@ interface FormState {
 
 function toForm(p?: Prospect | null): FormState {
   return {
+    channel: p ? channelOf(p) : 'email',
+    contactName: p?.contactName || '',
+    contactTitle: p?.contactTitle || '',
+    linkedinUrl: p?.linkedinUrl || '',
+    invitedOn: (p?.invitedOn || '').slice(0, 10),
+    connectionNote: p?.connectionNote || '',
+    followUpMessage: p?.followUpMessage || '',
     company: p?.company || '',
     city: p?.city || '',
     state: p?.state || '',
@@ -112,6 +125,15 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
     value: form[key],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, e.target.value as never),
   });
+
+  const linkedin = form.channel === 'linkedin';
+  const setChannel = (channel: ProspectChannel) =>
+    setForm((f) => ({
+      ...f,
+      channel,
+      // Each channel has its own steps; one that doesn't exist on the other starts again at New.
+      status: statusesFor(channel).includes(f.status) ? f.status : 'New',
+    }));
 
   const ask = async (options: Parameters<typeof confirm>[0]) => {
     asking.current = true;
@@ -173,7 +195,7 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
     if (!initialData || !onDelete) return;
     const ok = await ask({
       title: 'Delete prospect',
-      message: `Permanently delete "${initialData.company}"? This cannot be undone.`,
+      message: `Permanently delete "${prospectTitle(initialData)}"? This cannot be undone.`,
       confirmText: 'Delete',
       cancelText: 'Cancel',
       variant: 'danger',
@@ -188,8 +210,9 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
     if (saving) return;
     const company = form.company.trim();
     const businessEmail = form.businessEmail.trim();
-    if (!company || !businessEmail) {
-      setError('Company and business email are both needed.');
+    const missing = missingDetails(form);
+    if (missing) {
+      setError(missing);
       return;
     }
     setSaving(true);
@@ -199,6 +222,11 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
         ...form,
         company,
         businessEmail,
+        contactName: form.contactName.trim(),
+        contactTitle: form.contactTitle.trim(),
+        linkedinUrl: linkedInHref(form.linkedinUrl),
+        connectionNote: form.connectionNote.trim(),
+        followUpMessage: form.followUpMessage.trim(),
         city: form.city.trim(),
         state: form.state.trim(),
         website: form.website.trim(),
@@ -227,7 +255,7 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
       >
         <header className="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-7">
           <h2 id={titleId} className="min-w-0 truncate text-lg font-extrabold text-primary">
-            {initialData ? `Edit ${initialData.company}` : 'Add prospect'}
+            {initialData ? `Edit ${prospectTitle(initialData)}` : 'Add prospect'}
           </h2>
           <button
             type="button"
@@ -241,6 +269,49 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
 
         <form id="lead-modal-form" onSubmit={handleSubmit} className="custom-scrollbar flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7">
           <fieldset>
+            <legend className={legend}>How you reach them</legend>
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-line p-1">
+              {CHANNELS.map((c) => (
+                <label
+                  key={c.value}
+                  className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg text-xs font-semibold focus-within:outline focus-within:outline-2 focus-within:outline-brand-ink ${
+                    form.channel === c.value ? 'bg-brand text-white' : 'text-secondary hover:text-primary'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="channel"
+                    className="sr-only"
+                    checked={form.channel === c.value}
+                    onChange={() => setChannel(c.value)}
+                  />
+                  {c.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {linkedin && (
+            <fieldset>
+              <legend className={legend}>Person</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={label}>
+                  Name
+                  <input type="text" required maxLength={200} placeholder="Alex Morgan" className={input} {...text('contactName')} />
+                </label>
+                <label className={label}>
+                  Title
+                  <input type="text" maxLength={200} placeholder="Broker/Owner" className={input} {...text('contactTitle')} />
+                </label>
+                <label className={`${label} sm:col-span-2`}>
+                  LinkedIn profile
+                  <input type="text" inputMode="url" placeholder="linkedin.com/in/alex-morgan" className={input} {...text('linkedinUrl')} />
+                </label>
+              </div>
+            </fieldset>
+          )}
+
+          <fieldset>
             <legend className={legend}>Company</legend>
             <div className="grid gap-4 sm:grid-cols-6">
               <label className={`${label} sm:col-span-3`}>
@@ -248,8 +319,8 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
                 <input type="text" required autoFocus maxLength={200} placeholder="Summit Air & Heat" className={input} {...text('company')} />
               </label>
               <label className={`${label} sm:col-span-3`}>
-                Business email
-                <input type="email" required placeholder="hello@example.com" className={input} {...text('businessEmail')} />
+                {linkedin ? 'Business email (if you have it)' : 'Business email'}
+                <input type="email" required={!linkedin} placeholder="hello@example.com" className={input} {...text('businessEmail')} />
               </label>
               <label className={`${label} sm:col-span-3`}>
                 Website
@@ -284,8 +355,15 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={label}>
                 Status
-                <select className={input} value={form.status} onChange={(e) => set('status', e.target.value as ProspectStatus)}>
-                  {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                <select
+                  className={input}
+                  value={form.status}
+                  onChange={(e) => {
+                    const status = e.target.value as ProspectStatus;
+                    setForm((f) => ({ ...f, ...(statusPatch(f, status, localDateStr()) as Partial<FormState>) }));
+                  }}
+                >
+                  {statusesFor(form.channel).map((s) => <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>)}
                 </select>
               </label>
               <label className={label}>
@@ -309,8 +387,30 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
                 Last contacted
                 <input type="date" className={input} {...text('lastContact')} />
               </label>
+              {linkedin && (
+                <label className={label}>
+                  Invited on
+                  <input type="date" className={input} {...text('invitedOn')} />
+                </label>
+              )}
             </div>
           </fieldset>
+
+          {linkedin && (
+            <fieldset>
+              <legend className={legend}>Messages</legend>
+              <div className="grid gap-4">
+                <label className={label}>
+                  Note with the invitation
+                  <textarea rows={3} className={`${input} h-auto py-2.5`} {...text('connectionNote')} />
+                </label>
+                <label className={label}>
+                  Message after they accept
+                  <textarea rows={4} className={`${input} h-auto py-2.5`} {...text('followUpMessage')} />
+                </label>
+              </div>
+            </fieldset>
+          )}
 
           <fieldset>
             <legend className={legend}>What you noticed</legend>

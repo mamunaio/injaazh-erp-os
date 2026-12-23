@@ -15,6 +15,7 @@ import type {
   Prospect,
   TeamTask,
 } from '@/types/leadGen';
+import { prospectTitle } from '@/lib/leadGen/channels';
 
 // ============================================================================
 // Dates (all as YYYY-MM-DD strings; arithmetic in UTC to avoid DST drift)
@@ -534,7 +535,7 @@ export function buildActionItems(
       id: `followup-${p.id}`,
       kind: 'followup',
       severity: due < today ? 'overdue' : 'today',
-      title: p.company,
+      title: prospectTitle(p),
       subtitle: `Follow-up · ${p.status}${p.city ? ` · ${p.city}${p.state ? `, ${p.state}` : ''}` : ''}`,
       due,
       daysLate: diffDays(due, today),

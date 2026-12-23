@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
 import { getLeadGenFullState } from '@/lib/leadGenStore';
+import { channelOf } from '@/lib/leadGen/channels';
 import { requireApiAuth } from '@/lib/auth';
 
 export async function GET(req: Request) {
@@ -31,6 +32,13 @@ export async function GET(req: Request) {
       'Last Contact': p.lastContact || '',
       'Next Follow-Up': p.nextFollowUp || '',
       Notes: p.notes || '',
+      Channel: channelOf(p) === 'linkedin' ? 'LinkedIn' : 'Email',
+      'Contact Name': p.contactName || '',
+      'Contact Title': p.contactTitle || '',
+      'LinkedIn URL': p.linkedinUrl || '',
+      'Invited On': p.invitedOn || '',
+      'Connection Note': p.connectionNote || '',
+      'Message After Accept': p.followUpMessage || '',
     }));
     const wsProspects = XLSX.utils.json_to_sheet(prospectsData);
     XLSX.utils.book_append_sheet(wb, wsProspects, 'Prospects');

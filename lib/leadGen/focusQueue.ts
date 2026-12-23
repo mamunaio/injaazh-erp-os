@@ -1,4 +1,5 @@
 import type { Prospect, ProspectStatus } from '@/types/leadGen';
+import { isLinkedIn, prospectTitle } from './channels';
 
 /** Groups of the Focus list, in the order a day's follow-up work runs. */
 export type FocusGroup = 'late' | 'today' | 'tomorrow' | 'later' | 'unscheduled' | 'closed';
@@ -13,6 +14,7 @@ export const FOCUS_GROUPS: { key: FocusGroup; title: string }[] = [
 ];
 
 export const STAGES = ['New', 'Emailed', 'Replied', 'Call', 'Won'] as const;
+export const LINKEDIN_STAGES = ['New', 'Invited', 'Connected', 'Replied', 'Call', 'Won'] as const;
 
 const CLOSED: ProspectStatus[] = ['Won', 'Lost', 'Suppressed'];
 
@@ -36,6 +38,16 @@ export function stageIndex(status: ProspectStatus): number {
     default:
       return -1;
   }
+}
+
+/** The step bar for one prospect: its step names and how far along it is (-1 once it has left the pipeline). */
+export function stageOf(p: Pick<Prospect, 'channel' | 'status'>): { stages: readonly string[]; current: number } {
+  if (!isLinkedIn(p)) return { stages: STAGES, current: stageIndex(p.status) };
+  if (p.status === 'Invite sent') return { stages: LINKEDIN_STAGES, current: 1 };
+  if (p.status === 'Connected' || p.status === 'Message sent') return { stages: LINKEDIN_STAGES, current: 2 };
+  // Replied, Call and Won sit one step further along than on the email bar.
+  const shared = stageIndex(p.status);
+  return { stages: LINKEDIN_STAGES, current: shared > 1 ? shared + 1 : shared };
 }
 
 /** Whole days from `today` to `date` (both YYYY-MM-DD), or null when the date can't be read. */
@@ -82,7 +94,7 @@ export function sortByFollowUp(prospects: Prospect[], today: string): Prospect[]
   const rank = new Map(FOCUS_GROUPS.map((g, i) => [g.key, i]));
   return [...prospects].sort((a, b) => {
     const byGroup = rank.get(focusGroup(a, today))! - rank.get(focusGroup(b, today))!;
-    return byGroup || (a.nextFollowUp || '').localeCompare(b.nextFollowUp || '') || a.company.localeCompare(b.company);
+    return byGroup || (a.nextFollowUp || '').localeCompare(b.nextFollowUp || '') || prospectTitle(a).localeCompare(prospectTitle(b));
   });
 }
 

@@ -4,6 +4,9 @@ export type ProspectStatus =
   | 'Email 1 sent'
   | 'Follow-up 1'
   | 'Follow-up 2'
+  | 'Invite sent'
+  | 'Connected'
+  | 'Message sent'
   | 'Reply received'
   | 'Audit sent'
   | 'Call booked'
@@ -13,12 +16,26 @@ export type ProspectStatus =
 
 export type ReplyTag = 'None' | 'Positive' | 'Neutral' | 'Negative' | 'Unsubscribe';
 
+/** How the prospect is being reached. Records from before LinkedIn support have no channel and mean email. */
+export type ProspectChannel = 'email' | 'linkedin';
+
 export interface Prospect {
   id: string;
   company: string;
   city: string;
   state: string;
   website: string;
+  channel?: ProspectChannel;
+  contactName?: string;
+  contactTitle?: string;
+  linkedinUrl?: string;
+  /** Day the LinkedIn invitation went out. */
+  invitedOn?: string;
+  /** Note sent with the invitation. */
+  connectionNote?: string;
+  /** Message for after the invitation is accepted. */
+  followUpMessage?: string;
+  /** Empty for LinkedIn leads whose email isn't known. */
   businessEmail: string;
   emailVerified: 'Yes' | 'No' | 'Pending';
   mapsRank: string;

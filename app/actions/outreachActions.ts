@@ -21,6 +21,7 @@ import {
   ICampaignStep,
 } from '@/models/outreach';
 import { LeadGenProspectModel } from '@/models/leadGen';
+import { EMAIL_AUDIENCE } from '@/lib/leadGen/channels';
 import MarketplaceClient from '@/models/MarketplaceClient';
 import { checkDomainDeliverability, verifyEmailsBatch } from '@/lib/outreach/deliverability';
 import { extractTemplateVariables } from '@/lib/outreach/templateEngine';
@@ -364,7 +365,7 @@ export async function getAvailableAudienceSources() {
     await connectToDatabase();
 
     const [prospects, marketplaceClients] = await Promise.all([
-      LeadGenProspectModel.find({ status: { $ne: 'Suppressed' } })
+      LeadGenProspectModel.find(EMAIL_AUDIENCE)
         .sort({ createdAt: -1 })
         .limit(500)
         .lean(),
