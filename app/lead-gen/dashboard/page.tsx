@@ -65,6 +65,12 @@ export default function DashboardSubPage() {
     undoToast(`${prospectTitle(p)}: ${done}${next}`, () => void handleUpdateProspect(id, undoPatch(p)));
   };
 
+  const schedule = async (dates: { id: string; nextFollowUp: string }[]) => {
+    const before = dates.map(({ id }) => ({ id, nextFollowUp: data.prospects.find((p) => p.id === id)?.nextFollowUp || '' }));
+    if (!(await handleScheduleProspects(dates))) return;
+    undoToast(dates.length === 1 ? 'Follow-up date set' : `${dates.length} follow-up dates set`, () => void handleScheduleProspects(before));
+  };
+
   return (
     <DashboardView
       data={data}
@@ -79,12 +85,9 @@ export default function DashboardSubPage() {
         onSent: (id) => save(id, sentPatch, 'message sent'),
         onAccepted: (id) => save(id, (p, today) => statusPatch(p, 'Connected', today), 'accepted'),
         onSnooze: (id, days) => save(id, (_, today) => ({ nextFollowUp: addDays(today, days) }), 'moved'),
-        onSchedule: async (dates) => {
-          if (!(await handleScheduleProspects(dates))) return;
-          undoToast(dates.length === 1 ? 'Follow-up date set' : `${dates.length} follow-up dates set`, () =>
-            void handleScheduleProspects(dates.map(({ id }) => ({ id, nextFollowUp: '' })))
-          );
-        },
+        onSnoozeAll: (ids, days) =>
+          schedule(ids.map((id) => ({ id, nextFollowUp: addDays(localDateStr(), days) }))),
+        onSchedule: schedule,
         onDeliverableDone: async (id) => {
           const item = data.deliveryCalendar.find((d) => d.id === id);
           if (!item) return;

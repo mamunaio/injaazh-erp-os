@@ -195,7 +195,12 @@ runner.test('3.3: LinkedIn follow-ups ask about the invitation; people owed a me
     { prospects: [lead('invited', 'Invite sent', TODAY), lead('accepted', 'Connected', TODAY), lead('audited', 'Audit sent', TODAY)], deliveryCalendar: [], invoices: [], teamTasks: [] },
     TODAY
   );
-  eq(items.map((i) => [i.refId, Boolean(i.awaitingInvite)]), [['invited', true], ['audited', false]], 'items');
+  eq(items.map((i) => [i.refId, Boolean(i.awaitingInvite)]), [['audited', false], ['invited', true]], 'items');
+  const many = buildActionItems(
+    { prospects: ['a', 'b', 'c'].map((id, i) => lead(id, 'Invite sent', `2026-12-1${3 + i}`)), deliveryCalendar: [], invoices: [], teamTasks: [] },
+    TODAY
+  );
+  eq(many.map((i) => [i.title, i.daysLate, i.refIds]), [['Check 3 LinkedIn invitations', 2, ['a', 'b', 'c']]], 'several invitations share a row');
 });
 
 // -------------------------------------------------------------------------

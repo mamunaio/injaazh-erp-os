@@ -475,6 +475,8 @@ export interface ActionItem {
   refId: string;
   /** A LinkedIn invitation that hasn't been accepted: the job is to look, not to write. */
   awaitingInvite?: boolean;
+  /** Everyone behind a row that stands for several invitations. */
+  refIds?: string[];
 }
 
 const CLOSED_PROSPECT = new Set(['Won', 'Lost', 'Suppressed']);
@@ -512,6 +514,7 @@ export function buildActionItems(
   today: string
 ): ActionItem[] {
   const items: ActionItem[] = [];
+  const invites: ActionItem[] = [];
 
   data.prospects.forEach((p: Prospect) => {
     // LinkedIn leads that are owed a message have their own list on the dashboard.
@@ -519,7 +522,7 @@ export function buildActionItems(
     const awaitingInvite = p.status === 'Invite sent';
     const due = p.nextFollowUp.slice(0, 10);
     if (due > today) return;
-    items.push({
+    (awaitingInvite ? invites : items).push({
       id: `followup-${p.id}`,
       kind: 'followup',
       severity: due < today ? 'overdue' : 'today',
@@ -531,6 +534,21 @@ export function buildActionItems(
       ...(awaitingInvite ? { awaitingInvite } : {}),
     });
   });
+
+  // One look at LinkedIn answers for all of them, so they take one row instead of pushing other work off the list.
+  if (invites.length > 1) {
+    const oldest = invites.reduce((a, b) => (b.daysLate > a.daysLate ? b : a));
+    items.push({
+      ...oldest,
+      id: 'invites',
+      title: `Check ${invites.length} LinkedIn invitations`,
+      subtitle: 'Mark who accepted under “Write to today”, then move the rest',
+      refId: '',
+      refIds: invites.map((i) => i.refId),
+    });
+  } else {
+    items.push(...invites);
+  }
 
   data.deliveryCalendar.forEach((d: DeliveryItem) => {
     const status = deliverableStatus(d, today);
