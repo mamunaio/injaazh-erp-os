@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef } from 'react';
+import { COMPANY } from '@/lib/companyInfo';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Trash2, Download, Save, FileText, User, Loader2, Check, Sparkles, Clock, ShieldCheck } from 'lucide-react';
@@ -26,7 +27,7 @@ const BRANDING = {
   tagline: 'Empowering Digital Transformation',
   email: 'hello@injaazh.com',
   website: 'www.injaazh.com',
-  address: '123 Tech Valley, San Francisco, CA 94105',
+  address: COMPANY.address,
   phone: '+1 (555) 234-5678',
   signature: 'Injaazh Global Leadership Team'
 };

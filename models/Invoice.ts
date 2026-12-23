@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { COMPANY } from '@/lib/companyInfo';
 
 export interface IInvoiceItem {
   description: string;
@@ -44,7 +45,7 @@ const InvoiceSchema: Schema = new Schema({
   companyTagline: { type: String, default: 'Empowering Digital Transformation' },
   companyEmail: { type: String, default: 'hello@injaazh.com' },
   companyWebsite: { type: String, default: 'www.injaazh.com' },
-  companyAddress: { type: String, default: '123 Tech Valley, San Francisco, CA 94105' },
+  companyAddress: { type: String, default: COMPANY.address },
   clientName: { type: String, required: true },
   clientEmail: { type: String, default: '' },
   clientAddress: { type: String, default: '' },

@@ -1,818 +1,553 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Save, Check, Plus, Trash2, Cpu, Layers, CheckSquare, ShieldAlert, Sparkles, User, FileCode2, Loader2, Eye } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, Loader2, Plus, Send, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import CustomSelect, { CustomSelectOption } from '@/components/ui/CustomSelect';
-
-const SPEC_PRIORITY_OPTIONS: CustomSelectOption[] = [
-  { value: 'Must Have', label: 'Must Have', color: '#D2478A' },
-  { value: 'Should Have', label: 'Should Have', color: '#BF7A10' },
-  { value: 'Nice to Have', label: 'Nice to Have', color: '#1A9A6C' },
-];
-
-const SPEC_STATUS_OPTIONS: CustomSelectOption[] = [
-  { value: 'Included', label: 'Included', color: '#1A9A6C' },
-  { value: 'Future Scope', label: 'Future Scope', color: '#8E6BD0' },
-  { value: 'Optional Add-on', label: 'Optional', color: '#3B7DD8' },
-];
+import CustomSelect, { type CustomSelectOption } from '@/components/ui/CustomSelect';
+import { PageHeader, Panel, Tabs, fieldClass, primaryButton, quietButton } from '@/components/ui/page';
 import { createRequirement, updateRequirement } from '@/app/actions/requirementActions';
+import RequirementDocument from './RequirementDocument';
+import {
+  findBlockingIssues,
+  findGaps,
+  scopeSentence,
+  type DocFeature,
+  type DocModule,
+  type DocPrerequisite,
+  type FormIssue,
+  type RequirementDoc,
+} from '@/lib/requirements/document';
+import { STARTER_EXCLUSIONS, STARTER_MODULES, STARTER_NEEDS, findOldSampleText } from '@/lib/requirements/starters';
 
-interface RequirementBuilderClientProps {
-  initialData?: any;
+const PRIORITY_OPTIONS: CustomSelectOption[] = [
+  { value: 'Must Have', label: 'Must have', color: '#D2478A' },
+  { value: 'Should Have', label: 'Should have', color: '#BF7A10' },
+  { value: 'Nice to Have', label: 'Nice to have', color: '#1A9A6C' },
+];
+
+const STATUS_OPTIONS: CustomSelectOption[] = [
+  { value: 'Included', label: 'Included', color: '#1A9A6C' },
+  { value: 'Future Scope', label: 'Later phase', color: '#8E6BD0' },
+  { value: 'Optional Add-on', label: 'Optional extra', color: '#3B7DD8' },
+];
+
+const EMPTY_FEATURE: DocFeature = { title: '', description: '', priority: 'Must Have', status: 'Included' };
+const emptyModule = (): DocModule => ({ name: '', description: '', features: [{ ...EMPTY_FEATURE }] });
+
+const areaClass = `${fieldClass} resize-y py-2.5 leading-relaxed`;
+const labelClass = 'mb-1.5 block text-xs font-semibold text-primary';
+const iconButton =
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-secondary transition-colors hover:bg-surface-elevated hover:text-primary disabled:opacity-35';
+const addChip =
+  'inline-flex min-h-10 items-center gap-1.5 rounded-full border border-dashed border-line bg-surface px-3.5 text-xs font-medium text-secondary transition-colors hover:border-brand-ink hover:text-primary';
+
+/** Puts `item` in place of the entry at `index`, without touching the original list. */
+const replaceAt = <T,>(items: T[], index: number, item: T) => items.map((x, i) => (i === index ? item : x));
+const removeAt = <T,>(items: T[], index: number) => items.filter((_, i) => i !== index);
+
+function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      {children}
+      {hint && <p className="mt-1 text-[13px] leading-snug text-secondary">{hint}</p>}
+    </div>
+  );
 }
 
-export default function RequirementBuilderClient({ initialData }: RequirementBuilderClientProps) {
-  const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+function toForm(data?: any) {
+  return {
+    title: data?.title || '',
+    docNumber: data?.docNumber || '',
+    version: data?.version || 'v1.0',
+    executiveSummary: data?.executiveSummary || '',
+    targetAudience: data?.targetAudience || '',
+    timelineEstimate: data?.timelineEstimate || '',
+    clientName: data?.clientName || '',
+    clientCompany: data?.clientCompany || '',
+    clientEmail: data?.clientEmail || '',
+    clientPhone: data?.clientPhone || '',
+    techStack: (data?.techStack || []) as string[],
+    modules: (data?.modules || []) as DocModule[],
+    clientPrerequisites: (data?.clientPrerequisites || []) as DocPrerequisite[],
+    outOfScope: (data?.outOfScope || []) as string[],
+  };
+}
 
-  // Form State
-  const [formData, setFormData] = useState({
-    title: initialData?.title || '',
-    docNumber: initialData?.docNumber || '',
-    version: initialData?.version || 'v1.0',
-    executiveSummary: initialData?.executiveSummary || '',
-    timelineEstimate: initialData?.timelineEstimate || '6 Sprints • 8 Weeks Total',
-    clientName: initialData?.clientName || '',
-    clientCompany: initialData?.clientCompany || '',
-    clientEmail: initialData?.clientEmail || '',
-    clientPhone: initialData?.clientPhone || '',
-    status: initialData?.status || 'Draft',
+type FormState = ReturnType<typeof toForm>;
+
+export default function RequirementBuilderClient({ initialData }: { initialData?: any }) {
+  const router = useRouter();
+  const [form, setForm] = useState<FormState>(() => toForm(initialData));
+  const [saved] = useState(() => JSON.stringify(toForm(initialData)));
+  const [view, setView] = useState<'write' | 'preview'>('write');
+  const [techInput, setTechInput] = useState('');
+  const [issues, setIssues] = useState<FormIssue[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const leavingRef = useRef(false);
+  const uid = useId();
+
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const text = (key: 'title' | 'docNumber' | 'version' | 'executiveSummary' | 'targetAudience' | 'timelineEstimate' | 'clientName' | 'clientCompany' | 'clientEmail' | 'clientPhone') => ({
+    value: form[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, e.target.value),
   });
 
-  // Tech Stack State
-  const [techStack, setTechStack] = useState<string[]>(
-    initialData?.techStack?.length > 0 
-      ? initialData.techStack 
-      : ['Next.js 15', 'TypeScript', 'Node.js', 'MongoDB', 'TailwindCSS']
-  );
-  const [newTechInput, setNewTechInput] = useState('');
+  const status: string = initialData?.status || 'Draft';
+  const isDirty = JSON.stringify(form) !== saved || techInput.trim() !== '';
 
-  // Modules State
-  const [modules, setModules] = useState<any[]>(
-    initialData?.modules?.length > 0
-      ? initialData.modules
-      : [
-          {
-            name: 'User Authentication & Role-Based Access Control',
-            description: 'Secure enterprise multi-tenant access with strict role delegation and session management.',
-            features: [
-              {
-                title: 'Email & Password Login with Encrypted Sessions',
-                description: 'Robust password hashing, HTTP-only JWT cookies, and rate limiting against brute force.',
-                priority: 'Must Have',
-                status: 'Included',
-              },
-              {
-                title: 'Two-Factor Authentication (2FA / TOTP)',
-                description: 'Authenticator app integration for enterprise admin safety.',
-                priority: 'Should Have',
-                status: 'Included',
-              },
-            ],
-          },
-          {
-            name: 'Core Application & Business Logic Engine',
-            description: 'Central operational dashboard, real-time metrics, and automated pipeline execution.',
-            features: [
-              {
-                title: 'High-Level Telemetry Dashboard & Interactive Charts',
-                description: 'Visual KPIs, financial summaries, and activity audit trails.',
-                priority: 'Must Have',
-                status: 'Included',
-              },
-            ],
-          },
-        ]
-  );
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      if (!leavingRef.current) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty]);
 
-  // Client Prerequisites State
-  const [clientPrerequisites, setClientPrerequisites] = useState<any[]>(
-    initialData?.clientPrerequisites?.length > 0
-      ? initialData.clientPrerequisites
-      : [
-          { title: 'Corporate Logo & Brand Assets (SVG / High-Res PNG)', provided: true, notes: 'Vector format preferred' },
-          { title: 'Custom Domain DNS Provider Credentials (Cloudflare / Namecheap)', provided: false, notes: 'Needed for SSL & deployment' },
-          { title: 'Payment Gateway API Keys (Stripe / PayPal)', provided: false, notes: 'Production secret & publishable keys' },
-        ]
-  );
-
-  // Out of Scope State
-  const [outOfScope, setOutOfScope] = useState<string[]>(
-    initialData?.outOfScope?.length > 0
-      ? initialData.outOfScope
-      : [
-          'Native iOS & Android mobile application builds (PWA only for this phase)',
-          'Legacy database schema migrations older than 5 years',
-          'Third-party paid software license fees and hosting server costs',
-        ]
-  );
-  const [newOutOfScopeInput, setNewOutOfScopeInput] = useState('');
-
-  // --- Handlers: Tech Stack ---
-  const addTechTag = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!newTechInput.trim()) return;
-    if (!techStack.includes(newTechInput.trim())) {
-      setTechStack([...techStack, newTechInput.trim()]);
-    }
-    setNewTechInput('');
+  // --- Technology: what is typed counts even if "Add" was never pressed
+  const withTypedTech = (tags: string[]) => {
+    const typed = techInput.split(',').map((t) => t.trim()).filter(Boolean);
+    return [...tags, ...typed.filter((t, i) => !tags.includes(t) && typed.indexOf(t) === i)];
+  };
+  const commitTech = () => {
+    if (!techInput.trim()) return;
+    set('techStack', withTypedTech(form.techStack));
+    setTechInput('');
   };
 
-  const removeTechTag = (tag: string) => {
-    setTechStack(techStack.filter((t) => t !== tag));
+  // --- Modules and features
+  const setModule = (i: number, change: Partial<DocModule>) =>
+    setForm((f) => ({ ...f, modules: replaceAt(f.modules, i, { ...f.modules[i], ...change }) }));
+  const setFeature = (i: number, j: number, change: Partial<DocFeature>) =>
+    setModule(i, { features: replaceAt(form.modules[i].features, j, { ...form.modules[i].features[j], ...change }) });
+  const moveModule = (i: number, by: -1 | 1) => {
+    const next = [...form.modules];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    set('modules', next);
+  };
+  const setNeed = (i: number, change: Partial<DocPrerequisite>) =>
+    set('clientPrerequisites', replaceAt(form.clientPrerequisites, i, { ...form.clientPrerequisites[i], ...change }));
+
+  /** The document as it will be saved: no empty rows. */
+  const cleanDoc = useMemo<RequirementDoc>(() => {
+    const has = (v?: string) => !!v?.trim();
+    return {
+      ...form,
+      techStack: withTypedTech(form.techStack),
+      modules: form.modules.filter((m) => has(m.name)).map((m) => ({ ...m, features: (m.features || []).filter((f) => has(f.title)) })),
+      clientPrerequisites: form.clientPrerequisites.filter((p) => has(p.title)),
+      outOfScope: form.outOfScope.filter(has),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form, techInput]);
+
+  const gaps = useMemo(() => findGaps(form), [form]);
+  const oldSamples = useMemo(() => findOldSampleText(form), [form]);
+  const unusedModules = STARTER_MODULES.filter((s) => !form.modules.some((m) => m.name === s.name));
+  const unusedNeeds = STARTER_NEEDS.filter((s) => !form.clientPrerequisites.some((p) => p.title === s.title));
+  const unusedExclusions = STARTER_EXCLUSIONS.filter((s) => !form.outOfScope.includes(s));
+
+  const goTo = (field: string) => {
+    setView('write');
+    // The form may just have come back from the preview.
+    setTimeout(() => {
+      const el = document.getElementById(field);
+      el?.scrollIntoView({ block: 'center' });
+      el?.focus({ preventScroll: true });
+    }, 60);
   };
 
-  // --- Handlers: Modules ---
-  const addModule = () => {
-    setModules([
-      ...modules,
-      {
-        name: `New Module ${modules.length + 1}`,
-        description: '',
-        features: [
-          {
-            title: 'Initial Feature Specification',
-            description: '',
-            priority: 'Must Have',
-            status: 'Included',
-          },
-        ],
-      },
-    ]);
-  };
-
-  const removeModule = (mIdx: number) => {
-    if (modules.length === 1) {
-      toast.error('You need at least one module in the project scope');
+  const save = async (nextStatus: string) => {
+    const found = findBlockingIssues(form);
+    setIssues(found);
+    if (found.length > 0) {
+      toast.error(found.length === 1 ? found[0].message : `${found[0].message}, and ${found.length - 1} more to fix`);
+      goTo(found[0].field);
       return;
     }
-    setModules(modules.filter((_, idx) => idx !== mIdx));
-  };
-
-  const updateModuleField = (mIdx: number, field: string, value: string) => {
-    const updated = [...modules];
-    updated[mIdx][field] = value;
-    setModules(updated);
-  };
-
-  const addFeature = (mIdx: number) => {
-    const updated = [...modules];
-    updated[mIdx].features.push({
-      title: '',
-      description: '',
-      priority: 'Must Have',
-      status: 'Included',
-    });
-    setModules(updated);
-  };
-
-  const removeFeature = (mIdx: number, fIdx: number) => {
-    const updated = [...modules];
-    updated[mIdx].features = updated[mIdx].features.filter((_: any, idx: number) => idx !== fIdx);
-    setModules(updated);
-  };
-
-  const updateFeatureField = (mIdx: number, fIdx: number, field: string, value: string) => {
-    const updated = [...modules];
-    updated[mIdx].features[fIdx][field] = value;
-    setModules(updated);
-  };
-
-  // --- Handlers: Prerequisites ---
-  const addPrerequisite = () => {
-    setClientPrerequisites([
-      ...clientPrerequisites,
-      { title: '', provided: false, notes: '' },
-    ]);
-  };
-
-  const removePrerequisite = (pIdx: number) => {
-    setClientPrerequisites(clientPrerequisites.filter((_, idx) => idx !== pIdx));
-  };
-
-  const updatePrerequisiteField = (pIdx: number, field: string, value: any) => {
-    const updated = [...clientPrerequisites];
-    updated[pIdx][field] = value;
-    setClientPrerequisites(updated);
-  };
-
-  // --- Handlers: Out of Scope ---
-  const addOutOfScopeItem = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!newOutOfScopeInput.trim()) return;
-    setOutOfScope([...outOfScope, newOutOfScopeInput.trim()]);
-    setNewOutOfScopeInput('');
-  };
-
-  const removeOutOfScopeItem = (idx: number) => {
-    setOutOfScope(outOfScope.filter((_, i) => i !== idx));
-  };
-
-  // --- Submit Handler ---
-  const handleSubmit = async (overrideStatus?: string) => {
-    if (!formData.title.trim()) {
-      toast.error('Project Title is required');
-      return;
-    }
-    if (!formData.clientName.trim()) {
-      toast.error('Client Contact Name is required');
-      return;
-    }
-    if (!formData.clientEmail.trim()) {
-      toast.error('Client Email is required');
-      return;
-    }
-
-    // Filter empty modules & features
-    const validModules = modules
-      .filter((m) => m.name && m.name.trim() !== '')
-      .map((m) => ({
-        name: m.name.trim(),
-        description: m.description || '',
-        features: m.features
-          .filter((f: any) => f.title && f.title.trim() !== '')
-          .map((f: any) => ({
-            title: f.title.trim(),
-            description: f.description || '',
-            priority: f.priority || 'Must Have',
-            status: f.status || 'Included',
-          })),
-      }));
-
-    if (validModules.length === 0) {
-      toast.error('Please specify at least one valid functional module');
-      return;
-    }
-
-    const validPrerequisites = clientPrerequisites
-      .filter((p) => p.title && p.title.trim() !== '')
-      .map((p) => ({
-        title: p.title.trim(),
-        provided: !!p.provided,
-        notes: p.notes || '',
-      }));
 
     setIsSubmitting(true);
     try {
-      const payload = {
-        ...formData,
-        techStack,
-        modules: validModules,
-        clientPrerequisites: validPrerequisites,
-        outOfScope,
-        status: overrideStatus || formData.status,
-      };
-
-      if (initialData?._id) {
-        const res = await updateRequirement(initialData._id, payload);
-        if (res.success) {
-          toast.success('Project requirements updated successfully');
-          router.push('/requirements');
-        } else {
-          toast.error(res.error || 'Failed to update requirement document');
-        }
+      const payload = { ...cleanDoc, status: nextStatus };
+      const res = initialData?._id ? await updateRequirement(initialData._id, payload) : await createRequirement(payload);
+      if (res.success) {
+        leavingRef.current = true;
+        toast.success(initialData?._id ? 'Changes saved' : 'Document created');
+        router.push('/requirements');
       } else {
-        const res = await createRequirement(payload);
-        if (res.success) {
-          toast.success('Project requirements document created successfully');
-          router.push('/requirements');
-        } else {
-          toast.error(res.error || 'Failed to create requirement document');
-        }
+        toast.error(res.error || 'The document was not saved. Please try again.');
       }
     } catch (err: any) {
-      toast.error(err.message || 'Something went wrong');
+      toast.error(err.message || 'The document was not saved. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const inputClass =
-    'w-full bg-surface-raised border border-line text-primary rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-brand transition-all placeholder:text-secondary';
-  const labelClass =
-    'block text-[13px] font-heading font-bold text-secondary mb-1.5';
-
-  const totalSpecsCount = modules.reduce((acc, m) => acc + (m.features?.length || 0), 0);
+  const issueFor = (field: string) => issues.some((i) => i.field === field) || undefined;
+  const badge = (field: string) => (issueFor(field) ? 'border-rose-600 dark:border-rose-400' : '');
+  const sent = status !== 'Draft';
+  const saveButtons = !initialData ? (
+    <>
+      <button type="button" onClick={() => save('Draft')} disabled={isSubmitting} className={quietButton}>
+        Save draft
+      </button>
+      <button type="button" onClick={() => save('Sent')} disabled={isSubmitting} className={primaryButton}>
+        {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save and mark as sent
+      </button>
+    </>
+  ) : (
+    <>
+      {(status === 'Draft' || status === 'Changes Requested' || status === 'Approved') && (
+        <button type="button" onClick={() => save('Sent')} disabled={isSubmitting} className={quietButton}>
+          <Send className="h-4 w-4" /> {status === 'Draft' ? 'Save and mark as sent' : 'Save, ask for approval again'}
+        </button>
+      )}
+      <button type="button" onClick={() => save(status)} disabled={isSubmitting} className={primaryButton}>
+        {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} {status === 'Draft' ? 'Save draft' : 'Save changes'}
+      </button>
+    </>
+  );
 
   return (
-    <div className="space-y-6 max-w-[1600px] mx-auto pb-24">
-      
-      {/* Top Header Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/requirements"
-            className="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-secondary hover:text-primary transition-all shadow-xs"
-          >
-            <ArrowLeft size={16} />
-          </Link>
-          <div>
-            <h1 className="text-xl font-heading font-black text-primary tracking-tight">
-              {initialData ? 'Edit Project Requirements & PRD' : 'Author Project Requirements Document'}
-            </h1>
-            <p className="text-xs text-secondary">
-              Define functional scope, module architectures, tech stacks, and client prerequisites.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {initialData?.slug && (
-            <Link
-              href={`/requirements/${initialData.slug}`}
-              target="_blank"
-              className="px-3.5 py-2 rounded-xl bg-surface border border-line text-secondary hover:text-primary text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs"
-            >
-              <Eye size={14} />
-              <span>Preview Public View</span>
+    <div className="mx-auto w-full max-w-[1240px] space-y-5 text-primary">
+      <PageHeader
+        title={
+          <span className="flex items-center gap-2">
+            <Link href="/requirements" aria-label="Back to requirements" className={iconButton}>
+              <ArrowLeft className="h-5 w-5" />
             </Link>
-          )}
+            {initialData ? 'Edit requirements' : 'New requirements document'}
+          </span>
+        }
+      >
+        <Tabs
+          label="Form or preview"
+          items={[
+            { id: 'write', label: 'Write' },
+            { id: 'preview', label: 'Preview' },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+        {initialData?.slug && (
+          <Link href={`/requirements/${initialData.slug}`} target="_blank" className={quietButton}>
+            <ExternalLink className="h-4 w-4" /> Client page
+          </Link>
+        )}
+        {saveButtons}
+      </PageHeader>
 
-          <button
-            type="button"
-            onClick={() => handleSubmit('Draft')}
-            disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl bg-surface-raised border border-line text-primary text-xs font-bold hover:bg-surface-raised transition-all flex items-center gap-1.5"
-          >
-            <Save size={14} />
-            <span>Save Draft</span>
-          </button>
+      {status === 'Approved' && (
+        <p className="rounded-2xl border border-line bg-surface p-4 text-xs leading-relaxed">
+          <span className="font-semibold">{initialData?.clientSignoff?.approvedBy || 'The client'} has approved this document.</span> If you change what was
+          agreed, save it and ask for approval again.
+        </p>
+      )}
 
-          <button
-            type="button"
-            onClick={() => handleSubmit('Sent')}
-            disabled={isSubmitting}
-            className="px-5 py-2 rounded-xl bg-brand text-white text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95"
-          >
-            {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-            <span>{initialData ? 'Update & Publish' : 'Create & Publish Scope'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Split Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-        
-        {/* LEFT COLUMN: Overview, Client & Boundaries (5 Cols) */}
-        <div className="xl:col-span-5 space-y-6">
-          
-          {/* 1. Project Overview & Reference */}
-          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
-            <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
-              <FileCode2 size={16} className="text-brand-ink" /> Document &amp; Scope Overview
-            </h3>
-
-            <div>
-              <label className={labelClass}>Project Title *</label>
-              <input
-                type="text"
-                className={inputClass}
-                placeholder="e.g. Modern Full-Stack ERP Solution"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={labelClass}>Document Number</label>
-                <input
-                  type="text"
-                  className={inputClass}
-                  placeholder="Auto-generated (REQ-XXXX-XXX)"
-                  value={formData.docNumber}
-                  onChange={(e) => setFormData({ ...formData, docNumber: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Version Tag</label>
-                <input
-                  type="text"
-                  className={inputClass}
-                  placeholder="e.g. v1.0"
-                  value={formData.version}
-                  onChange={(e) => setFormData({ ...formData, version: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className={labelClass}>Estimated Timeline &amp; Sprints</label>
-              <input
-                type="text"
-                className={inputClass}
-                placeholder="e.g. 6 Sprints • 8 Weeks Total"
-                value={formData.timelineEstimate}
-                onChange={(e) => setFormData({ ...formData, timelineEstimate: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Executive Scope Summary</label>
-              <textarea
-                rows={3}
-                className={`${inputClass} resize-none`}
-                placeholder="High-level project goals, business problem, and technical solution overview..."
-                value={formData.executiveSummary}
-                onChange={(e) => setFormData({ ...formData, executiveSummary: e.target.value })}
-              />
-            </div>
-          </div>
-
-          {/* 2. Client Contact Information */}
-          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
-            <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
-              <User size={16} className="text-brand-ink" /> Client Contact Information
-            </h3>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={labelClass}>Client Contact Name *</label>
-                <input
-                  type="text"
-                  className={inputClass}
-                  placeholder="e.g. Alex Morgan"
-                  value={formData.clientName}
-                  onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Client Company</label>
-                <input
-                  type="text"
-                  className={inputClass}
-                  placeholder="e.g. Apex Global Ltd"
-                  value={formData.clientCompany}
-                  onChange={(e) => setFormData({ ...formData, clientCompany: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={labelClass}>Client Email *</label>
-                <input
-                  type="email"
-                  className={inputClass}
-                  placeholder="client@company.com"
-                  value={formData.clientEmail}
-                  onChange={(e) => setFormData({ ...formData, clientEmail: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Client Phone (Optional)</label>
-                <input
-                  type="text"
-                  className={inputClass}
-                  placeholder="+1 (555) 000-0000"
-                  value={formData.clientPhone}
-                  onChange={(e) => setFormData({ ...formData, clientPhone: e.target.value })}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Tech Stack Chips */}
-          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
-                <Cpu size={16} className="text-brand-ink" /> Tech Stack Frameworks
-              </h3>
-              <span className="text-xs tabular-nums text-secondary">{techStack.length} Technologies</span>
-            </div>
-
-            {/* Input */}
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                placeholder="Add technology (e.g. Redis, Next.js, Stripe)..."
-                value={newTechInput}
-                onChange={(e) => setNewTechInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addTechTag();
-                  }
-                }}
-                className={inputClass}
-              />
-              <button
-                type="button"
-                onClick={() => addTechTag()}
-                className="px-3.5 py-2.5 rounded-xl bg-brand text-white text-xs font-bold shrink-0 hover:brightness-110 transition-colors"
-              >
-                Add
-              </button>
-            </div>
-
-            {/* Tag List */}
-            <div className="flex flex-wrap gap-2 pt-1">
-              {techStack.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-2.5 py-1 rounded-lg bg-surface-raised border border-line text-xs tabular-nums text-primary flex items-center gap-1.5"
-                >
-                  <span>{tech}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeTechTag(tech)}
-                    className="text-secondary hover:text-rose-500"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* 4. Client Prerequisites Checklist */}
-          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
-                <CheckSquare size={16} className="text-emerald-700 dark:text-emerald-300" /> Client Prerequisite Checklist
-              </h3>
-              <button
-                type="button"
-                onClick={addPrerequisite}
-                className="text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1"
-              >
-                <Plus size={14} /> Add Asset
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {clientPrerequisites.map((p, pIdx) => (
-                <div
-                  key={pIdx}
-                  className="p-3.5 rounded-xl bg-surface-raised border border-line space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <input
-                      type="text"
-                      className="font-bold text-xs bg-transparent text-primary focus:outline-none flex-1"
-                      placeholder="Asset title (e.g. Domain DNS Access)"
-                      value={p.title}
-                      onChange={(e) => updatePrerequisiteField(pIdx, 'title', e.target.value)}
-                    />
-                    <label className="flex items-center gap-1.5 text-[13px] text-secondary cursor-pointer shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={p.provided}
-                        onChange={(e) => updatePrerequisiteField(pIdx, 'provided', e.target.checked)}
-                        className="rounded accent-[#10B981]"
-                      />
-                      <span>Provided</span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => removePrerequisite(pIdx)}
-                      className="text-secondary hover:text-rose-500 p-1"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                  <input
-                    type="text"
-                    className="w-full text-xs bg-transparent text-secondary focus:outline-none placeholder:text-secondary/60"
-                    placeholder="Instructions or notes for client (e.g. Provide Cloudflare admin invite)..."
-                    value={p.notes}
-                    onChange={(e) => updatePrerequisiteField(pIdx, 'notes', e.target.value)}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 5. Out of Scope Boundaries */}
-          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
-            <h3 className="text-sm font-heading font-bold text-primary flex items-center gap-2">
-              <ShieldAlert size={16} className="text-amber-700 dark:text-amber-300" /> Out of Scope Boundaries
-            </h3>
-            <p className="text-xs text-secondary">
-              List features explicitly not included to prevent scope creep:
-            </p>
-
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                placeholder="e.g. Native iOS mobile app (Web responsive only)..."
-                value={newOutOfScopeInput}
-                onChange={(e) => setNewOutOfScopeInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addOutOfScopeItem();
-                  }
-                }}
-                className={inputClass}
-              />
-              <button
-                type="button"
-                onClick={() => addOutOfScopeItem()}
-                className="px-3.5 py-2.5 rounded-xl bg-amber-500 text-white text-xs font-bold shrink-0 hover:bg-amber-600 transition-colors"
-              >
-                Add
-              </button>
-            </div>
-
-            <ul className="space-y-1.5 pt-1">
-              {outOfScope.map((item, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-center justify-between gap-2 p-2 rounded-xl bg-surface-raised border border-line text-xs text-secondary"
-                >
-                  <span className="truncate">{item}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeOutOfScopeItem(idx)}
-                    className="text-secondary hover:text-rose-500 shrink-0"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </li>
+      {oldSamples.length > 0 && (
+        <div className="flex gap-3 rounded-2xl border border-amber-600/40 bg-surface p-4 text-xs leading-relaxed">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
+          <div className="min-w-0">
+            <p className="font-semibold">Check this text before the client reads it</p>
+            <p className="text-secondary">The old form filled in these lines by itself. Keep them only if they are true for this project.</p>
+            <ul className="mt-1 list-disc pl-5 text-secondary">
+              {oldSamples.map((t) => (
+                <li key={t}>{t}</li>
               ))}
             </ul>
           </div>
-
         </div>
+      )}
 
-        {/* RIGHT COLUMN: Functional Modules Matrix (7 Cols) */}
-        <div className="xl:col-span-7 space-y-6">
-          
-          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-line">
-              <div>
-                <h3 className="text-base font-heading font-bold text-primary flex items-center gap-2">
-                  <Layers size={18} className="text-brand-ink" /> Functional Modules &amp; Specification Matrix
-                </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  Organize software architecture into modules and specify user stories.
-                </p>
+      {view === 'preview' ? (
+        <div className="mx-auto max-w-[794px] overflow-hidden rounded-sm shadow-[0_1px_4px_rgba(13,38,41,0.2)]">
+          <RequirementDocument
+            doc={{ ...cleanDoc, status, createdAt: initialData?.createdAt, companyName: initialData?.companyName, companyEmail: initialData?.companyEmail, companyWebsite: initialData?.companyWebsite, clientSignoff: initialData?.clientSignoff }}
+            idPrefix="preview-"
+          />
+        </div>
+      ) : (
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-5">
+            {/* Project */}
+            <Panel title="Project">
+              <div className="space-y-4">
+                <Field id="req-title" label="Project title">
+                  <input id="req-title" type="text" placeholder="For example: Online store for Green Leaf" aria-invalid={issueFor('req-title')} className={`${fieldClass} ${badge('req-title')}`} {...text('title')} />
+                </Field>
+                <Field id="req-summary" label="What the project is about" hint="In plain words: what the client wants and why. Leave an empty line to start a new paragraph.">
+                  <textarea id="req-summary" rows={5} className={areaClass} {...text('executiveSummary')} />
+                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id="req-audience" label="Who will use it (optional)">
+                    <input id="req-audience" type="text" placeholder="For example: customers and shop staff" className={fieldClass} {...text('targetAudience')} />
+                  </Field>
+                  <Field id="req-timeline" label="Timeline">
+                    <input id="req-timeline" type="text" placeholder="For example: 8 weeks from approval" className={fieldClass} {...text('timelineEstimate')} />
+                  </Field>
+                  <Field id="req-number" label="Document number">
+                    <input id="req-number" type="text" placeholder="Set when saved" className={fieldClass} {...text('docNumber')} />
+                  </Field>
+                  <Field id="req-version" label="Version">
+                    <input id="req-version" type="text" className={fieldClass} {...text('version')} />
+                  </Field>
+                </div>
               </div>
+            </Panel>
 
-              <button
-                type="button"
-                onClick={addModule}
-                className="px-4 py-2 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 transition-all"
-              >
-                <Plus size={14} /> Add Module
-              </button>
-            </div>
+            {/* Client */}
+            <Panel title="Client">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="req-client-name" label="Name">
+                  <input id="req-client-name" type="text" autoComplete="off" aria-invalid={issueFor('req-client-name')} className={`${fieldClass} ${badge('req-client-name')}`} {...text('clientName')} />
+                </Field>
+                <Field id="req-client-company" label="Company (optional)">
+                  <input id="req-client-company" type="text" autoComplete="off" className={fieldClass} {...text('clientCompany')} />
+                </Field>
+                <Field id="req-client-email" label="Email">
+                  <input id="req-client-email" type="email" autoComplete="off" aria-invalid={issueFor('req-client-email')} className={`${fieldClass} ${badge('req-client-email')}`} {...text('clientEmail')} />
+                </Field>
+                <Field id="req-client-phone" label="Phone (optional)">
+                  <input id="req-client-phone" type="tel" autoComplete="off" className={fieldClass} {...text('clientPhone')} />
+                </Field>
+              </div>
+            </Panel>
 
-            {/* Modules List */}
-            <div className="space-y-6">
-              {modules.map((m, mIdx) => (
-                <div
-                  key={mIdx}
-                  className="p-5 rounded-2xl bg-surface-raised border border-line space-y-4 relative group"
-                >
-                  {/* Module Header */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-brand/15 text-brand-ink text-xs tabular-nums font-bold flex items-center justify-center">
-                          {mIdx + 1}
-                        </span>
+            {/* Modules */}
+            <Panel title="What you will build">
+              <p className="-mt-2 mb-4 text-xs text-secondary">
+                {form.modules.length ? scopeSentence(cleanDoc.modules) || 'Name the module to count it.' : 'Group the features into modules, such as "Online payments".'}
+              </p>
+              <div className="space-y-5">
+                {form.modules.map((m, i) => (
+                  <section key={i} aria-label={`Module ${i + 1}`} className="rounded-2xl border border-line bg-surface-raised p-3 sm:p-4">
+                    <div className="flex items-end gap-1">
+                      <div className="min-w-0 flex-1">
+                        <label htmlFor={`req-module-${i}`} className={labelClass}>
+                          Module {i + 1}
+                        </label>
                         <input
+                          id={`req-module-${i}`}
                           type="text"
-                          required
-                          className="font-heading font-bold text-sm bg-transparent text-primary focus:outline-none flex-1 border-b border-transparent focus:border-brand"
-                          placeholder="Module Name (e.g. Client Billing & Invoice Gateway)"
+                          placeholder="Name of the module"
+                          aria-invalid={issueFor(`req-module-${i}`)}
+                          className={`${fieldClass} font-semibold ${badge(`req-module-${i}`)}`}
                           value={m.name}
-                          onChange={(e) => updateModuleField(mIdx, 'name', e.target.value)}
+                          onChange={(e) => setModule(i, { name: e.target.value })}
                         />
                       </div>
-                      <input
-                        type="text"
-                        className="w-full text-xs bg-transparent text-secondary focus:outline-none placeholder:text-secondary/60"
-                        placeholder="Module summary / architectural purpose..."
-                        value={m.description}
-                        onChange={(e) => updateModuleField(mIdx, 'description', e.target.value)}
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => addFeature(mIdx)}
-                        className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand-ink text-xs font-bold hover:bg-brand/20 transition-colors flex items-center gap-1"
-                      >
-                        <Plus size={12} /> Add Spec
+                      <button type="button" onClick={() => moveModule(i, -1)} disabled={i === 0} aria-label={`Move module ${i + 1} up`} title="Move up" className={`${iconButton} max-sm:hidden`}>
+                        <ArrowUp className="h-4 w-4" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => removeModule(mIdx)}
-                        className="p-1.5 rounded-lg text-secondary hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
-                        title="Delete Module"
-                      >
-                        <Trash2 size={14} />
+                      <button type="button" onClick={() => moveModule(i, 1)} disabled={i === form.modules.length - 1} aria-label={`Move module ${i + 1} down`} title="Move down" className={`${iconButton} max-sm:hidden`}>
+                        <ArrowDown className="h-4 w-4" />
+                      </button>
+                      <button type="button" onClick={() => set('modules', removeAt(form.modules, i))} aria-label={`Delete module ${i + 1}`} title="Delete" className={iconButton}>
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                  </div>
+                    <input
+                      type="text"
+                      aria-label={`What module ${i + 1} is for`}
+                      placeholder="What it is for, in one line (optional)"
+                      className={`${fieldClass} mt-2`}
+                      value={m.description || ''}
+                      onChange={(e) => setModule(i, { description: e.target.value })}
+                    />
 
-                  {/* Features / User Stories */}
-                  <div className="space-y-3 pt-2">
-                    <span className="text-[13px] font-heading font-bold text-secondary block">
-                      Specifications &amp; Deliverables ({m.features?.length || 0})
-                    </span>
-
-                    {m.features?.map((f: any, fIdx: number) => (
-                      <div
-                        key={fIdx}
-                        className="p-3.5 rounded-xl bg-surface border border-line space-y-2 shadow-xs"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <input
-                            type="text"
-                            required
-                            className="font-heading font-semibold text-xs bg-transparent text-primary focus:outline-none flex-1"
-                            placeholder="Deliverable / Feature title (e.g. Automated PDF receipt generation)"
-                            value={f.title}
-                            onChange={(e) => updateFeatureField(mIdx, fIdx, 'title', e.target.value)}
-                          />
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            {/* Priority Select */}
-                            <CustomSelect
-                              value={f.priority}
-                              onChange={(val) => updateFeatureField(mIdx, fIdx, 'priority', val)}
-                              options={SPEC_PRIORITY_OPTIONS}
-                              size="sm"
-                              minWidth={115}
+                    <ul className="mt-4 divide-y divide-line border-y border-line">
+                      {(m.features || []).map((f, j) => (
+                        <li key={j} className="grid gap-2 py-3 md:grid-cols-[minmax(0,1fr)_auto]">
+                          <div className="min-w-0 space-y-2">
+                            <input
+                              id={`req-feature-${i}-${j}`}
+                              type="text"
+                              aria-label={`Feature ${j + 1} in module ${i + 1}`}
+                              placeholder={`Feature ${j + 1}`}
+                              aria-invalid={issueFor(`req-feature-${i}-${j}`)}
+                              className={`${fieldClass} ${badge(`req-feature-${i}-${j}`)}`}
+                              value={f.title}
+                              onChange={(e) => setFeature(i, j, { title: e.target.value })}
                             />
-
-                            {/* Status Select */}
-                            <CustomSelect
-                              value={f.status}
-                              onChange={(val) => updateFeatureField(mIdx, fIdx, 'status', val)}
-                              options={SPEC_STATUS_OPTIONS}
-                              size="sm"
-                              minWidth={115}
+                            <textarea
+                              rows={2}
+                              aria-label={`Details of feature ${j + 1} in module ${i + 1}`}
+                              placeholder="What the client gets (optional)"
+                              className={areaClass}
+                              value={f.description || ''}
+                              onChange={(e) => setFeature(i, j, { description: e.target.value })}
                             />
-
+                          </div>
+                          <div className="flex flex-wrap items-start gap-2 md:w-[150px] md:flex-col">
+                            <CustomSelect value={f.priority || 'Must Have'} onChange={(v) => setFeature(i, j, { priority: v as DocFeature['priority'] })} options={PRIORITY_OPTIONS} size="sm" minWidth={150} />
+                            <CustomSelect value={f.status || 'Included'} onChange={(v) => setFeature(i, j, { status: v as DocFeature['status'] })} options={STATUS_OPTIONS} size="sm" minWidth={150} />
                             <button
                               type="button"
-                              onClick={() => removeFeature(mIdx, fIdx)}
-                              className="text-secondary hover:text-rose-500 p-1"
+                              onClick={() => setModule(i, { features: removeAt(m.features, j) })}
+                              aria-label={`Delete feature ${j + 1} in module ${i + 1}`}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-secondary hover:text-rose-700 dark:hover:text-rose-300"
                             >
-                              <Trash2 size={13} />
+                              <Trash2 className="h-4 w-4" /> Delete
                             </button>
                           </div>
-                        </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="button" onClick={() => setModule(i, { features: [...(m.features || []), { ...EMPTY_FEATURE }] })} className={`${quietButton} mt-3`}>
+                      <Plus className="h-4 w-4" /> Add feature
+                    </button>
+                  </section>
+                ))}
 
-                        <textarea
-                          rows={2}
-                          className="w-full text-xs bg-surface-raised border border-line rounded-lg p-2 text-secondary focus:outline-none resize-none placeholder:text-secondary/60"
-                          placeholder="Detailed acceptance criteria or implementation notes..."
-                          value={f.description}
-                          onChange={(e) => updateFeatureField(mIdx, fIdx, 'description', e.target.value)}
-                        />
+                <div id="req-modules" tabIndex={-1} className="outline-none">
+                  <button type="button" onClick={() => set('modules', [...form.modules, emptyModule()])} className={form.modules.length ? quietButton : primaryButton}>
+                    <Plus className="h-4 w-4" /> Add module
+                  </button>
+                  {unusedModules.length > 0 && (
+                    <div className="mt-4">
+                      <p className="mb-2 text-xs text-secondary">Or start from a common one and change the wording:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {unusedModules.map((s) => (
+                          <button key={s.name} type="button" onClick={() => set('modules', [...form.modules, structuredClone(s)])} className={addChip}>
+                            <Plus className="h-3.5 w-3.5" /> {s.name}
+                          </button>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  )}
                 </div>
-              ))}
-            </div>
+              </div>
+            </Panel>
 
+            {/* Needs */}
+            <Panel title="What you need from the client">
+              <ul className="space-y-3">
+                {form.clientPrerequisites.map((p, i) => (
+                  <li key={i} className="grid gap-2 rounded-2xl border border-line bg-surface-raised p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] sm:items-center">
+                    <input
+                      id={`req-need-${i}`}
+                      type="text"
+                      aria-label={`Item ${i + 1}`}
+                      placeholder="For example: logo files"
+                      aria-invalid={issueFor(`req-need-${i}`)}
+                      className={`${fieldClass} ${badge(`req-need-${i}`)}`}
+                      value={p.title}
+                      onChange={(e) => setNeed(i, { title: e.target.value })}
+                    />
+                    <input type="text" aria-label={`Note for item ${i + 1}`} placeholder="Note (optional)" className={fieldClass} value={p.notes || ''} onChange={(e) => setNeed(i, { notes: e.target.value })} />
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 px-1 text-xs">
+                      <input type="checkbox" checked={!!p.provided} onChange={(e) => setNeed(i, { provided: e.target.checked })} className="h-4 w-4 accent-[var(--brand)]" />
+                      Received
+                    </label>
+                    <button type="button" onClick={() => set('clientPrerequisites', removeAt(form.clientPrerequisites, i))} aria-label={`Delete item ${i + 1}`} className={iconButton}>
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className={`flex flex-wrap gap-2 ${form.clientPrerequisites.length ? 'mt-4' : ''}`}>
+                <button type="button" onClick={() => set('clientPrerequisites', [...form.clientPrerequisites, { title: '', notes: '', provided: false }])} className={quietButton}>
+                  <Plus className="h-4 w-4" /> Add item
+                </button>
+                {unusedNeeds.map((s) => (
+                  <button key={s.title} type="button" onClick={() => set('clientPrerequisites', [...form.clientPrerequisites, { ...s }])} className={addChip}>
+                    <Plus className="h-3.5 w-3.5" /> {s.title}
+                  </button>
+                ))}
+              </div>
+            </Panel>
+
+            {/* Exclusions */}
+            <Panel title="Not included">
+              <p className="-mt-2 mb-3 text-xs text-secondary">Write down what this project leaves out, so nobody is surprised later.</p>
+              <ul className="space-y-2">
+                {form.outOfScope.map((item, i) => (
+                  <li key={i} className="flex gap-1">
+                    <input type="text" aria-label={`Not included, line ${i + 1}`} className={fieldClass} value={item} onChange={(e) => set('outOfScope', replaceAt(form.outOfScope, i, e.target.value))} />
+                    <button type="button" onClick={() => set('outOfScope', removeAt(form.outOfScope, i))} aria-label={`Delete line ${i + 1}`} className={iconButton}>
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className={`flex flex-wrap gap-2 ${form.outOfScope.length ? 'mt-4' : ''}`}>
+                <button id="req-exclusions" type="button" onClick={() => set('outOfScope', [...form.outOfScope, ''])} className={quietButton}>
+                  <Plus className="h-4 w-4" /> Add line
+                </button>
+                {unusedExclusions.map((s) => (
+                  <button key={s} type="button" onClick={() => set('outOfScope', [...form.outOfScope, s])} className={addChip}>
+                    <Plus className="h-3.5 w-3.5" /> {s}
+                  </button>
+                ))}
+              </div>
+            </Panel>
+
+            {/* Technology */}
+            <Panel title="Technology (optional)">
+              <div className="flex flex-wrap items-center gap-2">
+                {form.techStack.map((t) => (
+                  <span key={t} className="inline-flex min-h-10 items-center gap-1 rounded-full bg-surface-raised pl-3.5 pr-1 text-xs font-medium">
+                    {t}
+                    <button type="button" onClick={() => set('techStack', form.techStack.filter((x) => x !== t))} aria-label={`Remove ${t}`} className="inline-flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-surface-elevated hover:text-primary">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </span>
+                ))}
+                <input
+                  type="text"
+                  id={`${uid}-tech`}
+                  aria-label="Add technology"
+                  placeholder="For example: Next.js, Stripe"
+                  className={`${fieldClass} max-w-[280px]`}
+                  value={techInput}
+                  onChange={(e) => setTechInput(e.target.value)}
+                  onBlur={commitTech}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      commitTech();
+                    }
+                  }}
+                />
+              </div>
+            </Panel>
           </div>
 
-          {/* Quick Scope Health Card */}
-          <div className="p-5 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-surface text-brand-ink flex items-center justify-center shrink-0 shadow-sm">
-                <Sparkles size={20} />
-              </div>
-              <div>
-                <p className="font-heading font-bold text-xs text-primary">
-                  Total Project Scope Health
+          {/* Beside the form: what is still open */}
+          <aside className="space-y-3 xl:sticky xl:top-[88px]">
+            <Panel title="Before you share it">
+              {issues.length > 0 || gaps.length > 0 ? (
+                <ul className="-mx-2">
+                  {[...issues, ...gaps].map((g) => (
+                    <li key={g.field + g.message}>
+                      <button type="button" onClick={() => goTo(g.field)} className="flex min-h-10 w-full items-start gap-2 rounded-lg px-2 py-2 text-left text-xs leading-snug hover:bg-surface-raised">
+                        <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${issues.includes(g) ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`} />
+                        {g.message}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="flex items-start gap-2 text-xs">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" /> Every section is filled in.
                 </p>
-                <p className="text-[13px] text-secondary">
-                  {modules.length} Functional Modules • {totalSpecsCount} Specifications • {clientPrerequisites.length} Client Prerequisites
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleSubmit()}
-              disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold transition-all"
-            >
-              {isSubmitting ? 'Saving...' : 'Save & Publish'}
-            </button>
-          </div>
-
+              )}
+              <p className="mt-3 border-t border-line pt-3 text-[13px] leading-relaxed text-secondary">
+                {sent
+                  ? 'The client sees your changes as soon as you save.'
+                  : 'Saving never sends an email. Send the link or the email from the Requirements list when you are ready.'}
+              </p>
+            </Panel>
+            <div className="flex flex-wrap gap-2 xl:hidden">{saveButtons}</div>
+          </aside>
         </div>
-
-      </div>
-
+      )}
     </div>
   );
 }
-
