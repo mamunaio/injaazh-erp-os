@@ -27,7 +27,7 @@ const navItems: DockItemProps[] = [
   { name: 'Proposals', href: '/proposals', icon: FileText, category: 'Operations' },
   { name: 'Requirements', href: '/requirements', icon: ClipboardList, category: 'Operations' },
   { name: 'SEO & Reports', href: '/seo', icon: TrendingUp, category: 'Operations' },
-  { name: 'Outreach Hub', href: '/outreach', icon: Send, category: 'Operations' },
+  { name: 'Outreach', href: '/outreach', icon: Send, category: 'Operations' },
   { name: 'Tasks', href: '/tasks', icon: CheckSquare, category: 'Operations' },
   { name: 'Roadmap', href: '/roadmap', icon: Map, category: 'Operations' },
   { name: 'Timesheets', href: '/timesheets', icon: Clock, category: 'Operations' },
@@ -117,19 +117,17 @@ function DockIcon({
       onClick={handleClick}
       className={`relative rounded-2xl flex items-center justify-center transition-colors cursor-pointer select-none group ${
         isActive
-          ? 'bg-gradient-to-b from-[#6324FC]/35 to-[#6324FC]/15 border border-[#6324FC]/60 text-white shadow-[0_0_22px_rgba(99,36,252,0.4)]'
-          : 'bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/5 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-black dark:hover:text-white'
+          ? 'bg-brand/10 border border-brand/60 text-white '
+          : 'bg-surface-raised hover:bg-surface-raised border border-line text-primary hover:text-black dark:hover:text-white'
       }`}
     >
-      {/* Glossy top glass reflection highlight */}
-      <div className="absolute top-0.5 inset-x-2 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none rounded-full" />
 
       {/* Dynamic Animated Icon */}
       <motion.div style={{ width: iconSize, height: iconSize }} className="flex items-center justify-center">
         <Icon className={`w-full h-full transition-transform duration-200 group-hover:scale-110 ${
           isActive 
-            ? 'text-[#6324FC] dark:text-[#00E5FF] drop-shadow-[0_0_8px_rgba(0,229,255,0.6)]' 
-            : 'text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white'
+            ? 'text-brand-ink drop-shadow-[0_0_8px_rgba(0,229,255,0.6)]' 
+            : 'text-secondary group-hover:text-slate-900 dark:group-hover:text-white'
         }`} />
       </motion.div>
 
@@ -141,17 +139,17 @@ function DockIcon({
             animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
             exit={{ opacity: 0, y: 6, scale: 0.85, x: '-50%' }}
             transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-            className="absolute -top-11 left-1/2 -translate-x-1/2 px-3 py-1 rounded-xl bg-black/90 dark:bg-[#0a0a0d]/95 backdrop-blur-2xl border border-white/15 text-white text-[11px] font-heading font-bold tracking-wide shadow-2xl whitespace-nowrap pointer-events-none z-50 flex items-center gap-1.5"
+            className="absolute -top-11 left-1/2 -translate-x-1/2 px-3 py-1 rounded-xl bg-black/90 dark:bg-surface/95 backdrop-blur-2xl border border-white/15 text-white text-[13px] font-heading font-bold shadow-2xl whitespace-nowrap pointer-events-none z-50 flex items-center gap-1.5"
           >
             <span>{item.name}</span>
-            {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />}
+            {isActive && <span className="w-1.5 h-1.5 rounded-full bg-brand-ink animate-pulse" />}
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Active Glowing Indicator Dot */}
       {isActive && (
-        <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#6324FC] to-[#00E5FF] shadow-[0_0_8px_#00E5FF]" />
+        <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-brand" />
       )}
     </motion.div>
   );
@@ -205,7 +203,7 @@ export default function AppleDock() {
   });
 
   const handleTriggerAction = (name: string) => {
-    if (name === 'Command Center') {
+    if (name === 'Search') {
       window.dispatchEvent(new CustomEvent('open-command-center'));
     } else if (name === 'AI Copilot') {
       window.dispatchEvent(new CustomEvent('open-ai-chat'));
@@ -223,10 +221,8 @@ export default function AppleDock() {
         initial={{ y: 50, opacity: 0, scale: 0.9 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-        className="relative flex items-end gap-2 px-3.5 py-2.5 rounded-3xl bg-white/75 dark:bg-[#07080b]/80 backdrop-blur-3xl border border-black/10 dark:border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.4),0_0_30px_rgba(99,36,252,0.15)] ring-1 ring-black/5 dark:ring-white/10 overflow-visible"
+        className="relative flex items-end gap-2 px-3.5 py-2.5 rounded-3xl bg-white/75 dark:bg-background/80 backdrop-blur-3xl border border-line ring-1 ring-black/5 dark:ring-white/10 overflow-visible"
       >
-        {/* Soft Liquid Glass Top Accent Line */}
-        <div className="absolute -top-[1px] inset-x-6 h-[1.5px] bg-gradient-to-r from-transparent via-[#6324FC]/60 via-[#00E5FF]/60 to-transparent pointer-events-none rounded-full" />
 
         {/* Main Navigation Items */}
         {filteredNavItems.map((item) => (
@@ -244,7 +240,7 @@ export default function AppleDock() {
         {/* Quick System Action Icons (Apple Dock Right Side) */}
         <DockIcon
           item={{
-            name: 'Command Center',
+            name: 'Search',
             href: '#',
             icon: Command,
             isAction: true

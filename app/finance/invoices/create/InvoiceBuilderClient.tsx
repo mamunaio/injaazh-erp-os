@@ -139,21 +139,21 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
     }
   };
 
-  const inputClass = "w-full bg-slate-50 dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#1a1a1a] text-slate-900 dark:text-white rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-[#8B5CF6]/50 focus:ring-1 focus:ring-[#8B5CF6]/50 transition-all placeholder:text-slate-400";
-  const labelClass = "block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5";
+  const inputClass = "w-full bg-surface-raised border border-[#E2E8F0] dark:border-surface-raised text-primary rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-brand/50 focus:ring-1 focus:ring-brand/50 transition-all placeholder:text-slate-400";
+  const labelClass = "block text-xs font-bold text-secondary mb-1.5";
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#09090B] pb-24">
+    <div className="min-h-screen bg-surface-raised pb-24">
       {/* Header Navbar */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-[#09090B]/80 backdrop-blur-md border-b border-[#E2E8F0] dark:border-[#1a1a1a]">
+      <div className="sticky top-0 z-40 bg-surface backdrop-blur-md border-b border-[#E2E8F0] dark:border-surface-raised">
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link href="/finance/invoices" className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-[#111111] border border-[#E2E8F0] dark:border-[#1a1a1a] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all shadow-[0_2px_10px_-2px_rgba(0,0,0,0.02)] dark:shadow-none">
+            <Link href="/finance/invoices" className="w-10 h-10 rounded-xl bg-surface-raised border border-[#E2E8F0] dark:border-surface-raised flex items-center justify-center text-secondary hover:text-primary transition-all shadow-[0_2px_10px_-2px_rgba(0,0,0,0.02)] dark:shadow-none">
               <ArrowLeft size={18} />
             </Link>
             <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">{initialData ? 'Edit Invoice' : 'Create Invoice'}</h1>
-              <p className="text-xs font-medium text-slate-500">Fill details or download as PDF</p>
+              <h1 className="text-xl font-bold text-primary">{initialData ? 'Edit Invoice' : 'Create Invoice'}</h1>
+              <p className="text-xs font-medium text-secondary">Fill details or download as PDF</p>
             </div>
           </div>
           
@@ -161,7 +161,7 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
             <button 
               onClick={downloadPDF}
               disabled={isGeneratingPDF}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-white dark:bg-[#111111] border border-[#E2E8F0] dark:border-[#1a1a1a] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all shadow-[0_2px_10px_-2px_rgba(0,0,0,0.02)] dark:shadow-none disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-surface border border-[#E2E8F0] dark:border-surface-raised text-primary hover:text-primary transition-all shadow-[0_2px_10px_-2px_rgba(0,0,0,0.02)] dark:shadow-none disabled:opacity-50"
             >
               {isGeneratingPDF ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
               {isGeneratingPDF ? 'Generating...' : 'Download PDF'}
@@ -169,7 +169,7 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
             <button 
               onClick={handleSave}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm bg-[#8B5CF6] hover:bg-[#7C3AED] text-white transition-all shadow-[0_0_20px_rgba(139,92,246,0.3)] disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm bg-brand hover:bg-brand text-white transition-all disabled:opacity-50"
             >
               {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               Save Invoice
@@ -183,11 +183,11 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
           
           {/* LEFT: Builder Form */}
           <div className="w-full lg:w-[450px] shrink-0 space-y-6">
-            <div className="bg-white dark:bg-[#111111] border border-[#E2E8F0] dark:border-[#1a1a1a] rounded-[24px] p-6 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.02)] dark:shadow-none space-y-6">
+            <div className="bg-surface border border-[#E2E8F0] dark:border-surface-raised rounded-[24px] p-6 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.02)] dark:shadow-none space-y-6">
               
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <FileText size={16} className="text-[#8B5CF6]" /> Invoice Details
+                <h3 className="text-sm font-bold text-primary mb-4 flex items-center gap-2">
+                  <FileText size={16} className="text-brand-ink" /> Invoice Details
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
@@ -215,11 +215,11 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
                 </div>
               </div>
 
-              <div className="w-full h-px bg-[#E2E8F0] dark:bg-[#1a1a1a]"></div>
+              <div className="w-full h-px bg-[#E2E8F0] dark:bg-surface-raised"></div>
 
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <User size={16} className="text-[#8B5CF6]" /> Your Company Details
+                <h3 className="text-sm font-bold text-primary mb-4 flex items-center gap-2">
+                  <User size={16} className="text-brand-ink" /> Your Company Details
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2 md:col-span-1">
@@ -245,15 +245,15 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
                 </div>
               </div>
 
-              <div className="w-full h-px bg-[#E2E8F0] dark:bg-[#1a1a1a]"></div>
+              <div className="w-full h-px bg-[#E2E8F0] dark:bg-surface-raised"></div>
 
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <User size={16} className="text-[#8B5CF6]" /> Client Details
+                <h3 className="text-sm font-bold text-primary mb-4 flex items-center gap-2">
+                  <User size={16} className="text-brand-ink" /> Client Details
                 </h3>
                 <div className="space-y-4">
                   <div>
-                    <label className={labelClass}>Client Name <span className="text-rose-500">*</span></label>
+                    <label className={labelClass}>Client Name <span className="text-rose-700 dark:text-rose-300">*</span></label>
                     <input required type="text" className={inputClass} placeholder="Client Company or Name" value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
                   </div>
                   <div>
@@ -267,16 +267,16 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
                 </div>
               </div>
 
-              <div className="w-full h-px bg-[#E2E8F0] dark:bg-[#1a1a1a]"></div>
+              <div className="w-full h-px bg-[#E2E8F0] dark:bg-surface-raised"></div>
 
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <Plus size={16} className="text-[#8B5CF6]" /> Line Items
+                <h3 className="text-sm font-bold text-primary mb-4 flex items-center gap-2">
+                  <Plus size={16} className="text-brand-ink" /> Line Items
                 </h3>
                 <div className="space-y-4">
                   {items.map((item, idx) => (
-                    <div key={item.id} className="relative bg-slate-50 dark:bg-[#09090B] p-4 rounded-xl border border-[#E2E8F0] dark:border-[#1a1a1a]">
-                      <button onClick={() => removeItem(idx)} disabled={items.length === 1} className="absolute -top-2 -right-2 w-6 h-6 bg-white dark:bg-[#111111] border border-[#E2E8F0] dark:border-[#1a1a1a] rounded-full flex items-center justify-center text-rose-500 hover:text-rose-600 hover:border-rose-500 transition-colors shadow-sm disabled:opacity-0 disabled:pointer-events-none">
+                    <div key={item.id} className="relative bg-surface-raised p-4 rounded-xl border border-[#E2E8F0] dark:border-surface-raised">
+                      <button onClick={() => removeItem(idx)} disabled={items.length === 1} className="absolute -top-2 -right-2 w-6 h-6 bg-surface border border-[#E2E8F0] dark:border-surface-raised rounded-full flex items-center justify-center text-rose-700 dark:text-rose-300 hover:text-rose-600 hover:border-rose-500 transition-colors shadow-sm disabled:opacity-0 disabled:pointer-events-none">
                         <Trash2 size={12} />
                       </button>
                       <div className="space-y-3">
@@ -297,17 +297,17 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
                       </div>
                     </div>
                   ))}
-                  <button onClick={addItem} className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border-2 border-dashed border-[#E2E8F0] dark:border-[#1a1a1a] text-slate-500 hover:text-[#8B5CF6] hover:border-[#8B5CF6] transition-colors text-sm font-bold">
+                  <button onClick={addItem} className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border-2 border-dashed border-[#E2E8F0] dark:border-surface-raised text-secondary hover:text-brand-ink hover:border-brand transition-colors text-sm font-bold">
                     <Plus size={16} /> Add Another Item
                   </button>
                 </div>
               </div>
 
-              <div className="w-full h-px bg-[#E2E8F0] dark:bg-[#1a1a1a]"></div>
+              <div className="w-full h-px bg-[#E2E8F0] dark:bg-surface-raised"></div>
 
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <FileText size={16} className="text-[#8B5CF6]" /> Financials & Notes
+                <h3 className="text-sm font-bold text-primary mb-4 flex items-center gap-2">
+                  <FileText size={16} className="text-brand-ink" /> Financials & Notes
                 </h3>
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div>

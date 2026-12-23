@@ -1,9 +1,10 @@
 'use client';
 
+import { AskCopilot, Figures, PageHeader, primaryButton } from '@/components/ui/page';
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { FileCode2, Plus, Search, Trash2, Edit, ExternalLink, Send, Copy, Check, Clock, CheckCircle2, MessageSquare, Eye, Activity, Sparkles, Loader2, Layers } from 'lucide-react';
+import { FileCode2, Plus, Search, Trash2, Edit, ExternalLink, Send, Copy, Check, Clock, CheckCircle2, MessageSquare, Eye, Loader2, Layers } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { deleteRequirement, sendRequirementEmailAction } from '@/app/actions/requirementActions';
@@ -139,287 +140,85 @@ export default function RequirementsManagerClient({
     switch (status) {
       case 'Approved':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.15)]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
             <CheckCircle2 size={12} /> Approved
           </span>
         );
       case 'Changes Requested':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shadow-[0_0_10px_rgba(245,158,11,0.15)]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
             <MessageSquare size={12} /> Revisions
           </span>
         );
       case 'In Review':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] border border-[#6324FC]/25 shadow-[0_0_10px_rgba(99,36,252,0.15)]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand/10 text-brand-ink border border-brand/25">
             <Eye size={12} /> In Review
           </span>
         );
       case 'Sent':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
             <Send size={12} /> Sent
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-500/10 text-secondary border border-slate-500/20">
             <Clock size={12} /> Draft
           </span>
         );
     }
   };
 
-  // Dashboard-matching 4 KPI metric cards
-  const kpis = [
-    {
-      id: 'All',
-      label: 'TOTAL REQUIREMENTS',
-      value: metrics.totalCount,
-      color: '#6324FC',
-      icon: FileCode2,
-      badge: 'All Scopes',
-      subtitle: `${metrics.approvedCount} locked for engineering`,
-    },
-    {
-      id: 'Approved',
-      label: 'APPROVED SCOPES',
-      value: metrics.approvedCount,
-      color: '#10B981',
-      icon: CheckCircle2,
-      badge: 'Scope Locked',
-      subtitle: 'Authorized by clients',
-    },
-    {
-      id: 'In Review',
-      label: 'ACTIVE REVIEWS',
-      value: metrics.inReviewCount,
-      color: '#00E5FF',
-      icon: Clock,
-      badge: 'Pending Review',
-      subtitle: 'Awaiting client sign-off',
-    },
-    {
-      id: 'Changes Requested',
-      label: 'REVISIONS REQUESTED',
-      value: metrics.revisionsCount,
-      color: '#F59E0B',
-      icon: MessageSquare,
-      badge: 'Needs Attention',
-      subtitle: 'Client feedback submitted',
-    },
-  ];
 
   return (
-    <div className="relative min-h-screen text-slate-900 dark:text-white font-sans selection:bg-[#6324FC] selection:text-white">
+    <div className="text-primary">
 
-      {/* Ambient background glows matching Dashboard */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/6 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[#6324FC]/10 rounded-full blur-[140px]" />
-        <div className="absolute bottom-1/3 right-1/4 w-[500px] h-[500px] bg-[#00E5FF]/5 rounded-full blur-[130px]" />
-      </div>
 
       <motion.div 
         variants={containerVariants} 
         initial="hidden" 
         animate="show" 
-        className="max-w-[1750px] mx-auto relative z-10 space-y-6"
+        className="mx-auto w-full max-w-[1600px] space-y-5"
       >
         
         {/* ========================================================================= */}
         {/* EXECUTIVE HEADER & LIVE TELEMETRY BAR (Standardized to Match Dashboard) */}
         {/* ========================================================================= */}
-        <motion.div 
-          variants={itemVariants} 
-          className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 relative z-10 pb-2 border-b border-black/5 dark:border-white/5"
-        >
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5 mb-2">
-              <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#6324FC]/10 border border-[#6324FC]/25 text-[#6324FC] dark:text-[#00E5FF] text-[10px] font-heading font-bold tracking-widest uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] dark:bg-[#00E5FF] animate-pulse shadow-[0_0_8px_#6324FC] dark:shadow-[0_0_8px_#00E5FF]" />
-                INJAAZH GLOBAL OS // REQUIREMENTS &amp; SCOPE SUITE
-              </div>
-              <span className="text-xs font-sans text-secondary">
-                {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-              Project Requirements &amp; Scope Specifications
-            </h1>
-            <p className="text-xs sm:text-sm font-sans text-secondary mt-1 max-w-2xl">
-              Draft, deliver, and track client PRDs, functional modules, prerequisite asset checklists, and scope sign-offs.
-            </p>
-          </div>
-
-          {/* Quick Action Controls */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            {/* Command shortcut button */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 text-secondary hover:text-slate-900 dark:hover:text-white text-xs font-heading font-semibold transition-all group"
-            >
-              <Search size={14} className="group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors" />
-              <span>Command</span>
-              <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-black/40 border border-black/10 dark:border-white/10 text-mono text-secondary">⌘K</kbd>
-            </button>
-
-            {/* AI Copilot Dispatch */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-ai-chat', { detail: { initialPrompt: 'Review my active project requirement documents, open scope revisions, and prerequisite checklists' } }))}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#6324FC]/10 border border-[#6324FC]/30 hover:border-[#6324FC] text-slate-800 dark:text-[#edeae2] text-xs font-heading font-semibold transition-all hover:shadow-[0_0_15px_rgba(99,36,252,0.3)] shadow-sm"
-            >
-              <Sparkles size={14} className="text-[#6324FC] dark:text-[#00E5FF] animate-pulse" />
-              <span>AI Copilot</span>
-            </button>
-
-            {/* + Create Requirement Signature Laser Beam CTA */}
-            <Link
-              href="/requirements/create"
-              className="h-9 group relative p-[2px] rounded-xl overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 shadow-[0_0_20px_rgba(99,36,252,0.35)] hover:shadow-[0_0_35px_rgba(0,229,255,0.5),0_0_20px_rgba(236,72,153,0.35)]"
-            >
-              <span
-                className="absolute top-1/2 left-1/2 w-[450%] aspect-square -translate-x-1/2 -translate-y-1/2 animate-[spin_3s_linear_infinite] blur-[8px] opacity-85 pointer-events-none"
-                style={{
-                  background: 'conic-gradient(from 0deg, transparent 0deg, transparent 60deg, #00e5ff 110deg, #6324fc 140deg, #ec4899 170deg, transparent 210deg, transparent 360deg)'
-                }}
-              />
-              <span
-                className="absolute top-1/2 left-1/2 w-[450%] aspect-square -translate-x-1/2 -translate-y-1/2 animate-[spin_3s_linear_infinite] opacity-100 pointer-events-none"
-                style={{
-                  background: 'conic-gradient(from 0deg, transparent 0deg, transparent 60deg, #00e5ff 110deg, #6324fc 140deg, #ec4899 170deg, transparent 210deg, transparent 360deg)'
-                }}
-              />
-              <div className="relative z-10 w-full h-full px-3.5 rounded-[10px] bg-white dark:bg-[#0a0a0d] group-hover:bg-slate-50 dark:group-hover:bg-[#121218] text-slate-900 dark:text-white font-heading font-bold text-xs flex items-center gap-2 transition-all">
-                <Plus size={14} className="text-[#00E5FF] group-hover:rotate-90 transition-transform duration-300" />
-                <span className="tracking-wide group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-slate-900 group-hover:to-[#6324FC] dark:group-hover:from-white dark:group-hover:via-[#00E5FF] dark:group-hover:to-[#EC4899] transition-all">
-                  + New Requirement Doc
-                </span>
-              </div>
-            </Link>
-          </div>
-        </motion.div>
+        <PageHeader title="Requirements" note="Project scope documents and client sign-off">
+          <AskCopilot prompt="Review my active project requirement documents, open scope revisions, and pending approvals" />
+          <Link href="/requirements/create" className={primaryButton}><Plus className="h-4 w-4" /> New document</Link>
+        </PageHeader>
 
         {/* ========================================================================= */}
         {/* HIGH-LEVEL REQUIREMENTS TELEMETRY SECTION (DASHBOARD 1:1 KPI CARDS) */}
         {/* ========================================================================= */}
-        <motion.div variants={itemVariants} className="space-y-3">
-          <div className="flex items-center justify-between mb-1">
-            <h2 className="text-sm font-heading font-bold text-secondary uppercase tracking-widest flex items-center gap-2.5">
-              <Activity size={16} className="text-[#6324FC]" /> High-Level Requirements Telemetry
-            </h2>
-            <div className="flex items-center gap-2 text-xs font-mono text-secondary">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10B981]" />
-              <span>Live Engine Connected</span>
-            </div>
-          </div>
-
-          {/* 4 Metric Cards Matching Dashboard 1:1 Architecture */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-            {kpis.map((k) => {
-              const isSelected = 
-                (k.id === 'All' && statusFilter === 'All') ||
-                (k.id === 'Approved' && statusFilter === 'Approved') ||
-                (k.id === 'In Review' && statusFilter === 'In Review') ||
-                (k.id === 'Changes Requested' && statusFilter === 'Changes Requested');
-              const KIcon = k.icon;
-              return (
-                <div
-                  key={k.label}
-                  onClick={() => {
-                    if (k.id === 'All') setStatusFilter('All');
-                    else setStatusFilter(statusFilter === k.id ? 'All' : k.id);
-                  }}
-                  className={`group glass-card rounded-2xl p-5 lg:p-6 min-h-[175px] flex flex-col justify-between cursor-pointer relative overflow-hidden transition-all duration-300 hover:-translate-y-2 bg-white dark:bg-[#0a0a0d] border ${
-                    isSelected
-                      ? 'ring-2 ring-purple-500/50 shadow-[0_16px_36px_rgba(99,36,252,0.22)]'
-                      : 'border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/25'
-                  }`}
-                  style={{
-                    borderColor: isSelected ? k.color : undefined,
-                    boxShadow: isSelected ? `0 0 25px ${k.color}35` : undefined,
-                  }}
-                >
-                  {/* Radial Hover Spotlight */}
-                  <div
-                    className="absolute -top-10 -right-10 w-36 h-36 blur-[35px] rounded-full opacity-30 dark:opacity-40 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 pointer-events-none"
-                    style={{ backgroundColor: `${k.color}40` }}
-                  />
-
-                  {/* Top Accent Neon Line */}
-                  <div
-                    className="absolute top-0 left-1/2 -translate-x-1/2 w-14 group-hover:w-full h-[2.5px] transition-all duration-500 opacity-90"
-                    style={{
-                      backgroundImage: `linear-gradient(to right, transparent, ${k.color}, transparent)`,
-                      boxShadow: `0 0 10px ${k.color}`,
-                    }}
-                  />
-
-                  {/* Glass Sheen */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-                  {/* Top Row: Icon Container & Pill Badge */}
-                  <div className="flex justify-between items-start mb-4 relative z-10">
-                    <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-all duration-300 shadow-sm border"
-                      style={{
-                        backgroundColor: `${k.color}15`,
-                        borderColor: `${k.color}30`,
-                        color: k.color,
-                      }}
-                    >
-                      <KIcon size={21} />
-                    </div>
-
-                    <span
-                      className="text-xs font-heading font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-colors"
-                      style={{
-                        backgroundColor: `${k.color}15`,
-                        borderColor: `${k.color}30`,
-                        color: k.color,
-                      }}
-                    >
-                      {k.badge}
-                    </span>
-                  </div>
-
-                  {/* Bottom: Label, Value, Subtitle */}
-                  <div className="relative z-10">
-                    <p className="text-xs font-heading font-bold text-secondary uppercase tracking-wider mb-1">
-                      {k.label}
-                    </p>
-                    <p
-                      className="text-2xl lg:text-3xl font-heading font-extrabold text-slate-900 dark:text-white font-mono tracking-tight mt-0.5 group-hover:text-[#6324FC] dark:group-hover:text-transparent dark:group-hover:bg-clip-text dark:group-hover:bg-gradient-to-r dark:group-hover:from-white dark:group-hover:to-[#00E5FF] transition-all"
-                    >
-                      {k.value}
-                    </p>
-                    <p className="text-xs font-sans text-secondary/80 mt-1.5 truncate">
-                      {k.subtitle}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
+        <Figures
+          items={[
+            { label: 'Documents', value: metrics.totalCount, onClick: () => setStatusFilter('All'), active: statusFilter === 'All' },
+            { label: 'Approved', value: metrics.approvedCount, onClick: () => setStatusFilter('Approved'), active: statusFilter === 'Approved' },
+            { label: 'With the client', value: metrics.inReviewCount, onClick: () => setStatusFilter('In Review'), active: statusFilter === 'In Review' },
+            { label: 'Changes requested', value: metrics.revisionsCount, tone: metrics.revisionsCount ? 'bad' : undefined, onClick: () => setStatusFilter('Changes Requested'), active: statusFilter === 'Changes Requested' },
+          ]}
+        />
 
         {/* ========================================================================= */}
         {/* FILTER & SEARCH CONTROL BAR */}
         {/* ========================================================================= */}
         <motion.div 
           variants={itemVariants}
-          className="bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-2xl p-3.5 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-center"
+          className="bg-surface border border-line rounded-2xl p-3.5 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-center"
         >
           {/* Search Box */}
           <div className="relative flex-1 w-full md:w-auto group">
-            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary group-focus-within:text-[#6324FC] transition-colors" />
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary group-focus-within:text-brand-ink transition-colors" />
             <input
               type="text"
               placeholder="Search specifications by title, client, or doc number..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 text-slate-800 dark:text-white text-xs rounded-xl pl-9 pr-3.5 py-2.5 focus:outline-none focus:border-[#6324FC] transition-all placeholder:text-secondary font-medium"
+              className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-9 pr-3.5 py-2.5 focus:outline-none focus:border-brand transition-all placeholder:text-secondary font-medium"
             />
           </div>
 
@@ -436,13 +235,13 @@ export default function RequirementsManagerClient({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-heading font-bold transition-all shrink-0 flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-[#6324FC] text-white shadow-[0_2px_12px_rgba(99,36,252,0.35)]'
-                      : 'text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 border border-transparent'
+                      ? 'bg-brand text-white '
+                      : 'text-secondary hover:text-primary hover:bg-surface-raised border border-transparent'
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-black/5 dark:bg-white/10 text-secondary'
+                  <span className={`text-[13px] px-1.5 py-0.2 rounded-full ${
+                    isActive ? 'bg-white/20 text-white' : 'bg-surface-raised text-secondary'
                   }`}>
                     {count}
                   </span>
@@ -457,14 +256,14 @@ export default function RequirementsManagerClient({
         {/* ========================================================================= */}
         <motion.div 
           variants={itemVariants}
-          className="bg-white dark:bg-[#0a0a0d] rounded-2xl border border-black/10 dark:border-white/10 shadow-sm overflow-hidden"
+          className="bg-surface rounded-2xl border border-line shadow-sm overflow-hidden"
         >
           {filteredRequirements.length === 0 ? (
             <div className="py-20 px-6 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#6324FC]/10 text-[#6324FC] flex items-center justify-center mx-auto mb-4 border border-[#6324FC]/20">
+              <div className="w-14 h-14 rounded-2xl bg-brand/10 text-brand-ink flex items-center justify-center mx-auto mb-4 border border-brand/20">
                 <FileCode2 size={26} />
               </div>
-              <h3 className="text-base font-heading font-bold text-slate-900 dark:text-white mb-1">
+              <h3 className="text-base font-heading font-bold text-primary mb-1">
                 No Requirements Documents Found
               </h3>
               <p className="text-xs text-secondary max-w-sm mx-auto mb-6">
@@ -474,7 +273,7 @@ export default function RequirementsManagerClient({
               </p>
               <Link
                 href="/requirements/create"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#6324FC] hover:bg-[#521bd6] text-white text-xs font-heading font-bold shadow-[0_0_15px_rgba(99,36,252,0.3)] transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-heading font-bold transition-all"
               >
                 <Plus size={14} /> Create Requirement Doc
               </Link>
@@ -483,7 +282,7 @@ export default function RequirementsManagerClient({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-black/5 dark:border-white/5 text-[11px] font-heading font-bold uppercase tracking-wider text-secondary bg-slate-50/50 dark:bg-white/[0.02]">
+                  <tr className="border-b border-line text-[13px] font-heading font-bold text-secondary bg-surface-raised">
                     <th className="py-3.5 px-5">Document &amp; Scope Title</th>
                     <th className="py-3.5 px-4">Client</th>
                     <th className="py-3.5 px-4">Modules &amp; Specs</th>
@@ -502,23 +301,23 @@ export default function RequirementsManagerClient({
                     return (
                       <tr
                         key={doc._id}
-                        className="hover:bg-[#6324FC]/[0.02] dark:hover:bg-white/[0.02] transition-colors group"
+                        className="hover:bg-brand/[0.02] dark:hover:bg-white/[0.02] transition-colors group"
                       >
                         {/* Title & Doc Number */}
                         <td className="py-4 px-5">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-[#6324FC]/10 border border-[#6324FC]/20 text-[#6324FC] dark:text-[#00E5FF] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/20 text-brand-ink flex items-center justify-center shrink-0 transition-transform">
                               <FileCode2 size={18} />
                             </div>
                             <div>
                               <Link
                                 href={`/requirements/${doc._id}/edit`}
-                                className="font-heading font-bold text-sm text-slate-900 dark:text-white hover:text-[#6324FC] dark:hover:text-[#00E5FF] transition-colors"
+                                className="font-heading font-bold text-sm text-primary hover:text-brand-ink transition-colors"
                               >
                                 {doc.title}
                               </Link>
-                              <div className="flex items-center gap-2 mt-0.5 text-[11px] font-mono text-secondary">
-                                <span className="font-semibold text-slate-600 dark:text-slate-400">{doc.docNumber}</span>
+                              <div className="flex items-center gap-2 mt-0.5 text-[13px] text-secondary">
+                                <span className="font-semibold text-secondary">{doc.docNumber}</span>
                                 <span>•</span>
                                 <span>{doc.version || 'v1.0'}</span>
                                 <span>•</span>
@@ -530,14 +329,14 @@ export default function RequirementsManagerClient({
 
                         {/* Client Info */}
                         <td className="py-4 px-4">
-                          <div className="font-heading font-semibold text-slate-800 dark:text-slate-200">
+                          <div className="font-heading font-semibold text-primary">
                             {doc.clientName}
                           </div>
                           {doc.clientCompany && (
-                            <div className="text-[11px] text-secondary">{doc.clientCompany}</div>
+                            <div className="text-[13px] text-secondary">{doc.clientCompany}</div>
                           )}
                           {doc.clientEmail && (
-                            <div className="text-[11px] text-secondary font-mono truncate max-w-[160px]">
+                            <div className="text-[13px] text-secondary truncate max-w-[160px]">
                               {doc.clientEmail}
                             </div>
                           )}
@@ -545,14 +344,14 @@ export default function RequirementsManagerClient({
 
                         {/* Modules & Specs */}
                         <td className="py-4 px-4">
-                          <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
-                            <Layers size={13} className="text-[#6324FC] dark:text-[#00E5FF]" />
+                          <div className="flex items-center gap-1.5 font-medium text-primary">
+                            <Layers size={13} className="text-brand-ink" />
                             <span>{doc.modules?.length || 0} Modules</span>
                             <span className="text-secondary">•</span>
-                            <span className="text-secondary font-mono text-[11px]">{totalFeatures} Specs</span>
+                            <span className="text-secondary text-[13px]">{totalFeatures} Specs</span>
                           </div>
                           {prerequisitesCount > 0 && (
-                            <div className="text-[10px] text-slate-400 mt-0.5 font-mono">
+                            <div className="text-[13px] text-secondary mt-0.5">
                               {prerequisitesCount} Client Prerequisites
                             </div>
                           )}
@@ -564,13 +363,13 @@ export default function RequirementsManagerClient({
                         </td>
 
                         {/* Activity */}
-                        <td className="py-4 px-4 text-secondary text-[11px]">
+                        <td className="py-4 px-4 text-secondary text-[13px]">
                           <div className="flex items-center gap-1.5">
                             <Eye size={12} className="text-secondary" />
-                            <span className="font-mono">{doc.viewCount || 0} views</span>
+                            <span className="tabular-nums">{doc.viewCount || 0} views</span>
                           </div>
                           {doc.status === 'Approved' && doc.clientSignoff?.approvedAt && (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-medium block mt-0.5">
+                            <span className="text-emerald-700 dark:text-emerald-300 font-medium block mt-0.5">
                               Approved {format(new Date(doc.clientSignoff.approvedAt), 'MMM dd')}
                             </span>
                           )}
@@ -584,7 +383,7 @@ export default function RequirementsManagerClient({
                             <Link
                               href={`/requirements/${doc.slug || doc.docNumber || doc._id}`}
                               target="_blank"
-                              className="p-2 rounded-xl text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                              className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
                               title="Open Client Public Scope View"
                             >
                               <ExternalLink size={15} />
@@ -594,11 +393,11 @@ export default function RequirementsManagerClient({
                             <button
                               type="button"
                               onClick={() => handleCopyClientLink(doc)}
-                              className="p-2 rounded-xl text-secondary hover:text-[#6324FC] hover:bg-[#6324FC]/10 transition-colors"
+                              className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
                               title="Copy Shareable Public Link"
                             >
                               {copiedId === doc._id ? (
-                                <Check size={15} className="text-emerald-500" />
+                                <Check size={15} className="text-emerald-700 dark:text-emerald-300" />
                               ) : (
                                 <Copy size={15} />
                               )}
@@ -613,7 +412,7 @@ export default function RequirementsManagerClient({
                               title="Send Specification Email to Client"
                             >
                               {sendingEmailId === doc._id ? (
-                                <Loader2 size={15} className="animate-spin text-blue-500" />
+                                <Loader2 size={15} className="animate-spin text-blue-700 dark:text-blue-300" />
                               ) : (
                                 <Send size={15} />
                               )}
@@ -622,7 +421,7 @@ export default function RequirementsManagerClient({
                             {/* Edit */}
                             <Link
                               href={`/requirements/${doc._id}/edit`}
-                              className="p-2 rounded-xl text-secondary hover:text-[#00E5FF] hover:bg-[#00E5FF]/10 transition-colors"
+                              className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand-ink/10 transition-colors"
                               title="Edit Requirement Document"
                             >
                               <Edit size={15} />

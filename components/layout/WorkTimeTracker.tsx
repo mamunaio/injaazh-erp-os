@@ -215,7 +215,7 @@ export default function WorkTimeTracker() {
 
   return (
     <div className="floating-widget fixed bottom-24 right-20 z-40 lg:bottom-6 lg:right-24 print:hidden">
-      <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white dark:bg-surface border border-black/10 dark:border-white/10 shadow-lg transition-all cursor-default group hover:border-brand/50">
+      <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-surface border border-line shadow-lg transition-all cursor-default group hover:border-brand/50">
         
         <button 
           onClick={handleToggle}
@@ -223,8 +223,8 @@ export default function WorkTimeTracker() {
           aria-label={isActive || isIdlePaused ? 'Stop work timer' : 'Start work timer'}
           className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all shadow-xs ${
             (isActive || isIdlePaused) 
-              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white' 
-              : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500 hover:text-white'
+              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500 hover:text-white' 
+              : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white'
           }`}
         >
           {isSaving ? (
@@ -238,12 +238,12 @@ export default function WorkTimeTracker() {
 
         <div className={`${isActive || isIdlePaused ? 'flex' : 'hidden sm:flex'} min-w-[65px] max-w-[130px] flex-col`}>
           <div className="flex items-center gap-1.5 mb-0.5">
-            <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'bg-emerald-500 animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.8)]' : isIdlePaused ? 'bg-amber-500 animate-pulse' : 'bg-slate-300 dark:bg-slate-700'}`}></div>
-            <span className="text-[9px] font-heading font-bold text-secondary uppercase tracking-widest leading-none truncate">
+            <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'bg-emerald-500 ' : isIdlePaused ? 'bg-amber-500 ' : 'bg-slate-300 dark:bg-slate-700'}`}></div>
+            <span className="text-[13px] font-heading font-bold text-secondary leading-none truncate">
               {isSaving ? "Saving" : isActive ? (activeProject !== 'General' ? activeProject : "Tracking") : isIdlePaused ? "Paused" : "Ready"}
             </span>
           </div>
-          <span className={`text-xs font-mono font-bold leading-none ${isActive ? 'text-emerald-600 dark:text-emerald-400' : isIdlePaused ? 'text-amber-500' : 'text-slate-900 dark:text-white'}`}>
+          <span className={`text-xs tabular-nums font-bold leading-none ${isActive ? 'text-emerald-700 dark:text-emerald-300' : isIdlePaused ? 'text-amber-500' : 'text-primary'}`}>
             {formatTime(totalSeconds)}
           </span>
         </div>

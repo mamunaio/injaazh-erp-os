@@ -76,7 +76,7 @@ const LANE_CONFIG: Record<
 > = {
   Outreach: {
     label: 'Outreach & Prospecting',
-    color: '#6324FC',
+    color: '#0E8A8F',
     bgLight: 'rgba(12,107,111, 0.08)',
     bgDark: 'rgba(0, 229, 255, 0.1)',
     border: 'rgba(12,107,111, 0.25)',
@@ -84,7 +84,7 @@ const LANE_CONFIG: Record<
   },
   Fulfillment: {
     label: 'Client Deliverables / SEO',
-    color: '#10B981',
+    color: '#1A9A6C',
     bgLight: 'rgba(16, 185, 129, 0.08)',
     bgDark: 'rgba(16, 185, 129, 0.12)',
     border: 'rgba(16, 185, 129, 0.25)',
@@ -92,7 +92,7 @@ const LANE_CONFIG: Record<
   },
   Tech: {
     label: 'Tech / Automations',
-    color: '#00E5FF',
+    color: '#3B7DD8',
     bgLight: 'rgba(0, 229, 255, 0.08)',
     bgDark: 'rgba(0, 229, 255, 0.12)',
     border: 'rgba(0, 229, 255, 0.25)',
@@ -100,7 +100,7 @@ const LANE_CONFIG: Record<
   },
   Content: {
     label: 'Content & Copywriting',
-    color: '#EC4899',
+    color: '#D2478A',
     bgLight: 'rgba(236, 72, 153, 0.08)',
     bgDark: 'rgba(236, 72, 153, 0.12)',
     border: 'rgba(236, 72, 153, 0.25)',
@@ -290,7 +290,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
+        className="flex items-center space-x-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-xs font-semibold text-primary hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
       >
         <div className="flex items-center space-x-1.5">
           {selectedOpt?.color && (
@@ -298,16 +298,15 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
               className="h-2 w-2 rounded-full shrink-0"
               style={{
                 backgroundColor: selectedOpt.color,
-                boxShadow: `0 0 6px ${selectedOpt.color}`,
               }}
             />
           )}
-          <span className="text-slate-400 font-normal">{label}:</span>
-          <span className="font-bold text-slate-900 dark:text-white max-w-[130px] truncate">
+          <span className="text-secondary font-normal">{label}:</span>
+          <span className="font-bold text-primary max-w-[130px] truncate">
             {selectedOpt?.label || value}
           </span>
         </div>
-        <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3.5 w-3.5 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -315,9 +314,9 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={minWidth}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
       >
-        <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
+        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
           {label}
         </div>
         <div className="max-h-60 overflow-y-auto custom-scrollbar">
@@ -334,7 +333,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                 className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                   isSelected
                     ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                    : 'text-primary hover:bg-surface-raised'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -343,7 +342,6 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{
                         backgroundColor: opt.color,
-                        boxShadow: isSelected ? `0 0 8px ${opt.color}` : undefined,
                       }}
                     />
                   )}
@@ -376,10 +374,10 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition"
+        className="flex items-center space-x-1 rounded-xl border border-line bg-surface-raised px-2.5 py-1 text-xs tabular-nums font-bold text-primary hover:bg-surface-raised transition"
       >
         <span>{pageSize}</span>
-        <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3 w-3 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -387,7 +385,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={90}
-        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1 shadow-2xl backdrop-blur-2xl"
+        className="rounded-xl border border-line bg-surface p-1 shadow-2xl "
       >
         {options.map((opt) => (
           <button
@@ -397,10 +395,10 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
               onSelect(opt);
               setIsOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-mono transition-colors ${
+            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs tabular-nums transition-colors ${
               opt === pageSize
                 ? 'bg-brand/10 text-brand-ink font-bold'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                : 'text-primary hover:bg-surface-raised'
             }`}
           >
             <span>{opt}</span>
@@ -654,15 +652,15 @@ export default function TeamTasksView({
 
   // Options for filter selects
   const STATUS_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Statuses', color: '#94A3B8' },
-    { value: 'Todo', label: 'Todo Queue', color: '#6324FC' },
-    { value: 'In Progress', label: 'In Progress', color: '#00E5FF' },
-    { value: 'Done', label: 'Completed (Done)', color: '#10B981' },
-    { value: 'Blocked', label: 'Blocked State', color: '#EF4444' },
+    { value: 'ALL', label: 'All Statuses', color: '#74858A' },
+    { value: 'Todo', label: 'Todo Queue', color: '#0E8A8F' },
+    { value: 'In Progress', label: 'In Progress', color: '#3B7DD8' },
+    { value: 'Done', label: 'Completed (Done)', color: '#1A9A6C' },
+    { value: 'Blocked', label: 'Blocked State', color: '#D94545' },
   ];
 
   const LANE_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Operational Lanes', color: '#94A3B8' },
+    { value: 'ALL', label: 'All Operational Lanes', color: '#74858A' },
     { value: 'Outreach', label: 'Outreach & Prospecting', color: LANE_CONFIG.Outreach.color },
     { value: 'Fulfillment', label: 'Client Deliverables / SEO', color: LANE_CONFIG.Fulfillment.color },
     { value: 'Tech', label: 'Tech & Infrastructure', color: LANE_CONFIG.Tech.color },
@@ -671,10 +669,10 @@ export default function TeamTasksView({
   ];
 
   const FLAG_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Priorities', color: '#94A3B8' },
-    { value: 'Normal', label: 'Normal Priority', color: '#94A3B8' },
-    { value: 'Urgent', label: 'Urgent Flag 🔥', color: '#EF4444' },
-    { value: 'Blocked', label: 'Blocked Flag ⚠️', color: '#F59E0B' },
+    { value: 'ALL', label: 'All Priorities', color: '#74858A' },
+    { value: 'Normal', label: 'Normal Priority', color: '#74858A' },
+    { value: 'Urgent', label: 'Urgent Flag 🔥', color: '#D94545' },
+    { value: 'Blocked', label: 'Blocked Flag ⚠️', color: '#BF7A10' },
   ];
 
   return (
@@ -682,75 +680,75 @@ export default function TeamTasksView({
       {/* 1. Top KPI Summary Cards (Matching Standard Lead Gen Pattern) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {/* Active Tasks Queue */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Active Pipeline</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
-            {activeTasks.length} <span className="text-xs font-normal text-slate-400">/ {tasks.length}</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Active Pipeline</span>
+          <p className="text-xl font-black text-primary mt-0.5 tabular-nums">
+            {activeTasks.length} <span className="text-xs font-normal text-secondary">/ {tasks.length}</span>
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Uncompleted Tasks</span>
+          <span className="text-[13px] text-secondary">Uncompleted Tasks</span>
         </div>
 
         {/* Todo Queue */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Todo Queue</span>
-          <p className="text-xl font-black text-brand-ink mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Todo Queue</span>
+          <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">
             {todoTasks.length}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Ready to Begin</span>
+          <span className="text-[13px] text-secondary">Ready to Begin</span>
         </div>
 
         {/* In Progress */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">In Progress</span>
-          <p className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">In Progress</span>
+          <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">
             {inProgressTasks.length}
           </p>
-          <span className="text-[10px] text-indigo-500/80 font-mono">Active Execution</span>
+          <span className="text-[13px] text-secondary">In progress</span>
         </div>
 
         {/* Completed Tasks */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Completed</span>
-          <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Completed</span>
+          <p className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
             {doneTasks.length}
           </p>
-          <span className="text-[10px] text-emerald-500/80 font-mono">Delivered &amp; Done</span>
+          <span className="text-[13px] text-secondary">Delivered &amp; Done</span>
         </div>
 
         {/* Urgent / Blocked Alerts */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Urgent / Blocked</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Urgent / Blocked</span>
           <p
-            className={`text-xl font-black mt-0.5 font-mono ${
-              urgentOrBlocked.length > 0 ? 'text-rose-600 dark:text-rose-400 animate-pulse' : 'text-slate-700 dark:text-slate-300'
+            className={`text-xl font-black mt-0.5 tabular-nums ${
+              urgentOrBlocked.length > 0 ? 'text-rose-700 dark:text-rose-300 ' : 'text-primary'
             }`}
           >
             {urgentOrBlocked.length}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">High Priority Flags</span>
+          <span className="text-[13px] text-secondary">High Priority Flags</span>
         </div>
 
         {/* Overdue Deadlines */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Overdue Deadlines</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Overdue Deadlines</span>
           <p
-            className={`text-xl font-black mt-0.5 font-mono ${
-              overdueTasks.length > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
+            className={`text-xl font-black mt-0.5 tabular-nums ${
+              overdueTasks.length > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'
             }`}
           >
             {overdueTasks.length}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">
+          <span className="text-[13px] text-secondary">
             {overdueTasks.length === 0 ? 'On Schedule' : 'Action Required'}
           </span>
         </div>
       </div>
 
       {/* 2. Control Bar: Search, Filters, View Mode, Single CTA Button */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 lg:p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-secondary pointer-events-none" />
           <input
             type="text"
             placeholder="Search tasks by title, assignee, notes, or brief link..."
@@ -759,13 +757,13 @@ export default function TeamTasksView({
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
+            className="w-full rounded-2xl border border-line bg-surface-raised py-2.5 pl-10 pr-9 text-sm text-primary placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
+              className="absolute right-3.5 top-3.5 text-secondary hover:text-slate-600 dark:hover:text-white transition"
               title="Clear Search"
             >
               <X className="h-4 w-4" />
@@ -815,7 +813,7 @@ export default function TeamTasksView({
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 transition"
+              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition"
               title="Reset all filters"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -824,21 +822,21 @@ export default function TeamTasksView({
           )}
 
           {/* View Toggle with Animated Pill */}
-          <div className="flex rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black/40 p-1 relative">
+          <div className="flex rounded-xl border border-line bg-surface-raised p-1 relative">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'table'
                   ? 'text-brand-ink'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-secondary hover:text-primary'
               }`}
               title="Table View"
             >
               {viewMode === 'table' && (
                 <motion.div
                   layoutId="teamTasksViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                 />
               )}
@@ -851,14 +849,14 @@ export default function TeamTasksView({
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'cards'
                   ? 'text-brand-ink'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-secondary hover:text-primary'
               }`}
-              title="Cards / Kanban Queue View"
+              title="Board"
             >
               {viewMode === 'cards' && (
                 <motion.div
                   layoutId="teamTasksViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                 />
               )}
@@ -871,7 +869,7 @@ export default function TeamTasksView({
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-brand to-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-brand/25 transition active:scale-95"
+            className="flex items-center space-x-1.5 rounded-xl bg-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Assign Task Brief</span>
@@ -888,30 +886,30 @@ export default function TeamTasksView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-surface/90 shadow-sm backdrop-blur-xl"
+            className="rounded-3xl border border-line bg-surface shadow-sm "
           >
             {/* Table Header Mini-Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-line bg-surface-raised">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                <span className="text-xs font-bold text-primary">
                   {totalFiltered} {totalFiltered === 1 ? 'Task Logged' : 'Tasks Logged'}
                 </span>
                 {hasActiveFilters && (
-                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[11px] font-bold">
+                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[13px] font-bold">
                     Filtered
                   </span>
                 )}
                 {sortField && (
-                  <span className="rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 px-2 py-0.5 text-[11px] font-mono font-medium">
+                  <span className="rounded-full bg-slate-200 dark:bg-white/10 text-primary px-2 py-0.5 text-[13px] font-medium">
                     Sorted: {sortField} ({sortOrder})
                   </span>
                 )}
                 {totalFiltered > 0 && (
                   <>
                     <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">&bull;</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-                      Page <span className="font-bold text-slate-900 dark:text-white font-mono">{safePage}</span> of{' '}
-                      <span className="font-bold text-slate-900 dark:text-white font-mono">{totalPages}</span>
+                    <span className="text-xs text-secondary hidden sm:inline">
+                      Page <span className="font-bold text-primary tabular-nums">{safePage}</span> of{' '}
+                      <span className="font-bold text-primary tabular-nums">{totalPages}</span>
                     </span>
                   </>
                 )}
@@ -920,28 +918,28 @@ export default function TeamTasksView({
               <div className="flex items-center space-x-3 text-xs font-semibold hidden md:flex">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-brand" />
-                  <span className="text-slate-600 dark:text-slate-400">{todoTasks.length} Todo</span>
+                  <span className="text-secondary">{todoTasks.length} Todo</span>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-cyan-400" />
-                  <span className="text-slate-600 dark:text-slate-400">{inProgressTasks.length} In Progress</span>
+                  <span className="text-secondary">{inProgressTasks.length} In Progress</span>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-slate-600 dark:text-slate-400">{doneTasks.length} Completed</span>
+                  <span className="text-secondary">{doneTasks.length} Completed</span>
                 </span>
               </div>
             </div>
 
             {/* Table Container */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300">
-                <thead className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none">
+              <table className="w-full text-left text-sm text-primary">
+                <thead className="border-b border-line bg-surface-raised text-xs font-bold text-secondary select-none">
                   <tr>
                     {/* Task Title */}
                     <th
                       onClick={() => toggleSort('task')}
-                      className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[240px]"
+                      className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-primary transition group min-w-[240px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Task Brief</span>
@@ -956,7 +954,7 @@ export default function TeamTasksView({
                     {/* Assignee */}
                     <th
                       onClick={() => toggleSort('owner')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[150px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[150px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Assignee</span>
@@ -971,7 +969,7 @@ export default function TeamTasksView({
                     {/* Lane */}
                     <th
                       onClick={() => toggleSort('lane')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Lane</span>
@@ -986,7 +984,7 @@ export default function TeamTasksView({
                     {/* Deadline */}
                     <th
                       onClick={() => toggleSort('deadline')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[140px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[140px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Deadline</span>
@@ -1001,7 +999,7 @@ export default function TeamTasksView({
                     {/* Priority Flag */}
                     <th
                       onClick={() => toggleSort('flag')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[110px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[110px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Priority</span>
@@ -1016,7 +1014,7 @@ export default function TeamTasksView({
                     {/* Status */}
                     <th
                       onClick={() => toggleSort('status')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Status</span>
@@ -1039,7 +1037,7 @@ export default function TeamTasksView({
                     </th>
 
                     {/* Actions Header (Sticky Right) */}
-                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
+                    <th className="sticky right-0 z-20 bg-surface-raised py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
                       Actions
                     </th>
                   </tr>
@@ -1052,8 +1050,8 @@ export default function TeamTasksView({
                           <div className="h-12 w-12 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink mb-3">
                             <CheckSquare className="h-6 w-6" />
                           </div>
-                          <h4 className="font-bold text-slate-900 dark:text-white text-base">No team tasks found</h4>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+                          <h4 className="font-bold text-primary text-base">No team tasks found</h4>
+                          <p className="text-xs text-secondary mt-1 mb-4">
                             {hasActiveFilters
                               ? 'Try adjusting your search terms or filters.'
                               : 'No team tasks logged yet. Click "+ Assign Task Brief" above to delegate your first operational brief.'}
@@ -1061,7 +1059,7 @@ export default function TeamTasksView({
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand to-brand shadow-md hover:opacity-95 transition"
+                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset Filters</span>
@@ -1079,24 +1077,24 @@ export default function TeamTasksView({
                       return (
                         <tr
                           key={t.id}
-                          className={`hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors ${
+                          className={`hover:bg-surface-raised transition-colors ${
                             isOverdue ? 'bg-rose-500/[0.03] dark:bg-rose-950/20' : ''
                           }`}
                         >
                           {/* 1. Task Brief & Title */}
                           <td className="py-2.5 pl-4 pr-3 max-w-[260px]">
                             <div className="min-w-0">
-                              <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm block truncate" title={t.task}>
+                              <span className="font-bold text-primary text-xs sm:text-sm block truncate" title={t.task}>
                                 {t.task}
                               </span>
                               <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-[10px] text-slate-400 font-mono">
+                                <span className="text-[13px] text-secondary">
                                   {t.id}
                                 </span>
                                 {t.notes && (
                                   <>
                                     <span className="text-slate-300 dark:text-slate-600">&bull;</span>
-                                    <span className="text-[11px] text-slate-400 truncate max-w-[160px]" title={t.notes}>
+                                    <span className="text-[13px] text-secondary truncate max-w-[160px]" title={t.notes}>
                                       {t.notes}
                                     </span>
                                   </>
@@ -1108,10 +1106,10 @@ export default function TeamTasksView({
                           {/* 2. Assignee */}
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <div className="flex items-center space-x-2">
-                              <div className="h-7 w-7 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold font-mono text-[11px] border border-slate-200 dark:border-white/10 shrink-0">
+                              <div className="h-7 w-7 rounded-xl bg-surface-raised flex items-center justify-center text-primary font-bold text-[13px] border border-line shrink-0">
                                 {t.owner.charAt(0).toUpperCase()}
                               </div>
-                              <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate max-w-[130px]">
+                              <span className="font-bold text-primary text-xs sm:text-sm truncate max-w-[130px]">
                                 {t.owner}
                               </span>
                             </div>
@@ -1120,9 +1118,9 @@ export default function TeamTasksView({
                           {/* 3. Operational Lane */}
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <span
-                              className="inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold border"
+                              className="inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-bold border"
                               style={{
-                                color: laneCfg.color,
+                                color: `color-mix(in srgb, ${laneCfg.color} 65%, var(--text-primary))`,
                                 backgroundColor: laneCfg.bgLight,
                                 borderColor: laneCfg.border,
                               }}
@@ -1136,16 +1134,16 @@ export default function TeamTasksView({
                           </td>
 
                           {/* 4. Deadline */}
-                          <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap">
+                          <td className="px-3 py-2.5 tabular-nums text-xs whitespace-nowrap">
                             <div className="flex flex-col">
-                              <span className={isOverdue ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-700 dark:text-slate-300'}>
+                              <span className={isOverdue ? 'text-rose-700 dark:text-rose-300 font-bold' : 'text-primary'}>
                                 {formatDisplayDate(t.deadline)}
                               </span>
                               {deadlineStatus && (
                                 <span
-                                  className={`text-[10px] font-semibold ${
+                                  className={`text-[13px] font-semibold ${
                                     isOverdue
-                                      ? 'text-rose-600 dark:text-rose-400'
+                                      ? 'text-rose-700 dark:text-rose-300'
                                       : deadlineStatus.type === 'today'
                                       ? 'text-amber-500 font-bold'
                                       : 'text-slate-400'
@@ -1160,17 +1158,17 @@ export default function TeamTasksView({
                           {/* 5. Priority Flag */}
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             {t.flag === 'Urgent' ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 border border-rose-500/30 px-2.5 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 border border-rose-500/30 px-2.5 py-0.5 text-[13px] font-bold text-rose-700 dark:text-rose-300">
                                 <Flame size={11} />
                                 <span>Urgent</span>
                               </span>
                             ) : t.flag === 'Blocked' ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 text-[13px] font-bold text-amber-700 dark:text-amber-300">
                                 <AlertTriangle size={11} />
                                 <span>Blocked</span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                              <span className="inline-flex items-center rounded-full bg-surface-raised border border-line px-2 py-0.5 text-[13px] font-medium text-secondary">
                                 Normal
                               </span>
                             )}
@@ -1183,12 +1181,12 @@ export default function TeamTasksView({
                               onChange={(e) => onUpdateTask(t.id, { status: e.target.value as TaskStatus })}
                               className={`rounded-xl border px-2.5 py-1 text-xs font-bold outline-none cursor-pointer transition-all ${
                                 t.status === 'Done'
-                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                                   : t.status === 'In Progress'
                                   ? 'border-brand/30 bg-brand/10 text-brand-ink'
                                   : t.status === 'Blocked'
-                                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                                  : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 text-slate-700 dark:text-slate-300'
+                                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                  : 'border-line bg-surface-raised text-primary'
                               }`}
                             >
                               <option value="Todo">Todo</option>
@@ -1205,11 +1203,11 @@ export default function TeamTasksView({
                               onClick={() => onUpdateTask(t.id, { reviewedByMe: !t.reviewedByMe })}
                               className={`flex items-center space-x-1.5 rounded-xl px-2.5 py-1 text-xs font-bold border transition ${
                                 t.reviewedByMe
-                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                  : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                  : 'border-line bg-surface-raised text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
                               }`}
                             >
-                              <CheckCircle2 className={`h-3.5 w-3.5 ${t.reviewedByMe ? 'text-emerald-500' : 'text-slate-400'}`} />
+                              <CheckCircle2 className={`h-3.5 w-3.5 ${t.reviewedByMe ? 'text-emerald-700 dark:text-emerald-300' : 'text-secondary'}`} />
                               <span>{t.reviewedByMe ? 'Reviewed' : 'Review'}</span>
                             </button>
                           </td>
@@ -1227,17 +1225,17 @@ export default function TeamTasksView({
                                 <ExternalLink className="h-3 w-3" />
                               </a>
                             ) : (
-                              <span className="text-slate-400 text-xs">—</span>
+                              <span className="text-secondary text-xs">—</span>
                             )}
                           </td>
 
                           {/* 9. Actions Column (Sticky Right) */}
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          <td className="sticky right-0 z-10 bg-surface py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1">
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(t)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-brand-ink hover:bg-brand/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition"
                                 title="Edit Task Brief"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1245,7 +1243,7 @@ export default function TeamTasksView({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteWithConfirm(t)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
                                 title="Delete Task"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1262,12 +1260,12 @@ export default function TeamTasksView({
 
             {/* Table Footer: Pagination */}
             {totalFiltered > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-black/5 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01]">
-                <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-line bg-surface-raised">
+                <div className="flex items-center space-x-2 text-xs text-secondary">
                   <span>
-                    Showing <span className="font-bold font-mono text-slate-900 dark:text-white">{startDisplay}</span>-
-                    <span className="font-bold font-mono text-slate-900 dark:text-white">{endIndex}</span> of{' '}
-                    <span className="font-bold font-mono text-slate-900 dark:text-white">{totalFiltered}</span> records
+                    Showing <span className="font-bold tabular-nums text-primary">{startDisplay}</span>-
+                    <span className="font-bold tabular-nums text-primary">{endIndex}</span> of{' '}
+                    <span className="font-bold tabular-nums text-primary">{totalFiltered}</span> records
                   </span>
                   <span className="text-slate-300 dark:text-slate-600">&bull;</span>
                   <div className="flex items-center space-x-1">
@@ -1287,7 +1285,7 @@ export default function TeamTasksView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage(1)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="First Page"
                   >
                     <ChevronsLeft className="h-4 w-4" />
@@ -1296,7 +1294,7 @@ export default function TeamTasksView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Previous Page"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -1305,7 +1303,7 @@ export default function TeamTasksView({
                   <div className="flex items-center space-x-1 px-1">
                     {pageNumbers.map((p, idx) =>
                       p === '...' ? (
-                        <span key={`dots-${idx}`} className="px-1.5 text-xs text-slate-400">
+                        <span key={`dots-${idx}`} className="px-1.5 text-xs text-secondary">
                           ...
                         </span>
                       ) : (
@@ -1313,10 +1311,10 @@ export default function TeamTasksView({
                           key={`page-${p}`}
                           type="button"
                           onClick={() => setCurrentPage(Number(p))}
-                          className={`min-w-[28px] h-7 rounded-lg text-xs font-mono font-bold transition-all ${
+                          className={`min-w-[28px] h-7 rounded-lg text-xs tabular-nums font-bold transition-all ${
                             p === safePage
-                              ? 'bg-brand text-white shadow-sm shadow-brand/30'
-                              : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                              ? 'bg-brand text-white shadow-sm '
+                              : 'text-secondary hover:bg-surface-raised'
                           }`}
                         >
                           {p}
@@ -1329,7 +1327,7 @@ export default function TeamTasksView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Next Page"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -1338,7 +1336,7 @@ export default function TeamTasksView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage(totalPages)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Last Page"
                   >
                     <ChevronsRight className="h-4 w-4" />
@@ -1348,7 +1346,7 @@ export default function TeamTasksView({
             )}
           </motion.div>
         ) : (
-          /* Cards / Kanban Queue View */
+          /* Board */
           <motion.div
             key="team-tasks-cards-view"
             initial={{ opacity: 0, y: 8 }}
@@ -1358,14 +1356,14 @@ export default function TeamTasksView({
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             {filteredAndSorted.length === 0 ? (
-              <div className="col-span-full py-16 text-center rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-8 shadow-sm backdrop-blur-xl">
-                <CheckSquare className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                <h4 className="font-bold text-slate-900 dark:text-white text-base">No team tasks found</h4>
-                <p className="text-xs text-slate-400 mt-1 mb-4">Try resetting filters or assigning a new task brief.</p>
+              <div className="col-span-full py-16 text-center rounded-3xl border border-line bg-surface p-8 shadow-sm ">
+                <CheckSquare className="h-8 w-8 text-secondary mx-auto mb-2" />
+                <h4 className="font-bold text-primary text-base">No team tasks found</h4>
+                <p className="text-xs text-secondary mt-1 mb-4">Try resetting filters or assigning a new task brief.</p>
                 {hasActiveFilters && (
                   <button
                     onClick={handleResetFilters}
-                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand to-brand shadow-md hover:opacity-95 transition"
+                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset Filters</span>
@@ -1381,18 +1379,18 @@ export default function TeamTasksView({
                 return (
                   <div
                     key={t.id}
-                    className={`rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-surface/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl flex flex-col justify-between ${
+                    className={`rounded-3xl border border-line bg-surface p-5 shadow-sm transition-all flex flex-col justify-between ${
                       isOverdue ? 'border-l-4 border-l-rose-500' : ''
                     }`}
                   >
                     <div>
                       {/* Card Header: Lane, Priority Flag, Review */}
-                      <div className="flex items-start justify-between pb-3 border-b border-black/5 dark:border-white/10 gap-2">
+                      <div className="flex items-start justify-between pb-3 border-b border-line gap-2">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span
-                            className="inline-flex items-center space-x-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold border"
+                            className="inline-flex items-center space-x-1 rounded-full px-2.5 py-0.5 text-[13px] font-bold border"
                             style={{
-                              color: laneCfg.color,
+                              color: `color-mix(in srgb, ${laneCfg.color} 65%, var(--text-primary))`,
                               backgroundColor: laneCfg.bgLight,
                               borderColor: laneCfg.border,
                             }}
@@ -1401,14 +1399,14 @@ export default function TeamTasksView({
                           </span>
 
                           {t.flag === 'Urgent' && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 text-[13px] font-bold text-rose-700 dark:text-rose-300">
                               <Flame size={10} />
                               <span>Urgent</span>
                             </span>
                           )}
 
                           {t.flag === 'Blocked' && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[13px] font-bold text-amber-700 dark:text-amber-300">
                               <AlertTriangle size={10} />
                               <span>Blocked</span>
                             </span>
@@ -1418,46 +1416,46 @@ export default function TeamTasksView({
                         <button
                           type="button"
                           onClick={() => onUpdateTask(t.id, { reviewedByMe: !t.reviewedByMe })}
-                          className={`flex items-center space-x-1 rounded-full px-2 py-0.5 text-[10px] font-bold border transition shrink-0 ${
+                          className={`flex items-center space-x-1 rounded-full px-2 py-0.5 text-[13px] font-bold border transition shrink-0 ${
                             t.reviewedByMe
-                              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                              : 'border-slate-200 dark:border-white/10 text-slate-400'
+                              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                              : 'border-line text-slate-400'
                           }`}
                         >
-                          <CheckCircle2 size={11} className={t.reviewedByMe ? 'text-emerald-500' : 'text-slate-400'} />
+                          <CheckCircle2 size={11} className={t.reviewedByMe ? 'text-emerald-700 dark:text-emerald-300' : 'text-secondary'} />
                           <span>{t.reviewedByMe ? 'Reviewed' : 'Review'}</span>
                         </button>
                       </div>
 
                       {/* Task Brief Title */}
                       <div className="my-3 space-y-1">
-                        <h4 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">
+                        <h4 className="font-heading font-extrabold text-sm sm:text-base text-primary leading-snug">
                           {t.task}
                         </h4>
-                        <span className="text-[10px] font-mono text-slate-400 block">ID: {t.id}</span>
+                        <span className="text-[13px] text-secondary block">ID: {t.id}</span>
                       </div>
 
                       {/* Notes / Brief Link */}
                       {t.notes && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-black/5 dark:bg-white/5 p-2 rounded-xl mb-3">
+                        <p className="text-xs text-secondary italic bg-surface-raised p-2 rounded-xl mb-3">
                           "{t.notes}"
                         </p>
                       )}
 
                       {/* Assignee & Deadline Row */}
-                      <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400 mb-2">
-                        <div className="flex items-center space-x-2 rounded-xl bg-slate-50 dark:bg-black/30 p-2">
-                          <User size={13} className="text-slate-400 shrink-0" />
-                          <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                      <div className="grid grid-cols-2 gap-2 text-xs text-secondary mb-2">
+                        <div className="flex items-center space-x-2 rounded-xl bg-surface-raised p-2">
+                          <User size={13} className="text-secondary shrink-0" />
+                          <span className="font-bold text-primary truncate">
                             {t.owner}
                           </span>
                         </div>
 
-                        <div className="flex items-center space-x-2 rounded-xl bg-slate-50 dark:bg-black/30 p-2">
-                          <Clock size={13} className="text-slate-400 shrink-0" />
+                        <div className="flex items-center space-x-2 rounded-xl bg-surface-raised p-2">
+                          <Clock size={13} className="text-secondary shrink-0" />
                           <span
                             className={`font-semibold truncate ${
-                              isOverdue ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-800 dark:text-slate-200'
+                              isOverdue ? 'text-rose-700 dark:text-rose-300 font-bold' : 'text-primary'
                             }`}
                           >
                             {deadlineStatus ? deadlineStatus.label : formatDisplayDate(t.deadline)}
@@ -1467,18 +1465,18 @@ export default function TeamTasksView({
                     </div>
 
                     {/* Card Footer: Status Selector & Actions */}
-                    <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
                       <select
                         value={t.status}
                         onChange={(e) => onUpdateTask(t.id, { status: e.target.value as TaskStatus })}
                         className={`rounded-xl border px-2.5 py-1 text-xs font-bold outline-none cursor-pointer ${
                           t.status === 'Done'
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                             : t.status === 'In Progress'
                             ? 'border-brand/30 bg-brand/10 text-brand-ink'
                             : t.status === 'Blocked'
-                            ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                            : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 text-slate-700 dark:text-slate-300'
+                            ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                            : 'border-line bg-surface-raised text-primary'
                         }`}
                       >
                         <option value="Todo">Todo</option>
@@ -1493,7 +1491,7 @@ export default function TeamTasksView({
                             href={t.briefLink}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-brand-ink hover:bg-brand/10 transition"
+                            className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition"
                             title="Open Brief Document"
                           >
                             <ExternalLink size={13} />
@@ -1509,7 +1507,7 @@ export default function TeamTasksView({
                         <button
                           type="button"
                           onClick={() => handleDeleteWithConfirm(t)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition"
                         >
                           Delete
                         </button>
@@ -1533,7 +1531,7 @@ export default function TeamTasksView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseModal}
-              className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md"
+              className="absolute inset-0 bg-black/60 dark:bg-black/80 "
             />
 
             {/* Modal Dialog Card */}
@@ -1542,20 +1540,20 @@ export default function TeamTasksView({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-surface p-5 sm:p-7 shadow-2xl backdrop-blur-2xl z-10 custom-scrollbar"
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-line bg-surface p-5 sm:p-7 shadow-2xl z-10 custom-scrollbar"
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-brand to-brand flex items-center justify-center text-white shadow-md shadow-brand/30">
+                  <div className="h-10 w-10 rounded-2xl bg-brand flex items-center justify-center text-white shadow-md ">
                     <CheckSquare className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-slate-900 dark:text-white">
+                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-primary">
                       {editingTask ? 'Edit Task Brief' : 'Assign New Task Brief'}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Delegate operational deliverables, deadlines, priorities, and review status.
+                    <p className="text-xs text-secondary">
+                      Who does what, and by when
                     </p>
                   </div>
                 </div>
@@ -1563,7 +1561,7 @@ export default function TeamTasksView({
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="rounded-full p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition"
+                  className="rounded-full p-2 text-secondary hover:text-slate-600 dark:hover:text-white hover:bg-surface-raised transition"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1572,20 +1570,20 @@ export default function TeamTasksView({
               {/* Form Content */}
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 {/* SECTION 1: Task Title & Brief */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-line">
                     <div className="flex items-center gap-2">
                       <Sparkles size={14} className="text-brand-ink" />
-                      <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                      <h3 className="text-xs font-heading font-bold text-primary">
                         Task Brief &amp; Scope
                       </h3>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-mono">Actionable deliverable</span>
+                    <span className="text-[13px] text-secondary">Task</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
-                      Task Title / Deliverable *
+                    <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
+                      Task *
                     </label>
                     <input
                       type="text"
@@ -1593,13 +1591,13 @@ export default function TeamTasksView({
                       placeholder="e.g. Audit 20 HVAC prospect Google Maps snapshots in Dallas..."
                       value={taskTitle}
                       onChange={(e) => setTaskTitle(e.target.value)}
-                      className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                      className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                     />
                   </div>
 
                   {/* Quick Task Presets */}
                   <div>
-                    <span className="text-[10px] font-mono text-slate-400 block mb-1.5 uppercase">
+                    <span className="text-[13px] text-secondary block mb-1.5">
                       Quick Scope Presets:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1608,7 +1606,7 @@ export default function TeamTasksView({
                           key={tsk}
                           type="button"
                           onClick={() => setTaskTitle(tsk)}
-                          className="rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 px-2 py-1 text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+                          className="rounded-lg bg-surface border border-line hover:border-slate-300 dark:hover:border-white/20 px-2 py-1 text-[13px] text-secondary hover:text-primary transition"
                         >
                           + {tsk}
                         </button>
@@ -1618,17 +1616,17 @@ export default function TeamTasksView({
                 </div>
 
                 {/* SECTION 2: Assignee, Lane & Priority */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
                     <User size={14} className="text-brand-ink" />
-                    <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                    <h3 className="text-xs font-heading font-bold text-primary">
                       Ownership, Lane &amp; Priority
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Assignee / Owner *
                       </label>
                       <input
@@ -1637,18 +1635,18 @@ export default function TeamTasksView({
                         value={owner}
                         onChange={(e) => setOwner(e.target.value)}
                         placeholder="e.g. Lead Gen Specialist"
-                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white font-medium outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary font-medium outline-none transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Operational Lane *
                       </label>
                       <select
                         value={lane}
                         onChange={(e) => setLane(e.target.value as TaskLane)}
-                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                       >
                         <option value="Outreach">Outreach (Cold Email / Research)</option>
                         <option value="Fulfillment">Fulfillment (Deliverables / Local SEO)</option>
@@ -1659,13 +1657,13 @@ export default function TeamTasksView({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Priority Flag *
                       </label>
                       <select
                         value={flag}
                         onChange={(e) => setFlag(e.target.value as TaskFlag)}
-                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                       >
                         <option value="Normal">Normal</option>
                         <option value="Urgent">Urgent 🔥</option>
@@ -1676,7 +1674,7 @@ export default function TeamTasksView({
 
                   {/* Quick Assignee Presets */}
                   <div>
-                    <span className="text-[10px] font-mono text-slate-400 block mb-1 uppercase">
+                    <span className="text-[13px] text-secondary block mb-1">
                       Quick Assignee Presets:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1685,10 +1683,10 @@ export default function TeamTasksView({
                           key={p}
                           type="button"
                           onClick={() => setOwner(p)}
-                          className={`rounded-lg px-2 py-0.5 text-[10px] font-medium transition-all ${
+                          className={`rounded-lg px-2 py-0.5 text-[13px] font-medium transition-all ${
                             owner === p
                               ? 'bg-brand/20 text-brand-ink border border-brand/40 font-bold'
-                              : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10 hover:border-slate-300'
+                              : 'bg-surface text-secondary border border-line hover:border-slate-300'
                           }`}
                         >
                           {p}
@@ -1699,29 +1697,29 @@ export default function TeamTasksView({
                 </div>
 
                 {/* SECTION 3: Deadline & Brief Link */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
                     <Clock size={14} className="text-brand-ink" />
-                    <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                    <h3 className="text-xs font-heading font-bold text-primary">
                       Deadline &amp; External Assets
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Target Deadline *
                       </label>
                       <DatePicker
                         value={deadline}
                         onChange={setDeadline}
-                        color="#6324FC"
+                        color="#0E8A8F"
                         placeholder="Select Deadline"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Brief Link (Loom / Notion / Google Doc)
                       </label>
                       <input
@@ -1729,15 +1727,15 @@ export default function TeamTasksView({
                         placeholder="https://..."
                         value={briefLink}
                         onChange={(e) => setBriefLink(e.target.value)}
-                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* SECTION 4: Strategic Notes */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-2">
-                  <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2">
+                  <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                     Acceptance Criteria &amp; Strategy Notes
                   </label>
                   <textarea
@@ -1745,18 +1743,18 @@ export default function TeamTasksView({
                     placeholder="e.g. Ensure verified rate is above 95% before uploading to Instantly campaign pool..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl p-3 text-xs text-slate-900 dark:text-white outline-none transition-colors resize-none leading-relaxed"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl p-3 text-xs text-primary outline-none transition-colors resize-none leading-relaxed"
                   />
                 </div>
 
                 {/* Modal Footer Controls */}
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-line flex items-center justify-between gap-3">
                   <div>
                     {editingTask && (
                       <button
                         type="button"
                         onClick={() => handleDeleteWithConfirm(editingTask)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
                       >
                         <Trash2 size={13} />
                         <span>Delete Task</span>
@@ -1768,14 +1766,14 @@ export default function TeamTasksView({
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5 border border-black/10 dark:border-white/10 transition"
+                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised border border-line transition"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-brand to-brand hover:opacity-95 shadow-md shadow-brand/25 transition disabled:opacity-50 active:scale-95"
+                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-brand hover:opacity-95 shadow-md transition disabled:opacity-50 active:scale-95"
                     >
                       {submitting ? 'Saving...' : editingTask ? 'Update Task Brief' : 'Assign Task Brief'}
                     </button>

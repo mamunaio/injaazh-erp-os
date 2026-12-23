@@ -211,7 +211,7 @@ export default function Topbar() {
         
         {/* Demo Mode Badge */}
         {user?.role === 'viewer' && (
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 whitespace-nowrap text-xs font-bold">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 whitespace-nowrap text-xs font-bold">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
             <span className="hidden xl:inline">Demo Mode (Read-Only)</span>
             <span className="xl:hidden">Demo</span>
@@ -246,8 +246,8 @@ export default function Topbar() {
             aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
             className={`relative grid h-11 w-11 place-items-center rounded-xl border transition-colors ${
               showNotifications 
-                ? 'bg-brand/10 border-brand/40 text-brand-ink shadow-[0_0_15px_rgba(12,107,111,0.2)]' 
-                : 'bg-white/60 dark:bg-white/[0.03] border-black/5 dark:border-white/10 text-secondary hover:text-slate-900 dark:hover:text-white hover:border-black/15 dark:hover:border-white/20'
+                ? 'bg-brand/10 border-brand/40 text-brand-ink ' 
+                : 'bg-surface border-line text-secondary hover:text-primary hover:border-black/15 dark:hover:border-white/20'
             }`}
           >
             <Bell size={15} />
@@ -266,13 +266,13 @@ export default function Topbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-3 w-[calc(100vw-32px)] sm:w-96 bg-white dark:bg-surface border border-black/10 dark:border-white/15 rounded-3xl shadow-2xl overflow-hidden z-50 backdrop-blur-2xl"
+                className="absolute right-0 mt-3 w-[calc(100vw-32px)] sm:w-96 bg-surface border border-line rounded-3xl shadow-2xl overflow-hidden z-50 backdrop-blur-2xl"
               >
-                <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/10 flex justify-between items-center bg-black/[0.02] dark:bg-white/[0.02]">
+                <div className="px-5 py-3.5 border-b border-line flex justify-between items-center bg-surface-raised">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-heading font-extrabold text-xs uppercase tracking-wider text-slate-900 dark:text-white">Notifications</h3>
+                    <h3 className="font-heading font-extrabold text-xs text-primary">Notifications</h3>
                     {unreadCount > 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand/15 text-brand-ink border border-brand/30">
+                      <span className="px-2 py-0.5 rounded-full text-[13px] font-bold bg-brand/15 text-brand-ink border border-brand/30">
                         {unreadCount} NEW
                       </span>
                     )}
@@ -285,8 +285,8 @@ export default function Topbar() {
                 </div>
                 <div className="max-h-[380px] overflow-y-auto divide-y divide-black/5 dark:divide-white/5 custom-scrollbar">
                   {notifications.length === 0 ? (
-                    <div className="p-8 text-center text-slate-500 dark:text-slate-400">
-                      <Bell className="mx-auto mb-2 opacity-30 text-slate-400" size={24} />
+                    <div className="p-8 text-center text-secondary">
+                      <Bell className="mx-auto mb-2 opacity-30 text-secondary" size={24} />
                       <p className="text-xs">No notifications found</p>
                     </div>
                   ) : (
@@ -294,25 +294,25 @@ export default function Topbar() {
                       <div 
                         key={notif._id} 
                         onClick={() => handleNotificationClick(notif)}
-                        className={`p-3.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-start gap-3 cursor-pointer group ${!notif.isRead ? 'bg-brand/[0.06] dark:bg-brand/[0.08]' : ''}`}
+                        className={`p-3.5 hover:bg-surface-raised transition-colors flex items-start gap-3 cursor-pointer group ${!notif.isRead ? 'bg-brand/[0.06] dark:bg-brand/[0.08]' : ''}`}
                       >
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${
-                          notif.type === 'payment' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' :
+                          notif.type === 'payment' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' :
                           notif.type === 'lead' ? 'border-brand/30 bg-brand/10 text-brand-ink' :
-                          'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300'
+                          'border-line bg-surface-raised text-secondary'
                         }`}>
                           {notif.type === 'payment' ? <DollarSign size={14} /> : notif.type === 'lead' ? <Users size={14} /> : <CheckCircle2 size={14} />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className={`text-xs leading-snug ${!notif.isRead ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-600 dark:text-slate-400'}`}>
+                          <p className={`text-xs leading-snug ${!notif.isRead ? 'font-bold text-primary' : 'font-medium text-secondary'}`}>
                             {notif.message}
                           </p>
                           <div className="flex items-center gap-2 mt-1.5">
-                            <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                            <span className="text-[13px] text-secondary">
                               {getRelativeTime(notif.createdAt)}
                             </span>
                             {notif.link && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-brand-ink group-hover:underline">
+                              <span className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-brand-ink group-hover:underline">
                                 <span>View</span>
                                 <ArrowUpRight size={10} />
                               </span>
@@ -320,7 +320,7 @@ export default function Topbar() {
                           </div>
                         </div>
                         {!notif.isRead && (
-                          <span className="w-2 h-2 rounded-full bg-brand dark:bg-brand-ink shrink-0 mt-1.5 shadow-[0_0_8px_#6324FC]" />
+                          <span className="w-2 h-2 rounded-full bg-brand dark:bg-brand-ink shrink-0 mt-1.5" />
                         )}
                       </div>
                     ))
@@ -329,13 +329,13 @@ export default function Topbar() {
 
                 {/* Footer Controls */}
                 {notifications.some(n => n.isRead) && (
-                  <div className="px-4 py-2.5 border-t border-black/5 dark:border-white/10 flex justify-between items-center bg-black/[0.02] dark:bg-white/[0.02]">
-                    <span className="text-[10px] font-mono text-slate-400">
+                  <div className="px-4 py-2.5 border-t border-line flex justify-between items-center bg-surface-raised">
+                    <span className="text-[13px] text-secondary">
                       Showing recent {notifications.length}
                     </span>
                     <button
                       onClick={handleClearRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-rose-700 dark:text-rose-300 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                     >
                       <Trash2 size={12} />
                       <span>Clear read</span>
@@ -351,9 +351,9 @@ export default function Topbar() {
         <div className="relative pl-1" ref={profileRef}>
           <button 
             onClick={() => { setShowProfile(!showProfile); setShowNotifications(false); }}
-            className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-surface-raised transition-colors"
           >
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-brand/30 to-brand-ink/20 border border-brand/40 p-[2px] shadow-sm relative">
+            <div className="w-9 h-9 shrink-0 rounded-xl bg-brand/10 border border-brand/40 p-[2px] shadow-sm relative">
               <div className="w-full h-full rounded-[8px] bg-background flex items-center justify-center overflow-hidden">
                 <Image 
                   src={user?.image || `/assets/mamun.ceo.webp`} 
@@ -366,8 +366,8 @@ export default function Topbar() {
               </div>
             </div>
             <div className="hidden whitespace-nowrap text-left lg:block">
-              <p className="text-xs font-heading font-extrabold text-slate-900 dark:text-white leading-tight">{user?.name || 'Mamun'}</p>
-              <p className="text-[10px] font-mono font-bold text-brand-ink uppercase tracking-wider">
+              <p className="text-xs font-heading font-extrabold text-primary leading-tight">{user?.name || 'Mamun'}</p>
+              <p className="text-[13px] font-bold text-brand-ink">
                 {user?.role === 'owner' ? 'Founder / CEO' : user?.role === 'admin' ? 'Admin' : user?.role === 'editor' ? 'Editor' : 'Team Member'}
               </p>
             </div>
@@ -381,10 +381,10 @@ export default function Topbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-3 w-64 bg-white dark:bg-surface border border-black/10 dark:border-white/15 rounded-3xl shadow-2xl overflow-hidden z-50 p-2 backdrop-blur-2xl"
+                className="absolute right-0 mt-3 w-64 bg-surface border border-line rounded-3xl shadow-2xl overflow-hidden z-50 p-2 backdrop-blur-2xl"
               >
-                <div className="px-3 py-2.5 mb-1 border-b border-black/5 dark:border-white/10 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand/30 to-brand-ink/20 border border-brand/40 p-[1.5px] shrink-0">
+                <div className="px-3 py-2.5 mb-1 border-b border-line flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/40 p-[1.5px] shrink-0">
                     <div className="w-full h-full rounded-[8px] bg-background flex items-center justify-center overflow-hidden">
                       <Image 
                         src={user?.image || `/assets/mamun.ceo.webp`} 
@@ -397,20 +397,20 @@ export default function Topbar() {
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-heading font-extrabold text-slate-900 dark:text-white truncate">{user?.name || 'Mamun'}</p>
-                    <p className="text-[11px] text-secondary truncate">{user?.email || ''}</p>
+                    <p className="text-xs font-heading font-extrabold text-primary truncate">{user?.name || 'Mamun'}</p>
+                    <p className="text-[13px] text-secondary truncate">{user?.email || ''}</p>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <button onClick={() => { setShowProfile(false); router.push('/settings'); }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-900 dark:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-xs font-heading font-semibold">
+                  <button onClick={() => { setShowProfile(false); router.push('/settings'); }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-primary hover:bg-surface-raised transition-colors text-xs font-heading font-semibold">
                     <Settings size={14} className="text-secondary" />
                     System Settings
                   </button>
                 </div>
 
-                <div className="mt-1 pt-1 border-t border-black/5 dark:border-white/10">
-                  <button onClick={handleSignOut} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-500 hover:bg-rose-500/10 transition-colors text-xs font-heading font-semibold">
+                <div className="mt-1 pt-1 border-t border-line">
+                  <button onClick={handleSignOut} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 transition-colors text-xs font-heading font-semibold">
                     <LogOut size={14} />
                     Sign Out
                   </button>

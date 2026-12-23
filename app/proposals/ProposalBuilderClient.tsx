@@ -246,24 +246,24 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
     }
   };
 
-  const inputClass = "w-full bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 text-slate-900 dark:text-white rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#6324FC] transition-all placeholder:text-secondary";
-  const labelClass = "block text-[11px] font-heading font-bold text-secondary uppercase tracking-wider mb-1.5";
+  const inputClass = "w-full bg-surface-raised border border-line text-primary rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-brand transition-all placeholder:text-secondary";
+  const labelClass = "block text-[13px] font-heading font-bold text-secondary mb-1.5";
   const currencySymbol = formData.currency || '$';
 
   return (
     <div className="space-y-6">
       
       {/* Top Bar Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/5 dark:border-white/5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
         <div className="flex items-center gap-3">
           <Link 
             href="/proposals"
-            className="w-10 h-10 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 flex items-center justify-center text-secondary hover:text-slate-900 dark:hover:text-white transition-all shadow-xs"
+            className="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-secondary hover:text-primary transition-all shadow-xs"
           >
             <ArrowLeft size={16} />
           </Link>
           <div>
-            <h1 className="text-xl font-heading font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-xl font-heading font-black text-primary tracking-tight">
               {initialData ? 'Edit Proposal' : 'Create Proposal'}
             </h1>
             <p className="text-xs text-secondary">
@@ -276,16 +276,16 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           <button
             onClick={handleDownloadPDF}
             disabled={isGeneratingPDF}
-            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-semibold flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-2 rounded-xl bg-surface border border-line text-primary hover:bg-surface-raised text-xs font-semibold flex items-center gap-1.5 transition-all"
           >
-            {isGeneratingPDF ? <Loader2 size={14} className="animate-spin text-[#6324FC]" /> : <Download size={14} />}
+            {isGeneratingPDF ? <Loader2 size={14} className="animate-spin text-brand-ink" /> : <Download size={14} />}
             <span>PDF</span>
           </button>
 
           <button
             onClick={() => handleSubmit('Draft')}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-white/10 transition-all flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl bg-surface-raised border border-line text-primary text-xs font-bold hover:bg-surface-raised transition-all flex items-center gap-1.5"
           >
             <Save size={14} />
             <span>Save Draft</span>
@@ -294,7 +294,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           <button
             onClick={() => handleSubmit('Sent')}
             disabled={isSubmitting}
-            className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#8042FF] text-white text-xs font-bold hover:shadow-[0_4px_16px_rgba(99,36,252,0.3)] transition-all flex items-center gap-1.5 active:scale-95"
+            className="px-5 py-2 rounded-xl bg-brand text-white text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95"
           >
             {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
             <span>{initialData ? 'Update & Publish' : 'Create Proposal'}</span>
@@ -309,9 +309,9 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
         <div className="xl:col-span-5 space-y-6">
           
           {/* 1. General Project Details */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <FileText size={16} className="text-[#6324FC]" /> Proposal Overview
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
+            <h3 className="text-sm font-bold text-primary flex items-center gap-2">
+              <FileText size={16} className="text-brand-ink" /> Proposal Overview
             </h3>
 
             <div>
@@ -383,9 +383,9 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           </div>
 
           {/* 2. Client Information */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <User size={16} className="text-[#00E5FF]" /> Client Information
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
+            <h3 className="text-sm font-bold text-primary flex items-center gap-2">
+              <User size={16} className="text-brand-ink" /> Client Information
             </h3>
 
             <div className="grid grid-cols-2 gap-3">
@@ -449,15 +449,15 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           </div>
 
           {/* 3. Deliverables & Pricing Items */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Sparkles size={16} className="text-[#6324FC]" /> Scope & Deliverables
+              <h3 className="text-sm font-bold text-primary flex items-center gap-2">
+                <Sparkles size={16} className="text-brand-ink" /> Scope & Deliverables
               </h3>
               <button
                 type="button"
                 onClick={addItem}
-                className="text-xs font-bold text-[#6324FC] dark:text-[#00E5FF] hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-brand-ink hover:underline flex items-center gap-1"
               >
                 <Plus size={14} /> Add Line Item
               </button>
@@ -465,11 +465,11 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
 
             <div className="space-y-4">
               {items.map((item, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-3 relative group">
+                <div key={idx} className="p-4 rounded-xl bg-surface-raised border border-line space-y-3 relative group">
                   <div className="flex items-start justify-between gap-3">
                     <input
                       type="text"
-                      className="w-full bg-transparent font-bold text-xs text-slate-900 dark:text-white focus:outline-none"
+                      className="w-full bg-transparent font-bold text-xs text-primary focus:outline-none"
                       placeholder="Deliverable Title (e.g. Frontend Development)"
                       value={item.title}
                       onChange={(e) => handleItemChange(idx, 'title', e.target.value)}
@@ -478,7 +478,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
                       <button
                         type="button"
                         onClick={() => removeItem(idx)}
-                        className="text-slate-400 hover:text-rose-500 transition-colors"
+                        className="text-secondary hover:text-rose-500 transition-colors"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -487,15 +487,15 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
 
                   <textarea
                     rows={2}
-                    className="w-full bg-transparent text-xs text-slate-500 dark:text-slate-400 focus:outline-none resize-none border-t border-slate-200 dark:border-white/5 pt-2"
+                    className="w-full bg-transparent text-xs text-secondary focus:outline-none resize-none border-t border-line pt-2"
                     placeholder="Describe deliverable scope, requirements, or SLA..."
                     value={item.description}
                     onChange={(e) => handleItemChange(idx, 'description', e.target.value)}
                   />
 
-                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-white/5">
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-line">
                     <div>
-                      <span className="text-[10px] text-slate-400 block mb-1">Category</span>
+                      <span className="text-[13px] text-secondary block mb-1">Category</span>
                       <input
                         type="text"
                         placeholder="e.g. Dev"
@@ -505,7 +505,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block mb-1">Qty / Units</span>
+                      <span className="text-[13px] text-secondary block mb-1">Qty / Units</span>
                       <input
                         type="number"
                         min="1"
@@ -515,7 +515,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block mb-1">Unit Rate ({currencySymbol})</span>
+                      <span className="text-[13px] text-secondary block mb-1">Unit Rate ({currencySymbol})</span>
                       <input
                         type="number"
                         min="0"
@@ -530,7 +530,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
             </div>
 
             {/* Financial Adjustments */}
-            <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 dark:border-white/5">
+            <div className="grid grid-cols-2 gap-3 pt-3 border-t border-line">
               <div>
                 <label className={labelClass}>Tax Rate (%)</label>
                 <input
@@ -557,15 +557,15 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           </div>
 
           {/* 4. Timeline Milestones */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Clock size={16} className="text-emerald-500" /> Timeline & Milestones
+              <h3 className="text-sm font-bold text-primary flex items-center gap-2">
+                <Clock size={16} className="text-emerald-700 dark:text-emerald-300" /> Timeline & Milestones
               </h3>
               <button
                 type="button"
                 onClick={addMilestone}
-                className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1"
               >
                 <Plus size={14} /> Add Milestone
               </button>
@@ -573,18 +573,18 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
 
             <div className="space-y-3">
               {milestones.map((milestone, mIdx) => (
-                <div key={mIdx} className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-2">
+                <div key={mIdx} className="p-3.5 rounded-xl bg-surface-raised border border-line space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <input
                       type="text"
-                      className="font-bold text-xs bg-transparent text-slate-900 dark:text-white focus:outline-none flex-1"
+                      className="font-bold text-xs bg-transparent text-primary focus:outline-none flex-1"
                       placeholder={`Phase ${mIdx + 1} Title (e.g. Design Wireframes)`}
                       value={milestone.title}
                       onChange={(e) => handleMilestoneChange(mIdx, 'title', e.target.value)}
                     />
                     <input
                       type="text"
-                      className="text-[11px] bg-slate-200/50 dark:bg-white/10 px-2 py-0.5 rounded text-slate-600 dark:text-slate-300 focus:outline-none w-24 text-right"
+                      className="text-[13px] bg-slate-200/50 dark:bg-white/10 px-2 py-0.5 rounded text-secondary focus:outline-none w-24 text-right"
                       placeholder="e.g. 2 Weeks"
                       value={milestone.duration}
                       onChange={(e) => handleMilestoneChange(mIdx, 'duration', e.target.value)}
@@ -592,14 +592,14 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
                     <button
                       type="button"
                       onClick={() => removeMilestone(mIdx)}
-                      className="text-slate-400 hover:text-rose-500"
+                      className="text-secondary hover:text-rose-500"
                     >
                       <Trash2 size={13} />
                     </button>
                   </div>
                   <input
                     type="text"
-                    className="w-full text-xs bg-transparent text-slate-500 dark:text-slate-400 focus:outline-none"
+                    className="w-full text-xs bg-transparent text-secondary focus:outline-none"
                     placeholder="Short description of deliverables for this phase..."
                     value={milestone.description}
                     onChange={(e) => handleMilestoneChange(mIdx, 'description', e.target.value)}
@@ -610,9 +610,9 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           </div>
 
           {/* 5. Terms & Payment */}
-          <div className="bg-white dark:bg-[#0a0a0d] p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <ShieldCheck size={16} className="text-amber-500" /> Payment Terms & SLA
+          <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm space-y-4">
+            <h3 className="text-sm font-bold text-primary flex items-center gap-2">
+              <ShieldCheck size={16} className="text-amber-700 dark:text-amber-300" /> Payment Terms & SLA
             </h3>
 
             <div>
@@ -641,10 +641,10 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
         {/* RIGHT COLUMN: Live Client Preview (7 Cols) */}
         <div className="xl:col-span-7 sticky top-24">
           <div className="flex items-center justify-between mb-3 px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Live Client Preview
+            <span className="text-xs font-bold text-secondary flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 " /> Live Client Preview
             </span>
-            <span className="text-[11px] text-slate-400">Updates dynamically as you type</span>
+            <span className="text-[13px] text-secondary">Updates dynamically as you type</span>
           </div>
 
           <div className="overflow-x-auto pb-4">

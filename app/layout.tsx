@@ -25,7 +25,7 @@ const publicSans = Geist({
 
 // Monospace font - Geist Mono (code, IDs, precision numbers, KPI tickers)
 const geistMono = Geist_Mono({
-  variable: "--font-mono",
+  variable: "--tabular-nums",
   subsets: ["latin"],
   display: "swap",
 });

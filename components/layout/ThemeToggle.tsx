@@ -13,17 +13,17 @@ export default function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return <div className="w-[104px] h-9 bg-slate-100 dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-full animate-pulse" />;
+    return <div className="w-[104px] h-9 bg-surface-raised border border-line rounded-full animate-pulse" />;
   }
 
   return (
-    <div className="flex items-center gap-1 p-1 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-full shadow-sm">
+    <div className="flex items-center gap-1 p-1 bg-surface border border-line rounded-full shadow-sm">
       <button
         onClick={() => setTheme('light')}
         className={`p-1.5 rounded-full transition-all duration-200 ${
           theme === 'light' 
-            ? 'bg-[#6324FC]/15 text-[#6324FC] shadow-xs' 
-            : 'text-secondary hover:text-slate-900 dark:hover:text-white'
+            ? 'bg-brand/15 text-brand-ink shadow-xs' 
+            : 'text-secondary hover:text-primary'
         }`}
         title="Light Mode"
       >
@@ -34,8 +34,8 @@ export default function ThemeToggle() {
         onClick={() => setTheme('system')}
         className={`p-1.5 rounded-full transition-all duration-200 ${
           theme === 'system' 
-            ? 'bg-[#6324FC]/15 text-[#6324FC] dark:text-[#00E5FF] shadow-xs' 
-            : 'text-secondary hover:text-slate-900 dark:hover:text-white'
+            ? 'bg-brand/15 text-brand-ink shadow-xs' 
+            : 'text-secondary hover:text-primary'
         }`}
         title="System Preference"
       >
@@ -46,8 +46,8 @@ export default function ThemeToggle() {
         onClick={() => setTheme('dark')}
         className={`p-1.5 rounded-full transition-all duration-200 ${
           theme === 'dark' 
-            ? 'bg-[#6324FC]/25 text-[#00E5FF] shadow-[0_0_10px_rgba(99,36,252,0.4)]' 
-            : 'text-secondary hover:text-slate-900 dark:hover:text-white'
+            ? 'bg-brand/25 text-brand-ink ' 
+            : 'text-secondary hover:text-primary'
         }`}
         title="Dark Mode"
       >

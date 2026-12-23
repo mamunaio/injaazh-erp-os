@@ -77,7 +77,7 @@ const LANE_CONFIG: Record<
 > = {
   Outreach: {
     label: 'Outreach & Prospecting',
-    color: '#6324FC',
+    color: '#0E8A8F',
     bgLight: 'rgba(12,107,111, 0.08)',
     bgDark: 'rgba(0, 229, 255, 0.1)',
     border: 'rgba(12,107,111, 0.25)',
@@ -85,7 +85,7 @@ const LANE_CONFIG: Record<
   },
   Fulfillment: {
     label: 'Client Fulfillment / SEO',
-    color: '#10B981',
+    color: '#1A9A6C',
     bgLight: 'rgba(16, 185, 129, 0.08)',
     bgDark: 'rgba(16, 185, 129, 0.12)',
     border: 'rgba(16, 185, 129, 0.25)',
@@ -93,7 +93,7 @@ const LANE_CONFIG: Record<
   },
   Tech: {
     label: 'Tech / Automations',
-    color: '#00E5FF',
+    color: '#3B7DD8',
     bgLight: 'rgba(0, 229, 255, 0.08)',
     bgDark: 'rgba(0, 229, 255, 0.12)',
     border: 'rgba(0, 229, 255, 0.25)',
@@ -101,7 +101,7 @@ const LANE_CONFIG: Record<
   },
   Strategy: {
     label: 'Audits & Strategy Calls',
-    color: '#F59E0B',
+    color: '#BF7A10',
     bgLight: 'rgba(245, 158, 11, 0.08)',
     bgDark: 'rgba(245, 158, 11, 0.12)',
     border: 'rgba(245, 158, 11, 0.25)',
@@ -290,7 +290,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
+        className="flex items-center space-x-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-xs font-semibold text-primary hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
       >
         <div className="flex items-center space-x-1.5">
           {selectedOpt?.color && (
@@ -298,16 +298,15 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
               className="h-2 w-2 rounded-full shrink-0"
               style={{
                 backgroundColor: selectedOpt.color,
-                boxShadow: `0 0 6px ${selectedOpt.color}`,
               }}
             />
           )}
-          <span className="text-slate-400 font-normal">{label}:</span>
-          <span className="font-bold text-slate-900 dark:text-white max-w-[130px] truncate">
+          <span className="text-secondary font-normal">{label}:</span>
+          <span className="font-bold text-primary max-w-[130px] truncate">
             {selectedOpt?.label || value}
           </span>
         </div>
-        <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3.5 w-3.5 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -315,9 +314,9 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={minWidth}
-        className="rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
       >
-        <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-black/5 dark:border-white/5 mb-1">
+        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
           {label}
         </div>
         <div className="max-h-60 overflow-y-auto custom-scrollbar">
@@ -334,7 +333,7 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                 className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
                   isSelected
                     ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                    : 'text-primary hover:bg-surface-raised'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -343,7 +342,6 @@ function FilterSelect({ label, value, onChange, options, minWidth = 190 }: Filte
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{
                         backgroundColor: opt.color,
-                        boxShadow: isSelected ? `0 0 8px ${opt.color}` : undefined,
                       }}
                     />
                   )}
@@ -376,10 +374,10 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition"
+        className="flex items-center space-x-1 rounded-xl border border-line bg-surface-raised px-2.5 py-1 text-xs tabular-nums font-bold text-primary hover:bg-surface-raised transition"
       >
         <span>{pageSize}</span>
-        <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3 w-3 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       <DropdownPortal
@@ -387,7 +385,7 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
         onClose={() => setIsOpen(false)}
         triggerRef={triggerRef}
         minWidth={90}
-        className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-surface p-1 shadow-2xl backdrop-blur-2xl"
+        className="rounded-xl border border-line bg-surface p-1 shadow-2xl "
       >
         {options.map((opt) => (
           <button
@@ -397,10 +395,10 @@ function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
               onSelect(opt);
               setIsOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-mono transition-colors ${
+            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs tabular-nums transition-colors ${
               opt === pageSize
                 ? 'bg-brand/10 text-brand-ink font-bold'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                : 'text-primary hover:bg-surface-raised'
             }`}
           >
             <span>{opt}</span>
@@ -672,21 +670,21 @@ export default function TimeLogView({
   // Build filter options
   const CLIENT_OPTIONS: FilterOption[] = useMemo(() => {
     const opts: FilterOption[] = [
-      { value: 'ALL', label: 'All Accounts & Clients', color: '#94A3B8' },
-      { value: 'Internal', label: 'Internal (Agency Operations)', color: '#6324FC' },
+      { value: 'ALL', label: 'All Accounts & Clients', color: '#74858A' },
+      { value: 'Internal', label: 'Internal (Agency Operations)', color: '#0E8A8F' },
     ];
     clients.forEach((c) => {
       opts.push({
         value: c.name,
         label: c.name,
-        color: c.status === 'Active' ? '#10B981' : '#F59E0B',
+        color: c.status === 'Active' ? '#1A9A6C' : '#BF7A10',
       });
     });
     return opts;
   }, [clients]);
 
   const LANE_OPTIONS: FilterOption[] = [
-    { value: 'ALL', label: 'All Operational Lanes', color: '#94A3B8' },
+    { value: 'ALL', label: 'All Operational Lanes', color: '#74858A' },
     { value: 'Outreach', label: 'Outreach & Prospecting', color: LANE_CONFIG.Outreach.color },
     { value: 'Fulfillment', label: 'Client Fulfillment / SEO', color: LANE_CONFIG.Fulfillment.color },
     { value: 'Tech', label: 'Tech & Infrastructure', color: LANE_CONFIG.Tech.color },
@@ -699,67 +697,67 @@ export default function TimeLogView({
       {/* 1. Top KPI Summary Cards (Matching Standard Lead Gen Pattern) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {/* Total Hours */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Total Logged Hours</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
-            {totalHours.toFixed(1)} <span className="text-xs font-normal text-slate-400">hrs</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Total Logged Hours</span>
+          <p className="text-xl font-black text-primary mt-0.5 tabular-nums">
+            {totalHours.toFixed(1)} <span className="text-xs font-normal text-secondary">hrs</span>
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">{timeLogs.length} Entries Recorded</span>
+          <span className="text-[13px] text-secondary">{timeLogs.length} Entries Recorded</span>
         </div>
 
         {/* Fulfillment Hours */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Client Fulfillment</span>
-          <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
-            {fulfillmentHours.toFixed(1)} <span className="text-xs font-normal text-slate-400">hrs</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Client Fulfillment</span>
+          <p className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
+            {fulfillmentHours.toFixed(1)} <span className="text-xs font-normal text-secondary">hrs</span>
           </p>
-          <span className="text-[10px] text-emerald-500/80 font-mono">
+          <span className="text-[13px] text-secondary">
             {totalHours > 0 ? ((fulfillmentHours / totalHours) * 100).toFixed(0) : 0}% of all hours
           </span>
         </div>
 
         {/* Outreach Hours */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Cold Outreach</span>
-          <p className="text-xl font-black text-brand-ink mt-0.5 font-mono">
-            {outreachHours.toFixed(1)} <span className="text-xs font-normal text-slate-400">hrs</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Cold Outreach</span>
+          <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">
+            {outreachHours.toFixed(1)} <span className="text-xs font-normal text-secondary">hrs</span>
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Lead Research &amp; Sending</span>
+          <span className="text-[13px] text-secondary">Lead Research &amp; Sending</span>
         </div>
 
         {/* Tech Hours */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Tech &amp; Inboxes</span>
-          <p className="text-xl font-black text-teal-600 dark:text-teal-400 mt-0.5 font-mono">
-            {techHours.toFixed(1)} <span className="text-xs font-normal text-slate-400">hrs</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Tech &amp; Inboxes</span>
+          <p className="text-xl font-black text-teal-700 dark:text-teal-300 mt-0.5 tabular-nums">
+            {techHours.toFixed(1)} <span className="text-xs font-normal text-secondary">hrs</span>
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Domains, DNS &amp; Warmup</span>
+          <span className="text-[13px] text-secondary">Domains, DNS &amp; Warmup</span>
         </div>
 
         {/* Strategy Hours */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Strategy &amp; Audits</span>
-          <p className="text-xl font-black text-amber-500 dark:text-amber-400 mt-0.5 font-mono">
-            {strategyHours.toFixed(1)} <span className="text-xs font-normal text-slate-400">hrs</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Strategy &amp; Audits</span>
+          <p className="text-xl font-black text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
+            {strategyHours.toFixed(1)} <span className="text-xs font-normal text-secondary">hrs</span>
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Loom Audits &amp; Calls</span>
+          <span className="text-[13px] text-secondary">Loom Audits &amp; Calls</span>
         </div>
 
         {/* Unique Contributors */}
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-2.5 sm:p-3 text-center shadow-sm backdrop-blur-xl">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Active Team</span>
-          <p className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5 font-mono">
-            {uniqueContributors} <span className="text-xs font-normal text-slate-400">members</span>
+        <div className="rounded-2xl border border-line bg-surface p-2.5 sm:p-3 text-center shadow-sm ">
+          <span className="text-[13px] text-secondary font-semibold">Active Team</span>
+          <p className="text-xl font-black text-brand-ink mt-0.5 tabular-nums">
+            {uniqueContributors} <span className="text-xs font-normal text-secondary">members</span>
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">Logging Activity</span>
+          <span className="text-[13px] text-secondary">Logging Activity</span>
         </div>
       </div>
 
       {/* 2. Control Bar: Search, Filters, View Mode, Single CTA Button */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-3 lg:p-4 backdrop-blur-xl shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 lg:p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-secondary pointer-events-none" />
           <input
             type="text"
             placeholder="Search time entries by task, member, client, or notes..."
@@ -768,13 +766,13 @@ export default function TimeLogView({
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
+            className="w-full rounded-2xl border border-line bg-surface-raised py-2.5 pl-10 pr-9 text-sm text-primary placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
+              className="absolute right-3.5 top-3.5 text-secondary hover:text-slate-600 dark:hover:text-white transition"
               title="Clear Search"
             >
               <X className="h-4 w-4" />
@@ -812,7 +810,7 @@ export default function TimeLogView({
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 transition"
+              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition"
               title="Reset all filters"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -821,21 +819,21 @@ export default function TimeLogView({
           )}
 
           {/* View Toggle with Animated Pill */}
-          <div className="flex rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black/40 p-1 relative">
+          <div className="flex rounded-xl border border-line bg-surface-raised p-1 relative">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'table'
                   ? 'text-brand-ink'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-secondary hover:text-primary'
               }`}
               title="Table View"
             >
               {viewMode === 'table' && (
                 <motion.div
                   layoutId="timeLogViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                 />
               )}
@@ -848,14 +846,14 @@ export default function TimeLogView({
               className={`relative flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 viewMode === 'cards'
                   ? 'text-brand-ink'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-secondary hover:text-primary'
               }`}
               title="Activity Cards View"
             >
               {viewMode === 'cards' && (
                 <motion.div
                   layoutId="timeLogViewModePill"
-                  className="absolute inset-0 bg-white dark:bg-white/10 rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-surface rounded-lg shadow-sm"
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                 />
               )}
@@ -868,7 +866,7 @@ export default function TimeLogView({
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-brand to-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-brand/25 transition active:scale-95"
+            className="flex items-center space-x-1.5 rounded-xl bg-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Record Hours</span>
@@ -885,30 +883,30 @@ export default function TimeLogView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-surface/90 shadow-sm backdrop-blur-xl"
+            className="rounded-3xl border border-line bg-surface shadow-sm "
           >
             {/* Table Header Mini-Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-black/5 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-line bg-surface-raised">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                <span className="text-xs font-bold text-primary">
                   {totalFiltered} {totalFiltered === 1 ? 'Entry Logged' : 'Entries Logged'}
                 </span>
                 {hasActiveFilters && (
-                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[11px] font-bold">
+                  <span className="rounded-full bg-brand/10 text-brand-ink px-2 py-0.5 text-[13px] font-bold">
                     Filtered
                   </span>
                 )}
                 {sortField && (
-                  <span className="rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 px-2 py-0.5 text-[11px] font-mono font-medium">
+                  <span className="rounded-full bg-slate-200 dark:bg-white/10 text-primary px-2 py-0.5 text-[13px] font-medium">
                     Sorted: {sortField} ({sortOrder})
                   </span>
                 )}
                 {totalFiltered > 0 && (
                   <>
                     <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">&bull;</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-                      Page <span className="font-bold text-slate-900 dark:text-white font-mono">{safePage}</span> of{' '}
-                      <span className="font-bold text-slate-900 dark:text-white font-mono">{totalPages}</span>
+                    <span className="text-xs text-secondary hidden sm:inline">
+                      Page <span className="font-bold text-primary tabular-nums">{safePage}</span> of{' '}
+                      <span className="font-bold text-primary tabular-nums">{totalPages}</span>
                     </span>
                   </>
                 )}
@@ -917,24 +915,24 @@ export default function TimeLogView({
               <div className="flex items-center space-x-3 text-xs font-semibold hidden md:flex">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                  <span className="text-slate-600 dark:text-slate-400">{timeLogs.length} Total Records</span>
+                  <span className="text-secondary">{timeLogs.length} Total Records</span>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-slate-600 dark:text-slate-400">{totalHours.toFixed(1)} Total Hours</span>
+                  <span className="text-secondary">{totalHours.toFixed(1)} Total Hours</span>
                 </span>
               </div>
             </div>
 
             {/* Table Container */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300">
-                <thead className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none">
+              <table className="w-full text-left text-sm text-primary">
+                <thead className="border-b border-line bg-surface-raised text-xs font-bold text-secondary select-none">
                   <tr>
                     {/* Date Column */}
                     <th
                       onClick={() => toggleSort('date')}
-                      className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[140px]"
+                      className="py-2.5 pl-4 pr-3 cursor-pointer hover:text-primary transition group min-w-[140px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Date</span>
@@ -949,7 +947,7 @@ export default function TimeLogView({
                     {/* Team Member Column */}
                     <th
                       onClick={() => toggleSort('person')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[160px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[160px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Team Member</span>
@@ -964,7 +962,7 @@ export default function TimeLogView({
                     {/* Client / Project Column */}
                     <th
                       onClick={() => toggleSort('client')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[160px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[160px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Client / Project</span>
@@ -979,7 +977,7 @@ export default function TimeLogView({
                     {/* Operational Lane Column */}
                     <th
                       onClick={() => toggleSort('lane')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[130px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[130px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Lane</span>
@@ -994,7 +992,7 @@ export default function TimeLogView({
                     {/* Hours Spent Column */}
                     <th
                       onClick={() => toggleSort('hours')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[110px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[110px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Hours</span>
@@ -1009,7 +1007,7 @@ export default function TimeLogView({
                     {/* Task Description & Notes */}
                     <th
                       onClick={() => toggleSort('task')}
-                      className="px-3 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition group min-w-[260px]"
+                      className="px-3 py-2.5 cursor-pointer hover:text-primary transition group min-w-[260px]"
                     >
                       <div className="flex items-center space-x-1.5">
                         <span>Task &amp; Operational Notes</span>
@@ -1022,7 +1020,7 @@ export default function TimeLogView({
                     </th>
 
                     {/* Actions Header (Sticky Right) */}
-                    <th className="sticky right-0 z-20 bg-slate-50/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
+                    <th className="sticky right-0 z-20 bg-surface-raised py-2.5 pl-2.5 pr-4 text-right font-bold shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)] min-w-[115px]">
                       Actions
                     </th>
                   </tr>
@@ -1035,8 +1033,8 @@ export default function TimeLogView({
                           <div className="h-12 w-12 rounded-2xl bg-brand/10 flex items-center justify-center text-brand-ink mb-3">
                             <Clock className="h-6 w-6" />
                           </div>
-                          <h4 className="font-bold text-slate-900 dark:text-white text-base">No time entries found</h4>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+                          <h4 className="font-bold text-primary text-base">No time entries found</h4>
+                          <p className="text-xs text-secondary mt-1 mb-4">
                             {hasActiveFilters
                               ? 'Try adjusting your search terms or filters.'
                               : 'No time entries recorded yet. Click "+ Record Hours" above to log your first work session.'}
@@ -1044,7 +1042,7 @@ export default function TimeLogView({
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand to-brand shadow-md hover:opacity-95 transition"
+                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset Filters</span>
@@ -1061,14 +1059,14 @@ export default function TimeLogView({
                       return (
                         <tr
                           key={log.id}
-                          className="hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors"
+                          className="hover:bg-surface-raised transition-colors"
                         >
                           {/* 1. Date */}
-                          <td className="py-2.5 pl-4 pr-3 font-mono text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          <td className="py-2.5 pl-4 pr-3 tabular-nums text-xs text-secondary whitespace-nowrap">
                             <div className="flex flex-col">
                               <span>{formatDisplayDate(log.date)}</span>
                               {relative && (
-                                <span className="text-[10px] text-slate-400">{relative.label}</span>
+                                <span className="text-[13px] text-secondary">{relative.label}</span>
                               )}
                             </div>
                           </td>
@@ -1076,10 +1074,10 @@ export default function TimeLogView({
                           {/* 2. Team Member */}
                           <td className="px-3 py-2.5">
                             <div className="flex items-center space-x-2">
-                              <div className="h-7 w-7 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold font-mono text-[11px] border border-slate-200 dark:border-white/10 shrink-0">
+                              <div className="h-7 w-7 rounded-xl bg-surface-raised flex items-center justify-center text-primary font-bold text-[13px] border border-line shrink-0">
                                 {log.person.charAt(0).toUpperCase()}
                               </div>
-                              <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate max-w-[140px]">
+                              <span className="font-bold text-primary text-xs sm:text-sm truncate max-w-[140px]">
                                 {log.person}
                               </span>
                             </div>
@@ -1089,11 +1087,11 @@ export default function TimeLogView({
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <div className="flex items-center space-x-1.5">
                               {log.client === 'Internal' ? (
-                                <span className="rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 px-2 py-0.5 text-xs font-semibold">
+                                <span className="rounded-lg bg-brand/10 text-brand-ink border border-brand/25 px-2 py-0.5 text-xs font-semibold">
                                   Internal (Agency)
                                 </span>
                               ) : (
-                                <div className="flex items-center space-x-1.5 text-slate-900 dark:text-white font-semibold text-xs sm:text-sm">
+                                <div className="flex items-center space-x-1.5 text-primary font-semibold text-xs sm:text-sm">
                                   <Building className="h-3.5 w-3.5 text-brand-ink shrink-0" />
                                   <span className="truncate max-w-[160px]">{log.client}</span>
                                 </div>
@@ -1104,9 +1102,9 @@ export default function TimeLogView({
                           {/* 4. Operational Lane */}
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <span
-                              className="inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold border"
+                              className="inline-flex items-center space-x-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-bold border"
                               style={{
-                                color: laneCfg.color,
+                                color: `color-mix(in srgb, ${laneCfg.color} 65%, var(--text-primary))`,
                                 backgroundColor: laneCfg.bgLight,
                                 borderColor: laneCfg.border,
                               }}
@@ -1120,9 +1118,9 @@ export default function TimeLogView({
                           </td>
 
                           {/* 5. Hours Spent */}
-                          <td className="px-3 py-2.5 font-mono font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                          <td className="px-3 py-2.5 tabular-nums font-bold text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
                             <div className="flex items-center space-x-1">
-                              <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                              <Clock className="h-3.5 w-3.5 text-secondary shrink-0" />
                               <span>{Number(log.hours).toFixed(1)} hrs</span>
                             </div>
                           </td>
@@ -1130,11 +1128,11 @@ export default function TimeLogView({
                           {/* 6. Task Description & Notes */}
                           <td className="px-3 py-2.5 max-w-[320px]">
                             <div className="min-w-0">
-                              <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 truncate" title={log.task}>
+                              <p className="text-xs sm:text-sm font-medium text-primary truncate" title={log.task}>
                                 {log.task}
                               </p>
                               {log.note && (
-                                <p className="text-[11px] text-slate-400 truncate mt-0.5 italic" title={log.note}>
+                                <p className="text-[13px] text-secondary truncate mt-0.5 italic" title={log.note}>
                                   Note: {log.note}
                                 </p>
                               )}
@@ -1142,12 +1140,12 @@ export default function TimeLogView({
                           </td>
 
                           {/* 7. Actions (Sticky Right) */}
-                          <td className="sticky right-0 z-10 bg-white/95 dark:bg-surface/95 backdrop-blur-md py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
+                          <td className="sticky right-0 z-10 bg-surface py-2.5 pl-2.5 pr-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.06)] dark:shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.4)]">
                             <div className="flex items-center justify-end space-x-1">
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(log)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-brand-ink hover:bg-brand/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition"
                                 title="Edit Time Entry"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1155,7 +1153,7 @@ export default function TimeLogView({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteWithConfirm(log)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
+                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
                                 title="Delete Time Entry"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1172,12 +1170,12 @@ export default function TimeLogView({
 
             {/* Table Footer: Pagination */}
             {totalFiltered > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-black/5 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01]">
-                <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-line bg-surface-raised">
+                <div className="flex items-center space-x-2 text-xs text-secondary">
                   <span>
-                    Showing <span className="font-bold font-mono text-slate-900 dark:text-white">{startDisplay}</span>-
-                    <span className="font-bold font-mono text-slate-900 dark:text-white">{endIndex}</span> of{' '}
-                    <span className="font-bold font-mono text-slate-900 dark:text-white">{totalFiltered}</span> records
+                    Showing <span className="font-bold tabular-nums text-primary">{startDisplay}</span>-
+                    <span className="font-bold tabular-nums text-primary">{endIndex}</span> of{' '}
+                    <span className="font-bold tabular-nums text-primary">{totalFiltered}</span> records
                   </span>
                   <span className="text-slate-300 dark:text-slate-600">&bull;</span>
                   <div className="flex items-center space-x-1">
@@ -1197,7 +1195,7 @@ export default function TimeLogView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage(1)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="First Page"
                   >
                     <ChevronsLeft className="h-4 w-4" />
@@ -1206,7 +1204,7 @@ export default function TimeLogView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Previous Page"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -1215,7 +1213,7 @@ export default function TimeLogView({
                   <div className="flex items-center space-x-1 px-1">
                     {pageNumbers.map((p, idx) =>
                       p === '...' ? (
-                        <span key={`dots-${idx}`} className="px-1.5 text-xs text-slate-400">
+                        <span key={`dots-${idx}`} className="px-1.5 text-xs text-secondary">
                           ...
                         </span>
                       ) : (
@@ -1223,10 +1221,10 @@ export default function TimeLogView({
                           key={`page-${p}`}
                           type="button"
                           onClick={() => setCurrentPage(Number(p))}
-                          className={`min-w-[28px] h-7 rounded-lg text-xs font-mono font-bold transition-all ${
+                          className={`min-w-[28px] h-7 rounded-lg text-xs tabular-nums font-bold transition-all ${
                             p === safePage
-                              ? 'bg-brand text-white shadow-sm shadow-brand/30'
-                              : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
+                              ? 'bg-brand text-white shadow-sm '
+                              : 'text-secondary hover:bg-surface-raised'
                           }`}
                         >
                           {p}
@@ -1239,7 +1237,7 @@ export default function TimeLogView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Next Page"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -1248,7 +1246,7 @@ export default function TimeLogView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage(totalPages)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
                     title="Last Page"
                   >
                     <ChevronsRight className="h-4 w-4" />
@@ -1268,14 +1266,14 @@ export default function TimeLogView({
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             {filteredAndSorted.length === 0 ? (
-              <div className="col-span-full py-16 text-center rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-surface/80 p-8 shadow-sm backdrop-blur-xl">
-                <Clock className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                <h4 className="font-bold text-slate-900 dark:text-white text-base">No time entries found</h4>
-                <p className="text-xs text-slate-400 mt-1 mb-4">Try resetting filters or recording a new work session.</p>
+              <div className="col-span-full py-16 text-center rounded-3xl border border-line bg-surface p-8 shadow-sm ">
+                <Clock className="h-8 w-8 text-secondary mx-auto mb-2" />
+                <h4 className="font-bold text-primary text-base">No time entries found</h4>
+                <p className="text-xs text-secondary mt-1 mb-4">Try resetting filters or recording a new work session.</p>
                 {hasActiveFilters && (
                   <button
                     onClick={handleResetFilters}
-                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand to-brand shadow-md hover:opacity-95 transition"
+                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset Filters</span>
@@ -1290,16 +1288,16 @@ export default function TimeLogView({
                 return (
                   <div
                     key={log.id}
-                    className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/90 dark:bg-surface/90 p-5 shadow-sm hover:shadow-md transition-all backdrop-blur-xl flex flex-col justify-between"
+                    className="rounded-3xl border border-line bg-surface p-5 shadow-sm transition-all flex flex-col justify-between"
                   >
                     <div>
                       {/* Card Header: Lane & Hours */}
-                      <div className="flex items-start justify-between pb-3 border-b border-black/5 dark:border-white/10">
+                      <div className="flex items-start justify-between pb-3 border-b border-line">
                         <div className="flex items-center space-x-2">
                           <span
-                            className="inline-flex items-center space-x-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border"
+                            className="inline-flex items-center space-x-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold border"
                             style={{
-                              color: laneCfg.color,
+                              color: `color-mix(in srgb, ${laneCfg.color} 65%, var(--text-primary))`,
                               backgroundColor: laneCfg.bgLight,
                               borderColor: laneCfg.border,
                             }}
@@ -1309,7 +1307,7 @@ export default function TimeLogView({
                           </span>
                         </div>
 
-                        <div className="flex items-center space-x-1 text-emerald-600 dark:text-emerald-400 font-mono font-bold text-sm bg-emerald-500/10 px-2.5 py-1 rounded-xl border border-emerald-500/20">
+                        <div className="flex items-center space-x-1 text-emerald-700 dark:text-emerald-300 tabular-nums font-bold text-sm bg-emerald-500/10 px-2.5 py-1 rounded-xl border border-emerald-500/20">
                           <Clock size={13} />
                           <span>{Number(log.hours).toFixed(1)} hrs</span>
                         </div>
@@ -1317,28 +1315,28 @@ export default function TimeLogView({
 
                       {/* Task Description */}
                       <div className="my-3.5 space-y-1.5">
-                        <h4 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">
+                        <h4 className="font-heading font-extrabold text-sm sm:text-base text-primary leading-snug">
                           {log.task}
                         </h4>
                         {log.note && (
-                          <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-black/5 dark:bg-white/5 p-2 rounded-xl">
+                          <p className="text-xs text-secondary italic bg-surface-raised p-2 rounded-xl">
                             "{log.note}"
                           </p>
                         )}
                       </div>
 
                       {/* Contributor & Client Strip */}
-                      <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400 mb-2">
-                        <div className="flex items-center space-x-2 rounded-xl bg-slate-50 dark:bg-black/30 p-2">
-                          <User size={13} className="text-slate-400 shrink-0" />
-                          <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                      <div className="grid grid-cols-2 gap-2 text-xs text-secondary mb-2">
+                        <div className="flex items-center space-x-2 rounded-xl bg-surface-raised p-2">
+                          <User size={13} className="text-secondary shrink-0" />
+                          <span className="font-bold text-primary truncate">
                             {log.person}
                           </span>
                         </div>
 
-                        <div className="flex items-center space-x-2 rounded-xl bg-slate-50 dark:bg-black/30 p-2">
-                          <Building size={13} className="text-slate-400 shrink-0" />
-                          <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                        <div className="flex items-center space-x-2 rounded-xl bg-surface-raised p-2">
+                          <Building size={13} className="text-secondary shrink-0" />
+                          <span className="font-semibold text-primary truncate">
                             {log.client}
                           </span>
                         </div>
@@ -1346,7 +1344,7 @@ export default function TimeLogView({
                     </div>
 
                     {/* Card Footer: Date & Actions */}
-                    <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
+                    <div className="pt-3 border-t border-line flex items-center justify-between text-xs tabular-nums text-secondary">
                       <span>{formatDisplayDate(log.date)}</span>
 
                       <div className="flex items-center space-x-2">
@@ -1360,7 +1358,7 @@ export default function TimeLogView({
                         <button
                           type="button"
                           onClick={() => handleDeleteWithConfirm(log)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition"
                         >
                           Delete
                         </button>
@@ -1384,7 +1382,7 @@ export default function TimeLogView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseModal}
-              className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md"
+              className="absolute inset-0 bg-black/60 dark:bg-black/80 "
             />
 
             {/* Modal Dialog Card */}
@@ -1393,19 +1391,19 @@ export default function TimeLogView({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-surface p-5 sm:p-7 shadow-2xl backdrop-blur-2xl z-10 custom-scrollbar"
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-line bg-surface p-5 sm:p-7 shadow-2xl z-10 custom-scrollbar"
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-brand to-brand flex items-center justify-center text-white shadow-md shadow-brand/30">
+                  <div className="h-10 w-10 rounded-2xl bg-brand flex items-center justify-center text-white shadow-md ">
                     <Clock className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-slate-900 dark:text-white">
-                      {editingLog ? 'Edit Time Log Entry' : 'Record Fulfilled Hours'}
+                    <h2 className="text-base sm:text-lg font-heading font-extrabold text-primary">
+                      {editingLog ? 'Edit Time Log Entry' : 'Add hours'}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-secondary">
                       Track operational hours across team members, clients, and agency service lanes.
                     </p>
                   </div>
@@ -1414,7 +1412,7 @@ export default function TimeLogView({
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="rounded-full p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition"
+                  className="rounded-full p-2 text-secondary hover:text-slate-600 dark:hover:text-white hover:bg-surface-raised transition"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1423,29 +1421,29 @@ export default function TimeLogView({
               {/* Form Content */}
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 {/* SECTION 1: Date, Contributor & Hours */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
                     <User size={14} className="text-brand-ink" />
-                    <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                    <h3 className="text-xs font-heading font-bold text-primary">
                       Work Session &amp; Contributor
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Log Date *
                       </label>
                       <DatePicker
                         value={formDate}
                         onChange={setFormDate}
-                        color="#6324FC"
+                        color="#0E8A8F"
                         placeholder="Select Date"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Team Member *
                       </label>
                       <input
@@ -1454,16 +1452,16 @@ export default function TimeLogView({
                         value={formPerson}
                         onChange={(e) => setFormPerson(e.target.value)}
                         placeholder="e.g. Lead Gen Specialist"
-                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white font-medium outline-none transition-colors"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary font-medium outline-none transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Hours Spent *
                       </label>
                       <div className="relative">
-                        <Clock size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                        <Clock size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                         <input
                           type="number"
                           step="0.5"
@@ -1472,7 +1470,7 @@ export default function TimeLogView({
                           required
                           value={formHours}
                           onChange={(e) => setFormHours(Number(e.target.value))}
-                          className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white font-mono font-bold outline-none transition-colors"
+                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl pl-8 pr-3 py-2 text-xs sm:text-sm text-primary tabular-nums font-bold outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -1480,7 +1478,7 @@ export default function TimeLogView({
 
                   {/* Quick Person Selector Pills */}
                   <div>
-                    <span className="text-[10px] font-mono text-slate-400 block mb-1 uppercase">
+                    <span className="text-[13px] text-secondary block mb-1">
                       Quick Member Presets:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1489,10 +1487,10 @@ export default function TimeLogView({
                           key={p}
                           type="button"
                           onClick={() => setFormPerson(p)}
-                          className={`rounded-lg px-2 py-0.5 text-[10px] font-medium transition-all ${
+                          className={`rounded-lg px-2 py-0.5 text-[13px] font-medium transition-all ${
                             formPerson === p
                               ? 'bg-brand/20 text-brand-ink border border-brand/40 font-bold'
-                              : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10 hover:border-slate-300'
+                              : 'bg-surface text-secondary border border-line hover:border-slate-300'
                           }`}
                         >
                           {p}
@@ -1503,23 +1501,23 @@ export default function TimeLogView({
                 </div>
 
                 {/* SECTION 2: Account & Operational Lane */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3.5">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
                     <Building size={14} className="text-brand-ink" />
-                    <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                    <h3 className="text-xs font-heading font-bold text-primary">
                       Client Account &amp; Operational Lane
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Client / Project *
                       </label>
                       <select
                         value={formClient}
                         onChange={(e) => setFormClient(e.target.value)}
-                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                       >
                         <option value="Internal">Internal (Agency Operations)</option>
                         {clients.map((c) => (
@@ -1531,13 +1529,13 @@ export default function TimeLogView({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+                      <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Operational Lane *
                       </label>
                       <select
                         value={formLane}
                         onChange={(e) => setFormLane(e.target.value as LaneType)}
-                        className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                       >
                         <option value="Outreach">Outreach (Cold Email / Lead Research)</option>
                         <option value="Fulfillment">Fulfillment (Client Deliverables / SEO)</option>
@@ -1550,15 +1548,15 @@ export default function TimeLogView({
                 </div>
 
                 {/* SECTION 3: Task Description & Quick Presets */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-line">
                     <div className="flex items-center gap-2">
                       <Sparkles size={14} className="text-brand-ink" />
-                      <h3 className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                      <h3 className="text-xs font-heading font-bold text-primary">
                         Task Description &amp; Deliverable
                       </h3>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-mono">Detailed record</span>
+                    <span className="text-[13px] text-secondary">Detailed record</span>
                   </div>
 
                   <input
@@ -1567,12 +1565,12 @@ export default function TimeLogView({
                     placeholder="e.g. Cleaned 120 Dallas HVAC leads in MillionVerifier & launched campaign..."
                     value={formTask}
                     onChange={(e) => setFormTask(e.target.value)}
-                    className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white outline-none transition-colors font-medium"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
                   />
 
                   {/* Quick Task Presets */}
                   <div>
-                    <span className="text-[10px] font-mono text-slate-400 block mb-1.5 uppercase">
+                    <span className="text-[13px] text-secondary block mb-1.5">
                       Quick Activity Presets:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1581,7 +1579,7 @@ export default function TimeLogView({
                           key={tsk}
                           type="button"
                           onClick={() => setFormTask(tsk)}
-                          className="rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 px-2 py-1 text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+                          className="rounded-lg bg-surface border border-line hover:border-slate-300 dark:hover:border-white/20 px-2 py-1 text-[13px] text-secondary hover:text-primary transition"
                         >
                           + {tsk}
                         </button>
@@ -1591,8 +1589,8 @@ export default function TimeLogView({
                 </div>
 
                 {/* SECTION 4: Internal Strategy Notes & Links */}
-                <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-slate-50/70 dark:bg-surface-raised/60 p-4 space-y-2">
-                  <label className="block text-[11px] font-heading font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
+                <div className="rounded-2xl border border-line bg-surface-raised p-4 space-y-2">
+                  <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                     Internal Deliverable Notes &amp; Links (Optional)
                   </label>
                   <textarea
@@ -1600,18 +1598,18 @@ export default function TimeLogView({
                     placeholder="e.g. Instantly warmup score 98%; Google Sheet link attached in delivery dashboard..."
                     value={formNote}
                     onChange={(e) => setFormNote(e.target.value)}
-                    className="w-full bg-white dark:bg-background border border-black/10 dark:border-white/10 focus:border-brand rounded-xl p-3 text-xs text-slate-900 dark:text-white outline-none transition-colors resize-none leading-relaxed"
+                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl p-3 text-xs text-primary outline-none transition-colors resize-none leading-relaxed"
                   />
                 </div>
 
                 {/* Modal Footer Controls */}
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-line flex items-center justify-between gap-3">
                   <div>
                     {editingLog && (
                       <button
                         type="button"
                         onClick={() => handleDeleteWithConfirm(editingLog)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
                       >
                         <Trash2 size={13} />
                         <span>Delete Entry</span>
@@ -1623,14 +1621,14 @@ export default function TimeLogView({
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5 border border-black/10 dark:border-white/10 transition"
+                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised border border-line transition"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-brand to-brand hover:opacity-95 shadow-md shadow-brand/25 transition disabled:opacity-50 active:scale-95"
+                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-brand hover:opacity-95 shadow-md transition disabled:opacity-50 active:scale-95"
                     >
                       {submitting ? 'Saving...' : editingLog ? 'Update Time Entry' : 'Save Time Entry'}
                     </button>

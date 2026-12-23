@@ -81,8 +81,8 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
     <div className="space-y-6">
       {/* Date Picker & Top Performer */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="md:col-span-1 bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-3xl p-5 shadow-sm">
-          <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-2.5">Select Date</label>
+        <div className="md:col-span-1 bg-surface border border-line rounded-3xl p-5 shadow-sm">
+          <label className="block text-[13px] font-heading font-bold text-secondary mb-2.5">Select Date</label>
           <DatePicker 
             value={date} 
             onChange={(val) => { if(val) setDate(val); }} 
@@ -90,18 +90,18 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
         </div>
 
         {topPerformer && topPerformer.totalSeconds > 0 && (
-          <div className="md:col-span-2 bg-gradient-to-br from-[#6324FC]/10 via-[#8B5CF6]/5 to-[#00E5FF]/10 border border-[#6324FC]/25 rounded-3xl p-5 flex items-center gap-5 relative overflow-hidden shadow-sm">
-            <div className="absolute -right-8 -top-8 text-[#6324FC]/10 rotate-12 pointer-events-none">
+          <div className="md:col-span-2 bg-brand/10 border border-brand/25 rounded-3xl p-5 flex items-center gap-5 relative overflow-hidden shadow-sm">
+            <div className="absolute -right-8 -top-8 text-brand-ink/10 rotate-12 pointer-events-none">
               <Award size={130} />
             </div>
-            <div className="w-13 h-13 rounded-2xl bg-gradient-to-r from-[#6324FC] to-[#8B5CF6] text-white flex items-center justify-center shadow-md shadow-[#6324FC]/30 shrink-0">
+            <div className="w-13 h-13 rounded-2xl bg-brand text-white flex items-center justify-center shadow-md shrink-0">
               <Award size={26} />
             </div>
             <div>
-              <p className="text-[10px] font-heading font-bold text-[#6324FC] dark:text-[#00E5FF] uppercase tracking-wider mb-0.5">Top Performer ({new Date(date).toLocaleDateString()})</p>
-              <h3 className="text-xl font-heading font-extrabold text-slate-900 dark:text-white">{topPerformer.userId.name}</h3>
+              <p className="text-[13px] font-heading font-bold text-brand-ink mb-0.5">Top Performer ({new Date(date).toLocaleDateString()})</p>
+              <h3 className="text-xl font-heading font-extrabold text-primary">{topPerformer.userId.name}</h3>
               <p className="text-secondary text-xs flex items-center gap-1.5 mt-0.5 font-medium">
-                <Clock size={13} className="text-[#6324FC] dark:text-[#00E5FF]" /> Tracked {formatTime(topPerformer.totalSeconds)}
+                <Clock size={13} className="text-brand-ink" /> Tracked {formatTime(topPerformer.totalSeconds)}
               </p>
             </div>
           </div>
@@ -109,22 +109,22 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
       </div>
 
       {/* Logs Table */}
-      <div className="bg-white dark:bg-[#0a0a0d] border border-black/10 dark:border-white/10 rounded-3xl p-5 sm:p-6 shadow-sm overflow-hidden">
+      <div className="bg-surface border border-line rounded-3xl p-5 sm:p-6 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 text-secondary">
-            <Activity size={24} className="animate-spin mb-3 text-[#6324FC]" />
+            <Activity size={24} className="animate-spin mb-3 text-brand-ink" />
             <p className="text-xs">Loading team logs...</p>
           </div>
         ) : logs.length === 0 ? (
           <div className="text-center py-12 text-secondary">
             <Clock size={36} className="mx-auto mb-3 opacity-30" />
-            <p className="font-heading font-bold text-sm text-slate-900 dark:text-white">No work logs found for this date.</p>
+            <p className="font-heading font-bold text-sm text-primary">No work logs found for this date.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="text-[10px] font-heading font-extrabold text-secondary uppercase tracking-widest border-b border-black/5 dark:border-white/5">
+                <tr className="text-[13px] font-heading font-extrabold text-secondary border-b border-line">
                   <th className="pb-3 px-3">Team Member</th>
                   <th className="pb-3 px-3">Start Time</th>
                   <th className="pb-3 px-3">Last Active</th>
@@ -134,26 +134,26 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
               </thead>
               <tbody className="divide-y divide-black/5 dark:divide-white/5">
                 {logs.map((log) => (
-                  <tr key={log._id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
+                  <tr key={log._id} className="hover:bg-surface-raised transition-colors">
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 border border-black/5 dark:border-white/5 flex items-center justify-center font-heading font-bold text-slate-700 dark:text-slate-300 text-xs">
+                        <div className="w-8 h-8 rounded-xl bg-surface-raised border border-line flex items-center justify-center font-heading font-bold text-primary text-xs">
                           {log.userId.name.charAt(0)}
                         </div>
                         <div>
-                          <p className="font-heading font-bold text-slate-900 dark:text-white text-xs">{log.userId.name}</p>
-                          <p className="text-[10px] text-secondary">{log.userId.role}</p>
+                          <p className="font-heading font-bold text-primary text-xs">{log.userId.name}</p>
+                          <p className="text-[13px] text-secondary">{log.userId.role}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-3 text-xs font-mono text-secondary">
+                    <td className="py-3 px-3 text-xs tabular-nums text-secondary">
                       {formatTimeFull(log.startTime)}
                     </td>
-                    <td className="py-3 px-3 text-xs font-mono text-secondary">
+                    <td className="py-3 px-3 text-xs tabular-nums text-secondary">
                       {formatTimeFull(log.lastActiveTime)}
                     </td>
                     <td className="py-3 px-3">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-mono font-bold text-xs border border-[#6324FC]/20">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand/10 text-brand-ink tabular-nums font-bold text-xs border border-brand/20">
                         <Clock size={12} />
                         {formatTime(log.totalSeconds)}
                       </div>
@@ -162,7 +162,7 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
                       <td className="py-3 px-3 text-right">
                         <button 
                           onClick={() => openEditModal(log)}
-                          className="p-1.5 text-secondary hover:text-[#6324FC] dark:hover:text-[#00E5FF] hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors"
+                          className="p-1.5 text-secondary hover:text-brand-ink hover:bg-surface-raised rounded-lg transition-colors"
                           title="Edit Time"
                         >
                           <Edit2 size={15} />
@@ -180,9 +180,9 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
       {/* Edit Modal (Owner Only) */}
       {isEditModalOpen && editingSession && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <div className="bg-white dark:bg-[#0a0a0d] rounded-3xl p-6 w-full max-w-md shadow-2xl border border-black/10 dark:border-white/15">
+          <div className="bg-surface rounded-3xl p-6 w-full max-w-md shadow-2xl border border-line">
             <div className="flex justify-between items-center mb-2">
-              <h3 className="text-base font-heading font-extrabold text-slate-900 dark:text-white">Edit Work Log</h3>
+              <h3 className="text-base font-heading font-extrabold text-primary">Edit Work Log</h3>
               <button onClick={() => setIsEditModalOpen(false)} className="p-1 text-secondary hover:text-rose-500">
                 <X size={16} />
               </button>
@@ -191,24 +191,24 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
             
             <div className="grid grid-cols-2 gap-3 mb-6">
               <div>
-                <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">Hours</label>
+                <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Hours</label>
                 <input 
                   type="number" 
                   min="0"
                   value={editHours}
                   onChange={(e) => setEditHours(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl focus:outline-none focus:border-[#6324FC] text-slate-900 dark:text-white font-mono text-sm"
+                  className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary tabular-nums text-sm"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-heading font-bold text-secondary uppercase tracking-widest mb-1.5">Minutes</label>
+                <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Minutes</label>
                 <input 
                   type="number" 
                   min="0"
                   max="59"
                   value={editMinutes}
                   onChange={(e) => setEditMinutes(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#060608] border border-black/10 dark:border-white/10 rounded-xl focus:outline-none focus:border-[#6324FC] text-slate-900 dark:text-white font-mono text-sm"
+                  className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary tabular-nums text-sm"
                 />
               </div>
             </div>
@@ -216,14 +216,14 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
             <div className="flex gap-2 justify-end">
               <button 
                 onClick={() => setIsEditModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised transition-colors"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleSaveEdit}
                 disabled={isSaving}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-heading font-bold bg-gradient-to-r from-[#6324FC] to-[#8B5CF6] text-white hover:brightness-110 transition-all shadow-[0_0_15px_rgba(99,36,252,0.4)] disabled:opacity-50"
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-heading font-bold bg-brand text-white hover:brightness-110 transition-all disabled:opacity-50"
               >
                 {isSaving ? <Activity size={14} className="animate-spin" /> : <Check size={14} />}
                 Save Changes

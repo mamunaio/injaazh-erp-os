@@ -1,33 +1,8 @@
 'use client';
 
+import { Figures, PageHeader, primaryButton, quietButton, Tabs } from '@/components/ui/page';
 import React, { useMemo, useState } from 'react';
-import {
-  Send,
-  Mail,
-  FileText,
-  Server,
-  ShieldCheck,
-  Activity,
-  BarChart3,
-  Plus,
-  Play,
-  Pause,
-  Trash2,
-  RefreshCw,
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  Loader2,
-  Eye,
-  MousePointerClick,
-  MessageSquareReply,
-  Edit3,
-  X,
-  Zap,
-  Globe,
-  Search,
-  Ban,
-} from 'lucide-react';
+import { Send, ShieldCheck, Plus, Play, Pause, Trash2, RefreshCw, CheckCircle2, XCircle, Loader2, Edit3, X, Zap, Globe, Search } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -168,10 +143,10 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
     try {
       const res = await triggerManualQueueRun(campaignId);
       if (res.success) {
-        toast.success(res.message || 'Queue processed');
+        toast.success(res.message || 'Queued emails processed');
         await reloadData();
       } else {
-        toast.error(res.error || 'Queue run failed');
+        toast.error(res.error || 'Could not send queued emails');
       }
     } finally {
       setRunningQueue(false);
@@ -183,7 +158,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
     try {
       const res = await triggerManualImapSync();
       if (res.success) {
-        toast.success(res.message || 'IMAP synced');
+        toast.success(res.message || 'Replies synced');
         await reloadData();
       } else {
         toast.error(res.error || 'IMAP sync failed');
@@ -351,98 +326,39 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
     data.totals.sent > 0 ? Math.round((data.totals.bounced / data.totals.sent) * 100) : 0;
 
   return (
-    <div className="min-h-screen pb-20 text-slate-900 dark:text-white space-y-6">
+    <div className="mx-auto w-full max-w-[1600px] space-y-5 text-primary">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#6324FC] dark:text-[#00E5FF]">
-            <Send size={13} /> INJAAZH Email & Outreach Hub
-          </div>
-          <h1 className="text-2xl md:text-3xl font-heading font-extrabold tracking-tight mt-1">
-            Cold Outreach & Client Campaigns
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Hybrid SMTP + API engine synced with Lead Gen Engine & ERP Clients
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleImapSync}
-            disabled={syncingImap}
-            className="h-9 px-3.5 rounded-xl bg-white dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 hover:border-[#6324FC] cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw size={13} className={syncingImap ? 'animate-spin text-[#00E5FF]' : ''} />
-            Sync Replies
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleRunQueue()}
-            disabled={runningQueue}
-            className="h-9 px-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1.5 hover:border-emerald-500 cursor-pointer disabled:opacity-50"
-          >
-            {runningQueue ? <Loader2 size={13} className="animate-spin" /> : <Zap size={13} />}
-            Process Queue
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsQuickSendOpen(true)}
-            className="h-9 px-4 rounded-xl bg-white dark:bg-white/5 border border-[#6324FC]/40 text-[#6324FC] dark:text-[#b3a6ff] text-xs font-bold flex items-center gap-1.5 hover:border-[#6324FC] cursor-pointer"
-          >
-            <Zap size={14} /> Quick Send
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCampaignModalOpen(true)}
-            className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6324FC] to-[#00B4D8] text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-[#6324FC]/25 hover:opacity-95 cursor-pointer"
-          >
-            <Plus size={15} /> New Campaign
-          </button>
-        </div>
-      </div>
+      <PageHeader title="Outreach" note="Cold email and client updates">
+        <button type="button" onClick={handleImapSync} disabled={syncingImap} className={quietButton}>
+          <RefreshCw className={`h-4 w-4 ${syncingImap ? 'animate-spin' : ''}`} /> Sync replies
+        </button>
+        <button type="button" onClick={() => handleRunQueue()} disabled={runningQueue} className={quietButton}>
+          {runningQueue ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send queued emails
+        </button>
+        <button type="button" onClick={() => setIsQuickSendOpen(true)} className={quietButton}>Quick send</button>
+        <button type="button" onClick={() => setIsCampaignModalOpen(true)} className={primaryButton}><Plus className="h-4 w-4" /> New campaign</button>
+      </PageHeader>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-black/5 dark:border-white/10 backdrop-blur-xl">
-        {[
-          { id: 'overview', label: 'Analytics & Overview', icon: BarChart3 },
-          { id: 'campaigns', label: `Campaigns (${data.campaigns.length})`, icon: Send },
-          { id: 'templates', label: `Templates (${data.templates.length})`, icon: FileText },
-          { id: 'senders', label: `Senders (${data.senders.length})`, icon: Server },
-          { id: 'deliverability', label: 'Deliverability & Verify', icon: ShieldCheck },
-          { id: 'suppression', label: `Suppression (${data.suppressionCount ?? 0})`, icon: Ban },
-          { id: 'activity', label: 'Activity Logs', icon: Activity },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id as OutreachTab)}
-              className={`h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-                active
-                  ? 'bg-[#6324FC] text-white shadow-md shadow-[#6324FC]/25'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5'
-              }`}
-            >
-              <Icon size={14} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-
-        <button
-          type="button"
-          onClick={reloadData}
-          disabled={refreshing}
-          className="ml-auto h-9 w-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
-          title="Refresh data"
-        >
-          <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <Tabs
+            label="Outreach"
+            value={activeTab}
+            onChange={setActiveTab}
+            items={[
+              { id: 'overview', label: 'Overview' },
+              { id: 'campaigns', label: 'Campaigns', count: data.campaigns.length },
+              { id: 'templates', label: 'Templates', count: data.templates.length },
+              { id: 'senders', label: 'Senders', count: data.senders.length },
+              { id: 'deliverability', label: 'Deliverability' },
+              { id: 'suppression', label: 'Do not contact', count: data.suppressionCount ?? 0 },
+              { id: 'activity', label: 'Activity' },
+            ]}
+          />
+        </div>
+        <button type="button" onClick={reloadData} disabled={refreshing} aria-label="Refresh" title="Refresh" className={`${quietButton} px-3`}>
+          <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
@@ -452,130 +368,81 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {activeTab === 'overview' && (
         <div className="space-y-6">
           {/* KPI Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            {[
-              {
-                label: 'Emails Sent',
-                value: data.totals.sent,
-                sub: `${data.totals.totalRecipients} queued total`,
-                icon: Mail,
-                accent: 'text-[#6324FC] bg-[#6324FC]/10',
-              },
-              {
-                label: 'Open Rate',
-                value: `${openRate}%`,
-                sub: `${data.totals.opened} unique opens`,
-                icon: Eye,
-                accent: 'text-cyan-500 bg-cyan-500/10',
-              },
-              {
-                label: 'Clicks',
-                value: data.totals.clicked,
-                sub: 'Tracked link clicks',
-                icon: MousePointerClick,
-                accent: 'text-indigo-500 bg-indigo-500/10',
-              },
-              {
-                label: 'Reply Rate',
-                value: `${replyRate}%`,
-                sub: `${data.totals.replied} replies synced`,
-                icon: MessageSquareReply,
-                accent: 'text-emerald-500 bg-emerald-500/10',
-              },
-              {
-                label: 'Bounce Rate',
-                value: `${bounceRate}%`,
-                sub: `${data.totals.bounced} bounced • ${data.totals.unsubscribed} unsub`,
-                icon: AlertTriangle,
-                accent: 'text-rose-500 bg-rose-500/10',
-              },
-            ].map((kpi) => {
-              const Icon = kpi.icon;
-              return (
-                <div
-                  key={kpi.label}
-                  className="p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 shadow-xs"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-500">{kpi.label}</span>
-                    <span className={`p-2 rounded-xl ${kpi.accent}`}>
-                      <Icon size={15} />
-                    </span>
-                  </div>
-                  <div className="text-2xl font-heading font-extrabold">{kpi.value}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{kpi.sub}</div>
-                </div>
-              );
-            })}
-          </div>
+          <Figures
+            items={[
+              { label: 'Emails sent', value: data.totals.sent, note: `${data.totals.totalRecipients} people in total` },
+              { label: 'Opened', value: `${openRate}%`, note: `${data.totals.opened} people` },
+              { label: 'Link clicks', value: data.totals.clicked },
+              { label: 'Replied', value: `${replyRate}%`, note: `${data.totals.replied} people` },
+              { label: 'Bounced', value: `${bounceRate}%`, note: `${data.totals.bounced} bounced, ${data.totals.unsubscribed} unsubscribed`, tone: bounceRate > 2 ? 'bad' : undefined },
+            ]}
+          />
 
           {/* 14-Day Chart + Quick Start */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div className="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="text-sm font-heading font-bold">14-Day Outreach Performance</h2>
-                  <p className="text-xs text-slate-500">Daily emails sent, opened, and replied</p>
-                </div>
+            <div className="self-start lg:col-span-2 p-5 rounded-2xl bg-surface border border-line">
+              <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+                <h2 className="mr-auto text-sm font-extrabold text-primary">Last 14 days</h2>
+                {[['Sent', '#0E8A8F'], ['Opened', '#3B7DD8'], ['Replied', '#D2642B']].map(([label, color]) => (
+                  <span key={label} className="inline-flex items-center gap-1.5 text-xs text-secondary">
+                    <i className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} /> {label}
+                  </span>
+                ))}
               </div>
-              <div className="h-64 w-full">
+              <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={data.chartData}>
                     <defs>
                       <linearGradient id="sentGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#6324FC" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#6324FC" stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="replyGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#0E8A8F" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#0E8A8F" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                    <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(v) => v.slice(5)} />
-                    <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
+                    <XAxis dataKey="date" tick={{ fontSize: 13 }} tickFormatter={(v) => v.slice(5)} />
+                    <YAxis tick={{ fontSize: 13 }} allowDecimals={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#11121a',
-                        borderColor: 'rgba(255,255,255,0.1)',
+                        backgroundColor: 'var(--surface)', color: 'var(--text-primary)',
+                        borderColor: 'var(--line)',
                         borderRadius: 12,
-                        fontSize: 12,
+                        fontSize: 14,
                       }}
                     />
-                    <Area type="monotone" dataKey="sent" stroke="#6324FC" fill="url(#sentGrad)" strokeWidth={2} />
-                    <Area type="monotone" dataKey="opened" stroke="#00E5FF" fill="none" strokeWidth={2} />
-                    <Area type="monotone" dataKey="replied" stroke="#10B981" fill="url(#replyGrad)" strokeWidth={2} />
+                    <Area type="monotone" name="Sent" dataKey="sent" stroke="#0E8A8F" fill="url(#sentGrad)" strokeWidth={2} />
+                    <Area type="monotone" name="Opened" dataKey="opened" stroke="#3B7DD8" fill="none" strokeWidth={2} />
+                    <Area type="monotone" name="Replied" dataKey="replied" stroke="#D2642B" fill="none" strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
             {/* Hostinger Business Cron & Quick Start */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 space-y-4">
-              <h2 className="text-sm font-heading font-bold">Quick Setup & Hostinger Cron</h2>
+            <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
+              <h2 className="text-sm font-heading font-bold">Setup</h2>
               <div className="space-y-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/5">
-                  <div className="font-bold text-slate-900 dark:text-white">1. Connect Senders</div>
-                  <p className="text-slate-500 mt-0.5">
+                <div className="p-3 rounded-xl bg-surface-raised border border-line">
+                  <div className="font-bold text-primary">1. Connect a sender</div>
+                  <p className="text-secondary mt-0.5">
                     Add Hostinger/Gmail SMTP (with IMAP) for Cold Outreach, or Resend/Brevo/SendGrid API for Client Updates.
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/5">
-                  <div className="font-bold text-slate-900 dark:text-white">2. Check Domain DNS</div>
-                  <p className="text-slate-500 mt-0.5">
+                <div className="p-3 rounded-xl bg-surface-raised border border-line">
+                  <div className="font-bold text-primary">2. Check your domain</div>
+                  <p className="text-secondary mt-0.5">
                     Verify SPF, DKIM, and DMARC in the Deliverability tab before launching cold campaigns.
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-[#6324FC]/5 border border-[#6324FC]/20">
-                  <div className="font-bold text-[#6324FC] dark:text-[#00E5FF]">3. Hostinger hPanel Cron URLs</div>
-                  <p className="text-[11px] text-slate-500 mt-1">
+                <div className="p-3 rounded-xl bg-brand/5 border border-brand/20">
+                  <div className="font-bold text-brand-ink">3. Schedule sending</div>
+                  <p className="text-[13px] text-secondary mt-1">
                     Set <code className="font-mono">CRON_SECRET</code> in env, then schedule every 5 min with the header{' '}
                     <code className="font-mono">Authorization: Bearer &lt;CRON_SECRET&gt;</code>:
                   </p>
-                  <code className="block mt-1.5 p-2 rounded-lg bg-black/5 dark:bg-black/40 text-[10px] font-mono break-all">
+                  <code className="block mt-1.5 p-2 rounded-lg bg-surface-raised text-[13px] break-all">
                     POST /api/outreach/cron/send
                   </code>
-                  <code className="block mt-1 p-2 rounded-lg bg-black/5 dark:bg-black/40 text-[10px] font-mono break-all">
+                  <code className="block mt-1 p-2 rounded-lg bg-surface-raised text-[13px] break-all">
                     POST /api/outreach/cron/sync-replies
                   </code>
                 </div>
@@ -591,16 +458,16 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {activeTab === 'campaigns' && (
         <div className="space-y-4">
           {data.campaigns.length === 0 ? (
-            <div className="p-12 rounded-2xl bg-white dark:bg-white/[0.03] border border-dashed border-black/15 dark:border-white/15 text-center space-y-3">
-              <Send size={28} className="mx-auto text-[#6324FC]" />
+            <div className="p-12 rounded-2xl bg-surface border border-dashed border-line text-center space-y-3">
+              <Send size={28} className="mx-auto text-brand-ink" />
               <h3 className="text-base font-heading font-bold">No outreach campaigns yet</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+              <p className="text-xs text-secondary max-w-md mx-auto">
                 Launch a Cold Outreach sequence directly from Lead Gen Prospects or send a Client Update to your ERP Clients.
               </p>
               <button
                 type="button"
                 onClick={() => setIsCampaignModalOpen(true)}
-                className="h-9 px-4 rounded-xl bg-[#6324FC] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-brand text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus size={14} /> Create First Campaign
               </button>
@@ -610,43 +477,43 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               {data.campaigns.map((c) => (
                 <div
                   key={c._id}
-                  className="p-5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className="p-5 rounded-2xl bg-surface border border-line flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        className={`px-2.5 py-0.5 rounded-full text-[13px] font-bold ${
                           c.mode === 'cold_outreach'
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
-                            : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            : 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
                         }`}
                       >
                         {c.mode === 'cold_outreach' ? 'Cold Outreach' : 'Client Update'}
                       </span>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        className={`px-2.5 py-0.5 rounded-full text-[13px] font-bold ${
                           c.status === 'running'
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                             : c.status === 'paused'
                               ? 'bg-amber-500/15 text-amber-600'
                               : c.status === 'completed'
-                                ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300'
+                                ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
                                 : 'bg-slate-500/15 text-slate-500'
                         }`}
                       >
                         {c.status}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-500">
+                      <span className="text-[13px] text-secondary">
                         {c.steps?.length || 1} step(s) • {c.senderIds?.length || 0} sender(s)
                       </span>
                     </div>
                     <h3 className="text-base font-heading font-bold">{c.name}</h3>
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                      <span>Total: <strong className="text-slate-900 dark:text-white">{c.stats?.total || 0}</strong></span>
-                      <span>Sent: <strong className="text-[#6324FC] dark:text-[#00E5FF]">{c.stats?.sent || 0}</strong></span>
-                      <span>Opened: <strong className="text-cyan-600 dark:text-cyan-300">{c.stats?.opened || 0}</strong></span>
-                      <span>Replied: <strong className="text-emerald-600 dark:text-emerald-400">{c.stats?.replied || 0}</strong></span>
-                      <span>Bounced: <strong className="text-rose-500">{c.stats?.bounced || 0}</strong></span>
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-secondary">
+                      <span>Total: <strong className="text-primary">{c.stats?.total || 0}</strong></span>
+                      <span>Sent: <strong className="text-brand-ink">{c.stats?.sent || 0}</strong></span>
+                      <span>Opened: <strong className="text-cyan-700 dark:text-cyan-300">{c.stats?.opened || 0}</strong></span>
+                      <span>Replied: <strong className="text-emerald-700 dark:text-emerald-300">{c.stats?.replied || 0}</strong></span>
+                      <span>Bounced: <strong className="text-rose-700 dark:text-rose-300">{c.stats?.bounced || 0}</strong></span>
                     </div>
                   </div>
 
@@ -654,7 +521,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     <button
                       type="button"
                       onClick={() => handleInspectCampaign(c)}
-                      className="h-8 px-3 rounded-lg border border-black/10 dark:border-white/10 text-xs font-semibold hover:border-[#6324FC] cursor-pointer"
+                      className="h-8 px-3 rounded-lg border border-line text-xs font-semibold hover:border-brand cursor-pointer"
                     >
                       Recipients
                     </button>
@@ -678,7 +545,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                           type="button"
                           onClick={() => handleRunQueue(c._id)}
                           disabled={runningQueue}
-                          className="h-8 px-3 rounded-lg bg-[#6324FC]/15 text-[#6324FC] dark:text-[#00E5FF] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                          className="h-8 px-3 rounded-lg bg-brand/15 text-brand-ink text-xs font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Zap size={12} /> Send Batch
                         </button>
@@ -707,7 +574,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                           await reloadData();
                         }
                       }}
-                      className="h-8 w-8 rounded-lg text-rose-500 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer"
+                      className="h-8 w-8 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -738,7 +605,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 });
                 setIsTemplateModalOpen(true);
               }}
-              className="h-9 px-3.5 rounded-xl bg-[#6324FC] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus size={14} /> Add Template
             </button>
@@ -748,25 +615,25 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
             {data.templates.map((t) => (
               <div
                 key={t._id}
-                className="p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 flex flex-col justify-between gap-3"
+                className="p-4 rounded-2xl bg-surface border border-line flex flex-col justify-between gap-3"
               >
                 <div className="space-y-1.5">
-                  <span className="px-2 py-0.5 rounded-full bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] text-[10px] font-bold uppercase">
+                  <span className="px-2 py-0.5 rounded-full bg-brand/10 text-brand-ink text-[13px] font-bold">
                     {t.category}
                   </span>
                   <h3 className="text-sm font-heading font-bold">{t.name}</h3>
-                  <p className="text-xs text-slate-500 truncate">Subject: {t.subject}</p>
+                  <p className="text-xs text-secondary truncate">Subject: {t.subject}</p>
                   {t.variables?.length > 0 && (
                     <div className="flex flex-wrap gap-1 pt-1">
                       {t.variables.map((v: string) => (
-                        <span key={v} className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-[10px]">
+                        <span key={v} className="px-1.5 py-0.5 rounded bg-surface-raised text-[13px]">
                           {`{{${v}}}`}
                         </span>
                       ))}
                     </div>
                   )}
                 </div>
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-black/5 dark:border-white/5">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
                   <button
                     type="button"
                     onClick={() => {
@@ -779,7 +646,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                       });
                       setIsTemplateModalOpen(true);
                     }}
-                    className="h-8 px-2.5 rounded-lg text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg text-xs font-semibold hover:bg-surface-raised flex items-center gap-1 cursor-pointer"
                   >
                     <Edit3 size={12} /> Edit
                   </button>
@@ -791,7 +658,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                       toast.success('Template deleted');
                       await reloadData();
                     }}
-                    className="h-8 px-2.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
                   >
                     Delete
                   </button>
@@ -799,7 +666,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               </div>
             ))}
             {data.templates.length === 0 && (
-              <div className="col-span-full p-10 rounded-2xl border border-dashed border-black/15 dark:border-white/15 text-center text-xs text-slate-500">
+              <div className="col-span-full p-10 rounded-2xl border border-dashed border-line text-center text-xs text-secondary">
                 No templates yet. Save your best cold outreach pitches and client update templates here.
               </div>
             )}
@@ -815,7 +682,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-heading font-bold">Connected Senders & Inbox Rotation</h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-secondary">
                 Credentials are encrypted at rest (AES-256-CBC). Mix SMTP & API senders freely.
               </p>
             </div>
@@ -848,7 +715,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 });
                 setIsSenderModalOpen(true);
               }}
-              className="h-9 px-3.5 rounded-xl bg-[#6324FC] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus size={14} /> Add Sender
             </button>
@@ -860,30 +727,30 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               return (
                 <div
                   key={s._id}
-                  className="p-5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 space-y-3"
+                  className="p-5 rounded-2xl bg-surface border border-line space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-[#6324FC]/15 text-[#6324FC] dark:text-[#00E5FF] font-mono text-[10px] font-bold uppercase">
+                        <span className="px-2 py-0.5 rounded-md bg-brand/15 text-brand-ink text-[13px] font-bold">
                           {s.providerType}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-[10px] font-semibold uppercase">
+                        <span className="px-2 py-0.5 rounded-md bg-surface-raised text-[13px] font-semibold">
                           {s.usageMode}
                         </span>
                         {s.imapEnabled && (
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-semibold">
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[13px] font-semibold">
                             IMAP Sync
                           </span>
                         )}
                       </div>
                       <h3 className="text-sm font-heading font-bold mt-1.5">{s.name}</h3>
-                      <div className="text-xs font-mono text-slate-500">{s.email}</div>
+                      <div className="text-xs tabular-nums text-secondary">{s.email}</div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      className={`px-2 py-0.5 rounded-full text-[13px] font-bold ${
                         s.status === 'active'
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : s.status === 'error'
                             ? 'bg-rose-500/15 text-rose-500'
                             : 'bg-amber-500/15 text-amber-600'
@@ -895,32 +762,32 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
 
                   {/* Daily Quota Bar */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                    <div className="flex items-center justify-between text-[13px] text-secondary">
                       <span>Daily Quota: {s.sentToday || 0} / {s.dailyLimit}</span>
                       <span>Min Delay: {s.minDelaySeconds}s • DNS Score: {s.healthScore ?? '—'}</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#6324FC] to-[#00E5FF]"
+                        className="h-full bg-brand"
                         style={{ width: `${quotaPct}%` }}
                       />
                     </div>
                   </div>
 
                   {s.lastError && (
-                    <div className="text-[11px] text-rose-500 bg-rose-500/10 p-2 rounded-lg">
+                    <div className="text-[13px] text-rose-700 dark:text-rose-300 bg-rose-500/10 p-2 rounded-lg">
                       {s.lastError}
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-black/5 dark:border-white/5">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-line">
                     <button
                       type="button"
                       onClick={() => {
                         setActiveTab('deliverability');
                         handleCheckDomain(s.email, s._id);
                       }}
-                      className="h-8 px-2.5 rounded-lg border border-black/10 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg border border-line text-xs font-semibold cursor-pointer"
                     >
                       Check DNS
                     </button>
@@ -939,7 +806,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                         setSenderForm({ ...s });
                         setIsSenderModalOpen(true);
                       }}
-                      className="h-8 px-2.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-xs font-semibold cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg hover:bg-surface-raised text-xs font-semibold cursor-pointer"
                     >
                       Edit
                     </button>
@@ -951,7 +818,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                         toast.success('Sender deleted');
                         await reloadData();
                       }}
-                      className="h-8 px-2.5 rounded-lg text-rose-500 hover:bg-rose-500/10 text-xs font-semibold cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 text-xs font-semibold cursor-pointer"
                     >
                       Delete
                     </button>
@@ -960,7 +827,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               );
             })}
             {data.senders.length === 0 && (
-              <div className="col-span-full p-10 rounded-2xl border border-dashed border-black/15 dark:border-white/15 text-center text-xs text-slate-500">
+              <div className="col-span-full p-10 rounded-2xl border border-dashed border-line text-center text-xs text-secondary">
                 No senders connected yet. Click &ldquo;Add Sender&rdquo; to connect Hostinger SMTP, Gmail SMTP, Resend, Brevo, or SendGrid.
               </div>
             )}
@@ -974,12 +841,12 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {activeTab === 'deliverability' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Domain DNS Checker */}
-          <div className="p-5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 space-y-4">
+          <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
             <div>
               <h2 className="text-sm font-heading font-bold flex items-center gap-2">
-                <Globe size={15} className="text-[#6324FC]" /> Domain Deliverability Health (MX / SPF / DKIM / DMARC)
+                <Globe size={15} className="text-brand-ink" /> Domain Deliverability Health (MX / SPF / DKIM / DMARC)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-secondary mt-0.5">
                 Inspect live DNS records and get Cloudflare setup recommendations.
               </p>
             </div>
@@ -989,13 +856,13 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value)}
                 placeholder="e.g. taiomei.com or hello@yourdomain.com"
-                className="flex-1 h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs"
+                className="flex-1 h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs"
               />
               <button
                 type="button"
                 disabled={checkingDomain}
                 onClick={() => handleCheckDomain()}
-                className="h-9 px-4 rounded-xl bg-[#6324FC] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 px-4 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {checkingDomain ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
                 Scan DNS
@@ -1004,20 +871,20 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
 
             {domainReport && (
               <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/10">
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-raised border border-line">
                   <div>
-                    <div className="text-xs text-slate-500">Domain</div>
-                    <div className="text-sm font-mono font-bold">{domainReport.domain}</div>
+                    <div className="text-xs text-secondary">Domain</div>
+                    <div className="text-sm tabular-nums font-bold">{domainReport.domain}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs text-slate-500">Health Score</div>
+                    <div className="text-xs text-secondary">Health Score</div>
                     <div
                       className={`text-2xl font-heading font-extrabold ${
                         domainReport.score >= 75
-                          ? 'text-emerald-500'
+                          ? 'text-emerald-700 dark:text-emerald-300'
                           : domainReport.score >= 50
-                            ? 'text-amber-500'
-                            : 'text-rose-500'
+                            ? 'text-amber-700 dark:text-amber-300'
+                            : 'text-rose-700 dark:text-rose-300'
                       }`}
                     >
                       {domainReport.score}/100
@@ -1044,17 +911,17 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                   ].map((item) => (
                     <div
                       key={item.label}
-                      className="p-3 rounded-xl border border-black/5 dark:border-white/10 bg-slate-50/50 dark:bg-black/20"
+                      className="p-3 rounded-xl border border-line bg-surface-raised"
                     >
                       <div className="flex items-center justify-between font-bold">
                         <span>{item.label}</span>
                         {item.ok ? (
-                          <CheckCircle2 size={14} className="text-emerald-500" />
+                          <CheckCircle2 size={14} className="text-emerald-700 dark:text-emerald-300" />
                         ) : (
-                          <XCircle size={14} className="text-rose-500" />
+                          <XCircle size={14} className="text-rose-700 dark:text-rose-300" />
                         )}
                       </div>
-                      <div className="text-[10px] font-mono text-slate-500 truncate mt-1" title={item.detail}>
+                      <div className="text-[13px] text-secondary truncate mt-1" title={item.detail}>
                         {item.detail}
                       </div>
                     </div>
@@ -1065,7 +932,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                   <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-1.5">
                     <div className="text-xs font-bold text-amber-700 dark:text-amber-300">Recommendations</div>
                     {domainReport.recommendations.map((rec: string, i: number) => (
-                      <p key={i} className="text-[11px] text-amber-800 dark:text-amber-200/90">
+                      <p key={i} className="text-[13px] text-amber-800 dark:text-amber-200/90">
                         • {rec}
                       </p>
                     ))}
@@ -1076,10 +943,10 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
           </div>
 
           {/* Bulk Email Verifier */}
-          <div className="p-5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 space-y-4">
+          <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
             <div>
               <h2 className="text-sm font-heading font-bold">Quick Email Verifier (Syntax + MX)</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-secondary mt-0.5">
                 Paste up to 100 emails (comma or newline separated) to verify domain mail servers before sending.
               </p>
             </div>
@@ -1088,27 +955,27 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               value={verifyInput}
               onChange={(e) => setVerifyInput(e.target.value)}
               placeholder={'info@example.com\nhello@invalid-domain-xyz123.com'}
-              className="w-full p-3 rounded-xl bg-slate-50 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs font-mono"
+              className="w-full p-3 rounded-xl bg-surface-raised border border-line text-xs tabular-nums"
             />
             <button
               type="button"
               disabled={verifyingEmails}
               onClick={handleVerifyEmails}
-              className="h-9 px-4 rounded-xl bg-[#6324FC] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="h-9 px-4 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {verifyingEmails ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
               Verify Emails
             </button>
 
             {verifyResults.length > 0 && (
-              <div className="max-h-60 overflow-y-auto divide-y divide-black/5 dark:divide-white/5 border border-black/5 dark:border-white/10 rounded-xl">
+              <div className="max-h-60 overflow-y-auto divide-y divide-black/5 dark:divide-white/5 border border-line rounded-xl">
                 {verifyResults.map((r, i) => (
                   <div key={i} className="flex items-center justify-between px-3 py-2 text-xs">
-                    <span className="font-mono truncate">{r.email}</span>
+                    <span className="tabular-nums truncate">{r.email}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      className={`px-2 py-0.5 rounded-full text-[13px] font-bold ${
                         r.status === 'valid'
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : 'bg-rose-500/15 text-rose-500'
                       }`}
                     >
@@ -1128,16 +995,16 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {activeTab === 'suppression' && <SuppressionPanel onChanged={reloadData} />}
 
       {activeTab === 'activity' && (
-        <div className="p-5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/5 dark:border-white/10 space-y-4">
+        <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
               <input
                 type="text"
                 value={eventSearch}
                 onChange={(e) => setEventSearch(e.target.value)}
                 placeholder="Search recipient or sender email..."
-                className="w-full h-9 pl-9 pr-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs"
+                className="w-full h-9 pl-9 pr-3 rounded-xl bg-surface-raised border border-line text-xs"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -1147,10 +1014,10 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     key={t}
                     type="button"
                     onClick={() => setEventFilter(t)}
-                    className={`h-8 px-2.5 rounded-lg text-[11px] font-semibold uppercase cursor-pointer ${
+                    className={`h-8 px-2.5 rounded-lg text-[13px] font-semibold cursor-pointer ${
                       eventFilter === t
-                        ? 'bg-[#6324FC] text-white'
-                        : 'bg-black/5 dark:bg-white/5 text-slate-500'
+                        ? 'bg-brand text-white'
+                        : 'bg-surface-raised text-secondary'
                     }`}
                   >
                     {t}
@@ -1163,7 +1030,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-black/5 dark:border-white/10 text-slate-500">
+                <tr className="border-b border-line text-secondary">
                   <th className="py-2 px-3">Event</th>
                   <th className="py-2 px-3">Recipient</th>
                   <th className="py-2 px-3">Sender</th>
@@ -1177,33 +1044,33 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                   <tr key={ev._id}>
                     <td className="py-2.5 px-3">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        className={`px-2 py-0.5 rounded-full text-[13px] font-bold ${
                           ev.type === 'replied'
-                            ? 'bg-emerald-500/15 text-emerald-500'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                             : ev.type === 'bounced' || ev.type === 'failed'
-                              ? 'bg-rose-500/15 text-rose-500'
+                              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                               : ev.type === 'opened' || ev.type === 'clicked'
-                                ? 'bg-cyan-500/15 text-cyan-500'
-                                : 'bg-[#6324FC]/15 text-[#6324FC] dark:text-[#00E5FF]'
+                                ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
+                                : 'bg-brand/15 text-brand-ink'
                         }`}
                       >
                         {ev.type}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 font-mono">{ev.recipientEmail}</td>
-                    <td className="py-2.5 px-3 font-mono text-slate-500">{ev.senderEmail || '—'}</td>
+                    <td className="py-2.5 px-3 tabular-nums">{ev.recipientEmail}</td>
+                    <td className="py-2.5 px-3 tabular-nums text-secondary">{ev.senderEmail || '—'}</td>
                     <td className="py-2.5 px-3">#{ev.stepNumber || 1}</td>
-                    <td className="py-2.5 px-3 text-slate-500 max-w-xs truncate">
+                    <td className="py-2.5 px-3 text-secondary max-w-xs truncate">
                       {ev.metadata?.subject || ev.metadata?.url || ev.metadata?.error || ev.metadata?.snippet || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-secondary whitespace-nowrap">
                       {ev.timestamp ? new Date(ev.timestamp).toLocaleString() : '—'}
                     </td>
                   </tr>
                 ))}
                 {filteredEvents.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-slate-500">
+                    <td colSpan={6} className="py-8 text-center text-secondary">
                       No activity events recorded yet.
                     </td>
                   </tr>
@@ -1240,13 +1107,13 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
           <form
             onSubmit={handleSaveSender}
-            className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#0e0f15] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-black/5 dark:border-white/10">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <h2 className="text-base font-heading font-bold">
                 {senderForm._id ? 'Edit Sender' : 'Connect Email Sender (SMTP / API)'}
               </h2>
-              <button type="button" onClick={() => setIsSenderModalOpen(false)} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
+              <button type="button" onClick={() => setIsSenderModalOpen(false)} className="p-1.5 rounded-lg hover:bg-surface-raised">
                 <X size={16} />
               </button>
             </div>
@@ -1254,7 +1121,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
             <div className="flex-1 overflow-y-auto p-6 space-y-4 text-xs">
               {/* Quick Presets */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-slate-500 font-semibold mr-1">Quick Preset:</span>
+                <span className="text-secondary font-semibold mr-1">Quick Preset:</span>
                 {[
                   { id: 'hostinger', label: 'Hostinger SMTP' },
                   { id: 'gmail', label: 'Gmail / Workspace' },
@@ -1266,7 +1133,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     key={p.id}
                     type="button"
                     onClick={() => applySenderPreset(p.id as any)}
-                    className="px-2.5 py-1 rounded-lg bg-[#6324FC]/10 text-[#6324FC] dark:text-[#00E5FF] font-semibold cursor-pointer hover:bg-[#6324FC]/20"
+                    className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand-ink font-semibold cursor-pointer hover:bg-brand/20"
                   >
                     {p.label}
                   </button>
@@ -1281,7 +1148,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     value={senderForm.name}
                     onChange={(e) => setSenderForm({ ...senderForm, name: e.target.value })}
                     placeholder="e.g. Outreach Inbox #1"
-                    className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
                   />
                 </div>
                 <div>
@@ -1291,7 +1158,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     value={senderForm.fromName}
                     onChange={(e) => setSenderForm({ ...senderForm, fromName: e.target.value })}
                     placeholder="e.g. Mamun from Injaazh"
-                    className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
                   />
                 </div>
                 <div>
@@ -1302,7 +1169,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     value={senderForm.email}
                     onChange={(e) => setSenderForm({ ...senderForm, email: e.target.value })}
                     placeholder="outreach@yourdomain.com"
-                    className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
                   />
                 </div>
                 <div>
@@ -1311,7 +1178,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     <select
                       value={senderForm.providerType}
                       onChange={(e) => setSenderForm({ ...senderForm, providerType: e.target.value })}
-                      className="h-9 px-2 rounded-xl bg-slate-50 dark:bg-[#14151f] border border-black/10 dark:border-white/10"
+                      className="h-9 px-2 rounded-xl bg-surface-raised border border-line"
                     >
                       <option value="smtp">SMTP</option>
                       <option value="resend">Resend API</option>
@@ -1321,7 +1188,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     <select
                       value={senderForm.usageMode}
                       onChange={(e) => setSenderForm({ ...senderForm, usageMode: e.target.value })}
-                      className="h-9 px-2 rounded-xl bg-slate-50 dark:bg-[#14151f] border border-black/10 dark:border-white/10"
+                      className="h-9 px-2 rounded-xl bg-surface-raised border border-line"
                     >
                       <option value="both">Cold + Client</option>
                       <option value="cold">Cold Only</option>
@@ -1332,14 +1199,14 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               </div>
 
               {senderForm.providerType === 'smtp' ? (
-                <div className="space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/10">
-                  <div className="font-bold text-slate-700 dark:text-slate-200">SMTP Configuration</div>
+                <div className="space-y-3 p-3.5 rounded-xl bg-surface-raised border border-line">
+                  <div className="font-bold text-primary">SMTP Configuration</div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     <input
                       value={senderForm.smtpHost}
                       onChange={(e) => setSenderForm({ ...senderForm, smtpHost: e.target.value })}
                       placeholder="SMTP Host (smtp.hostinger.com)"
-                      className="md:col-span-2 h-9 px-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10"
+                      className="md:col-span-2 h-9 px-3 rounded-xl bg-surface border border-line"
                     />
                     <input
                       type="number"
@@ -1352,20 +1219,20 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                         })
                       }
                       placeholder="Port (465/587)"
-                      className="h-9 px-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10"
+                      className="h-9 px-3 rounded-xl bg-surface border border-line"
                     />
                     <input
                       value={senderForm.smtpUser}
                       onChange={(e) => setSenderForm({ ...senderForm, smtpUser: e.target.value })}
                       placeholder="SMTP Username (defaults to email)"
-                      className="md:col-span-1 h-9 px-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10"
+                      className="md:col-span-1 h-9 px-3 rounded-xl bg-surface border border-line"
                     />
                     <input
                       type="password"
                       value={senderForm.smtpPass}
                       onChange={(e) => setSenderForm({ ...senderForm, smtpPass: e.target.value })}
                       placeholder="SMTP Password / App Password"
-                      className="md:col-span-2 h-9 px-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10"
+                      className="md:col-span-2 h-9 px-3 rounded-xl bg-surface border border-line"
                     />
                   </div>
 
@@ -1374,7 +1241,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                       type="checkbox"
                       checked={Boolean(senderForm.imapEnabled)}
                       onChange={(e) => setSenderForm({ ...senderForm, imapEnabled: e.target.checked })}
-                      className="accent-[#6324FC]"
+                      className="accent-brand"
                     />
                     Enable IMAP Auto Reply & Bounce Detection
                   </label>
@@ -1385,20 +1252,20 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                         value={senderForm.imapHost}
                         onChange={(e) => setSenderForm({ ...senderForm, imapHost: e.target.value })}
                         placeholder="IMAP Host (imap.hostinger.com)"
-                        className="md:col-span-2 h-9 px-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10"
+                        className="md:col-span-2 h-9 px-3 rounded-xl bg-surface border border-line"
                       />
                       <input
                         type="number"
                         value={senderForm.imapPort}
                         onChange={(e) => setSenderForm({ ...senderForm, imapPort: Number(e.target.value) })}
                         placeholder="Port (993)"
-                        className="h-9 px-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10"
+                        className="h-9 px-3 rounded-xl bg-surface border border-line"
                       />
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/10 space-y-2">
+                <div className="p-3.5 rounded-xl bg-surface-raised border border-line space-y-2">
                   <label className="block font-bold">
                     {senderForm.providerType.toUpperCase()} API Key *
                   </label>
@@ -1407,7 +1274,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     value={senderForm.apiKey}
                     onChange={(e) => setSenderForm({ ...senderForm, apiKey: e.target.value })}
                     placeholder="Paste API key (stored encrypted)"
-                    className="w-full h-9 px-3 rounded-xl bg-white dark:bg-black/30 border border-black/10 dark:border-white/10 font-mono"
+                    className="w-full h-9 px-3 rounded-xl bg-surface border border-line tabular-nums"
                   />
                 </div>
               )}
@@ -1420,7 +1287,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     min={1}
                     value={senderForm.dailyLimit}
                     onChange={(e) => setSenderForm({ ...senderForm, dailyLimit: Number(e.target.value) })}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
                   />
                 </div>
                 <div>
@@ -1430,24 +1297,24 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     min={5}
                     value={senderForm.minDelaySeconds}
                     onChange={(e) => setSenderForm({ ...senderForm, minDelaySeconds: Number(e.target.value) })}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-black/5 dark:border-white/10">
+            <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-line">
               <button
                 type="button"
                 onClick={() => setIsSenderModalOpen(false)}
-                className="h-9 px-4 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                className="h-9 px-4 rounded-xl border border-line text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingSender}
-                className="h-9 px-5 rounded-xl bg-[#6324FC] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {savingSender && <Loader2 size={13} className="animate-spin" />}
                 Save Sender
@@ -1464,13 +1331,13 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
           <form
             onSubmit={handleSaveTemplate}
-            className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0e0f15] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-black/5 dark:border-white/10">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <h2 className="text-base font-heading font-bold">
                 {templateForm._id ? 'Edit Template' : 'New Email Template'}
               </h2>
-              <button type="button" onClick={() => setIsTemplateModalOpen(false)} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
+              <button type="button" onClick={() => setIsTemplateModalOpen(false)} className="p-1.5 rounded-lg hover:bg-surface-raised">
                 <X size={16} />
               </button>
             </div>
@@ -1481,12 +1348,12 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                   value={templateForm.name}
                   onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })}
                   placeholder="Template Name *"
-                  className="h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                  className="h-9 px-3 rounded-xl bg-surface-raised border border-line"
                 />
                 <select
                   value={templateForm.category}
                   onChange={(e) => setTemplateForm({ ...templateForm, category: e.target.value })}
-                  className="h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#14151f] border border-black/10 dark:border-white/10"
+                  className="h-9 px-3 rounded-xl bg-surface-raised border border-line"
                 >
                   <option value="cold">Cold Outreach</option>
                   <option value="followup">Follow-up</option>
@@ -1500,7 +1367,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 value={templateForm.subject}
                 onChange={(e) => setTemplateForm({ ...templateForm, subject: e.target.value })}
                 placeholder="Subject line (supports {{company}}, {{name}}, {{city}}...)"
-                className="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
               />
               <textarea
                 required
@@ -1508,21 +1375,21 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 value={templateForm.bodyHtml}
                 onChange={(e) => setTemplateForm({ ...templateForm, bodyHtml: e.target.value })}
                 placeholder="<p>Hi {{name|there}},</p>..."
-                className="w-full p-3 rounded-xl bg-slate-50 dark:bg-black/30 border border-black/10 dark:border-white/10 font-mono"
+                className="w-full p-3 rounded-xl bg-surface-raised border border-line tabular-nums"
               />
             </div>
-            <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-black/5 dark:border-white/10">
+            <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-line">
               <button
                 type="button"
                 onClick={() => setIsTemplateModalOpen(false)}
-                className="h-9 px-4 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                className="h-9 px-4 rounded-xl border border-line text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingTemplate}
-                className="h-9 px-5 rounded-xl bg-[#6324FC] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {savingTemplate && <Loader2 size={13} className="animate-spin" />}
                 Save Template
@@ -1537,25 +1404,25 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {/* ================================================================= */}
       {viewingCampaign && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-          <div className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-[#0e0f15] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-black/5 dark:border-white/10">
+          <div className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <div>
                 <h2 className="text-base font-heading font-bold">{viewingCampaign.name}</h2>
-                <p className="text-xs text-slate-500">Recipient Queue & Delivery Status</p>
+                <p className="text-xs text-secondary">People and delivery status</p>
               </div>
-              <button type="button" onClick={() => setViewingCampaign(null)} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
+              <button type="button" onClick={() => setViewingCampaign(null)} className="p-1.5 rounded-lg hover:bg-surface-raised">
                 <X size={16} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-5">
               {loadingRecipients ? (
-                <div className="py-12 flex items-center justify-center gap-2 text-xs text-slate-500">
+                <div className="py-12 flex items-center justify-center gap-2 text-xs text-secondary">
                   <Loader2 size={16} className="animate-spin" /> Loading recipients...
                 </div>
               ) : (
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-black/5 dark:border-white/10 text-slate-500">
+                    <tr className="border-b border-line text-secondary">
                       <th className="py-2 px-2">Email</th>
                       <th className="py-2 px-2">Company</th>
                       <th className="py-2 px-2">Step</th>
@@ -1566,17 +1433,17 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                   <tbody className="divide-y divide-black/5 dark:divide-white/5">
                     {campaignRecipients.map((r) => (
                       <tr key={r._id}>
-                        <td className="py-2 px-2 font-mono">{r.email}</td>
+                        <td className="py-2 px-2 tabular-nums">{r.email}</td>
                         <td className="py-2 px-2">{r.company || r.name || '—'}</td>
                         <td className="py-2 px-2">{r.currentStep}</td>
                         <td className="py-2 px-2">
-                          <span className="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[10px] font-bold uppercase">
+                          <span className="px-2 py-0.5 rounded-full bg-surface-raised text-[13px] font-bold">
                             {r.status}
                           </span>
                         </td>
-                        <td className="py-2 px-2 text-slate-500">
+                        <td className="py-2 px-2 text-secondary">
                           {r.lastError ? (
-                            <span className="text-rose-500">{r.lastError}</span>
+                            <span className="text-rose-700 dark:text-rose-300">{r.lastError}</span>
                           ) : r.nextSendAt ? (
                             new Date(r.nextSendAt).toLocaleString()
                           ) : (

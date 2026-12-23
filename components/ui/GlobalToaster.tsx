@@ -66,7 +66,7 @@ export default function GlobalToaster() {
           },
           success: {
             duration: 3500,
-            iconTheme: { primary: '#10B981', secondary: '#07080b' },
+            iconTheme: { primary: '#1A9A6C', secondary: '#07080b' },
           },
           error: {
             duration: 5000,
@@ -89,7 +89,7 @@ export default function GlobalToaster() {
                   <button
                     type="button"
                     onClick={() => toast.dismiss(t.id)}
-                    className="shrink-0 p-1 -mr-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-[#6324FC]"
+                    className="shrink-0 p-1 -mr-1 rounded-md text-secondary hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-brand"
                     aria-label="Dismiss notification"
                   >
                     <svg

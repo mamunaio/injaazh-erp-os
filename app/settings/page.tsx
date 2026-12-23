@@ -6,9 +6,5 @@ export const metadata = {
 };
 
 export default function SettingsPage() {
-  return (
-    <div className="bg-slate-50 dark:bg-[#060608] min-h-screen text-slate-900 dark:text-white overflow-hidden">
-      <SettingsClient />
-    </div>
-  );
+  return <SettingsClient />;
 }

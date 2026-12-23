@@ -233,41 +233,10 @@ html:not(.dark) ::-webkit-scrollbar-thumb {
     -webkit-text-stroke: 1px rgba(255, 255, 255, 0.7);
   }
 
-  /* Executive Glass Card */
+  /* Plain card. The class name stays because many pages use it. */
   .glass-card {
     background: var(--surface);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--border-glass);
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 4px 16px -2px rgba(15, 23, 42, 0.04);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  html.dark .glass-card {
-    background: var(--surface);
-    border: 1px solid var(--border-glass);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-  }
-
-  .glass-card-executive {
-    position: relative;
-    background: #ffffff;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid var(--border-glass);
-    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 10px 25px -4px rgba(99, 36, 252, 0.06);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  html.dark .glass-card-executive {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%), var(--surface);
-    border: 1px solid var(--border-glass);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-  }
-
-  .glass-card-executive:hover {
-    border-color: rgba(99, 36, 252, 0.4);
-    box-shadow: 0 15px 35px -10px rgba(99, 36, 252, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--line);
   }
 
   .glass-panel {
