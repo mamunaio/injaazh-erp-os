@@ -127,6 +127,11 @@
     letter-spacing: -0.015em;
   }
 
+  /* Bangla letters run into each other when they are set tighter. */
+  :lang(bn) {
+    letter-spacing: 0;
+  }
+
   p, span, div {
     line-height: 1.6;
   }

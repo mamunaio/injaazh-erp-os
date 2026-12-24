@@ -2,6 +2,7 @@ import {
   Briefcase, CheckSquare, ClipboardList, Clock, DollarSign, FileText, Flame, Globe, Home,
   Map, Send, Settings, TrendingUp, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
+import { canSee } from '@/lib/access';
 
 export interface NavItem {
   name: string;
@@ -52,20 +53,6 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   { name: 'Settings', icon: Settings, items: [{ name: 'Settings', href: '/settings', icon: Settings }] },
 ];
-
-const ROLE_PAGES: Record<string, string[]> = {
-  editor: ['/dashboard', '/lead-gen/dashboard', '/outreach', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/tasks', '/roadmap', '/timesheets'],
-  marketplace_team: ['/dashboard', '/lead-gen/dashboard', '/outreach', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/tasks', '/timesheets'],
-};
-
-/** Everyone's hours are for the owner alone. */
-const OWNER_PAGES = ['/daily-expenses', '/timesheets/team'];
-
-function canSee(role: string | undefined, href: string): boolean {
-  if (role === 'owner') return true;
-  if (role === 'admin') return !OWNER_PAGES.includes(href);
-  return role ? (ROLE_PAGES[role] || []).includes(href) : false;
-}
 
 /** Menu groups this role may open. Groups with nothing left are dropped. */
 export function navGroupsFor(role: string | undefined): NavGroup[] {
