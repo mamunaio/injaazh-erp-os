@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DatePicker from '@/components/ui/DatePicker';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -81,6 +81,8 @@ export default function DashboardClient({ dashboardData, islamicQuote }: Dashboa
   const [currentAiInsights, setCurrentAiInsights] = useState<string>(dashboardData?.aiInsights || '');
   const [isRefreshingAi, setIsRefreshingAi] = useState(false);
   const [todayTodoList, setTodayTodoList] = useState<any[]>(dashboardData?.todayTasks || []);
+  // Also after the Copilot added or finished a task.
+  useEffect(() => setTodayTodoList(dashboardData?.todayTasks || []), [dashboardData?.todayTasks]);
   const [newTodoInput, setNewTodoInput] = useState('');
   const [isSubmittingTodo, setIsSubmittingTodo] = useState(false);
 

@@ -99,9 +99,10 @@ Engineered for tactile, instantaneous sensory feedback without lag:
 ---
 
 ### 🤖 5. AI Business Copilot
-* **Multi-LLM Integration**: Native support for **Google Gemini 2.5 Flash**, OpenAI GPT-4o, and Anthropic Claude.
-* **Executive Assistant Chat Widget**: Instant answers regarding cash runway, team capacity, cold outreach optimization, and project bottlenecks.
-* **Quota-Shielding Fallback**: Automatically shifts to cached intelligence when API rate limits are reached to ensure uninterrupted uptime.
+* **Answers from the ERP itself**: leads, tasks, projects, money and time come as cards, tables and charts. Everyone sees exactly what their role can open.
+* **Does things after a press**: tasks, leads, projects, entries in Finance and the work timer. The card says what will change, nothing is written before the button is pressed, and most changes can be undone for an hour.
+* **Works without AI too**: ready questions are answered by the ERP alone. Written answers use the keys saved in Settings (Gemini, OpenAI, Claude, Groq, DeepSeek, OpenRouter) and move on to the next key when one is used up.
+* How it is built, and what is sent to the AI provider: [docs/architecture/COPILOT.md](docs/architecture/COPILOT.md)
 
 ---
 

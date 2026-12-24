@@ -121,6 +121,13 @@ export default function TasksClient({
   const [todayTasks, setTodayTasks] = useState<TaskItem[]>(initialTodayTasks || []);
   const [historyTasks, setHistoryTasks] = useState<TaskItem[]>(initialHistory || []);
   const [stats, setStats] = useState(initialStats);
+
+  // Also after the Copilot added or finished a task.
+  useEffect(() => {
+    setTodayTasks(initialTodayTasks || []);
+    setHistoryTasks(initialHistory || []);
+    setStats(initialStats);
+  }, [initialTodayTasks, initialHistory, initialStats]);
   
   // Search and filter states
   const [searchQuery, setSearchQuery] = useState('');

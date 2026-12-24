@@ -5,6 +5,7 @@ import { getProjectsBoard } from '@/app/actions/projectActions';
 import ClientHubClient from './ClientHubClient';
 import { Metadata } from 'next';
 import { getAuthUser } from '@/lib/auth';
+import { MARKETPLACE_ROLES } from '@/lib/access';
 import { redirect } from 'next/navigation';
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function MarketplaceClientsPage() {
   const authUser = await getAuthUser();
-  if (!authUser || !['owner', 'admin', 'marketplace_team'].includes(authUser.role)) {
+  if (!authUser || !MARKETPLACE_ROLES.includes(authUser.role)) {
     redirect('/dashboard');
   }
 
