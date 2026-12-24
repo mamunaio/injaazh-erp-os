@@ -36,6 +36,26 @@ test.describe('Page skeletons', () => {
     await expect(skeleton(page)).toHaveCount(0);
   });
 
+  test('show at once, before the server has answered', async ({ page }) => {
+    await page.goto('/settings');
+    let release = () => {};
+    const open = new Promise<void>((resolve) => { release = resolve; });
+    // The menu may fetch the skeleton ahead. The page itself has to wait.
+    await page.route(/\/projects\?_rsc=/, async (route) => {
+      if (!route.request().headers()['next-router-prefetch']) await open;
+      await route.continue().catch(() => {});
+    });
+    const ahead = page.waitForResponse((r) => /\/projects\?_rsc=/.test(r.url()) && !r.request().headers()['next-router-segment-prefetch']);
+    await menu(page).click();
+    await ahead;
+    await page.getByRole('link', { name: 'Projects', exact: true }).first().click();
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(skeleton(page)).toBeVisible();
+    release();
+    await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
+    await expect(skeleton(page)).toHaveCount(0);
+  });
+
   test('Lead Gen keeps its tabs while the numbers load', async ({ page }) => {
     const release = await hold(page, '**/api/lead-gen/full-state*');
     await page.goto('/lead-gen/prospects');
