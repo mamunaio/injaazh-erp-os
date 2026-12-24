@@ -140,7 +140,7 @@ export default function DatePicker({
         aria-expanded={open}
         aria-label={`${label || 'Date'}: ${shown || 'not set'}`}
         onClick={() => (open ? setOpen(false) : show())}
-        className={`control relative flex items-center gap-2 text-left ${fieldClassName}`}
+        className={`control relative flex items-center gap-2 text-left max-sm:gap-1 max-sm:px-2.5 max-sm:tracking-tight ${fieldClassName}`}
       >
         <span className={`min-w-0 flex-1 truncate tabular-nums ${shown ? '' : 'text-muted'}`}>{shown || placeholder}</span>
         <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-secondary" />
