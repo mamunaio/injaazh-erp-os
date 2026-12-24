@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ERP_CHANGED, type ActionBlock, type Block, type ChatMessage, type CopilotEvent, type CopilotHome, type CopilotStatus, type Lang, type QuickAction } from '@/lib/copilot/types';
+import { ERP_CHANGED, failedTry, type ActionBlock, type Block, type ChatMessage, type CopilotEvent, type CopilotHome, type CopilotStatus, type Lang, type QuickAction } from '@/lib/copilot/types';
 import { wordsIn } from './words';
 
 /** The answer while it comes in. */
@@ -119,14 +119,14 @@ export function useCopilot(userId: string, lang: Lang, onAnswer: () => void) {
     if (saved && id === chatRef.current) setMessages((now) => (now.length > saved.length ? now : saved));
   }, [load, router]);
 
-  const ask = useCallback(async (question: { text: string; ready?: string }, fresh = false) => {
+  const ask = useCallback(async (question: { text: string; ready?: string; again?: boolean }, fresh = false) => {
     if (stopper.current) return;
     const t = wordsIn(lang);
     touched.current = true;
     setOpening(false);
     if (fresh) setChat('');
     const asked: ChatMessage = { id: localId(), from: 'user', text: question.text, at: Date.now() };
-    setMessages((m) => (fresh ? [asked] : [...m, asked]));
+    setMessages((m) => (fresh ? [asked] : [...(question.again ? m.slice(0, m.length - failedTry(m).length) : m), asked]));
     const stop = new AbortController();
     stopper.current = stop;
     let state: Live = { ...EMPTY, now: t('thinking') };
@@ -139,7 +139,7 @@ export function useCopilot(userId: string, lang: Lang, onAnswer: () => void) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: stop.signal,
-        body: JSON.stringify({ chat: chatRef.current, ...(question.ready ? { ready: question.ready } : { text: question.text }), lang, timeZone: timeZone(), page }),
+        body: JSON.stringify({ chat: chatRef.current, ...(question.ready ? { ready: question.ready } : { text: question.text, again: question.again }), lang, timeZone: timeZone(), page }),
       });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => null))?.error || t('offline'));
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -155,6 +155,7 @@ export function useCopilot(userId: string, lang: Lang, onAnswer: () => void) {
           if (e.t === 'chat') setChat(e.id);
           else if (e.t === 'look') draw({ now: e.label, looked: state.looked.includes(e.page) ? state.looked : [...state.looked, e.page] });
           else if (e.t === 'text') draw({ text: state.text + e.piece, now: '' });
+          else if (e.t === 'wait') draw({ now: e.label });
           else if (e.t === 'restart') draw({ text: '', now: t('thinking') });
           else if (e.t === 'block') draw({ blocks: [...state.blocks, e.block], now: t(state.text ? 'writing' : 'thinking') });
           else {

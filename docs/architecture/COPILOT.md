@@ -9,6 +9,22 @@ The panel behind the button in the corner. Code: `components/copilot` (screen), 
 3. Each look-up has two results: `data` goes to the AI, `blocks` (cards, tables, charts) go straight to the screen. The figures on the cards never pass through the AI.
 4. The words stream in under them.
 
+## When an AI does not answer
+
+`chatStep` in `lib/ai/chat.ts` goes on by itself, within one question:
+
+| What happens | What it does |
+|---|---|
+| A model is overloaded (503), silent for 20 seconds, or gone | the next model of the same key. The failed one is asked last for two minutes, one that is gone for six hours |
+| Its limit is reached (429) | with Gemini and Groq the next model, otherwise the next key |
+| The model saved with a key no longer exists | the usual models of that provider. Settings says so, and the model can be changed there |
+| The key is refused, or has no credit | the next key. This one pauses for one hour, or six. The ERP never switches a key off |
+| No connection | one more try, then the next key |
+
+`lib/copilot/answer.ts` goes from key to key: saved ones that are on, then `GEMINI_API_KEY`. After 90 seconds no new try begins. If nothing helps, the chat says why. Owner and admin see every reason with its code, others only what passes by itself. **Try again** replaces the failed question.
+
+**Settings, API Keys** shows which keys are on, why one failed, and tests one with a short question. The terminal has a line `[ai] provider model: code kind` for every failure, never the key.
+
 Without a working AI key the cards still come, with the reason why there are no words. The ready questions on the first screen never use an AI.
 
 ## What goes to the AI provider

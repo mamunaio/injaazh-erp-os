@@ -1,11 +1,12 @@
 export type AiProvider = 'gemini' | 'openai' | 'anthropic' | 'groq' | 'deepseek' | 'openrouter';
 
 /**
- * Models to use when a key has none of its own, newest first. Providers retire models every few
- * months, so the next one is tried when a name is no longer known. Checked in their own docs in December 2026.
+ * Models to use when a key has none of its own, best first. The next one is tried when a name is no
+ * longer known, and when a model is overloaded, which happens to the newest ones most. So a small and
+ * quick one belongs in the list too. Checked in their own docs in December 2026.
  */
 export const DEFAULT_MODELS: Record<AiProvider, string[]> = {
-  gemini: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'],
+  gemini: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'],
   openai: ['gpt-6-luna', 'gpt-4o-mini'],
   anthropic: ['claude-haiku-5-5', 'claude-haiku-4-5'],
   groq: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
@@ -22,8 +23,9 @@ export const PROVIDER_NAMES: Record<AiProvider, string> = {
   openrouter: 'OpenRouter',
 };
 
+/** The key's own model first. When that is gone or overloaded, the usual ones of its provider still work with the key. */
 export const modelsFor = (key: { provider: string; modelId?: string | null }): string[] =>
-  key.modelId?.trim() ? [key.modelId.trim()] : DEFAULT_MODELS[key.provider as AiProvider] || [];
+  [...new Set([key.modelId?.trim() || '', ...(DEFAULT_MODELS[key.provider as AiProvider] || [])])].filter(Boolean);
 
 /** The provider says that it has no such model (any more). */
 export const isMissingModel = (status: number, message: string): boolean =>

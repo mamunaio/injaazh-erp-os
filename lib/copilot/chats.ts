@@ -7,7 +7,7 @@ import DailyTask from '@/models/DailyTask';
 import { currentCards } from './act';
 import { mayOpen, type Ctx } from './context';
 import { leadsBlock } from './read/leads';
-import type { ActionBlock, Block, ChatMessage } from './types';
+import { failedTry, type ActionBlock, type Block, type ChatMessage } from './types';
 
 /** Saved conversations. Every query carries the person's own id and their role of now. */
 
@@ -96,6 +96,14 @@ export async function saveMessages(ctx: Ctx, id: unknown, messages: SavedMessage
   const first = messages.find((m) => m.from === 'user')?.text || messages[0]?.text || '';
   const chat = await CopilotChat.create({ userId: ctx.userId, role: ctx.role, title: first.replace(/\s+/g, ' ').slice(0, 80), messages });
   return chat._id.toString();
+}
+
+/** Before a question is tried again. */
+export async function dropFailedTry(ctx: Ctx, id: unknown): Promise<void> {
+  if (!valid(id)) return;
+  const chat: any = await CopilotChat.findOne(mine(ctx, id)).select('messages').lean();
+  const ids = failedTry(chat?.messages || []).map((m) => m.id);
+  if (ids.length) await CopilotChat.updateOne(mine(ctx, id), { $pull: { messages: { id: { $in: ids } } } });
 }
 
 export async function deleteChat(ctx: Ctx, id: unknown): Promise<boolean> {

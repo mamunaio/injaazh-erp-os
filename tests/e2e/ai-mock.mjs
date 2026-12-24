@@ -8,7 +8,9 @@ import http from 'http';
 const PORT = Number(process.env.AI_MOCK_PORT || 3198);
 const PAUSE = Number(process.env.AI_MOCK_PAUSE || 5);
 let sent = [];
-let failing = false;
+/** status: what it answers instead. only: a model, when the others go on working. */
+let failing = null;
+const MESSAGES = { 429: 'Quota exceeded', 503: 'This model is currently experiencing high demand.' };
 
 const call = (name, args = {}) => ({ calls: [{ name, args }] });
 const words = (text) => ({ text });
@@ -72,18 +74,26 @@ http
     if (req.url === '/sent') return res.end(JSON.stringify(sent));
     if (req.url === '/reset') {
       sent = [];
-      failing = false;
+      failing = null;
       return res.end('ok');
     }
-    if (req.url === '/fail') {
-      failing = true;
+    if (req.url.startsWith('/fail')) {
+      const params = new URL(req.url, 'http://x').searchParams;
+      failing = { status: Number(params.get('status') || 429), only: params.get('only') };
       return res.end('ok');
     }
     const body = JSON.parse(raw || '{}');
     sent.push(body);
-    if (failing) {
-      res.writeHead(429, { 'Content-Type': 'application/json' });
-      return res.end('{"error":{"code":429,"message":"Quota exceeded"}}');
+    const refuse = (status, message) => {
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: { code: status, message } }));
+    };
+    if (failing && (!failing.only || req.url.includes(failing.only))) return refuse(failing.status, MESSAGES[failing.status]);
+    // Of OpenRouter only what the test of a key in Settings needs.
+    if (req.url.startsWith('/openrouter')) {
+      if (body.model !== 'openrouter/free') return refuse(404, `${body.model} is no longer available on OpenRouter: no provider serves this model anymore.`);
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      return res.end('data: {"choices":[{"delta":{"content":"OK"}}]}\n\ndata: [DONE]\n\n');
     }
     const { text = '', calls = [] } = answer(body);
     res.writeHead(200, { 'Content-Type': 'text/event-stream' });

@@ -43,7 +43,7 @@ export default function CopilotPanel({ user, open, asked, onClose, onAnswer }: P
   const box = useRef<HTMLTextAreaElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
-  const send = useCallback((question: { text: string; ready?: string }, fresh = false) => {
+  const send = useCallback((question: { text: string; ready?: string; again?: boolean }, fresh = false) => {
     if (!question.text.trim()) return;
     setView('chat');
     void ask({ ...question, text: question.text.trim() }, fresh);
@@ -133,7 +133,7 @@ export default function CopilotPanel({ user, open, asked, onClose, onAnswer }: P
       ) : (
         <>
           {messages.length || live ? (
-            <Conversation copilot={copilot} open={open} t={t} presses={presses} onAsk={(text) => send({ text })} />
+            <Conversation copilot={copilot} open={open} t={t} presses={presses} onAsk={(text, again) => send({ text, again })} />
           ) : copilot.opening ? (
             <p className="flex flex-1 items-center justify-center gap-2 text-xs text-secondary"><Loader2 className="h-4 w-4 animate-spin" /> {t('opening')}…</p>
           ) : (
@@ -220,7 +220,7 @@ function Welcome({ copilot, name, lang, t, onReady, onExample }: { copilot: Copi
   );
 }
 
-function Conversation({ copilot, open, t, presses, onAsk }: { copilot: Copilot; open: boolean; t: Words; presses: Presses; onAsk(text: string): void }) {
+function Conversation({ copilot, open, t, presses, onAsk }: { copilot: Copilot; open: boolean; t: Words; presses: Presses; onAsk(text: string, again?: boolean): void }) {
   const { messages, live } = copilot;
   const area = useRef<HTMLDivElement>(null);
   const lastTurn = useRef<HTMLDivElement>(null);
@@ -258,7 +258,7 @@ function Conversation({ copilot, open, t, presses, onAsk }: { copilot: Copilot; 
 
   const retry = () => {
     const asked = [...messages].reverse().find((m) => m.from === 'user');
-    if (asked) onAsk(asked.text);
+    if (asked) onAsk(asked.text, true);
   };
 
   return (

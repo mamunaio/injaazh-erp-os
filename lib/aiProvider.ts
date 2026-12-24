@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
-import { keyFailed, takeKey, type UsableKey } from '@/lib/ai/keys';
+import { kindOf } from '@/lib/ai/chat';
+import { keyFailed, keyWorked, takeKey, type UsableKey } from '@/lib/ai/keys';
 import { DEFAULT_MODELS, isMissingModel, modelsFor, type AiProvider } from '@/lib/ai/models';
 
 interface GenerateOptions {
@@ -16,14 +17,16 @@ export async function generateAIContent(options: GenerateOptions, excludeKeys: s
     if (!key) return { success: false, error: 'No active AI Keys with remaining quota available.' };
 
     try {
-      return await withModel(key, (model) =>
+      const done = await withModel(key, (model) =>
         key.provider === 'gemini' ? callGemini(key.apiKey, model, options)
         : key.provider === 'anthropic' ? callAnthropic(key.apiKey, model, options)
         : callOpenAICompatible(key, model, options)
       );
+      await keyWorked(key);
+      return done;
     } catch (apiError: any) {
       const errorMsg = apiError.message || '';
-      await keyFailed(key.id, errorMsg);
+      await keyFailed(key.id, kindOf(Number(apiError.status) || (errorMsg.includes('402') ? 402 : 0), errorMsg));
       // The key from the environment is the last one there is.
       if (!key.id) return { success: false, error: errorMsg || 'AI Generation Failed' };
 
@@ -47,7 +50,8 @@ async function withModel<T>(key: UsableKey, run: (model: string) => Promise<T>):
       return await run(model);
     } catch (err: any) {
       last = err;
-      if (!isMissingModel(err.status || 404, err.message || '')) throw err;
+      // Overloaded is the model, not the key, so the next one may well answer.
+      if (!isMissingModel(err.status || 404, err.message || '') && !(err.status >= 500)) throw err;
     }
   }
   throw last || new Error(`Unsupported provider: ${key.provider}`);
