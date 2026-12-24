@@ -145,6 +145,9 @@ export interface IOutreachDraft {
   body: string;
   /** The body is HTML code and not plain words. */
   html: boolean;
+  trackOpens: boolean;
+  trackClicks: boolean;
+  includeUnsubscribe: boolean;
   updatedAt: Date;
 }
 
@@ -159,6 +162,9 @@ const DraftSchema = new Schema<IOutreachDraft>(
     subject: { type: String, default: '' },
     body: { type: String, default: '' },
     html: { type: Boolean, default: false },
+    trackOpens: { type: Boolean, default: false },
+    trackClicks: { type: Boolean, default: false },
+    includeUnsubscribe: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

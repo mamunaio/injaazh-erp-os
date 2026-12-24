@@ -158,6 +158,9 @@ export const draftOf = (d: IOutreachDraft): MailDraft => ({
   subject: d.subject,
   body: d.body,
   html: d.html,
+  trackOpens: Boolean(d.trackOpens),
+  trackClicks: Boolean(d.trackClicks),
+  includeUnsubscribe: Boolean(d.includeUnsubscribe),
 });
 
 async function draftRows(userId: string): Promise<MailboxRow[]> {

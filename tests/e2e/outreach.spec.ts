@@ -7,6 +7,10 @@ const BLOCKED = 'blocked@e2e-other.test';
 const sent = async (): Promise<{ to: string; raw: string }[]> => (await fetch(`${E2E_MAIL.web}/sent`)).json();
 const header = (raw: string, name: string) => raw.replace(/\r\n[ \t]+/g, ' ').match(new RegExp(`^${name}: (.*)$`, 'im'))?.[1]?.trim() || '';
 
+/** Everything a mail program sees as advertising. */
+const bulk = /unsubscribe|track\/(open|click)|list-|precedence|x-mailer|display:none/i;
+const joined = (raw: string) => raw.replace(/=\r\n/g, '');
+
 let counter = 0;
 /** Someone answers from their own mail program. */
 async function receive(mail: { from: string; subject: string; body: string; inReplyTo?: string; type?: string; folder?: string; to?: string }) {
@@ -55,9 +59,12 @@ test.describe('Outreach mailbox (editor)', () => {
 
     // The lead is found by its name, not by typing the address.
     const window = await write(page, { to: 'e2e arctic', subject: 'Your homepage on phones', body: 'x' });
+    await expect(window.getByRole('button', { name: 'Add an unsubscribe link' })).toBeHidden();
     await window.getByLabel('To', { exact: true }).fill('e2e arctic');
     await window.getByRole('button', { name: new RegExp(E2E_PROSPECT.company) }).click();
-    await window.getByLabel('Message').fill('Hi {{company}},\n\nThe list takes 9 seconds & I can fix it.\nShall I send my notes?');
+    await window.getByLabel('Message').fill('Hi {{company}},\n\nThe list takes 9 seconds & I can fix it.\nShall I send my notes?\n\nhttps://e2e-studio.test/work');
+    // A lead nobody has heard from: the unsubscribe link is offered, not put in.
+    await expect(window.getByRole('button', { name: 'Add an unsubscribe link' })).toBeVisible();
     await window.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(window).toBeHidden();
 
@@ -65,10 +72,15 @@ test.describe('Outreach mailbox (editor)', () => {
     expect(first.to).toBe(E2E_PROSPECT.businessEmail);
     const firstId = header(first.raw, 'Message-ID');
     expect(firstId).toMatch(/^<.+>$/);
+    // It arrives as an ordinary mail: nothing hidden, and the link goes where it says.
+    expect(joined(first.raw)).not.toMatch(bulk);
+    expect(header(first.raw, 'Reply-To')).toBe('');
+    expect(joined(first.raw)).toMatch(/href=3D"https:\/\/e2e-studio\.test\/work"|href="https:\/\/e2e-studio\.test\/work"/);
 
     // Nobody answered, so it is under Sent and not in the inbox.
     await folder(page, 'Sent').click();
-    await expect(list(page).getByRole('button', { name: /Your homepage on phones/ })).toContainText('Not opened yet');
+    await expect(list(page).getByRole('button', { name: /Your homepage on phones/ })).toBeVisible();
+    await expect(list(page).getByText('Not opened yet')).toHaveCount(0);
 
     // A stranger writes too. That mail stays out of the ERP.
     await receive({ from: 'Shop <news@e2e-shop.test>', subject: 'Big sale', body: 'Buy now' });
@@ -187,6 +199,32 @@ test.describe('Outreach mailbox (editor)', () => {
     await expect(again.getByLabel('Message')).toHaveValue('I was going to say');
     await again.getByRole('button', { name: 'Throw this mail away' }).click();
     await expect(list(page).getByRole('button', { name: /Half a mail/ })).toHaveCount(0);
+  });
+
+  test('tracking and the unsubscribe link go out only when ticked, and a draft remembers them', async ({ page }) => {
+    await page.goto('/outreach');
+    const window = await write(page, { to: 'cold@e2e-other.test', subject: 'For a stranger', body: 'See https://e2e-studio.test/work' });
+    await window.getByRole('button', { name: 'Add an unsubscribe link' }).click();
+    await expect(window.getByText('This mail has an unsubscribe link.')).toBeVisible();
+    await window.getByRole('button', { name: 'More choices' }).click();
+    await expect(window.getByLabel('Unsubscribe link')).toBeChecked();
+    await expect(window.getByLabel('Count link clicks')).not.toBeChecked();
+    await window.getByLabel('Count link clicks').check();
+    await window.getByLabel('See when it is opened').check();
+    await window.getByRole('button', { name: 'Close and keep as draft' }).click();
+
+    await folder(page, 'Drafts').click();
+    await page.reload();
+    await list(page).getByRole('button', { name: /For a stranger/ }).click();
+    await expect(window.getByText('This mail has an unsubscribe link.')).toBeVisible();
+    await window.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(window).toBeHidden();
+    const mail = (await sent()).at(-1)!;
+    expect(header(mail.raw, 'List-Unsubscribe')).toContain('/api/outreach/unsubscribe/');
+    expect(joined(mail.raw)).toContain('/track/open/');
+    expect(joined(mail.raw)).toContain('/track/click/');
+    await folder(page, 'Sent').click();
+    await expect(list(page).getByRole('button', { name: /For a stranger/ })).toContainText('Not opened yet');
   });
 
   test('a dangerous mail cannot run anything or load pictures by itself', async ({ page }) => {

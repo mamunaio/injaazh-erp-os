@@ -49,6 +49,7 @@ interface OutreachHubData {
   totals: {
     totalRecipients: number;
     sent: number;
+    watched: number;
     opened: number;
     clicked: number;
     replied: number;
@@ -376,7 +377,7 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
   }, [data.recentEvents, eventFilter, eventSearch]);
 
   const openRate =
-    data.totals.sent > 0 ? Math.round((data.totals.opened / data.totals.sent) * 100) : 0;
+    data.totals.watched > 0 ? Math.min(100, Math.round((data.totals.opened / data.totals.watched) * 100)) : 0;
   const replyRate =
     data.totals.sent > 0 ? Math.round((data.totals.replied / data.totals.sent) * 100) : 0;
   const bounceRate =
@@ -470,7 +471,7 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
           <Figures
             items={[
               { label: 'Emails sent', value: data.totals.sent, note: `${data.totals.totalRecipients} people in total` },
-              { label: 'Opened', value: `${openRate}%`, note: `${data.totals.opened} people` },
+              { label: 'Opened', value: `${openRate}%`, note: `${data.totals.opened} people, ${data.totals.watched} mails tracked` },
               { label: 'Link clicks', value: data.totals.clicked },
               { label: 'Replied', value: `${replyRate}%`, note: `${data.totals.replied} people` },
               { label: 'Bounced', value: `${bounceRate}%`, note: `${data.totals.bounced} bounced, ${data.totals.unsubscribed} unsubscribed`, tone: bounceRate > 2 ? 'bad' : undefined },

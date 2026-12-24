@@ -34,7 +34,11 @@ Status and reply type of a lead stay in Lead Gen. Attachments are listed by name
   scripts, with a policy that blocks everything from outside until the reader asks for pictures.
 - A reply goes to the address shown above the reply box, never to a new one the server finds meanwhile, and never to a
   suppressed address. It counts for the daily limit of the account.
-- Replies have no tracking and no unsubscribe link, except to someone who never wrote back.
+- New mail starts without open tracking, click counting and an unsubscribe link, because each of them can move a mail to
+  Promotions. They are ticked per mail, and a draft remembers them. Campaigns have their own settings and start with all
+  three on.
+- Replies have no tracking and no unsubscribe link, except to someone who never wrote back
+  after a mail that had the link.
 - Reading mail needs a role with Outreach in its menu (`lib/access.ts`).
 
 New mail is read about once a minute while someone has the page open. Campaigns need the cron calls listed under Mail settings.

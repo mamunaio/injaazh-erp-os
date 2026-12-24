@@ -28,6 +28,7 @@ export default async function OutreachPage() {
         totals: {
           totalRecipients: 0,
           sent: 0,
+          watched: 0,
           opened: 0,
           clicked: 0,
           replied: 0,

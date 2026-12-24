@@ -52,6 +52,9 @@ export interface MailDraft {
   subject: string;
   body: string;
   html: boolean;
+  trackOpens: boolean;
+  trackClicks: boolean;
+  includeUnsubscribe: boolean;
 }
 
 export interface DraftRow extends RowBase {

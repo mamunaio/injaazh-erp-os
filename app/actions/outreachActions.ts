@@ -58,7 +58,7 @@ export async function getOutreachWorkspaceData() {
 
     await connectToDatabase();
 
-    const [senders, templates, allCampaigns, recentEvents, dailyEvents, suppressionCount] = await Promise.all([
+    const [senders, templates, allCampaigns, recentEvents, dailyEvents, suppressionCount, unwatched] = await Promise.all([
       OutreachSender.find().sort({ createdAt: -1 }).lean(),
       OutreachTemplate.find().sort({ updatedAt: -1 }).lean(),
       OutreachCampaign.find().sort({ createdAt: -1 }).lean(),
@@ -80,6 +80,7 @@ export async function getOutreachWorkspaceData() {
         },
       ]),
       OutreachSuppression.countDocuments(),
+      OutreachEvent.countDocuments({ type: 'sent', 'metadata.quickSend': true, 'metadata.opens': false }),
     ]);
 
     // The Quick Send system campaign counts in totals but is not listed as a campaign.
@@ -107,6 +108,7 @@ export async function getOutreachWorkspaceData() {
       (acc, c: any) => {
         acc.totalRecipients += c.stats?.total || 0;
         acc.sent += c.stats?.sent || 0;
+        if (c.trackOpens !== false) acc.watched += c.stats?.sent || 0;
         acc.opened += c.stats?.opened || 0;
         acc.clicked += c.stats?.clicked || 0;
         acc.replied += c.stats?.replied || 0;
@@ -117,6 +119,8 @@ export async function getOutreachWorkspaceData() {
       {
         totalRecipients: 0,
         sent: 0,
+        /** Mails that tell the ERP when they are opened. */
+        watched: -unwatched,
         opened: 0,
         clicked: 0,
         replied: 0,

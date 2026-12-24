@@ -29,6 +29,7 @@ export interface QuickSendInput {
   bodyHtml: string;
   /** Lead Gen prospect id: its fields become merge variables and the send is synced back. */
   prospectId?: string;
+  /** All three are off unless asked for, so a mail to one person arrives as an ordinary mail. */
   trackOpens?: boolean;
   trackClicks?: boolean;
   includeUnsubscribe?: boolean;
@@ -158,9 +159,9 @@ export async function sendQuickEmail(
     baseUrl: ctx.baseUrl,
     trackingToken: recipient.trackingToken,
     stepNumber: (recipient.messageIds?.length || 0) + 1,
-    trackOpens: input.trackOpens !== false,
-    trackClicks: input.trackClicks !== false,
-    includeUnsubscribe: input.includeUnsubscribe !== false,
+    trackOpens: input.trackOpens === true,
+    trackClicks: input.trackClicks === true,
+    includeUnsubscribe: input.includeUnsubscribe === true,
   });
 
   const res = await dispatchOutreachEmail(sender, {
@@ -169,7 +170,7 @@ export async function sendQuickEmail(
     subject,
     html: tracked.html,
     text: tracked.text,
-    unsubscribeUrl: input.includeUnsubscribe !== false ? tracked.unsubscribeUrl : undefined,
+    unsubscribeUrl: input.includeUnsubscribe === true ? tracked.unsubscribeUrl : undefined,
   });
 
   const stepNumber = (recipient.messageIds?.length || 0) + 1;
@@ -201,7 +202,7 @@ export async function sendQuickEmail(
     await OutreachEvent.create({
       ...eventBase,
       type: 'sent',
-      metadata: { subject, messageId: res.messageId, quickSend: true, sentBy: ctx.userEmail },
+      metadata: { subject, messageId: res.messageId, quickSend: true, sentBy: ctx.userEmail, opens: input.trackOpens === true },
     });
     await syncOutreachToLeadGen({ recipient, eventType: 'sent', quickSend: true });
     await keepSentMail({
@@ -216,8 +217,8 @@ export async function sendQuickEmail(
       prospectId: prospect?.id,
       campaignId,
       recipientId: String(recipient._id),
-      trackedStep: input.trackOpens !== false ? stepNumber : 0,
-      unsubscribe: input.includeUnsubscribe !== false,
+      trackedStep: input.trackOpens === true ? stepNumber : 0,
+      unsubscribe: input.includeUnsubscribe === true,
     });
 
     return { success: true, message: `Email sent to ${to} from ${sender.email}.` };
