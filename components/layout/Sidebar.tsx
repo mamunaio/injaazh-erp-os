@@ -16,6 +16,8 @@ import { isActivePath, navGroupsFor, type NavGroup } from './navigation';
  * - Wide: every page listed under its group.
  * - Phone: the same five groups in a bar at the bottom.
  * The "dock" layout replaces the desktop menu with AppleDock.
+ *
+ * Links in view fetch the skeleton of their page ahead (never its data), so it shows at once.
  */
 export default function Sidebar() {
   const pathname = usePathname();
@@ -54,7 +56,7 @@ export default function Sidebar() {
     const look = `${className} ${active ? 'bg-white text-[#0c3b40]' : 'text-[#d9eeec] hover:bg-white/10'}`;
     if (g.items.length === 1) {
       return (
-        <Link href={g.items[0].href} prefetch={false} onClick={close} aria-current={active ? 'page' : undefined} className={look}>
+        <Link href={g.items[0].href} onClick={close} aria-current={active ? 'page' : undefined} className={look}>
           <Icon className="h-5 w-5" />
           {g.name}
         </Link>
@@ -82,7 +84,7 @@ export default function Sidebar() {
         <Link
           key={item.href}
           href={item.href}
-          prefetch={false}
+         
           onClick={close}
           aria-current={active ? 'page' : undefined}
           className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-xs font-semibold ${
@@ -99,7 +101,7 @@ export default function Sidebar() {
     <>
       {layout === 'collapsed' && (
         <nav ref={railRef} aria-label="Main" className="fixed inset-y-0 left-0 z-50 hidden w-[84px] flex-col items-center gap-1 bg-rail py-3.5 lg:flex print:hidden">
-          <Link href="/dashboard" prefetch={false} aria-label="Injaazh home" className="mb-3 block h-9 w-[30px] overflow-hidden">
+          <Link href="/dashboard" aria-label="Injaazh home" className="mb-3 block h-9 w-[30px] overflow-hidden">
             <Image src="/assets/logo.webp" alt="" width={112} height={36} unoptimized priority className="h-9 w-auto max-w-none object-cover object-left brightness-0 invert" />
           </Link>
           {groups.map((g) => (
@@ -116,7 +118,7 @@ export default function Sidebar() {
 
       {layout === 'expanded' && (
         <nav aria-label="Main" className="custom-scrollbar fixed inset-y-0 left-0 z-50 hidden w-[240px] flex-col overflow-y-auto bg-rail px-3 py-4 lg:flex print:hidden">
-          <Link href="/dashboard" prefetch={false} aria-label="Injaazh home" className="mb-4 ml-3 block">
+          <Link href="/dashboard" aria-label="Injaazh home" className="mb-4 ml-3 block">
             <Image src="/assets/logo.webp" alt="" width={112} height={30} unoptimized priority className="h-7 w-auto brightness-0 invert" />
           </Link>
           {groups.map((g) => (
@@ -129,7 +131,7 @@ export default function Sidebar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    prefetch={false}
+                   
                     aria-current={active ? 'page' : undefined}
                     className={`flex min-h-10 items-center gap-3 rounded-xl px-3 text-xs font-semibold ${
                       active ? 'bg-white text-[#0c3b40]' : 'text-[#d9eeec] hover:bg-white/10'
