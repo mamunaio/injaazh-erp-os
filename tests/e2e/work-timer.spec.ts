@@ -49,10 +49,10 @@ test.describe('Work timer (member)', () => {
 
     // Past midnight the session becomes two rows, so check the total instead of one row.
     await expect(page.getByRole('cell', { name: 'Header design' }).first()).toBeVisible();
-    await expect(page.getByText('This week').locator('..')).toContainText('1h 15m');
+    await expect(page.getByRole('main').getByText('This week').locator('..')).toContainText('1h 15m');
     await page.reload();
     await expect(page.getByRole('cell', { name: 'Header design' }).first()).toBeVisible();
-    await expect(page.getByText('This week').locator('..')).toContainText('1h 15m');
+    await expect(page.getByRole('main').getByText('This week').locator('..')).toContainText('1h 15m');
     expect(await timers().countDocuments()).toBe(0);
   });
 
@@ -103,6 +103,6 @@ test.describe('Team time (owner)', () => {
     await expect(page.getByText('Research').first()).toBeVisible();
     await expect(page.getByText('E2E Viewer')).toHaveCount(0);
     await page.getByRole('button', { name: 'Week before' }).click();
-    await expect(page.getByText('No time in this week yet.')).toBeVisible();
+    await expect(page.getByText('No time in this week yet.').first()).toBeVisible();
   });
 });

@@ -229,7 +229,6 @@ function Entries({ member, today }: { member: TeamMember; today: string }) {
           <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
             {entries.map((e) => {
               const notes = [
-                e.live && 'running now',
                 e.manual && 'typed in by hand',
                 e.edited && 'length changed afterwards',
                 e.keptAwaySeconds && `${hoursMinutes(e.keptAwaySeconds)} of it away from the computer`,
@@ -239,6 +238,7 @@ function Entries({ member, today }: { member: TeamMember; today: string }) {
                   <span className="w-[150px] shrink-0 tabular-nums text-secondary">{hhmm(e.start)} – {hhmm(e.end)}</span>
                   <span className="min-w-0 flex-1 basis-[180px]">
                     <span className="font-semibold text-primary">{e.task}</span> <span className="text-secondary">{e.project}</span>
+                    {e.live && <span className="block text-[13px] text-emerald-700 dark:text-emerald-300">running now</span>}
                     {notes.length > 0 && <span className="block text-[13px] text-amber-700 dark:text-amber-300">{notes.join(', ')}</span>}
                   </span>
                   <span className="shrink-0 font-bold tabular-nums text-primary">{hoursMinutes(e.seconds)}</span>
