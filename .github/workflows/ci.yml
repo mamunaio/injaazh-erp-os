@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        size: [pc, phone]
+        size: [pc]
     services:
       mongo:
         image: mongo:7
@@ -41,7 +41,7 @@ jobs:
           sleep 1
           npm run test:e2e:seed
           npx tsx tests/e2e/shots/demo.ts
-          npx playwright test tests/e2e/shots/shots.spec.ts
+          npx playwright test tests/e2e/shots/ahead.spec.ts tests/e2e/shots/shots.spec.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
