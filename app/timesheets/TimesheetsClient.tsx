@@ -1,10 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { AskCopilot, Figures, PageHeader, primaryButton, quietButton } from '@/components/ui/page';
+import TimerCard from '@/components/timer/TimerCard';
+import { TIME_SAVED_EVENT } from '@/components/timer/useTimerActions';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X, Loader2, ChevronLeft, ChevronRight, Download, Sparkles, RotateCcw, Check, Play, Pause, Square, Zap } from 'lucide-react';
+import { Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X, Loader2, ChevronLeft, ChevronRight, Download, Sparkles, RotateCcw, Check, Users, Zap } from 'lucide-react';
 import { createTimeLog, deleteTimeLog, updateTimeLog, updateTimeLogRate, getTimesheetKPIs, saveProjectHourlyRate, saveUserDefaultRate } from '@/app/actions/timesheetActions';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -265,7 +268,7 @@ function PortalSelect({
 }
 
 // ─── Main Timesheets Client ───────────────────────────────────────────────────
-export default function TimesheetsClient({ initialLogs, initialKpis, initialProjectRates }: TimesheetsClientProps) {
+export default function TimesheetsClient({ user, initialLogs, initialKpis, initialProjectRates }: TimesheetsClientProps) {
   const [logs, setLogs] = useState<TimeLogItem[]>(initialLogs || []);
   const [, setKpis] = useState<any>(initialKpis || {
     today: 0,
@@ -277,6 +280,17 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
     chartData: []
   });
   const { confirm } = useConfirm();
+  const canTrack = user?.role !== 'viewer';
+
+  // The timer saved something: show it without a reload.
+  useEffect(() => {
+    const saved = (e: Event) => {
+      const entries: TimeLogItem[] = (e as CustomEvent).detail || [];
+      setLogs((prev) => [...entries.filter((n) => !prev.some((l) => l._id === n._id)).reverse(), ...prev]);
+    };
+    window.addEventListener(TIME_SAVED_EVENT, saved);
+    return () => window.removeEventListener(TIME_SAVED_EVENT, saved);
+  }, []);
 
   // Rates Master Map & Projects List
   const [projectRates, setProjectRates] = useState<Record<string, number>>(
@@ -327,214 +341,6 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
     }
   };
 
-  // ─── Live Project Stopwatch State ───────────────────────────────────────────
-  const [timerProject, setTimerProject] = useState<string>('');
-  const [timerTask, setTimerTask] = useState<string>('');
-  const [timerRate, setTimerRate] = useState<number>(defaultRate);
-  const [timerBillable, setTimerBillable] = useState<boolean>(true);
-  const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
-  const [isTimerPaused, setIsTimerPaused] = useState<boolean>(false);
-  const [timerStartTime, setTimerStartTime] = useState<number | null>(null);
-  const [timerElapsedSeconds, setTimerElapsedSeconds] = useState<number>(0);
-
-  // Restore active timer from localStorage on mount
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const saved = localStorage.getItem('injaazh_timesheet_active_timer');
-      if (saved) {
-        const data = JSON.parse(saved);
-        if (data.isTimerRunning) {
-          setTimerProject(data.project || '');
-          setTimerTask(data.task || '');
-          setTimerRate(typeof data.rate === 'number' ? data.rate : defaultRate);
-          setTimerBillable(data.billable !== false);
-          setIsTimerRunning(true);
-          setIsTimerPaused(!!data.isTimerPaused);
-          setTimerStartTime(data.startTime);
-
-          if (data.isTimerPaused) {
-            setTimerElapsedSeconds(data.elapsedSeconds || 0);
-          } else {
-            const now = Date.now();
-            const diffSec = Math.floor((now - (data.lastTimestamp || now)) / 1000);
-            setTimerElapsedSeconds((data.elapsedSeconds || 0) + Math.max(0, diffSec));
-          }
-        }
-      }
-    } catch (e) {
-      console.error('Failed to load active timer', e);
-    }
-  }, [defaultRate]);
-
-  // Live Timer 1-second Interval & localStorage persistence
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (isTimerRunning && !isTimerPaused) {
-      interval = setInterval(() => {
-        setTimerElapsedSeconds(prev => {
-          const next = prev + 1;
-          try {
-            localStorage.setItem('injaazh_timesheet_active_timer', JSON.stringify({
-              isTimerRunning: true,
-              isTimerPaused: false,
-              startTime: timerStartTime,
-              lastTimestamp: Date.now(),
-              elapsedSeconds: next,
-              project: timerProject,
-              task: timerTask,
-              rate: timerRate,
-              billable: timerBillable,
-            }));
-          } catch {}
-          return next;
-        });
-      }, 1000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isTimerRunning, isTimerPaused, timerStartTime, timerProject, timerTask, timerRate, timerBillable]);
-
-  const formatStopwatch = (totalSeconds: number) => {
-    const h = Math.floor(totalSeconds / 3600);
-    const m = Math.floor((totalSeconds % 3600) / 60);
-    const s = totalSeconds % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
-
-  const timerLiveEarnings = useMemo(() => {
-    if (!timerBillable) return 0;
-    return (timerElapsedSeconds / 3600) * (timerRate || defaultRate);
-  }, [timerBillable, timerElapsedSeconds, timerRate, defaultRate]);
-
-  const handleSelectTimerProject = (projName: string) => {
-    setTimerProject(projName);
-    const preSetRate = projectRates[projName] !== undefined
-      ? projectRates[projName]
-      : defaultRate;
-    setTimerRate(preSetRate);
-  };
-
-  const handleStartTimer = () => {
-    if (!timerProject.trim()) {
-      toast.error('Please select or type a project name');
-      return;
-    }
-    const now = Date.now();
-    const effectiveRate = projectRates[timerProject] !== undefined ? projectRates[timerProject] : timerRate || defaultRate;
-    setTimerRate(effectiveRate);
-    setIsTimerRunning(true);
-    setIsTimerPaused(false);
-    setTimerStartTime(now);
-    setTimerElapsedSeconds(0);
-
-    localStorage.setItem('injaazh_timesheet_active_timer', JSON.stringify({
-      isTimerRunning: true,
-      isTimerPaused: false,
-      startTime: now,
-      lastTimestamp: now,
-      elapsedSeconds: 0,
-      project: timerProject,
-      task: timerTask,
-      rate: effectiveRate,
-      billable: timerBillable,
-    }));
-    toast.success(`Timer started for "${timerProject}" ($${effectiveRate}/hr)`);
-  };
-
-  const handlePauseResumeTimer = () => {
-    if (isTimerPaused) {
-      setIsTimerPaused(false);
-      localStorage.setItem('injaazh_timesheet_active_timer', JSON.stringify({
-        isTimerRunning: true,
-        isTimerPaused: false,
-        startTime: timerStartTime,
-        lastTimestamp: Date.now(),
-        elapsedSeconds: timerElapsedSeconds,
-        project: timerProject,
-        task: timerTask,
-        rate: timerRate,
-        billable: timerBillable,
-      }));
-    } else {
-      setIsTimerPaused(true);
-      localStorage.setItem('injaazh_timesheet_active_timer', JSON.stringify({
-        isTimerRunning: true,
-        isTimerPaused: true,
-        startTime: timerStartTime,
-        lastTimestamp: Date.now(),
-        elapsedSeconds: timerElapsedSeconds,
-        project: timerProject,
-        task: timerTask,
-        rate: timerRate,
-        billable: timerBillable,
-      }));
-    }
-  };
-
-  const handleStopAndSaveTimer = async () => {
-    if (timerElapsedSeconds < 10) {
-      toast.error('Tracked duration is too short to log (minimum 10 seconds)');
-      return;
-    }
-
-    const durationSeconds = Math.max(60, timerElapsedSeconds);
-    const startDate = timerStartTime ? new Date(timerStartTime) : new Date(Date.now() - timerElapsedSeconds * 1000);
-    const endDate = new Date();
-
-    const startTimeStr = format(startDate, 'HH:mm');
-    const endTimeStr = format(endDate, 'HH:mm');
-    const dateStr = format(startDate, 'yyyy-MM-dd');
-    const effectiveRate = timerRate || projectRates[timerProject] || defaultRate;
-
-    const payload = {
-      project: timerProject.trim(),
-      task: timerTask.trim() || 'Live tracked execution',
-      date: dateStr,
-      startTime: startTimeStr,
-      endTime: endTimeStr,
-      durationSeconds,
-      hourlyRate: effectiveRate,
-      billable: timerBillable,
-    };
-
-    const res = await createTimeLog(payload);
-    if (res.success && res.data) {
-      const earned = timerBillable ? ((durationSeconds / 3600) * effectiveRate).toFixed(2) : '0.00';
-      toast.success(`Logged ${formatTimeSeconds(durationSeconds)} on ${timerProject} ($${earned})!`);
-      setLogs([res.data, ...logs]);
-      refreshKpis();
-
-      setIsTimerRunning(false);
-      setIsTimerPaused(false);
-      setTimerElapsedSeconds(0);
-      setTimerStartTime(null);
-      setTimerTask('');
-      localStorage.removeItem('injaazh_timesheet_active_timer');
-    } else {
-      toast.error(res.error || 'Failed to save tracked time');
-    }
-  };
-
-  const handleDiscardTimer = async () => {
-    const isConfirmed = await confirm({
-      title: 'Discard Live Timer Session?',
-      message: 'Are you sure you want to discard this recorded work session? All tracked time will be lost.',
-      confirmText: 'Yes, Discard',
-      cancelText: 'Keep Running',
-      variant: 'danger',
-    });
-    if (isConfirmed) {
-      setIsTimerRunning(false);
-      setIsTimerPaused(false);
-      setTimerElapsedSeconds(0);
-      setTimerStartTime(null);
-      localStorage.removeItem('injaazh_timesheet_active_timer');
-      toast('Timer session discarded', { icon: '🗑️' });
-    }
-  };
-
   // Rates Server Action handler
   const handleSaveProjectRate = async (projectName: string, rate: number, projectId?: string) => {
     setIsSavingProjectRate(true);
@@ -549,9 +355,6 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
         }
         return [{ name: projectName, rate, status: 'Active' }, ...prev];
       });
-      if (timerProject === projectName && !isTimerRunning) {
-        setTimerRate(rate);
-      }
     } else {
       toast.error(res.error || 'Failed to update project rate');
     }
@@ -1068,180 +871,25 @@ export default function TimesheetsClient({ initialLogs, initialKpis, initialProj
         {/* EXECUTIVE SUITE HEADER (STANDARDIZED WITH DASHBOARD, /PROJECTS, /TASKS) */}
         {/* ========================================================================= */}
         <PageHeader title="Timesheets" note="Hours worked and what they are worth">
+          {user?.role === 'owner' && <Link href="/timesheets/team" className={quietButton}><Users className="h-4 w-4" /> Team time</Link>}
           <button type="button" onClick={handleExportCSV} className={quietButton}><Download className="h-4 w-4" /> Export</button>
           <AskCopilot prompt="Analyze my timesheet hours, weekly billable efficiency, and client revenue" />
           <button type="button" onClick={openModalForNew} className={primaryButton}><Plus className="h-4 w-4" /> Add time</button>
         </PageHeader>
 
-        {/* ========================================================================= */}
-        {/* PROJECT-WISE LIVE TIME TRACKER ENGINE */}
-        {/* ========================================================================= */}
-        <motion.div
-          variants={itemVariants}
-          className="relative rounded-2xl bg-surface border border-line shadow-lg overflow-hidden p-4 sm:p-5"
-        >
-
-          {/* Header row of tracker */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 mb-3.5 border-b border-line">
-            <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface-raised border border-line text-[13px] font-heading font-bold">
-                {isTimerRunning ? (
-                  isTimerPaused ? (
-                    <>
-                      <span className="w-2 h-2 rounded-full bg-amber-500 " />
-                      <span className="text-amber-700 dark:text-amber-300 text-[13px]">Session Paused</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="w-2 h-2 rounded-full bg-rose-500 " />
-                      <span className="text-rose-700 dark:text-rose-300 text-[13px] font-extrabold">Recording</span>
-                    </>
-                  )
-                ) : (
-                  <>
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-emerald-700 dark:text-emerald-300 text-[13px]">Timer</span>
-                  </>
-                )}
-              </div>
-
-              <span className="text-xs text-secondary hidden sm:inline">
-                {isTimerRunning
-                  ? `Active Session: ${timerProject || 'Untitled'}`
-                  : 'Time is saved with the rate of the project'}
-              </span>
-            </div>
-
-            {/* Rates Quick Action */}
-            <div className="flex items-center gap-2">
+        {canTrack && (
+          <TimerCard
+            action={
               <button
                 type="button"
                 onClick={() => setIsProjectRatesModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface-raised hover:border-brand/50 text-secondary hover:text-primary text-xs font-heading font-semibold transition-all shadow-xs"
-                title="View and configure project default hourly rates"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-brand-ink hover:bg-surface-raised"
               >
-                <Zap size={12} className="text-amber-700 dark:text-amber-300" />
-                <span>Rates</span>
-                <span className="px-1.5 py-0.2 rounded-md bg-brand/10 text-brand-ink text-[13px] font-bold">
-                  {Object.keys(projectRates).length}
-                </span>
+                <Zap className="h-4 w-4" /> Rates
               </button>
-            </div>
-          </div>
-
-          {/* Main Tracker Controls Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-            {/* Project Selector (Col 1-4) */}
-            <div className="lg:col-span-4 relative">
-              <label className="block text-[13px] font-heading font-bold text-secondary mb-1 flex items-center justify-between">
-                <span>Project *</span>
-                {timerProject && projectRates[timerProject] !== undefined && (
-                  <span className="text-[13px] text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-0.5">
-                    <Zap size={10} /> Pre-set: ${projectRates[timerProject]}/hr
-                  </span>
-                )}
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  value={timerProject}
-                  onChange={(e) => handleSelectTimerProject(e.target.value)}
-                  disabled={isTimerRunning}
-                  placeholder="Select or type project..."
-                  className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand disabled:opacity-75 transition-colors font-medium placeholder:text-secondary"
-                  list="tracker-projects-datalist"
-                />
-                <datalist id="tracker-projects-datalist">
-                  {allAvailableProjects.map(p => (
-                    <option key={p.name} value={p.name}>
-                      ${p.rate}/hr — {p.status || 'Active'}
-                    </option>
-                  ))}
-                </datalist>
-              </div>
-            </div>
-
-            {/* Task Input (Col 5-7) */}
-            <div className="lg:col-span-3">
-              <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
-                Task
-              </label>
-              <input
-                type="text"
-                value={timerTask}
-                onChange={(e) => setTimerTask(e.target.value)}
-                placeholder="What are you working on?"
-                className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary"
-              />
-            </div>
-
-            {/* Live Stopwatch & Live Earnings Display (Col 8-10) */}
-            <div className="lg:col-span-3 flex items-center justify-between sm:justify-start lg:justify-center gap-4 px-4 py-2 rounded-xl bg-surface-raised border border-line">
-              <div>
-                <span className="text-[13px] text-secondary font-heading font-bold block">
-                  Time
-                </span>
-                <span className="tabular-nums font-extrabold text-lg sm:text-xl text-primary">
-                  {formatStopwatch(timerElapsedSeconds)}
-                </span>
-              </div>
-
-              <div className="border-l border-line pl-3">
-                <span className="text-[13px] text-secondary font-heading font-bold block">
-                  Earned ({timerBillable ? `$${timerRate}/hr` : 'Unbilled'})
-                </span>
-                <span className="tabular-nums font-extrabold text-sm sm:text-base text-emerald-700 dark:text-emerald-300">
-                  ${timerLiveEarnings.toFixed(2)}
-                </span>
-              </div>
-            </div>
-
-            {/* Actions: Start / Pause / Stop / Discard (Col 11-12) */}
-            <div className="lg:col-span-2 flex items-center justify-end gap-2">
-              {!isTimerRunning ? (
-                <button
-                  type="button"
-                  onClick={handleStartTimer}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white active:scale-95 transition-all"
-                >
-                  <Play size={14} className="fill-white" />
-                  <span>Start Timer</span>
-                </button>
-              ) : (
-                <div className="flex items-center gap-1.5 w-full">
-                  <button
-                    type="button"
-                    onClick={handlePauseResumeTimer}
-                    className="flex-1 flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl font-heading font-bold text-xs bg-surface-raised hover:bg-surface-raised text-primary transition-all"
-                    title={isTimerPaused ? 'Resume Timer' : 'Pause Timer'}
-                  >
-                    {isTimerPaused ? <Play size={13} className="fill-current text-emerald-700 dark:text-emerald-300" /> : <Pause size={13} className="text-amber-700 dark:text-amber-300" />}
-                    <span>{isTimerPaused ? 'Resume' : 'Pause'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleStopAndSaveTimer}
-                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-xl font-heading font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition-all"
-                    title="Stop timer and log to timesheet"
-                  >
-                    <Square size={12} className="fill-white" />
-                    <span>Stop and save</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleDiscardTimer}
-                    className="p-2 rounded-xl text-secondary hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
-                    title="Discard current session"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </motion.div>
+            }
+          />
+        )}
 
         {/* ========================================================================= */}
         {/* EXECUTIVE WORK TELEMETRY KPI CARDS (DASHBOARD MATCHING 6-GRID) */}

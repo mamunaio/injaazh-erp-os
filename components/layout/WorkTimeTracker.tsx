@@ -1,253 +1,152 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import { Play, Square, Loader2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { createTimeLog } from '@/app/actions/timesheetActions';
-import toast from 'react-hot-toast';
+import { Loader2, Pause, Play, Square, Timer, Trash2, X } from 'lucide-react';
+import AwayQuestion from '@/components/timer/AwayQuestion';
+import OldTimerNotice from '@/components/timer/OldTimerNotice';
+import StartTimerForm from '@/components/timer/StartTimerForm';
+import { useTimerActions } from '@/components/timer/useTimerActions';
+import { useUser } from '@/components/layout/UserContext';
+import { openQuestion, useTimerConnection, useTimerSeconds, useWorkTimer } from '@/lib/workTimer/client';
+import { LONG_SESSION_MS, hoursMinutes, isPaused, stopwatch } from '@/lib/workTimer/time';
 
-const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes in milliseconds
+/** Sign-in and client-facing pages, where the timer has no business. */
+function isPublicPage(p: string): boolean {
+  const own = p.startsWith('/requirements/create') || p.startsWith('/seo/create') || p.includes('/edit') || p.includes('/manage');
+  return (
+    ['/', '/login', '/register', '/forgot-password', '/proposal'].includes(p) ||
+    ['/reset-password', '/proposal/', '/requirement/'].some((x) => p.startsWith(x)) ||
+    (['/requirements/', '/seo/'].some((x) => p.startsWith(x)) && !own)
+  );
+}
 
 export default function WorkTimeTracker() {
-  const [totalSeconds, setTotalSeconds] = useState(0);
-  const [isActive, setIsActive] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isIdlePaused, setIsIdlePaused] = useState(false);
-  const [activeProject, setActiveProject] = useState<string>('General');
-  const pathname = usePathname();
-  const [isLoaded, setIsLoaded] = useState(false);
-  const startTimeRef = useRef<number | null>(null);
-  const lastActivityRef = useRef<number>(Date.now());
+  const pathname = usePathname() || '/';
+  const { user } = useUser();
+  if (!user || user.role === 'viewer' || isPublicPage(pathname)) return null;
+  // The Timesheets page shows the same timer in full.
+  return <TimerWidget hidden={pathname === '/timesheets'} />;
+}
 
-  // Initialize from localStorage on mount
+function TimerWidget({ hidden }: { hidden: boolean }) {
+  useTimerConnection();
+  const { timer, ready, busy } = useWorkTimer();
+  const { stop, toggle, answer, discard } = useTimerActions();
+  const [open, setOpen] = useState(false);
+  const [preset, setPreset] = useState<string>();
+  const question = openQuestion(timer);
+  const paused = !!timer && isPaused(timer);
+
+  // "Start timer" on a project card
   useEffect(() => {
-    try {
-      const storedActive = localStorage.getItem('timeTracker_isActive');
-      const storedIdle = localStorage.getItem('timeTracker_isIdlePaused');
-      const storedStartTime = localStorage.getItem('timeTracker_startTime');
-      const storedTotalSeconds = localStorage.getItem('timeTracker_totalSeconds');
-      const storedProject = localStorage.getItem('timeTracker_project');
-
-      if (storedProject) setActiveProject(storedProject);
-
-      if (storedIdle === 'true') {
-        setIsIdlePaused(true);
-        setIsActive(false);
-        if (storedTotalSeconds) setTotalSeconds(parseInt(storedTotalSeconds, 10) || 0);
-      } else if (storedActive === 'true') {
-        setIsActive(true);
-        if (storedStartTime) {
-          startTimeRef.current = parseInt(storedStartTime, 10) || Date.now();
-        }
-        if (storedTotalSeconds) {
-          setTotalSeconds(parseInt(storedTotalSeconds, 10) || 0);
-        }
-      } else if (storedTotalSeconds) {
-        setTotalSeconds(parseInt(storedTotalSeconds, 10) || 0);
-      }
-    } catch (e) {
-      console.error('Error loading time tracker state', e);
-    } finally {
-      setIsLoaded(true);
-    }
+    const start = (e: Event) => {
+      setPreset((e as CustomEvent).detail?.projectName);
+      setOpen(true);
+    };
+    window.addEventListener('start-project-timer', start);
+    return () => window.removeEventListener('start-project-timer', start);
   }, []);
 
-  // Event listener for project-specific time tracking
   useEffect(() => {
-    const handleStartProjectTimer = (e: any) => {
-      const projName = e.detail?.projectName || 'General';
-      setActiveProject(projName);
-      setIsActive(true);
-      setIsIdlePaused(false);
-      startTimeRef.current = Date.now();
-      localStorage.setItem('timeTracker_project', projName);
-      toast.success(`Tracking billable time for: ${projName}`);
-    };
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [open]);
 
-    window.addEventListener('start-project-timer' as any, handleStartProjectTimer);
-    return () => window.removeEventListener('start-project-timer' as any, handleStartProjectTimer);
-  }, []);
+  if (!ready || hidden) return null;
 
-  // Save to localStorage when state changes
-  useEffect(() => {
-    if (!isLoaded) return;
-    try {
-      localStorage.setItem('timeTracker_isActive', isActive.toString());
-      localStorage.setItem('timeTracker_isIdlePaused', isIdlePaused.toString());
-      if (isActive && startTimeRef.current) {
-        localStorage.setItem('timeTracker_startTime', startTimeRef.current.toString());
-      } else {
-        localStorage.removeItem('timeTracker_startTime');
-      }
-      localStorage.setItem('timeTracker_totalSeconds', totalSeconds.toString());
-    } catch (e) {
-      console.error('Error saving time tracker state', e);
-    }
-  }, [isActive, isIdlePaused, totalSeconds, isLoaded]);
-
-  // Idle Detection & Timer Update
-  useEffect(() => {
-    if (pathname === '/login' || pathname === '/' || pathname === '/register') return;
-
-    let interval: NodeJS.Timeout;
-    
-    const handleActivity = () => {
-      lastActivityRef.current = Date.now();
-      if (isIdlePaused) {
-        setIsIdlePaused(false);
-        setIsActive(true);
-        startTimeRef.current = Date.now();
-        toast('Welcome back! Timer resumed automatically.', { icon: '⏱️' });
-      }
-    };
-
-    window.addEventListener('mousemove', handleActivity);
-    window.addEventListener('keydown', handleActivity);
-    window.addEventListener('click', handleActivity);
-    window.addEventListener('scroll', handleActivity);
-
-    if (isActive) {
-      interval = setInterval(() => {
-        const now = Date.now();
-        if (now - lastActivityRef.current > IDLE_TIMEOUT) {
-          setIsActive(false);
-          setIsIdlePaused(true);
-          toast('Timer paused due to 5 mins of inactivity.', { icon: '💤' });
-          return;
-        }
-
-        setTotalSeconds((prev) => prev + 1);
-      }, 1000);
-    }
-
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener('mousemove', handleActivity);
-      window.removeEventListener('keydown', handleActivity);
-      window.removeEventListener('click', handleActivity);
-      window.removeEventListener('scroll', handleActivity);
-    };
-  }, [isActive, isIdlePaused, pathname]);
-
-  if (pathname === '/login' || pathname === '/' || pathname === '/register' || !isLoaded) {
-    return null;
-  }
-
-  const formatTime = (secs: number) => {
-    const hrs = Math.floor(secs / 3600);
-    const mins = Math.floor((secs % 3600) / 60);
-    const s = secs % 60;
-    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  const close = () => {
+    setOpen(false);
+    setPreset(undefined);
   };
-
-  const handleToggle = async () => {
-    if (isActive || isIdlePaused) {
-      // Stop and Save
-      if (totalSeconds < 60) {
-        setIsActive(false);
-        setIsIdlePaused(false);
-        setTotalSeconds(0);
-        startTimeRef.current = null;
-        localStorage.removeItem('timeTracker_startTime');
-        localStorage.removeItem('timeTracker_totalSeconds');
-        toast('Session under 1 minute was not saved.', { icon: 'ℹ️' });
-        return;
-      }
-
-      setIsSaving(true);
-      const hours = Number((totalSeconds / 3600).toFixed(2));
-      const today = new Date().toISOString().split('T')[0];
-      const now = new Date();
-      const start = new Date(now.getTime() - totalSeconds * 1000);
-
-      try {
-        const res = await createTimeLog({
-          project: activeProject || 'General',
-          task: `Auto-tracked (${formatTime(totalSeconds)})`,
-          date: today,
-          startTime: start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          endTime: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          durationSeconds: totalSeconds,
-        });
-
-        if (res.success) {
-          toast.success(`Saved ${hours} hrs to Timesheets!`);
-          setIsActive(false);
-          setIsIdlePaused(false);
-          setTotalSeconds(0);
-          startTimeRef.current = null;
-          localStorage.removeItem('timeTracker_startTime');
-          localStorage.removeItem('timeTracker_totalSeconds');
-        } else {
-          toast.error(res.error || 'Failed to auto-save time log');
-        }
-      } catch (err) {
-        console.error(err);
-        toast.error('Error recording timesheet log');
-      } finally {
-        setIsSaving(false);
-      }
-    } else {
-      // Start
-      setIsActive(true);
-      startTimeRef.current = Date.now();
-      toast.success('Time tracker started!');
-    }
-  };
-
-  if (!isLoaded) return null;
-
-  // Do not show time tracker on auth pages or public proposal pages
-  if (
-    pathname === '/' ||
-    pathname === '/login' ||
-    pathname === '/register' ||
-    pathname === '/forgot-password' ||
-    pathname?.startsWith('/reset-password') ||
-    pathname === '/proposal' ||
-    pathname?.startsWith('/proposal/') ||
-    (pathname?.startsWith('/requirements/') && !pathname?.startsWith('/requirements/create') && !pathname?.includes('/edit')) ||
-    pathname?.startsWith('/requirement/') ||
-    (pathname?.startsWith('/seo/') && !pathname?.startsWith('/seo/create') && !pathname?.includes('/manage') && !pathname?.includes('/edit'))
-  ) {
-    return null;
-  }
 
   return (
-    <div className="floating-widget fixed bottom-24 right-20 z-40 lg:bottom-6 lg:right-24 print:hidden">
-      <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-surface border border-line shadow-lg transition-all cursor-default group hover:border-brand/50">
-        
-        <button 
-          onClick={handleToggle}
-          disabled={isSaving}
-          aria-label={isActive || isIdlePaused ? 'Stop work timer' : 'Start work timer'}
-          className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all shadow-xs ${
-            (isActive || isIdlePaused) 
-              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500 hover:text-white' 
-              : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white'
-          }`}
-        >
-          {isSaving ? (
-            <Loader2 size={13} className="animate-spin" />
-          ) : (isActive || isIdlePaused) ? (
-            <Square size={12} className="fill-current" />
-          ) : (
-            <Play size={12} className="fill-current ml-0.5" />
-          )}
-        </button>
+    <div className="floating-widget print:hidden">
+      <OldTimerNotice />
 
-        <div className={`${isActive || isIdlePaused ? 'flex' : 'hidden sm:flex'} min-w-[65px] max-w-[130px] flex-col`}>
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'bg-emerald-500 ' : isIdlePaused ? 'bg-amber-500 ' : 'bg-slate-300 dark:bg-slate-700'}`}></div>
-            <span className="text-[13px] font-heading font-bold text-secondary leading-none truncate">
-              {isSaving ? "Saving" : isActive ? (activeProject !== 'General' ? activeProject : "Tracking") : isIdlePaused ? "Paused" : "Ready"}
-            </span>
-          </div>
-          <span className={`text-xs tabular-nums font-bold leading-none ${isActive ? 'text-emerald-700 dark:text-emerald-300' : isIdlePaused ? 'text-amber-500' : 'text-primary'}`}>
-            {formatTime(totalSeconds)}
-          </span>
+      {(open || question) && (
+        <div
+          className="fixed inset-x-3 bottom-40 z-[60] max-h-[70vh] overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-xl sm:left-auto sm:right-20 sm:w-[380px] lg:bottom-24 lg:right-24"
+        >
+          {question ? (
+            <AwayQuestion away={question} onAnswer={answer} />
+          ) : (
+            <>
+              <div className="mb-3 flex items-center gap-2">
+                <h2 className="mr-auto text-sm font-bold text-primary">{timer ? 'Working on' : 'What are you starting?'}</h2>
+                <button type="button" onClick={close} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-xl text-secondary hover:bg-surface-raised hover:text-primary">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              {timer ? (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-sm font-bold leading-snug text-primary">{timer.task}</p>
+                    <p className="text-xs text-secondary">{timer.project}{timer.billable ? '' : ', not billable'}</p>
+                  </div>
+                  {preset && preset !== timer.project && (
+                    <p className="rounded-xl bg-surface-raised p-3 text-xs text-secondary">
+                      To start on {preset}, stop this timer first. Its time is saved when you stop.
+                    </p>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => void stop().then(() => !preset && close())} disabled={busy} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50">
+                      <Square className="h-3.5 w-3.5 fill-current" /> Stop and save
+                    </button>
+                    <button type="button" onClick={() => void discard()} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-rose-700 hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-300">
+                      <Trash2 className="h-4 w-4" /> Discard
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <StartTimerForm key={preset} project={preset} onStarted={close} />
+              )}
+            </>
+          )}
         </div>
+      )}
+
+      <div className="fixed bottom-24 right-20 z-40 flex items-center rounded-2xl border border-line bg-surface p-1 shadow-lg lg:bottom-6 lg:right-24">
+        {timer ? (
+          <>
+            <button
+              type="button"
+              onClick={() => (open ? close() : setOpen(true))}
+              aria-expanded={open}
+              aria-label="Timer details"
+              className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-xl px-2.5 text-left hover:bg-surface-raised"
+            >
+              <span className={`h-2 w-2 shrink-0 rounded-full ${paused ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+              <span className="min-w-0">
+                <span className="block max-w-[110px] truncate text-[13px] font-semibold leading-tight text-secondary sm:max-w-[170px]">{timer.task}</span>
+                <Clock paused={paused} />
+              </span>
+            </button>
+            <button type="button" onClick={() => void toggle(paused)} disabled={busy} aria-label={paused ? 'Resume timer' : 'Pause timer'} className="grid h-10 w-10 place-items-center rounded-xl text-primary hover:bg-surface-raised disabled:opacity-50">
+              {paused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
+            </button>
+            <button type="button" onClick={() => void stop()} disabled={busy} aria-label="Stop work timer" className="grid h-10 w-10 place-items-center rounded-xl text-rose-700 hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-300">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-4 w-4 fill-current" />}
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => (open ? close() : setOpen(true))} aria-expanded={open} aria-label="Start work timer" className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-bold text-primary hover:bg-surface-raised">
+            <Timer className="h-4 w-4 text-brand-ink" /> <span className="hidden sm:inline">Start timer</span>
+          </button>
+        )}
       </div>
     </div>
+  );
+}
+
+function Clock({ paused }: { paused: boolean }) {
+  const seconds = useTimerSeconds();
+  const long = seconds * 1000 > LONG_SESSION_MS;
+  return (
+    <span className={`block text-xs font-bold leading-tight tabular-nums ${long || paused ? 'text-amber-700 dark:text-amber-300' : 'text-primary'}`} title={long ? `Running for ${hoursMinutes(seconds)}. Forgotten?` : undefined}>
+      {stopwatch(seconds)}{paused && ' paused'}
+    </span>
   );
 }

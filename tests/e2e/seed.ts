@@ -1,5 +1,5 @@
 /**
- * Seeds the throwaway E2E database: test users, one Lead Gen prospect and a few LinkedIn leads.
+ * Seeds the throwaway E2E database: test users, one project, one Lead Gen prospect and a few LinkedIn leads.
  *
  * Refuses to run against anything but a local MongoDB, so it can never touch
  * the real (Atlas) database.
@@ -10,7 +10,7 @@ import crypto from 'crypto';
 import { mkdirSync, writeFileSync } from 'fs';
 import { dirname } from 'path';
 import mongoose from 'mongoose';
-import { CREDENTIALS_FILE, E2E_LEADS, E2E_PROSPECT, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
+import { CREDENTIALS_FILE, E2E_LEADS, E2E_PROJECT, E2E_PROSPECT, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
 
 async function main() {
   assertLocalDatabase(process.env.MONGODB_URI);
@@ -18,6 +18,7 @@ async function main() {
   const connectToDatabase = (await import('../../lib/mongodb')).default;
   const User = (await import('../../models/User')).default;
   const { LeadGenProspectModel } = await import('../../models/leadGen');
+  const { Project } = await import('../../models/Project');
   const { getLeadGenFullState } = await import('../../lib/leadGenStore');
 
   await connectToDatabase();
@@ -31,6 +32,8 @@ async function main() {
   }
   mkdirSync(dirname(CREDENTIALS_FILE), { recursive: true });
   writeFileSync(CREDENTIALS_FILE, JSON.stringify(passwords), { mode: 0o600 });
+
+  await Project.create({ title: E2E_PROJECT, status: 'In Progress', hourlyRate: 40 });
 
   // Initialise Lead Gen defaults, then add a known prospect.
   await getLeadGenFullState();
@@ -55,7 +58,7 @@ async function main() {
     await LeadGenProspectModel.create({ ...lead, channel: 'linkedin', status: 'Invite sent', invitedOn, lastContact: invitedOn });
   }
 
-  console.log(`Seeded ${Object.keys(E2E_USERS).length} users, 1 prospect and ${E2E_LEADS.length} LinkedIn leads.`);
+  console.log(`Seeded ${Object.keys(E2E_USERS).length} users, 1 project, 1 prospect and ${E2E_LEADS.length} LinkedIn leads.`);
   await mongoose.disconnect();
 }
 

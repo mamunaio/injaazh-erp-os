@@ -11,6 +11,14 @@ export interface ITimeLog {
   durationSeconds: number;
   hourlyRate: number; // e.g. 25, 50, etc.
   billable: boolean;
+  // The fields below exist only on entries saved since the shared work timer.
+  day?: string; // YYYY-MM-DD where the person was
+  source?: 'timer' | 'manual';
+  projectId?: mongoose.Types.ObjectId;
+  sessionId?: string; // one timer session, several entries when it ran past midnight
+  segments?: { start: Date; end: Date }[];
+  trackedSeconds?: number; // what the timer measured, stays when the entry is edited
+  keptAwaySeconds?: number; // time away from the computer that the person chose to count
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -53,10 +61,19 @@ const timeLogSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  day: String,
+  source: { type: String, enum: ['timer', 'manual'] },
+  projectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project' },
+  sessionId: String,
+  segments: { type: [{ _id: false, start: Date, end: Date }], default: undefined },
+  trackedSeconds: Number,
+  keptAwaySeconds: Number,
 }, { timestamps: true });
 
 // Timesheet list and totals are always loaded per user, newest first.
 timeLogSchema.index({ userId: 1, date: -1, createdAt: -1 });
+// The team page reads one week of everyone.
+timeLogSchema.index({ date: -1 });
 
 const TimeLog = mongoose.models.TimeLog || mongoose.model('TimeLog', timeLogSchema);
 

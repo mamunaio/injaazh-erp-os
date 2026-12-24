@@ -50,6 +50,7 @@ export default function CommandCenter() {
     { id: 'nav-requirements', name: 'Requirements', category: 'Navigation', icon: ClipboardList, path: '/requirements', color: 'text-sky-700 dark:text-sky-300 bg-sky-500/10' },
     { id: 'nav-seo', name: 'SEO Workspace', category: 'Navigation', icon: TrendingUp, path: '/seo', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' },
     { id: 'nav-roadmap', name: 'Milestone Roadmap', category: 'Navigation', icon: Map, path: '/roadmap', color: 'text-amber-700 dark:text-amber-300 bg-amber-500/10' },
+    { id: 'nav-team-time', name: 'Team Time', category: 'Navigation', icon: Users, path: '/timesheets/team', color: 'text-orange-700 dark:text-orange-300 bg-orange-500/10' },
     { id: 'nav-timesheets', name: 'Timesheets & Work Logs', category: 'Navigation', icon: Clock, path: '/timesheets', color: 'text-orange-700 dark:text-orange-300 bg-orange-500/10' },
     { id: 'nav-finance', name: 'Finance', category: 'Navigation', icon: DollarSign, path: '/finance', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' },
     { id: 'nav-expenses', name: 'Daily Expenses & Debts', category: 'Navigation', icon: Wallet, path: '/daily-expenses', color: 'text-rose-700 dark:text-rose-300 bg-rose-500/10' },
@@ -66,6 +67,7 @@ export default function CommandCenter() {
     if (user.role === 'owner') return true;
 
     const path = item.path ? item.path.split('?')[0] : '';
+    if (path === '/timesheets/team') return false;
 
     if (user.role === 'admin') {
       if (path === '/daily-expenses') return false;
@@ -100,7 +102,8 @@ export default function CommandCenter() {
         '/proposals',
         '/requirements',
         '/seo',
-        '/tasks'
+        '/tasks',
+        '/timesheets'
       ];
       return allowed.some(prefix => path === prefix || path.startsWith(prefix + '/'));
     }

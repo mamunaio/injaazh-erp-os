@@ -7,7 +7,7 @@ import { getCurrentUser } from './authActions';
 export async function getWorkLogsByDate(dateStr: string) {
   try {
     const authRes = await getCurrentUser();
-    if (!authRes.success || !authRes.data) return { success: false, error: 'Unauthorized' };
+    if (!authRes.success || authRes.data?.role !== 'owner') return { success: false, error: 'Only the owner can see the time of the team.' };
 
     await connectToDatabase();
 
@@ -38,8 +38,8 @@ export async function updateWorkLog(sessionId: string, newTotalSeconds: number) 
     const authRes = await getCurrentUser();
     if (!authRes.success || !authRes.data) return { success: false, error: 'Unauthorized' };
 
-    // Only owners or admins can edit work logs
-    if (authRes.data.role !== 'owner' && authRes.data.role !== 'admin') {
+    // Whoever may not see the records may not edit them either
+    if (authRes.data.role !== 'owner') {
       return { success: false, error: 'Permission denied' };
     }
 

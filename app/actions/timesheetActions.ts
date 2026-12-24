@@ -56,6 +56,8 @@ export async function createTimeLog(data: {
       durationSeconds: data.durationSeconds,
       hourlyRate: rate,
       billable: isBillable,
+      day: data.date.slice(0, 10),
+      source: 'manual',
     });
 
     return { success: true, data: JSON.parse(JSON.stringify(newLog)) };
@@ -97,6 +99,7 @@ export async function updateTimeLog(id: string, data: {
         durationSeconds: data.durationSeconds,
         hourlyRate: rate,
         billable: isBillable,
+        day: data.date.slice(0, 10),
       },
       { new: true }
     ).lean();

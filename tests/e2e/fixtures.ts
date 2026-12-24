@@ -7,8 +7,11 @@ import { readFileSync } from 'fs';
  */
 export const E2E_USERS = {
   editor: { name: 'E2E Editor', email: 'e2e-editor@injaazh.test', role: 'editor' },
+  owner: { name: 'E2E Owner', email: 'e2e-owner@injaazh.test', role: 'owner' },
   viewer: { name: 'E2E Viewer', email: 'e2e-viewer@injaazh.test', role: 'viewer' },
 } as const;
+
+export const E2E_PROJECT = 'E2E Sample Website';
 
 export type E2ERole = keyof typeof E2E_USERS;
 
@@ -54,5 +57,6 @@ export function assertLocalDatabase(uri: string | undefined) {
 
 export const STORAGE = {
   editor: 'tests/e2e/.auth/editor.json',
+  owner: 'tests/e2e/.auth/owner.json',
   viewer: 'tests/e2e/.auth/viewer.json',
 };
