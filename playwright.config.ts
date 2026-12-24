@@ -7,6 +7,8 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.E2E_PORT || 3100);
 /** Stand-in for the storage of the work timer screenshots. */
 const STORE_PORT = PORT + 99;
+/** Stand-in for the AI providers, for the Copilot. */
+const AI_PORT = PORT + 98;
 const baseURL = process.env.E2E_BASE_URL || `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -42,9 +44,16 @@ export default defineConfig({
           reuseExistingServer: !process.env.CI,
         },
         {
+          command: 'node tests/e2e/ai-mock.mjs',
+          url: `http://127.0.0.1:${AI_PORT}/sent`,
+          env: { AI_MOCK_PORT: String(AI_PORT) },
+          reuseExistingServer: !process.env.CI,
+        },
+        {
           command: `npx next start -p ${PORT}`,
           url: `${baseURL}/login`,
           env: {
+            AI_TEST_URL: `http://127.0.0.1:${AI_PORT}`,
             SCREENSHOT_S3_ENDPOINT: `http://127.0.0.1:${STORE_PORT}`,
             SCREENSHOT_S3_BUCKET: 'e2e',
             SCREENSHOT_S3_KEY_ID: 'e2e',

@@ -79,6 +79,7 @@ import connectToDatabase from '@/lib/mongodb';
 import MarketplaceProject from '@/models/MarketplaceProject';
 import { Transaction } from '@/models/Transaction';
 import { getAuthUser, requireWriteAuth } from '@/lib/auth';
+import { hideDirectProject } from '@/lib/marketplaceVisibility';
 import type { IMarketplaceProject } from '@/models/MarketplaceProject';
 
 /**
@@ -185,24 +186,7 @@ export async function getMarketplaceProjects(platform?: string) {
     if (!authUser) {
       return [];
     }
-    let parsed = JSON.parse(JSON.stringify(projects));
-
-    if (authUser && authUser.role === 'admin') {
-      parsed = parsed.map((p: any) => {
-        if (p.platform === 'Direct') {
-          return {
-            ...p,
-            title: 'Confidential Direct Project',
-            clientDetails: p.clientDetails ? { ...p.clientDetails, clientName: 'Confidential Client' } : p.clientDetails,
-            notes: 'Confidential',
-            url: ''
-          };
-        }
-        return p;
-      });
-    }
-
-    return parsed;
+    return JSON.parse(JSON.stringify(projects)).map((p: any) => hideDirectProject(p, authUser.role));
   } catch (error) {
     console.error('Failed to fetch marketplace projects:', error);
     throw new Error('Failed to fetch marketplace projects');
@@ -241,22 +225,12 @@ export async function getMarketplaceProjectById(id: string) {
     const project = await MarketplaceProject.findById(id).lean().exec();
     if (!project) return null;
 
-    let parsed = JSON.parse(JSON.stringify(project));
-
     const authUser = await getAuthUser();
     if (!authUser) {
       return null;
     }
-    if (authUser && authUser.role === 'admin' && parsed.platform === 'Direct') {
-      parsed.title = 'Confidential Direct Project';
-      if (parsed.clientDetails) {
-        parsed.clientDetails.clientName = 'Confidential Client';
-      }
-      parsed.notes = 'Confidential';
-      parsed.url = '';
-    }
 
-    return parsed;
+    return hideDirectProject(JSON.parse(JSON.stringify(project)), authUser.role);
   } catch (error) {
     console.error('Failed to fetch marketplace project details:', error);
     throw new Error('Failed to fetch marketplace project details');

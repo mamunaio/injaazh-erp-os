@@ -1,10 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, Suspense, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { notify } from '@/lib/notify';
 import { prospectTitle, statusPatch } from '@/lib/leadGen/channels';
 import { undoPatch, type UndoPatch } from '@/lib/leadGen/steps';
 import { undoToast } from '@/components/leadGen/undoToast';
+import { ERP_CHANGED } from '@/lib/copilot/types';
 import { localDateStr } from '@/lib/leadGen/dashboardMetrics';
 import {
   DatabaseState,
@@ -110,6 +112,13 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     fetchState();
+  }, [fetchState]);
+
+  // The Copilot can change a lead while this page is open.
+  useEffect(() => {
+    const reload = () => void fetchState(true);
+    window.addEventListener(ERP_CHANGED, reload);
+    return () => window.removeEventListener(ERP_CHANGED, reload);
   }, [fetchState]);
 
   // Lead Modal Handlers
@@ -742,8 +751,29 @@ export function LeadGenProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+      <Suspense fallback={null}>
+        <LeadFromLink />
+      </Suspense>
     </LeadGenContext.Provider>
   );
+}
+
+/** Opens the lead of a link with ?lead=ID, once. */
+function LeadFromLink() {
+  const { data, openEditLead } = useLeadGen();
+  const id = useSearchParams().get('lead');
+  const opened = useRef('');
+  useEffect(() => {
+    if (!id) opened.current = '';
+    if (!id || opened.current === id) return;
+    const lead = data?.prospects.find((p) => p.id === id);
+    if (!lead) return;
+    opened.current = id;
+    openEditLead(lead);
+    // The form can then be closed, and the same link works again.
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [data, id, openEditLead]);
+  return null;
 }
 
 export function useLeadGen() {

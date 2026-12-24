@@ -1,6 +1,6 @@
-import connectDB from '@/lib/mongodb';
-import { AiKey } from '@/models/AiKey';
 import { GoogleGenAI } from '@google/genai';
+import { keyFailed, takeKey, type UsableKey } from '@/lib/ai/keys';
+import { DEFAULT_MODELS, isMissingModel, modelsFor, type AiProvider } from '@/lib/ai/models';
 
 interface GenerateOptions {
   prompt: string;
@@ -9,82 +9,51 @@ interface GenerateOptions {
   useSearch?: boolean;
 }
 
-async function getAvailableAiKey(excludeKeys: string[] = []) {
-  await connectDB();
-  
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  // LAZY RESET: Reset sentToday for accounts that weren't reset today
-  await AiKey.updateMany(
-    { $or: [{ lastResetDate: { $lt: today } }, { lastResetDate: { $exists: false } }] },
-    { $set: { sentToday: 0, lastResetDate: new Date() } }
-  );
-
-  // Find an active key where sentToday < dailyLimit, excluding any keys that just failed
-  const keys = await AiKey.find({
-    isActive: true,
-    _id: { $nin: excludeKeys },
-    $expr: { $lt: ['$sentToday', '$dailyLimit'] },
-  });
-
-  if (!keys || keys.length === 0) {
-    return null;
-  }
-
-  // Randomly select one
-  const selectedKey = keys[Math.floor(Math.random() * keys.length)];
-  
-  // Increment usage immediately to avoid race conditions as much as possible
-  await AiKey.findByIdAndUpdate(selectedKey._id, { $inc: { sentToday: 1 } });
-  
-  return selectedKey;
-}
-
+/** For one-off texts. The Copilot, which streams and looks things up, uses lib/ai/chat.ts. */
 export async function generateAIContent(options: GenerateOptions, excludeKeys: string[] = []): Promise<{ success: boolean; text?: string; error?: string }> {
   try {
-    const aiKey = await getAvailableAiKey(excludeKeys);
-    
-    if (!aiKey) {
-      // Fallback to environment variable if database is exhausted
-      if (process.env.GEMINI_API_KEY) {
-        return callGemini(process.env.GEMINI_API_KEY, options);
-      }
-      return { success: false, error: 'No active AI Keys with remaining quota available.' };
-    }
+    const key = await takeKey(excludeKeys);
+    if (!key) return { success: false, error: 'No active AI Keys with remaining quota available.' };
 
     try {
-      if (aiKey.provider === 'gemini') {
-        return await callGemini(aiKey.apiKey, options);
-      } else if (aiKey.provider === 'openai' || aiKey.provider === 'groq' || aiKey.provider === 'deepseek' || aiKey.provider === 'openrouter') {
-        return await callOpenAICompatible(aiKey, options);
-      } else if (aiKey.provider === 'anthropic') {
-        return await callAnthropic(aiKey.apiKey, options);
-      } else {
-        return { success: false, error: `Unsupported provider: ${aiKey.provider}` };
-      }
+      return await withModel(key, (model) =>
+        key.provider === 'gemini' ? callGemini(key.apiKey, model, options)
+        : key.provider === 'anthropic' ? callAnthropic(key.apiKey, model, options)
+        : callOpenAICompatible(key, model, options)
+      );
     } catch (apiError: any) {
       const errorMsg = apiError.message || '';
-      if (errorMsg.includes('Insufficient Balance') || errorMsg.includes('requires more credits') || errorMsg.includes('402')) {
-        // Auto-deactivate out-of-balance keys
-        await AiKey.findByIdAndUpdate(aiKey._id, { $set: { isActive: false } });
-      } else {
-        // Revert quota if API call fails for other reasons
-        await AiKey.findByIdAndUpdate(aiKey._id, { $inc: { sentToday: -1 } });
-      }
-      
-      // Auto-Rotate: Try the next available key!
-      console.warn(`[AI ROTATION] Key ${aiKey.provider} failed. Retrying with another key... Error: ${errorMsg}`);
-      return generateAIContent(options, [...excludeKeys, aiKey._id.toString()]);
-    }
+      await keyFailed(key.id, errorMsg);
+      // The key from the environment is the last one there is.
+      if (!key.id) return { success: false, error: errorMsg || 'AI Generation Failed' };
 
+      // Auto-Rotate: Try the next available key!
+      console.warn(`[AI ROTATION] Key ${key.provider} failed. Retrying with another key... Error: ${errorMsg}`);
+      return generateAIContent(options, [...excludeKeys, key.id]);
+    }
   } catch (error: any) {
     console.error('AI Generation Error:', error);
     return { success: false, error: error.message || 'AI Generation Failed' };
   }
 }
 
-async function callGemini(apiKey: string, options: GenerateOptions) {
+/** These texts have always been written by this model, so it stays first here for as long as Google serves it. */
+const TEXT_MODELS: Partial<Record<AiProvider, string[]>> = { gemini: ['gemini-2.5-flash', ...DEFAULT_MODELS.gemini] };
+
+async function withModel<T>(key: UsableKey, run: (model: string) => Promise<T>): Promise<T> {
+  let last: any;
+  for (const model of new Set((!key.modelId && TEXT_MODELS[key.provider]) || modelsFor(key))) {
+    try {
+      return await run(model);
+    } catch (err: any) {
+      last = err;
+      if (!isMissingModel(err.status || 404, err.message || '')) throw err;
+    }
+  }
+  throw last || new Error(`Unsupported provider: ${key.provider}`);
+}
+
+async function callGemini(apiKey: string, model: string, options: GenerateOptions) {
   const ai = new GoogleGenAI({ apiKey });
   
   // Combine system instruction into prompt for basic gemini handling if needed,
@@ -95,7 +64,7 @@ async function callGemini(apiKey: string, options: GenerateOptions) {
   }
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model,
     contents: fullPrompt,
     config: options.jsonMode ? { responseMimeType: 'application/json' } : undefined,
   });
@@ -106,23 +75,16 @@ async function callGemini(apiKey: string, options: GenerateOptions) {
   return { success: true, text };
 }
 
-async function callOpenAICompatible(keyDoc: any, options: GenerateOptions) {
-  let endpoint = '';
-  let model = '';
+const ENDPOINTS: Partial<Record<AiProvider, string>> = {
+  openai: 'https://api.openai.com/v1/chat/completions',
+  groq: 'https://api.groq.com/openai/v1/chat/completions',
+  deepseek: 'https://api.deepseek.com/chat/completions',
+  openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+};
 
-  if (keyDoc.provider === 'openai') {
-    endpoint = 'https://api.openai.com/v1/chat/completions';
-    model = keyDoc.modelId || 'gpt-4o-mini';
-  } else if (keyDoc.provider === 'groq') {
-    endpoint = 'https://api.groq.com/openai/v1/chat/completions';
-    model = keyDoc.modelId || 'llama-3.1-8b-instant';
-  } else if (keyDoc.provider === 'deepseek') {
-    endpoint = 'https://api.deepseek.com/chat/completions';
-    model = keyDoc.modelId || 'deepseek-chat';
-  } else if (keyDoc.provider === 'openrouter') {
-    endpoint = 'https://openrouter.ai/api/v1/chat/completions';
-    model = keyDoc.modelId || 'meta-llama/llama-3.1-8b-instruct:free'; // Use a default fast/free model for openrouter
-  }
+async function callOpenAICompatible(keyDoc: UsableKey, model: string, options: GenerateOptions) {
+  const endpoint = ENDPOINTS[keyDoc.provider];
+  if (!endpoint) throw new Error(`Unsupported provider: ${keyDoc.provider}`);
 
   const messages = [];
   if (options.systemInstruction) {
@@ -164,7 +126,7 @@ async function callOpenAICompatible(keyDoc: any, options: GenerateOptions) {
   return { success: true, text };
 }
 
-async function callAnthropic(apiKey: string, options: GenerateOptions) {
+async function callAnthropic(apiKey: string, model: string, options: GenerateOptions) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -173,9 +135,9 @@ async function callAnthropic(apiKey: string, options: GenerateOptions) {
       'anthropic-version': '2023-06-01'
     },
     body: JSON.stringify({
-      model: 'claude-3-haiku-20240307',
-      max_tokens: 1024,
-      system: options.systemInstruction || '',
+      model,
+      max_tokens: 8000,
+      ...(options.systemInstruction ? { system: options.systemInstruction } : {}),
       messages: [{ role: 'user', content: options.prompt }]
     })
   });
@@ -186,7 +148,8 @@ async function callAnthropic(apiKey: string, options: GenerateOptions) {
   }
 
   const data = await res.json();
-  const text = data.content?.[0]?.text;
+  // Newer models put their thinking in a block before the answer.
+  const text = data.content?.find((b: any) => b.type === 'text')?.text;
   if (!text) throw new Error('Empty response from Anthropic');
 
   return { success: true, text };
