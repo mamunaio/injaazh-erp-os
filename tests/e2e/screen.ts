@@ -10,8 +10,11 @@ export const withScreen = (context: BrowserContext) =>
   context.addInitScript(() => {
     const store = window.localStorage;
     if (!navigator.mediaDevices) return;
+    // Not navigator.userActivation: the test tool itself switches that on.
+    let pressed = false;
+    window.addEventListener('click', () => (pressed = true), true);
     navigator.mediaDevices.getDisplayMedia = async () => {
-      if (store.needsPress && !(navigator as any).userActivation.isActive) throw new DOMException('needs a press', 'InvalidStateError');
+      if (store.needsPress && !pressed) throw new DOMException('needs a press', 'InvalidStateError');
       store.asked = Number(store.asked || 0) + 1;
       const surface = store.picked ?? 'monitor';
       if (!surface) throw new DOMException('cancelled', 'NotAllowedError');
