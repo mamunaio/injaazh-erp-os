@@ -11,10 +11,15 @@ timer works as before and takes no pictures.
   lifecycle rule below as a second net.
 - **Deleting one:** people can delete their own. The minutes it stands for go off their time, and
   the owner sees that a picture was deleted.
+- **The small window:** starting opens `/timer-screen` in a window of its own. It holds the shared
+  screen and takes the pictures, so the ERP can be reloaded and closed. The browser ends a sharing
+  with the page that asked for it, so that window has to stay open; minimised is fine. It closes with
+  the timer and when the person signs out. Where the browser blocks it, the ERP tab shares the screen
+  itself and has to ask again after a reload.
 - **Start and stop:** the timer starts or resumes only once a picture is saved, so only in Chrome or
   Edge on a computer with "Entire screen" shared. Pause and stop save one first while the
-  screen is shared, and never ask for the screen themselves. When it is not shared any more (after a
-  reload), on a phone, or when the picture is not saved within 8 seconds, they work without it, and
+  screen is shared, and never ask for the screen themselves. When it is not shared any more (the
+  small window was closed), on a phone, or when the picture is not saved within 8 seconds, they work without it, and
   the owner sees that the last picture is missing and why. Nobody loses time or has to wait.
 - **Popup:** each picture shows a small popup with a delete button, over other apps as a notification
   of the system when the person allowed that.

@@ -5,7 +5,7 @@ import { Camera, CameraOff, MonitorUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { primaryButton } from '@/components/ui/page';
 import { askIdlePermission, idlePermission, useWorkTimer } from '@/lib/workTimer/client';
-import { askPopupPermission, canShareScreen, popupPermission, shareScreen, useScreen } from '@/lib/workTimer/screen';
+import { askPopupPermission, canShareScreen, popupPermission, shareInWindow, useScreen } from '@/lib/workTimer/screen';
 import { PICTURE_KEEP_DAYS, isPaused } from '@/lib/workTimer/time';
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -27,6 +27,7 @@ export function ScreenshotRules({ possible }: { possible: boolean }) {
         <p>
           <span className="font-semibold text-primary">When you start, share your &quot;Entire screen&quot;.</span>{' '}
           Screenshots of everything on it are taken when you start, when you stop, and every 4 to 6 minutes in between. Only you and the owner can see them.
+          A small window does this, so keep it open. You can minimise it, and reload or close the ERP.
         </p>
         <details>
           <summary className="min-h-7 cursor-pointer pt-1 font-semibold text-brand-ink">What exactly is recorded?</summary>
@@ -40,27 +41,33 @@ export function ScreenshotRules({ possible }: { possible: boolean }) {
   );
 }
 
+/** While the small window waits for the person. */
+export function ChoosingHint() {
+  return <p role="status" className="mt-2 text-xs font-semibold text-brand-ink">A small window opened. Choose your entire screen there.</p>;
+}
+
 /** While the timer runs: are screenshots taken, and when was the last one? */
 export default function ScreenNotice() {
   const { timer } = useWorkTimer();
-  const { sharing, failing } = useScreen();
+  const { sharing, failing, choosing } = useScreen();
   const [asking, setAsking] = useState(false);
   if (!timer?.pictures) return null;
 
   if (sharing === 'off' && canShareScreen()) {
     const share = async () => {
       setAsking(true);
-      const problem = await shareScreen();
+      const problem = await shareInWindow();
       setAsking(false);
       if (problem) toast.error(problem);
     };
     return (
       <div role="status" className="rounded-xl bg-amber-500/10 p-3">
         <p className="text-xs font-bold text-primary">Your screen is not shared any more</p>
-        <p className="mt-0.5 text-xs text-secondary">This happens when the ERP is reloaded or closed. The timer goes on without screenshots, and if you stop now, the owner sees that the last one is missing.</p>
+        <p className="mt-0.5 text-xs text-secondary">This happens when the small screenshot window is closed. The timer goes on without screenshots, and if you stop now, the owner sees that the last one is missing.</p>
         <button type="button" disabled={asking} onClick={() => void share()} className={`${primaryButton} mt-2.5`}>
           <MonitorUp className="h-4 w-4" /> Share entire screen
         </button>
+        {choosing && <ChoosingHint />}
       </div>
     );
   }

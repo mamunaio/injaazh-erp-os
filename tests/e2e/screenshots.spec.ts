@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { test, expect, type Page } from '@playwright/test';
 import { E2E_PROJECT, STORAGE, assertLocalDatabase } from './fixtures';
-import { withScreen } from './screen';
+import { screenWindow, withScreen } from './screen';
 
 /**
  * The screen is a drawn one, see screen.ts. Everything after that
@@ -20,19 +20,20 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => mongoose.disconnect());
 
-/** surface: what the person picks in the browser's question, null when they cancel it. */
+/** What the person picks in the browser's question, null when they cancel it. */
 const pick = (page: Page, surface: 'monitor' | 'browser' | null) =>
-  page.evaluate((s) => void ((window as any).pickedSurface = s), surface);
+  page.evaluate((s) => void (localStorage.picked = s ?? ''), surface);
+const asked = (page: Page) => page.evaluate(() => Number(localStorage.asked || 0));
 
 async function openWithScreen(page: Page, path: string) {
-  await withScreen(page);
+  await withScreen(page.context());
   await page.goto(path);
 }
 
 /** As if the timer had run for a while: the next screenshot is due at once. */
-async function takeNext(page: Page, startedMinutesAgo: number) {
-  await page.evaluate(() => void (Math.random = () => 0.01));
-  await collection('worktimers').updateOne({}, { $set: { segments: [{ start: ago(startedMinutesAgo), end: null }], lastPictureAt: ago(7), lastSeenAt: new Date() } });
+async function takeNext(page: Page, small: Page, startedMinutesAgo: number) {
+  await small.evaluate(() => void (Math.random = () => 0.01));
+  await collection('worktimers').updateOne({}, { $inc: { rev: 1 }, $set: { segments: [{ start: ago(startedMinutesAgo), end: null }], lastPictureAt: ago(7), lastSeenAt: new Date() } });
   await page.evaluate(() => new BroadcastChannel('injaazh-work-timer').postMessage('changed'));
   const popup = page.getByRole('status', { name: 'Screenshot taken' });
   await expect(popup).toBeVisible({ timeout: 30_000 });
@@ -41,7 +42,7 @@ async function takeNext(page: Page, startedMinutesAgo: number) {
 
 /** Records the notifications of the system, and acts as if another app were in front. */
 const inAnotherApp = (page: Page) =>
-  page.addInitScript(() => {
+  page.context().addInitScript(() => {
     (window as any).shown = [];
     (window as any).Notification = class {
       static permission = 'granted';
@@ -51,7 +52,7 @@ const inAnotherApp = (page: Page) =>
       }
       close() {}
     };
-    document.hasFocus = () => false;
+    Document.prototype.hasFocus = () => false;
   });
 
 test.describe('Screenshots (member)', () => {
@@ -67,16 +68,20 @@ test.describe('Screenshots (member)', () => {
     const start = page.getByRole('button', { name: 'Start timer', exact: true });
 
     await pick(page, null);
-    await start.click();
-    await expect(page.getByText('The screen was not shared. The timer has not started.')).toBeVisible();
+    let small = await screenWindow(page, () => start.click());
+    await expect(page.getByText('A small window opened. Choose your entire screen there.')).toBeVisible();
+    await small.getByRole('button', { name: 'Share entire screen' }).click();
+    await expect(small.getByText('The screen was not shared.')).toBeVisible();
     await pick(page, 'browser');
-    await start.click();
-    await expect(page.getByText('That was only a tab or a window.')).toBeVisible();
+    await small.getByRole('button', { name: 'Share entire screen' }).click();
+    await expect(small.getByText('That was only a tab or a window.')).toBeVisible();
+    expect(await small.evaluate(() => (window as any).sharedTrack.readyState)).toBe('ended');
+    await small.close();
+    await expect(page.getByText('The screen was not shared. The timer has not started.')).toBeVisible();
     expect(await collection('worktimers').countDocuments()).toBe(0);
-    expect(await page.evaluate(() => (window as any).sharedTrack.readyState)).toBe('ended');
 
     await pick(page, 'monitor');
-    await start.click();
+    small = await screenWindow(page, () => start.click());
     // The timer runs because the first screenshot is saved.
     const popup = page.getByRole('status', { name: 'Screenshot taken' });
     await expect(popup).toContainText('work begins');
@@ -84,16 +89,21 @@ test.describe('Screenshots (member)', () => {
     await expect(page.getByRole('button', { name: /^Screenshot at/ })).toHaveCount(1);
     await popup.getByRole('button', { name: 'Close the screenshot popup' }).click();
 
-    await takeNext(page, 12);
+    await expect(small.getByRole('heading', { name: 'Screenshots are on' })).toBeVisible();
+    await expect(small.getByText('Keep this window open.')).toBeVisible();
+
+    // A reload in the middle of the work changes nothing.
+    await page.reload();
+    await expect(page.getByText(/Screenshots are on, last one at/)).toBeVisible();
+    await takeNext(page, small, 12);
     await expect(popup).toContainText('Header design');
     await expect(popup).toContainText('Delete it and 7m are not saved.');
-    expect(await page.evaluate(() => (window as any).shown.length)).toBe(2);
+    await expect.poll(() => small.evaluate(() => (window as any).shown.length)).toBe(2);
     await popup.getByRole('button', { name: 'Close the screenshot popup' }).click();
     await expect(popup).toHaveCount(0);
-    // A press on the notification of the system brings it back.
-    await page.evaluate(() => (window as any).shown[1].popup.onclick());
-    await expect(popup).toBeVisible();
-    await popup.getByRole('button', { name: 'Close the screenshot popup' }).click();
+    // A press on the notification of the system shows it in the small window.
+    await small.evaluate(() => (window as any).shown[1].popup.onclick());
+    await expect(small.getByRole('status', { name: 'Screenshot taken' }).getByRole('button', { name: 'Delete' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Screenshot at/ })).toHaveCount(2);
     await expect(page.getByText(/Screenshots are on, last one at/)).toBeVisible();
 
@@ -104,15 +114,29 @@ test.describe('Screenshots (member)', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('after a reload it asks for the screen again', async ({ page }) => {
+  test('without the small window it asks for the screen again', async ({ page }) => {
     await openWithScreen(page, '/tasks');
     await expect(page.getByText('Your screen is not shared any more')).toBeVisible();
-    await pick(page, 'monitor');
+    // A browser that wants a press in the window itself.
+    await page.evaluate(() => void (localStorage.needsPress = '1'));
+    const small = await screenWindow(page, () => page.getByRole('button', { name: 'Share entire screen' }).click());
+    await small.getByRole('button', { name: 'Share entire screen' }).click();
+    await expect(page.getByText('Your screen is not shared any more')).toHaveCount(0);
+    // The person ends it with the browser's own button, then shares again.
+    await small.evaluate(() => (window as any).sharedTrack.dispatchEvent(new Event('ended')));
+    await expect(page.getByText('Your screen is not shared any more')).toBeVisible();
+    await small.getByRole('button', { name: 'Share entire screen' }).click();
+    await expect(page.getByText('Your screen is not shared any more')).toHaveCount(0);
+    await small.close();
+    await expect(page.getByText('Your screen is not shared any more')).toBeVisible();
+  });
+
+  test('where no window can open, the tab shares the screen itself', async ({ page }) => {
+    await openWithScreen(page, '/tasks');
+    await page.evaluate(() => void (window.open = () => null));
     await page.getByRole('button', { name: 'Share entire screen' }).click();
     await expect(page.getByText('Your screen is not shared any more')).toHaveCount(0);
-    // The person ends it with the browser's own button.
-    await page.evaluate(() => (window as any).sharedTrack.dispatchEvent(new Event('ended')));
-    await expect(page.getByText('Your screen is not shared any more')).toBeVisible();
+    expect(page.context().pages()).toHaveLength(1);
   });
 });
 
@@ -148,9 +172,8 @@ test.describe('Screenshots (member again)', () => {
 
   test('deleted from the popup, its time is not saved', async ({ page }) => {
     await openWithScreen(page, '/tasks');
-    await pick(page, 'monitor');
-    await page.getByRole('button', { name: 'Share entire screen' }).click();
-    const popup = await takeNext(page, 20);
+    const small = await screenWindow(page, () => page.getByRole('button', { name: 'Share entire screen' }).click());
+    const popup = await takeNext(page, small, 20);
     await popup.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('alertdialog', { name: 'Delete this screenshot?' }).getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(page.getByText('Screenshot deleted, 7m taken off')).toBeVisible();
@@ -158,61 +181,70 @@ test.describe('Screenshots (member again)', () => {
     await page.getByRole('button', { name: 'Stop work timer' }).click();
     await expect(page.getByText('13m saved to Timesheets')).toBeVisible();
     await expect(page.getByRole('status', { name: 'Screenshot taken' })).toContainText('work ends');
+    await expect.poll(() => small.isClosed()).toBe(true);
   });
 
   /** Starts from the corner, and makes it look as if it had run for ten minutes. */
   async function startAgain(page: Page) {
     await page.getByRole('button', { name: 'Start work timer' }).click();
-    await page.getByRole('button', { name: /^Header design/ }).first().click();
+    const small = await screenWindow(page, () => page.getByRole('button', { name: /^Header design/ }).first().click());
     await expect(page.getByRole('button', { name: 'Timer details' })).toContainText('Header design');
-    await collection('worktimers').updateOne({}, { $set: { segments: [{ start: ago(10), end: null }], lastSeenAt: new Date() } });
+    await collection('worktimers').updateOne({}, { $inc: { rev: 1 }, $set: { segments: [{ start: ago(10), end: null }], lastSeenAt: new Date() } });
+    return small;
   }
   const lastEntry = async () => (await collection('timelogs').findOne({}, { sort: { createdAt: -1 } }))!;
-  const asked = (page: Page) => page.evaluate(() => (window as any).asked);
 
-  test('after a reload, stop and pause end at once and never ask for the screen', async ({ page }) => {
+  test('without a shared screen, stop and pause end at once and never ask for it', async ({ page }) => {
     await openWithScreen(page, '/tasks');
-    await startAgain(page);
-    await page.reload();
+    await (await startAgain(page)).close();
     await expect(page.getByText('Your screen is not shared any more')).toBeVisible();
     await page.getByRole('button', { name: 'Pause timer' }).click();
     await expect(page.getByRole('button', { name: 'Resume timer' })).toBeVisible({ timeout: 3000 });
-    await collection('worktimers').updateOne({}, { $set: { segments: [{ start: ago(10), end: null }] }, $unset: { missingPicture: 1 } });
+    await collection('worktimers').updateOne({}, { $inc: { rev: 1 }, $set: { segments: [{ start: ago(10), end: null }] }, $unset: { missingPicture: 1 } });
     await page.reload();
     await page.getByRole('button', { name: 'Stop work timer' }).click();
     await expect(page.getByText('10m saved to Timesheets, without a last screenshot')).toBeVisible({ timeout: 3000 });
-    expect(await asked(page)).toBe(0);
+    expect(await asked(page)).toBe(1);
     expect((await lastEntry()).missingPicture).toBe('not-shared');
   });
 
-  test('a tab that is gone is not waited for, one that shares takes the last screenshot', async ({ page, context }) => {
+  test('every ERP tab can be reloaded or closed, the last screenshot is still taken', async ({ page, context }) => {
     await openWithScreen(page, '/tasks');
-    await startAgain(page);
+    const small = await startAgain(page);
+    await page.reload();
+    await page.getByRole('button', { name: 'Pause timer' }).click();
+    await page.getByRole('button', { name: 'Resume timer' }).click();
+    await expect(page.getByRole('button', { name: 'Pause timer' })).toBeVisible();
     const second = await context.newPage();
-    await openWithScreen(second, '/tasks');
-    await expect(second.getByRole('button', { name: 'Timer details' })).toBeVisible();
-    await second.getByRole('button', { name: 'Pause timer' }).click();
-    await second.getByRole('button', { name: 'Resume timer' }).click();
-    await expect(second.getByRole('button', { name: 'Pause timer' })).toBeVisible();
-    expect([await asked(page), await asked(second)]).toEqual([1, 0]);
-    expect((await collection('worktimers').findOne({}))!.missingPicture).toBeUndefined();
-
     await page.close();
-    await expect(second.getByText('Your screen is not shared any more')).toBeVisible({ timeout: 15_000 });
-    await second.getByRole('button', { name: 'Stop work timer' }).click();
-    await expect(second.getByText('saved to Timesheets, without a last screenshot')).toBeVisible({ timeout: 3000 });
-    expect(await asked(second)).toBe(0);
+    await second.goto('/timesheets');
+    await second.getByRole('button', { name: 'Stop and save' }).click();
+    await expect(second.getByText('saved to Timesheets', { exact: false }).first()).toBeVisible();
+    expect(await asked(second)).toBe(1);
+    expect((await lastEntry()).missingPicture).toBeUndefined();
+    await expect.poll(() => small.isClosed()).toBe(true);
+  });
+
+  test('signing out ends the sharing', async ({ page }) => {
+    await openWithScreen(page, '/tasks');
+    const small = await startAgain(page);
+    await page.route('**/api/work-timer**', (r) => r.continue());
+    await small.route('**/api/work-timer**', (r) => r.fulfill({ status: 401, json: { success: false, error: 'signed out' } }));
+    await page.evaluate(() => new BroadcastChannel('injaazh-work-timer').postMessage('changed'));
+    await expect.poll(() => small.isClosed()).toBe(true);
+    await expect(page.getByText('Your screen is not shared any more')).toBeVisible();
+    await page.getByRole('button', { name: 'Stop work timer' }).click();
+    await expect(page.getByText(/saved to Timesheets/)).toBeVisible();
   });
 
   test('a slow or broken storage does not hold up a stop', async ({ page }) => {
     await openWithScreen(page, '/tasks');
     for (const how of ['silent', 'down'] as const) {
-      await startAgain(page);
-      await page.route('**/api/work-timer/pictures', (r) => (how === 'silent' ? undefined : r.fulfill({ status: 502, json: { success: false, notSaved: true, error: 'down' } })));
+      const small = await startAgain(page);
+      await small.route('**/api/work-timer/pictures', (r) => (how === 'silent' ? undefined : r.fulfill({ status: 502, json: { success: false, notSaved: true, error: 'down' } })));
       await page.getByRole('button', { name: 'Stop work timer' }).click();
       await expect(page.getByText('10m saved to Timesheets, without a last screenshot')).toBeVisible({ timeout: 12_000 });
       expect((await lastEntry()).missingPicture).toBe('failed');
-      await page.unroute('**/api/work-timer/pictures');
       await expect(page.getByText('10m saved to Timesheets, without a last screenshot')).toHaveCount(0, { timeout: 15_000 });
     }
   });
