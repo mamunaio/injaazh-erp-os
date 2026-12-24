@@ -131,6 +131,49 @@ test.describe('Copilot (owner)', () => {
     await expect(panel(page).getByRole('alert')).toHaveCount(0);
   });
 
+  test('stopping, a new chat and an earlier chat all end a running answer without an error', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await fetch(`${AI}/slow`);
+    await open(page);
+    const start = panel(page).getByRole('button', { name: 'New chat' });
+    const answer = panel(page).getByText('You asked: Tell me', { exact: false });
+    await start.click();
+
+    await ask(page, 'Tell me something long, first');
+    await expect(answer).toBeVisible();
+    await panel(page).getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(panel(page).getByRole('alert')).toContainText('Stopped.');
+
+    // Before the first word.
+    await ask(page, 'Tell me something long, second');
+    await panel(page).getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(panel(page).getByRole('alert')).toHaveCount(2);
+
+    // Nothing of the old answer comes into the new chat, and the next question is taken at once.
+    await ask(page, 'Tell me something long, third');
+    await expect(answer).toHaveCount(2);
+    await start.click();
+    await fetch(`${AI}/reset`);
+    await ask(page, 'And this one?');
+    await expect(panel(page).getByText('You asked: And this one?')).toBeVisible();
+    await expect(answer).toHaveCount(0);
+    await expect(panel(page).getByRole('alert')).toHaveCount(0);
+
+    // The same with an earlier chat.
+    await fetch(`${AI}/slow`);
+    await start.click();
+    await ask(page, 'Tell me something long, fourth');
+    await expect(answer).toBeVisible();
+    await panel(page).getByRole('button', { name: 'Earlier chats' }).click();
+    await panel(page).getByRole('button', { name: 'And this one?' }).first().click();
+    await expect(panel(page).getByText('You asked: And this one?')).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(answer).toHaveCount(0);
+    await expect(panel(page).getByRole('alert')).toHaveCount(0);
+    expect(errors.filter((e) => /abort/i.test(e))).toEqual([]);
+  });
+
   test('Settings shows which keys are on, tests one, and changes its model without the key', async ({ page }) => {
     await table('aikeys').insertOne({ provider: 'openrouter', name: 'Spare', apiKey: 'also-not-a-key', modelId: 'sample/one:free', isActive: false, dailyLimit: 50, sentToday: 0, lastResetDate: new Date() });
     await page.goto('/settings');
@@ -140,12 +183,15 @@ test.describe('Copilot (owner)', () => {
     await expect(card.getByText('Off', { exact: true })).toBeVisible();
     await card.getByRole('button', { name: 'Test' }).click();
     await expect(card.getByText('It works. openrouter/free answered', { exact: false })).toBeVisible();
-    await expect(card.getByText('The saved model no longer exists at the provider', { exact: false })).toBeVisible();
+    await expect(card.getByText('The provider has no model of that name', { exact: false })).toBeVisible();
     await card.getByRole('button', { name: 'Change' }).click();
-    await card.getByRole('textbox').fill('');
+    await card.getByRole('textbox').fill('4.1');
     await card.getByRole('button', { name: 'Save model' }).click();
-    await expect(card.getByText('chosen by the ERP', { exact: false })).toBeVisible();
-    await expect(card.getByText('no longer exists', { exact: false })).toHaveCount(0);
+    await expect(page.getByText('This is not a model name of that provider', { exact: false })).toBeVisible();
+    await card.getByRole('combobox').selectOption({ label: 'Automatic (recommended)' });
+    await card.getByRole('button', { name: 'Save model' }).click();
+    await expect(card.getByText('(automatic)')).toBeVisible();
+    await expect(card.getByText('no model of that name', { exact: false })).toHaveCount(0);
     await card.getByRole('button', { name: 'Turn on' }).click();
     await expect(page.getByText('2 on, 0 off')).toBeVisible();
     expect((await table('aikeys').findOne({ name: 'Spare' }))!.apiKey).toBe('also-not-a-key');

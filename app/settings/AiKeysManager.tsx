@@ -11,7 +11,7 @@ import type { FailureKind } from '@/lib/ai/chat';
 const WHY: Record<FailureKind, string> = {
   credit: 'No credit left at the provider.',
   key: 'The provider does not accept this key.',
-  model: 'The saved model no longer exists at the provider. Change it below.',
+  model: 'The provider has no model of that name. Choose another one below.',
   limit: 'The limit of the provider is reached for now.',
   busy: 'The provider is overloaded.',
   slow: 'The provider did not answer in time.',
@@ -42,22 +42,41 @@ function TestResult({ result }: { result?: Result }) {
     <p role="status" className="mt-3 flex items-start gap-1.5 text-[13px] font-semibold leading-snug text-primary">
       {result.success ? <CheckCircle size={15} className="mt-0.5 shrink-0 text-emerald-700 dark:text-emerald-300" /> : <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300" />}
       <span className="min-w-0 break-words">
-        {result.success ? `It works. ${result.model} answered in ${result.seconds} s.${result.ownModelGone ? ' The saved model no longer exists.' : ''}` : `${result.error || WHY[result.problem || 'other']}${result.code ? ` (${result.code})` : ''}`}
+        {result.success ? `It works. ${result.model} answered in ${result.seconds} s.${result.ownModelGone ? ' The saved model does not exist.' : ''}` : `${result.error || WHY[result.problem || 'other']}${result.code ? ` (${result.code})` : ''}`}
       </span>
     </p>
   );
 }
 
+const OTHER = '-';
+
+/** Automatic, the models the ERP knows, or a name typed by hand. An empty value means automatic. */
+function ModelPicker({ provider, value, onChange, className }: { provider: AiProvider; value: string; onChange(model: string): void; className: string }) {
+  const known = DEFAULT_MODELS[provider] || [];
+  const [byHand, setByHand] = useState(!!value && !known.includes(value));
+  return (
+    <>
+      <select value={byHand ? OTHER : value} onChange={(e) => (setByHand(e.target.value === OTHER), onChange(e.target.value === OTHER ? '' : e.target.value))} className={`${className} cursor-pointer`}>
+        <option value="">Automatic (recommended)</option>
+        {known.map((m) => <option key={m} value={m}>{m}</option>)}
+        <option value={OTHER}>Another one…</option>
+      </select>
+      {byHand && <input aria-label="Name of the model" value={value} onChange={(e) => onChange(e.target.value)} maxLength={120} placeholder={provider === 'openrouter' ? 'maker/model' : known[0]} className={`${className} mt-1.5 font-mono`} />}
+    </>
+  );
+}
+
 /** The model a key asks for, and a way to change it without typing the key again. */
-function ModelLine({ model, usual, save }: { model: string; usual: string; save(model: string): Promise<boolean> }) {
+function ModelLine({ provider, model, save }: { provider: AiProvider; model: string; save(model: string): Promise<boolean> }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const usual = DEFAULT_MODELS[provider]?.[0] || '';
   if (draft === null) {
     return (
       <div className="mt-2 flex flex-wrap items-center gap-x-2 text-[13px] leading-snug">
         <span className="text-secondary">Model:</span>
         <span className="min-w-0 break-all font-mono text-primary">{model || usual}</span>
-        {!model && <span className="text-secondary">(chosen by the ERP)</span>}
+        {!model && <span className="text-secondary">(automatic)</span>}
         <button type="button" onClick={() => setDraft(model)} className="inline-flex min-h-9 items-center font-bold text-brand-ink hover:underline">Change</button>
       </div>
     );
@@ -73,8 +92,8 @@ function ModelLine({ model, usual, save }: { model: string; usual: string; save(
       }}
     >
       <label className="block text-[13px] font-bold text-secondary">
-        Model, empty for the usual one ({usual})
-        <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={120} placeholder={usual} className="mt-1 w-full rounded-xl border border-line bg-surface-raised px-3 py-2 font-mono text-[13px] font-normal text-primary placeholder:text-secondary focus:border-brand focus:outline-none" />
+        Model
+        <ModelPicker provider={provider} value={draft} onChange={setDraft} className="mt-1 w-full rounded-xl border border-line bg-surface-raised px-3 py-2 text-[13px] font-normal text-primary placeholder:text-secondary focus:border-brand focus:outline-none" />
       </label>
       <div className="flex gap-1.5">
         <button type="submit" disabled={saving} className="inline-flex min-h-9 items-center rounded-xl bg-brand px-3 text-[13px] font-bold text-white hover:brightness-110 disabled:opacity-50">Save model</button>
@@ -104,6 +123,8 @@ export default function AiKeysManager() {
   const [apiKey, setApiKey] = useState('');
   const [name, setName] = useState('');
   const [modelId, setModelId] = useState('');
+  /** Goes up with every saved key, so the form starts afresh. */
+  const [added, setAdded] = useState(0);
   const [dailyLimit, setDailyLimit] = useState(50);
 
   const fetchKeys = async () => {
@@ -143,6 +164,7 @@ export default function AiKeysManager() {
       setApiKey('');
       setName('');
       setModelId('');
+      setAdded((n) => n + 1);
       fetchKeys();
     } else {
       toast.error(res.error || 'Failed to add key', { id: 'add-key' });
@@ -220,7 +242,7 @@ export default function AiKeysManager() {
             <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Provider</label>
             <select
               value={provider}
-              onChange={(e: any) => setProvider(e.target.value)}
+              onChange={(e: any) => (setProvider(e.target.value), setModelId(''))}
               className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-heading font-bold appearance-none cursor-pointer"
             >
               <option value="gemini">Google Gemini</option>
@@ -253,14 +275,15 @@ export default function AiKeysManager() {
             />
           </div>
           <div>
-            <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Model ID (Optional)</label>
-            <input
-              type="text"
+            <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Model</label>
+            <ModelPicker
+              key={`${provider}-${added}`}
+              provider={provider}
               value={modelId}
-              onChange={(e) => setModelId(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-mono transition-all placeholder:text-secondary"
-              placeholder={`Usual one: ${DEFAULT_MODELS[provider][0]}`}
+              onChange={setModelId}
+              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs transition-all placeholder:text-secondary"
             />
+            <p className="mt-1.5 text-[13px] leading-snug text-secondary">Automatic takes the best one that answers.</p>
           </div>
           <div>
             <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Daily Request Limit</label>
@@ -340,7 +363,7 @@ export default function AiKeysManager() {
                     {WHY[k.problem as FailureKind] || WHY.other} <span className="text-secondary">Last tried {when(k.problemAt)}.{k.isActive && k.pausedUntil ? ` Next try after ${when(k.pausedUntil)}.` : ''}</span>
                   </p>
                 )}
-                <ModelLine model={k.modelId} usual={DEFAULT_MODELS[k.provider as AiProvider]?.[0] || ''} save={(model) => handleModel(k._id, model)} />
+                <ModelLine provider={k.provider} model={k.modelId} save={(model) => handleModel(k._id, model)} />
                 <TestResult result={results[k._id]} />
 
                 <div className="mt-auto pt-3">

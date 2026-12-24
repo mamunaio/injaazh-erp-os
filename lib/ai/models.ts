@@ -27,8 +27,14 @@ export const PROVIDER_NAMES: Record<AiProvider, string> = {
 export const modelsFor = (key: { provider: string; modelId?: string | null }): string[] =>
   [...new Set([key.modelId?.trim() || '', ...(DEFAULT_MODELS[key.provider as AiProvider] || [])])].filter(Boolean);
 
-/** The provider says that it has no such model (any more). */
+/** The provider says that it has no such model, or never had one of that name. */
 export const isMissingModel = (status: number, message: string): boolean =>
   (status === 404 || status === 400) &&
   /model/i.test(message) &&
-  /not found|not exist|no longer|decommission|deprecat|not supported|unknown model|invalid model|not_found|unavailable/i.test(message);
+  /not found|not exist|no longer|decommission|deprecat|not supported|unknown model|invalid model|not_found|unavailable|unexpected model name|not a valid model/i.test(message);
+
+/** A model name as it is saved with a key. Google writes "models/" in front in some places, the ERP does not. */
+export const cleanModel = (name: unknown): string => String(name ?? '').trim().replace(/^models\//, '');
+/** Provider's own form of a name. The rest shows when it is tested. */
+export const looksLikeModel = (provider: string, name: string): boolean =>
+  /^[a-z\d][\w.:/-]{1,118}$/i.test(name) && !/^[\d.]+$/.test(name) && (provider !== 'gemini' || /^(gemini|gemma)-/.test(name)) && (provider !== 'openrouter' || name.includes('/'));

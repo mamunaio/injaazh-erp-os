@@ -202,7 +202,7 @@ const reason = (ctx: Ctx, { kind, who = 'AI', code }: Failure): string => {
     limit: say(ctx, `${who} says that its limit is reached.`, `${who} বলছে, তাদের সীমা শেষ হয়ে গেছে।`),
     key: say(ctx, `${who} does not accept the key. Check it under Settings.`, `${who} key-টা নিচ্ছে না। Settings-এ দেখে নিন।`),
     credit: say(ctx, `The key for ${who} has no credit left.`, `${who}-এর key-তে টাকা (credit) শেষ।`),
-    model: say(ctx, `The model saved for ${who} no longer exists. Change it under Settings.`, `${who}-এর যে মডেল সেভ করা আছে সেটা আর নেই। Settings-এ বদলে দিন।`),
+    model: say(ctx, `${who} has no model of the name that is saved in Settings. Choose another one there.`, `${who}-এর জন্য Settings-এ যে মডেল সেভ করা আছে, সেই নামে কোনো মডেল নেই। ওখানে বদলে দিন।`),
     busy: say(ctx, `${who} is overloaded right now. Try again in a minute.`, `${who}-এর সার্ভারে এখন অনেক চাপ। এক মিনিট পরে আবার চেষ্টা করুন।`),
     slow: say(ctx, `${who} took too long to answer. Try again in a minute.`, `${who} সময়মতো উত্তর দেয়নি। এক মিনিট পরে আবার চেষ্টা করুন।`),
     offline: say(ctx, `The ERP could not reach ${who}. Check the internet connection of the computer it runs on.`, `ERP থেকে ${who}-এ পৌঁছানো যাচ্ছে না। যে কম্পিউটারে ERP চলছে তার ইন্টারনেট দেখুন।`),

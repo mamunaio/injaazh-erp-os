@@ -8,6 +8,7 @@ import http from 'http';
 const PORT = Number(process.env.AI_MOCK_PORT || 3198);
 const PAUSE = Number(process.env.AI_MOCK_PAUSE || 5);
 let sent = [];
+let slow = false;
 /** status: what it answers instead. only: a model, when the others go on working. */
 let failing = null;
 const MESSAGES = { 429: 'Quota exceeded', 503: 'This model is currently experiencing high demand.' };
@@ -65,7 +66,7 @@ function answer(body) {
   return rule ? rule.then(question, found, bn) : words(bn ? 'এটা নিয়ে কাজ করতে পারি।' : `You asked: ${question}`);
 }
 
-const pause = () => new Promise((r) => setTimeout(r, PAUSE));
+const pause = () => new Promise((r) => setTimeout(r, slow ? 400 : PAUSE));
 
 http
   .createServer(async (req, res) => {
@@ -75,6 +76,11 @@ http
     if (req.url === '/reset') {
       sent = [];
       failing = null;
+      slow = false;
+      return res.end('ok');
+    }
+    if (req.url === '/slow') {
+      slow = true;
       return res.end('ok');
     }
     if (req.url.startsWith('/fail')) {

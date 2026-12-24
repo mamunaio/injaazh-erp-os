@@ -22,7 +22,7 @@ import {
 } from '../../models/leadGen';
 import { AiError, chatStep, geminiSchema, WAITS, type ChatRequest } from '../../lib/ai/chat';
 import type { UsableKey } from '../../lib/ai/keys';
-import { DEFAULT_MODELS } from '../../lib/ai/models';
+import { cleanModel, DEFAULT_MODELS, looksLikeModel } from '../../lib/ai/models';
 import { answer, Desk, statusFor, TextFilter, withoutContacts } from '../../lib/copilot/answer';
 import { actionsFor, confirmAction, offerAction } from '../../lib/copilot/act';
 import { languageOf, type Ctx } from '../../lib/copilot/context';
@@ -291,6 +291,18 @@ runner.test('The model saved with a key no longer exists: the usual one answers 
   replies = [refuse(404, 'sample/one:free is no longer available on OpenRouter: no provider serves this model anymore.'), stream({ choices: [{ delta: { content: 'Hello' } }] })];
   const res = await chatStep(key('openrouter', 'sample/one:free'), request());
   eq([res.text, res.model, res.ownModelGone, modelOf(0)], ['Hello', 'openrouter/free', true, 'sample/one:free']);
+});
+
+runner.test('A name that was never a model is caught when it is saved, and does no harm when it was saved before', async () => {
+  const names: [string, string, boolean][] = [['deepseek', '4.1', false], ['gemini', '3.8 flash', false], ['gemini', 'flash', false], ['openrouter', 'hy3:free', false], ['gemini', 'gemini-3.8-flash', true], ['openrouter', 'maker/one:free', true], ['openai', 'gpt-4o-mini', true]];
+  eq(names.map(([p, n]) => looksLikeModel(p, n)), names.map((n) => n[2]));
+  eq(cleanModel(' models/gemini-3.8-flash '), 'gemini-3.8-flash');
+  for (const text of ['* GenerateContentRequest.model: unexpected model name format', '4.1 is not a valid model ID', 'Model Not Exist']) {
+    reset();
+    replies = [refuse(400, text), stream(gem({ text: 'Hello' }))];
+    const res = await chatStep(key('gemini', 'wrong'), request());
+    eq([res.model, res.ownModelGone], [DEFAULT_MODELS.gemini[0], true], text);
+  }
 });
 
 runner.test('Another model gets the calls of the first one without its signature', async () => {

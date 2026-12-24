@@ -7,6 +7,9 @@ import { countUse, keyFailed, keyWorked, usableKey, type UsableKey } from '@/lib
 import { hitRateLimit } from '@/lib/rateLimit';
 import { revalidatePath } from 'next/cache';
 import { getAuthUser, requireWriteAuth } from '@/lib/auth';
+import { cleanModel, looksLikeModel } from '@/lib/ai/models';
+
+const NO_SUCH_NAME = 'This is not a model name of that provider. Choose Automatic when you are not sure.';
 
 function maskApiKey(key?: string): string {
   if (!key || typeof key !== 'string') return '••••••••••••••••';
@@ -63,13 +66,15 @@ export async function addAiKey(data: { provider: string; apiKey: string; name?: 
     if (!data.provider || !data.apiKey) {
       return { success: false, error: 'Provider and API Key are required.' };
     }
+    const modelId = cleanModel(data.modelId);
+    if (modelId && !looksLikeModel(data.provider, modelId)) return { success: false, error: NO_SUCH_NAME };
 
     await connectDB();
     const newKey = new AiKey({
       provider: data.provider,
-      apiKey: data.apiKey,
+      apiKey: data.apiKey.trim(),
       name: data.name,
-      modelId: data.modelId,
+      modelId,
       dailyLimit: data.dailyLimit || 50,
     });
     await newKey.save();
@@ -125,8 +130,11 @@ export async function changeAiKeyModel(id: string, modelId: string) {
     }
 
     await connectDB();
-    const saved = await AiKey.findByIdAndUpdate(String(id), { $set: { modelId: String(modelId).trim().slice(0, 120) }, $unset: { pausedUntil: 1, lastProblem: 1, lastProblemAt: 1 } });
+    const saved = await AiKey.findById(String(id));
     if (!saved) return { success: false, error: 'This key is no longer there.' };
+    const model = cleanModel(modelId);
+    if (model && !looksLikeModel(saved.provider, model)) return { success: false, error: NO_SUCH_NAME };
+    await AiKey.findByIdAndUpdate(saved._id, { $set: { modelId: model }, $unset: { pausedUntil: 1, lastProblem: 1, lastProblemAt: 1 } });
     revalidatePath('/settings');
     return { success: true };
   } catch (error: any) {
