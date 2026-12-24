@@ -65,7 +65,7 @@ test.describe('Outreach campaigns (editor)', () => {
   test('the account of the clients cannot be used for cold mail', async ({ page }) => {
     await table('outreach_senders').updateOne({ _id: accountBefore._id }, { $set: { usageMode: 'client' } });
     await page.goto('/outreach?view=campaigns');
-    await expect(page.getByText('the sending job was never started')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'the sending job was never started' })).toBeVisible();
     await page.getByRole('button', { name: 'New campaign' }).click();
     await wizard(page).getByRole('button', { name: '3. Senders & Launch' }).click();
     await expect(wizard(page).getByRole('alert')).toContainText('No mail account is kept for cold mail');
@@ -145,7 +145,7 @@ test.describe('Outreach campaigns (editor)', () => {
     expect((await rowOf('nobody@e2e-elm.test'))?.status).toBe('bounced');
     expect(await table('outreach_suppressions').findOne({ email: 'nobody@e2e-elm.test' })).toMatchObject({ reason: 'bounced' });
     await page.goto('/outreach?view=campaigns');
-    await expect(page.getByText(/Campaigns go out by themselves\. Last run/)).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Campaigns go out by themselves. Last run' })).toBeVisible();
     await expect(page.getByText('It waits for the sending job')).toHaveCount(0);
   });
 
