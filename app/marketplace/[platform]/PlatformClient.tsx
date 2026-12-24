@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Plus, ArrowLeft, Search, Clock, Briefcase, ShoppingCart, Globe, Users, ChevronRight, ChevronLeft, DollarSign, AlertCircle, CheckCircle2, CheckSquare } from 'lucide-react';
+import PageSkeleton from '@/components/skeletons/PageSkeleton';
 import CreateMarketplaceProjectModal from '@/components/CreateMarketplaceProjectModal';
 import { getMarketplaceProjects, createMarketplaceProject } from '@/app/actions/marketplaceActions';
 import toast from 'react-hot-toast';
@@ -195,6 +196,8 @@ export default function PlatformClient({ platform }: { platform: string }) {
     return filteredProjects.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [filteredProjects, validPage]);
 
+  if (loading) return <PageSkeleton />;
+
   return (
     <div className="text-primary">
 
@@ -253,12 +256,7 @@ export default function PlatformClient({ platform }: { platform: string }) {
         {/* ========================================================================= */}
         {/* MAIN DELIVERABLES SECTION (GRID OR TABLE) */}
         {/* ========================================================================= */}
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-24 space-y-3">
-            <div className="w-8 h-8 rounded-full border-2 border-t-transparent border-brand animate-spin" />
-            <p className="text-xs tabular-nums text-secondary">Loading {pConf.name} deliverables...</p>
-          </div>
-        ) : filteredProjects.length === 0 ? (
+        {filteredProjects.length === 0 ? (
           <div className="text-center py-20 bg-surface rounded-3xl border border-line p-6 shadow-md dark:shadow-xl">
             <AlertCircle size={32} className="text-secondary mx-auto mb-2" />
             <h3 className="text-base font-heading font-bold text-primary mb-1">No {pConf.name} Projects Found</h3>

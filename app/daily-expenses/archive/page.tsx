@@ -20,8 +20,7 @@ export default async function DailyExpensesArchivePage() {
     redirect('/dashboard');
   }
 
-  const expenses = await getDailyExpenses();
-  const loansRes = await getPersonalLoans();
+  const [expenses, loansRes] = await Promise.all([getDailyExpenses(), getPersonalLoans()]);
   const loans = loansRes.success ? loansRes.data : [];
 
   return (

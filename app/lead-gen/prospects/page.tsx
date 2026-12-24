@@ -4,7 +4,7 @@ import React from 'react';
 import ProspectsView from '@/components/leadGen/ProspectsView';
 import { useLeadGen } from '../LeadGenContext';
 import { useUser } from '@/components/layout/UserContext';
-import { Loader2 } from 'lucide-react';
+import { LeadGenSkeleton } from '@/components/skeletons/PageSkeleton';
 
 export default function ProspectsSubPage() {
   const {
@@ -20,11 +20,7 @@ export default function ProspectsSubPage() {
   const { user } = useUser();
 
   if (!data) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-ink" />
-      </div>
-    );
+    return <LeadGenSkeleton />;
   }
 
   return (
