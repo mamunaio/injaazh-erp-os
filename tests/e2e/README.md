@@ -29,4 +29,5 @@ Shell variables take priority over `.env`, so the app under test uses the local 
 | `auth.spec.ts` | registration closed, login redirect, wrong password, security headers |
 | `leadgen-dashboard.spec.ts` | dashboard panels, period filter, SOP saved, LinkedIn lead from accepted to message sent, viewer read-only |
 | `work-timer.spec.ts` | one timer on every page, time away asked about, saved to Timesheets, team page for the owner only |
+| `page-skeletons.spec.ts` | the menu stays usable while a page loads, Lead Gen keeps its tabs |
 | `outreach.spec.ts` | Quick Send needs a sender, suppression list blocks an address |
