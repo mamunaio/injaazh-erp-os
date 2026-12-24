@@ -19,6 +19,7 @@ export interface ITimeLog {
   segments?: { start: Date; end: Date }[];
   trackedSeconds?: number; // what the timer measured, stays when the entry is edited
   keptAwaySeconds?: number; // time away from the computer that the person chose to count
+  missingPicture?: string; // why there is no screenshot of a pause or of the stop
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -68,6 +69,7 @@ const timeLogSchema = new mongoose.Schema({
   segments: { type: [{ _id: false, start: Date, end: Date }], default: undefined },
   trackedSeconds: Number,
   keptAwaySeconds: Number,
+  missingPicture: String,
 }, { timestamps: true });
 
 // Timesheet list and totals are always loaded per user, newest first.

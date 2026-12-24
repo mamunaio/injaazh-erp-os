@@ -5,15 +5,15 @@ import TimeLog from '@/models/TimeLog';
 import WorkPicture from '@/models/WorkPicture';
 import WorkTimer from '@/models/WorkTimer';
 import { pictureStore, type StoredFile } from './pictureStore';
-import { TimerError, changeTimer, stateOf } from './server';
-import { PICTURE_EVERY_MS, PICTURE_KEEP_DAYS, countedSeconds, cutSegments, dayKey, isRunning, pictureStretch, sumMs } from './time';
+import { TimerError, changeTimer, discardTimer, getTimer, startTimer, stateOf, stopTimer, timerEvent, type MissingReason, type StartInput, type StopResult } from './server';
+import { PICTURE_COVERS_MS, PICTURE_EVERY_MS, PICTURE_KEEP_DAYS, countedSeconds, cutSegments, dayKey, isPaused, isRunning, pictureStretch, safeTimeZone, sumMs, unanswered, type TimerView } from './time';
 
 export const MAX_PICTURE_BYTES = 2 * 1024 * 1024;
 const MAX_THUMB_BYTES = 100 * 1024;
 const DAY_MS = 86_400_000;
 
 /** What the browser shows right after taking one. */
-export type SavedPicture = Pick<PictureInfo, 'id' | 'takenAt' | 'task' | 'seconds'>;
+export type SavedPicture = Pick<PictureInfo, 'id' | 'takenAt' | 'task' | 'seconds' | 'kind'>;
 
 export interface PictureInfo {
   id: string;
@@ -23,6 +23,8 @@ export interface PictureInfo {
   /** seconds this picture stands for */
   seconds: number;
   deleted: boolean;
+  /** Taken because work began or ended. One of a start stands for the time until the next one. */
+  kind?: 'start' | 'stop';
 }
 
 /** Looks at the file itself, not at what the browser calls it. */
@@ -34,13 +36,55 @@ function imageType(b: Buffer): 'image/webp' | 'image/jpeg' | null {
 
 const oldest = (now: number) => new Date(now - PICTURE_KEEP_DAYS * DAY_MS);
 
-/** Saves a picture of the running session. The server says when it was taken. */
-export async function savePicture(userId: string, sessionId: string, full: Buffer, thumb: Buffer, now = Date.now()): Promise<SavedPicture> {
+/** The browser may go on without a last picture then. */
+export class UnusablePicture extends TimerError {}
+
+type Files = { full: Buffer; thumb: Buffer };
+
+function usable({ full, thumb }: Files): { type: string; thumbType: string } {
+  const [type, thumbType] = [imageType(full), imageType(thumb)];
+  if (!type || !thumbType || full.length > MAX_PICTURE_BYTES || thumb.length > MAX_THUMB_BYTES) throw new UnusablePicture('This is not a usable picture.');
+  return { type, thumbType };
+}
+
+const dropFiles = (saved: StoredFile[]) => Promise.allSettled(saved.map((f) => pictureStore()?.remove(f)));
+
+/** Both files or none. */
+async function storeFiles(userId: string, day: string, files: Files): Promise<StoredFile[]> {
   const store = pictureStore();
   if (!store) throw new TimerError('Pictures are not set up.');
-  const [type, thumbType] = [imageType(full), imageType(thumb)];
-  if (!type || !thumbType || full.length > MAX_PICTURE_BYTES || thumb.length > MAX_THUMB_BYTES) throw new TimerError('This is not a usable picture.');
+  const { type, thumbType } = usable(files);
+  const base = `pictures/${userId}/${day}/${crypto.randomUUID()}`;
+  const ext = (t: string) => (t === 'image/webp' ? 'webp' : 'jpg');
+  const saved: StoredFile[] = [];
+  try {
+    saved.push(await store.put(`${base}.${ext(type)}`, files.full, type));
+    saved.push(await store.put(`${base}-small.${ext(thumbType)}`, files.thumb, thumbType));
+    return saved;
+  } catch (err) {
+    await dropFiles(saved);
+    throw err;
+  }
+}
 
+async function createPicture(
+  timer: { userId: string; sessionId: string; project: string; task: string },
+  p: { takenAt: number; day: string; from: number; to: number; kind?: 'start' | 'stop' },
+  files: Files,
+  [full, thumb]: StoredFile[]
+): Promise<SavedPicture> {
+  const row = await WorkPicture.create({
+    userId: timer.userId, sessionId: timer.sessionId, project: timer.project, task: timer.task,
+    ...p, takenAt: new Date(p.takenAt), from: new Date(p.from), to: new Date(p.to),
+    bytes: files.full.length + files.thumb.length, full, thumb,
+  });
+  return { id: row._id.toString(), takenAt: p.takenAt, task: timer.task, seconds: Math.round((p.to - p.from) / 1000), ...(p.kind ? { kind: p.kind } : {}) };
+}
+
+/** Saves a picture of the running session. The server says when it was taken. */
+export async function savePicture(userId: string, sessionId: string, full: Buffer, thumb: Buffer, now = Date.now()): Promise<SavedPicture> {
+  if (!pictureStore()) throw new TimerError('Pictures are not set up.');
+  usable({ full, thumb });
   await connectToDatabase();
   const doc: any = await WorkTimer.findById(userId).lean();
   if (!doc || doc.sessionId !== sessionId || !isRunning(stateOf(doc))) throw new TimerError('No timer is running.');
@@ -52,42 +96,146 @@ export async function savePicture(userId: string, sessionId: string, full: Buffe
   );
   if (!turn.matchedCount) throw new TimerError('A picture was just taken.');
 
-  const day = dayKey(now, doc.timeZone);
-  const base = `pictures/${userId}/${day}/${crypto.randomUUID()}`;
-  const ext = type === 'image/webp' ? 'webp' : 'jpg';
-  const saved: StoredFile[] = [];
-  const { from, to } = pictureStretch(stateOf(doc), now, previous);
-  let id: string;
+  let saved: StoredFile[] = [];
   try {
-    saved.push(await store.put(`${base}.${ext}`, full, type));
-    saved.push(await store.put(`${base}-small.${thumbType === 'image/webp' ? 'webp' : 'jpg'}`, thumb, thumbType));
-    const row = await WorkPicture.create({
-      userId, sessionId, project: doc.project, task: doc.task, takenAt: new Date(now), day, from: new Date(from), to: new Date(to),
-      bytes: full.length + thumb.length, full: saved[0], thumb: saved[1],
-    });
-    id = row._id.toString();
+    const day = dayKey(now, doc.timeZone);
+    saved = await storeFiles(userId, day, { full, thumb });
+    const picture = await createPicture({ ...doc, userId }, { takenAt: now, day, ...pictureStretch(stateOf(doc), now, previous) }, { full, thumb }, saved);
+    void cleanUp(now).catch((err) => console.error('Picture clean-up:', err));
+    return picture;
   } catch (err) {
     // Nothing half saved, and the browser may try again at once.
     await WorkTimer.updateOne({ _id: doc._id, sessionId }, { $set: { lastPictureAt: previous === null ? null : new Date(previous) } });
-    await Promise.allSettled(saved.map((f) => store.remove(f)));
+    await dropFiles(saved);
     throw err;
   }
-  void cleanUp(now).catch((err) => console.error('Picture clean-up:', err));
-  return { id, takenAt: now, task: doc.task, seconds: Math.round((to - from) / 1000) };
 }
+
+// ─── The picture at the beginning and at the end ──────────────────────────────
+
+export type PictureAction = 'start' | 'resume' | 'pause' | 'stop';
+export const isPictureAction = (v: unknown): v is PictureAction => typeof v === 'string' && ['start', 'resume', 'pause', 'stop'].includes(v);
+
+export interface ActionResult {
+  timer: TimerView | null;
+  picture?: SavedPicture;
+  result?: StopResult;
+}
+
+/**
+ * Work begins and ends with a picture. Starting and resuming only happen once it is saved. Pausing
+ * and stopping save it first; when the storage does not answer they can go on without it
+ * (endWithoutPicture), so that nobody loses time to that.
+ */
+export async function actWithPicture(userId: string, action: PictureAction, input: StartInput & { sessionId?: unknown }, files: Files, now = Date.now()): Promise<ActionResult> {
+  usable(files);
+  await connectToDatabase();
+  const mark = (sessionId: string) => WorkTimer.updateOne({ _id: userId, sessionId }, { $set: { lastPictureAt: new Date(now) } });
+
+  if (action === 'start') {
+    if (await WorkTimer.findById(userId).lean()) throw new TimerError('A timer is already running. Stop it first.');
+    const day = dayKey(now, safeTimeZone(input.timeZone));
+    const saved = await storeFiles(userId, day, files);
+    let timer: TimerView | null = null;
+    try {
+      timer = await startTimer(userId, { ...input, pictures: true }, now);
+      const picture = await createPicture({ ...timer, userId }, { takenAt: now, day, from: now, to: now, kind: 'start' }, files, saved);
+      await mark(timer.sessionId);
+      return { timer: await getTimer(userId), picture };
+    } catch (err) {
+      if (timer) await discardTimer(userId, timer.sessionId);
+      await dropFiles(saved);
+      throw err;
+    }
+  }
+
+  const sessionId = typeof input.sessionId === 'string' ? input.sessionId : '';
+  const before = await getTimer(userId);
+  if (!before || before.sessionId !== sessionId) throw new TimerError('This timer is not running any more.');
+  const day = dayKey(now, before.timeZone);
+
+  if (action === 'resume') {
+    if (!isPaused(before)) return { timer: before };
+    const saved = await storeFiles(userId, day, files);
+    try {
+      const picture = await createPicture({ ...before, userId }, { takenAt: now, day, from: now, to: now, kind: 'start' }, files, saved);
+      await mark(sessionId);
+      return { timer: await timerEvent(userId, sessionId, { type: 'resume' }, now), picture };
+    } catch (err) {
+      await dropFiles(saved);
+      throw err;
+    }
+  }
+
+  // Someone is there to press the button, so a long silence becomes a question first.
+  const timer = isRunning(before) ? await timerEvent(userId, sessionId, { type: 'touch', idleSince: null }, now) : before;
+  if (action === 'stop' && timer && unanswered(timer).length) return { timer, result: { status: 'question', timer } };
+  // A pause ended with a picture already.
+  if (!timer || !isRunning(timer)) return action === 'stop' ? finish(userId, sessionId, now) : { timer };
+
+  const saved = await storeFiles(userId, day, files);
+  let picture: SavedPicture;
+  try {
+    picture = await createPicture({ ...timer, userId }, { takenAt: now, day, ...pictureStretch(timer, now, timer.lastPictureAt), kind: 'stop' }, files, saved);
+  } catch (err) {
+    await dropFiles(saved);
+    throw err;
+  }
+  await mark(sessionId);
+  if (action === 'pause') return { timer: await timerEvent(userId, sessionId, { type: 'pause' }, now), picture };
+  const done = await finish(userId, sessionId, now);
+  return done.result?.status === 'saved' ? { ...done, picture } : done;
+}
+
+async function finish(userId: string, sessionId: string, now: number, missing?: MissingReason): Promise<ActionResult> {
+  const result = await stopTimer(userId, sessionId, now, missing);
+  // No time was saved, so there is nothing its pictures belong to.
+  if (result.status === 'too-short') await deleteSessionPictures(userId, sessionId);
+  return { result, timer: result.status === 'question' ? result.timer : result.status === 'none' ? await getTimer(userId) : null };
+}
+
+/** The same actions without a picture. Refused where one is needed, unless there is a reason that the owner then sees. */
+export async function actWithoutPicture(userId: string, action: PictureAction, input: StartInput & { sessionId?: unknown; missing?: unknown }, now = Date.now()): Promise<ActionResult> {
+  if (action === 'start') {
+    if (pictureStore()) throw new TimerError('A screenshot is needed to start. Use Chrome or Edge on a computer.');
+    return { timer: await startTimer(userId, input, now) };
+  }
+  const sessionId = typeof input.sessionId === 'string' ? input.sessionId : '';
+  await connectToDatabase();
+  const doc: any = await WorkTimer.findById(userId).lean();
+  const wanted = !!doc?.pictures && doc.sessionId === sessionId;
+  const needed = wanted && !!pictureStore();
+  if (action === 'resume') {
+    if (needed && isPaused(stateOf(doc))) throw new TimerError('A screenshot is needed to go on. Use Chrome or Edge on a computer.');
+    return { timer: await timerEvent(userId, sessionId, { type: 'resume' }, now) };
+  }
+  let missing: MissingReason | undefined;
+  if (wanted && isRunning(stateOf(doc))) {
+    missing = input.missing === 'device' ? 'device' : input.missing === 'failed' || !needed ? 'failed' : undefined;
+    if (!missing) throw new TimerError('A screenshot is needed first.');
+  }
+  if (action === 'stop') return finish(userId, sessionId, now, missing);
+  if (missing) await WorkTimer.updateOne({ _id: userId, sessionId }, { $set: { missingPicture: missing } });
+  return { timer: await timerEvent(userId, sessionId, { type: 'pause' }, now) };
+}
+
+/** How far the picture of a start reaches. */
+const untilNext = (p: any, next: any, now: number) =>
+  Math.min(new Date(next?.takenAt ?? now).getTime(), new Date(p.from).getTime() + PICTURE_COVERS_MS);
 
 export async function listPictures(userId: string, day: string, now = Date.now()): Promise<PictureInfo[]> {
   if (!mongoose.Types.ObjectId.isValid(userId)) return [];
   await connectToDatabase();
   void cleanUp(now).catch((err) => console.error('Picture clean-up:', err));
   const rows: any[] = await WorkPicture.find({ userId, day, takenAt: { $gt: oldest(now) } }).sort({ takenAt: 1 }).lean();
-  return rows.map((p) => ({
+  return rows.map((p, i) => ({
     id: p._id.toString(),
     takenAt: new Date(p.takenAt).getTime(),
     project: p.project,
     task: p.task,
-    seconds: Math.round((new Date(p.to).getTime() - new Date(p.from).getTime()) / 1000),
+    seconds: Math.round(((p.kind === 'start' ? untilNext(p, rows.slice(i + 1).find((n) => n.sessionId === p.sessionId), now) : new Date(p.to).getTime()) - new Date(p.from).getTime()) / 1000),
     deleted: !!p.deletedAt,
+    ...(p.kind ? { kind: p.kind } : {}),
   }));
 }
 
@@ -111,7 +259,9 @@ export async function deletePicture(id: string, userId: string, now = Date.now()
   if (!p) return null;
   let removedSeconds: number;
   try {
-    removedSeconds = await cutTime(userId, p.sessionId, new Date(p.from).getTime(), new Date(p.to).getTime(), now);
+    const next = p.kind === 'start' ? await WorkPicture.findOne({ sessionId: p.sessionId, takenAt: { $gt: p.takenAt } }).sort({ takenAt: 1 }).lean() : null;
+    const to = p.kind === 'start' ? untilNext(p, next, now) : new Date(p.to).getTime();
+    removedSeconds = await cutTime(userId, p.sessionId, new Date(p.from).getTime(), to, now);
   } catch (err) {
     await WorkPicture.updateOne({ _id: id }, { $set: { deletedAt: null } });
     throw err;

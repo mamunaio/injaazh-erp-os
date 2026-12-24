@@ -9,10 +9,10 @@ import { hoursMinutes } from '@/lib/workTimer/time';
 /** Asks first, then deletes. True when it is gone. */
 export function useDeletePicture() {
   const { confirm } = useConfirm();
-  return async (p: Pick<SavedPicture, 'id' | 'seconds'>): Promise<boolean> => {
+  return async (p: Pick<SavedPicture, 'id' | 'seconds' | 'kind'>): Promise<boolean> => {
     const sure = await confirm({
       title: 'Delete this screenshot?',
-      message: `The ${hoursMinutes(p.seconds)} before it will not be saved in your time either. This cannot be undone.`,
+      message: `${p.kind === 'start' ? 'The time from here until the next screenshot' : `The ${hoursMinutes(p.seconds)} before it`} will not be saved either. This cannot be undone.`,
       confirmText: 'Delete',
       cancelText: 'Keep it',
       variant: 'danger',

@@ -40,7 +40,7 @@ export default function ScreenshotPopup() {
         {/* eslint-disable-next-line @next/next/no-img-element -- private picture, must not go through the image cache */}
         <img src={`/api/work-timer/pictures/${taken.id}?size=thumb`} alt="" className="h-[54px] w-24 shrink-0 rounded-lg border border-line bg-surface-raised object-cover object-top" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold leading-snug text-primary">Screenshot taken</p>
+          <p className="text-xs font-bold leading-snug text-primary">{taken.kind === 'start' ? 'Screenshot taken, work begins' : taken.kind === 'stop' ? 'Screenshot taken, work ends' : 'Screenshot taken'}</p>
           <p className="truncate text-[13px] leading-snug text-secondary">{time}, {taken.task}</p>
         </div>
         <button type="button" aria-label="Close the screenshot popup" onClick={closeTaken} className="-mr-1 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-secondary hover:bg-surface-raised hover:text-primary">
@@ -48,7 +48,7 @@ export default function ScreenshotPopup() {
         </button>
       </div>
       <div className="mt-1.5 flex items-center gap-2">
-        <p className="min-w-0 flex-1 text-[13px] leading-snug text-secondary">Delete it and {hoursMinutes(taken.seconds)} are not saved.</p>
+        <p className="min-w-0 flex-1 text-[13px] leading-snug text-secondary">{taken.kind === 'start' ? 'Delete it and the time until the next one is not saved.' : `Delete it and ${hoursMinutes(taken.seconds)} are not saved.`}</p>
         <button
           type="button"
           disabled={asking}

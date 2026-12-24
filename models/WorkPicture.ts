@@ -18,6 +18,8 @@ const workPictureSchema = new mongoose.Schema(
     /** The stretch of work it stands for. Deleting the picture takes it out of the time. */
     from: { type: Date, required: true },
     to: { type: Date, required: true },
+    /** Taken because work began or ended */
+    kind: { type: String, enum: ['start', 'stop'] },
     bytes: Number,
     full: storedFile,
     thumb: storedFile,

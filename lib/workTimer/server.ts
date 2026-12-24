@@ -33,7 +33,8 @@ export function stateOf(doc: any): TimerState {
 function viewOf(doc: any): TimerView {
   return {
     ...stateOf(doc),
-    pictures: !!doc.pictures,
+    // Without storage there is nothing to take, also for a timer that began with it.
+    pictures: !!doc.pictures && !!pictureStore(),
     lastPictureAt: ms(doc.lastPictureAt),
     sessionId: doc.sessionId,
     project: doc.project,
@@ -152,6 +153,9 @@ export async function discardTimer(userId: string, sessionId: string): Promise<v
 /** The same session and day always give the same id, so saving twice cannot count the time twice. */
 const entryId = (sessionId: string, day: string) => crypto.createHash('sha256').update(`${sessionId}:${day}`).digest('hex').slice(0, 24);
 
+/** device: it cannot share its screen. failed: the picture could not be taken or saved. */
+export type MissingReason = 'device' | 'failed';
+
 export type StopResult =
   | { status: 'saved'; logs: any[] }
   | { status: 'too-short' }
@@ -159,7 +163,7 @@ export type StopResult =
   | { status: 'none' };
 
 /** Stops the timer and saves one time entry per calendar day. Safe to call again after a failure. */
-export async function stopTimer(userId: string, sessionId: string, now = Date.now()): Promise<StopResult> {
+export async function stopTimer(userId: string, sessionId: string, now = Date.now(), missing?: MissingReason): Promise<StopResult> {
   await connectToDatabase();
   const doc = await changeTimer(userId, sessionId, { type: 'end' }, now);
   if (!doc) return { status: 'none' };
@@ -191,6 +195,7 @@ export async function stopTimer(userId: string, sessionId: string, now = Date.no
         durationSeconds: d.seconds,
         trackedSeconds: d.seconds,
         ...(kept ? { keptAwaySeconds: kept } : {}),
+        ...(missing || doc.missingPicture ? { missingPicture: missing || doc.missingPicture } : {}),
         hourlyRate: doc.hourlyRate,
         billable: doc.billable,
         source: 'timer',
@@ -269,6 +274,8 @@ export interface TeamEntry {
   /** saved by the timer, length changed afterwards */
   edited?: boolean;
   keptAwaySeconds?: number;
+  /** no screenshot of a pause or of the stop, and why */
+  missingPicture?: MissingReason;
 }
 
 export interface TeamMember {
@@ -311,7 +318,7 @@ export async function teamTime(opts: { timeZone?: unknown; week?: string }, now 
   const [users, logs, timers, pictures]: any[][] = await Promise.all([
     User.find({}).select('name role').lean(),
     TimeLog.find({ date: { $gte: new Date(`${addDays(days[0], -1)}T00:00:00Z`), $lte: new Date(`${addDays(days[6], 1)}T00:00:00Z`) } })
-      .select('userId project task date day startTime endTime durationSeconds trackedSeconds keptAwaySeconds source')
+      .select('userId project task date day startTime endTime durationSeconds trackedSeconds keptAwaySeconds missingPicture source')
       .sort({ date: -1, startTime: -1 })
       .lean(),
     WorkTimer.find({}).lean(),
@@ -366,6 +373,7 @@ export async function teamTime(opts: { timeZone?: unknown; week?: string }, now 
         end: clockTime(d.segments[d.segments.length - 1].end, t.timeZone),
         seconds: d.seconds,
         live: true,
+        ...(t.missingPicture ? { missingPicture: t.missingPicture } : {}),
       });
     }
   }
@@ -383,6 +391,7 @@ export async function teamTime(opts: { timeZone?: unknown; week?: string }, now 
       ...(l.source === 'manual' ? { manual: true } : {}),
       ...(typeof l.trackedSeconds === 'number' && Math.abs(l.trackedSeconds - l.durationSeconds) > 60 ? { edited: true } : {}),
       ...(l.keptAwaySeconds ? { keptAwaySeconds: l.keptAwaySeconds } : {}),
+      ...(l.missingPicture ? { missingPicture: l.missingPicture } : {}),
     });
   }
 

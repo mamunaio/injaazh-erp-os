@@ -32,6 +32,7 @@ const subscribe = (l: () => void) => {
 };
 
 export const useWorkTimer = () => useSyncExternalStore(subscribe, () => state, () => initial);
+export const setBusy = (busy: boolean) => set({ busy });
 export const currentTimer = () => state.timer;
 export const serverNow = () => Date.now() + state.offset;
 
@@ -50,17 +51,17 @@ export function useTimerSeconds(): number {
 
 // ─── Talking to the server ────────────────────────────────────────────────────
 
-type Result<T = object> = ({ success: true; now: number; timer: TimerView | null } & T) | { success: false; error: string };
+export type Result<T = object> = ({ success: true; now: number; timer: TimerView | null } & T) | { success: false; error: string; notSaved?: boolean };
 
 let channel: BroadcastChannel | null = null;
 /** Answers that arrive out of order must not bring an older state back. */
 let lastRequest = 0;
 
-async function call<T = object>(body?: object): Promise<Result<T>> {
+async function call<T = object>(body?: object | FormData): Promise<Result<T>> {
   const request = ++lastRequest;
   const sentAt = Date.now();
   try {
-    const res = await fetch('/api/work-timer', body
+    const res = body instanceof FormData ? await fetch('/api/work-timer/pictures', { method: 'POST', body }) : await fetch('/api/work-timer', body
       ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
       : { cache: 'no-store' });
     const data: Result<T> = await res.json();
@@ -75,7 +76,7 @@ async function call<T = object>(body?: object): Promise<Result<T>> {
 }
 
 /** For something the person pressed: shows as busy, and other tabs hear about it. */
-async function act<T = object>(body: object): Promise<Result<T>> {
+export async function act<T = object>(body: object | FormData): Promise<Result<T>> {
   set({ busy: true });
   const res = await call<T>(body);
   set({ busy: false });
@@ -86,11 +87,6 @@ async function act<T = object>(body: object): Promise<Result<T>> {
 const session = () => ({ sessionId: state.timer?.sessionId });
 
 export const loadTimer = () => call();
-export const startTimer = (input: { project: string; projectId?: string; task: string; billable: boolean; pictures: boolean }) =>
-  act({ action: 'start', ...input, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
-export const pauseTimer = () => act({ action: 'pause', ...session() });
-export const resumeTimer = () => act({ action: 'resume', ...session() });
-export const stopTimer = () => act<{ result: StopResult }>({ action: 'stop', ...session() });
 export const discardTimer = () => act({ action: 'discard', ...session() });
 export const answerAway = (from: number, keep: boolean) => act({ action: 'answer', from, keep, ...session() });
 export const renameTask = (task: string) => act({ action: 'task', task, ...session() });

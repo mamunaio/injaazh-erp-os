@@ -65,7 +65,7 @@ export function DayScreenshots({ day, person, version }: { day: string; person?:
                 <img src={src(p.id, 'thumb')} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
               </button>
             )}
-            <p className="mt-1 truncate text-[13px] leading-snug text-secondary"><span className="font-semibold tabular-nums text-primary">{clock(p.takenAt)}</span> {p.task}</p>
+            <p className="mt-1 truncate text-[13px] leading-snug text-secondary"><span className="font-semibold tabular-nums text-primary">{clock(p.takenAt)}</span> {p.kind && <span className="font-semibold text-brand-ink">{p.kind === 'start' ? 'Start' : 'Stop'}</span>} {p.task}</p>
           </li>
         ))}
       </ul>
