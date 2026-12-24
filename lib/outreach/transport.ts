@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import { decrypt } from '@/lib/encryption';
 import { IOutreachSender } from '@/models/outreach';
-import { isTransientHttpStatus, isTransientSmtpError } from './retryPolicy';
+import { isBadAddress, isTransientHttpStatus, isTransientSmtpError, senderProblemOf } from './retryPolicy';
 
 export interface DispatchEmailPayload {
   to: string;
@@ -22,7 +22,15 @@ export interface DispatchEmailResult {
   isBounce?: boolean;
   /** Temporary failure that is worth retrying later. */
   isTransient?: boolean;
+  /** The account can't send, whoever the mail is for: over its limit, or refused by its mail server. */
+  senderProblem?: 'limit' | 'account';
 }
+
+/** Lets a mail program unsubscribe with its own button. Without the second line it only opens the page. */
+const unsubscribeHeaders = (url?: string): Record<string, string> =>
+  url ? { 'List-Unsubscribe': `<${url}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : {};
+
+const keyRefused = (status: number) => (status === 401 || status === 403 ? ('account' as const) : undefined);
 
 function generateMessageId(senderEmail: string): string {
   const domain = senderEmail.split('@')[1] || 'injaazh.local';
@@ -51,7 +59,7 @@ export async function dispatchOutreachEmail(
       const secure = sender.smtpSecure ?? port === 465;
 
       if (!sender.smtpHost || !smtpUser || !smtpPass) {
-        return { success: false, error: 'Incomplete SMTP credentials on sender.' };
+        return { success: false, error: 'Incomplete SMTP credentials on sender.', senderProblem: 'account' };
       }
 
       const transporter = nodemailer.createTransport({
@@ -67,12 +75,6 @@ export async function dispatchOutreachEmail(
         socketTimeout: 20000,
       });
 
-      const headers: Record<string, string> = {};
-      if (payload.unsubscribeUrl) {
-        headers['List-Unsubscribe'] = `<${payload.unsubscribeUrl}>`;
-        headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
-      }
-
       const info = await transporter.sendMail({
         from: fromFormatted,
         to: payload.toName ? `"${payload.toName.replace(/"/g, '')}" <${payload.to}>` : payload.to,
@@ -84,7 +86,7 @@ export async function dispatchOutreachEmail(
         messageId: customMessageId,
         inReplyTo: payload.inReplyTo,
         references: payload.references,
-        headers,
+        headers: unsubscribeHeaders(payload.unsubscribeUrl),
       });
 
       return {
@@ -96,14 +98,13 @@ export async function dispatchOutreachEmail(
     // ---- HTTP API PROVIDERS ----
     const apiKey = decrypt(sender.apiKey || '');
     if (!apiKey) {
-      return { success: false, error: `Missing API key for ${sender.providerType} sender.` };
+      return { success: false, error: `Missing API key for ${sender.providerType} sender.`, senderProblem: 'account' };
     }
 
     if (sender.providerType === 'resend') {
-      const headers: Record<string, string> = {};
+      const headers = unsubscribeHeaders(payload.unsubscribeUrl);
       if (payload.inReplyTo) headers['In-Reply-To'] = payload.inReplyTo;
       if (payload.references?.length) headers['References'] = payload.references.join(' ');
-      if (payload.unsubscribeUrl) headers['List-Unsubscribe'] = `<${payload.unsubscribeUrl}>`;
 
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -128,16 +129,16 @@ export async function dispatchOutreachEmail(
           success: false,
           error: data?.message || data?.error || `Resend API error (${res.status})`,
           isTransient: isTransientHttpStatus(res.status),
+          senderProblem: keyRefused(res.status),
         };
       }
       return { success: true, messageId: data?.id || customMessageId };
     }
 
     if (sender.providerType === 'brevo') {
-      const headers: Record<string, string> = {};
+      const headers = unsubscribeHeaders(payload.unsubscribeUrl);
       if (payload.inReplyTo) headers['In-Reply-To'] = payload.inReplyTo;
       if (payload.references?.length) headers['References'] = payload.references.join(' ');
-      if (payload.unsubscribeUrl) headers['List-Unsubscribe'] = `<${payload.unsubscribeUrl}>`;
 
       const res = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
@@ -162,16 +163,16 @@ export async function dispatchOutreachEmail(
           success: false,
           error: data?.message || `Brevo API error (${res.status})`,
           isTransient: isTransientHttpStatus(res.status),
+          senderProblem: keyRefused(res.status),
         };
       }
       return { success: true, messageId: data?.messageId || customMessageId };
     }
 
     if (sender.providerType === 'sendgrid') {
-      const headers: Record<string, string> = {};
+      const headers = unsubscribeHeaders(payload.unsubscribeUrl);
       if (payload.inReplyTo) headers['In-Reply-To'] = payload.inReplyTo;
       if (payload.references?.length) headers['References'] = payload.references.join(' ');
-      if (payload.unsubscribeUrl) headers['List-Unsubscribe'] = `<${payload.unsubscribeUrl}>`;
 
       const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
         method: 'POST',
@@ -202,6 +203,7 @@ export async function dispatchOutreachEmail(
           success: false,
           error: errText || `SendGrid API error (${res.status})`,
           isTransient: isTransientHttpStatus(res.status),
+          senderProblem: keyRefused(res.status),
         };
       }
       const sgMessageId = res.headers.get('x-message-id') || customMessageId;
@@ -211,12 +213,9 @@ export async function dispatchOutreachEmail(
     return { success: false, error: `Unsupported provider type: ${sender.providerType}` };
   } catch (err: any) {
     const msg = err?.message || 'Unknown email dispatch error';
-    const isBounce =
-      err?.responseCode === 550 ||
-      err?.responseCode === 551 ||
-      err?.responseCode === 553 ||
-      /user unknown|mailbox unavailable|does not exist|invalid recipient/i.test(msg);
-    return { success: false, error: msg, isBounce, isTransient: !isBounce && isTransientSmtpError(err) };
+    const isBounce = isBadAddress(err);
+    const senderProblem = senderProblemOf(err);
+    return { success: false, error: msg, isBounce, senderProblem, isTransient: !isBounce && isTransientSmtpError(err) };
   }
 }
 

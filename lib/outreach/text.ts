@@ -3,7 +3,7 @@
 /** Interpolates {{variable}} and {{variable|fallback}} placeholders safely. */
 export function renderTemplateString(template: string, variables: Record<string, string | number | undefined | null>): string {
   if (!template) return '';
-  return template.replace(/\{\{\s*([a-zA-Z0-9_]+)(?:\|([^}]*))?\s*\}\}/g, (_match, key: string, fallback?: string) => {
+  return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*(?:\|([^}]*))?\}\}/g, (_match, key: string, fallback?: string) => {
     const val = variables[key];
     if (val !== undefined && val !== null && String(val).trim() !== '') return String(val).trim();
     return fallback !== undefined ? fallback.trim() : '';
@@ -32,7 +32,7 @@ export function htmlToPlainText(html: string): string {
     .trim();
 }
 
-const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const URL_IN_TEXT = /https?:\/\/[^\s<>"'`]+/gi;
 

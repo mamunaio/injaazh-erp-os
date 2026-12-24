@@ -41,4 +41,5 @@ Status and reply type of a lead stay in Lead Gen. Attachments are listed by name
   after a mail that had the link.
 - Reading mail needs a role with Outreach in its menu (`lib/access.ts`).
 
-New mail is read about once a minute while someone has the page open. Campaigns need the cron calls listed under Mail settings.
+New mail is read about once a minute while someone has the page open. Campaigns and reading at other times need the job in
+[OUTREACH_CAMPAIGNS.md](OUTREACH_CAMPAIGNS.md).

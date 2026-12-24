@@ -8,7 +8,7 @@ export { htmlToPlainText, renderTemplateString };
  */
 export function extractTemplateVariables(text: string): string[] {
   if (!text) return [];
-  const matches = text.matchAll(/\{\{\s*([a-zA-Z0-9_]+)(?:\|[^}]*)?\s*\}\}/g);
+  const matches = text.matchAll(/\{\{\s*([a-zA-Z0-9_]+)\s*(?:\|[^}]*)?\}\}/g);
   const vars = new Set<string>();
   for (const m of matches) {
     if (m[1]) vars.add(m[1]);

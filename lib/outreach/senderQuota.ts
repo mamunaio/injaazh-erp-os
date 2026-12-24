@@ -1,10 +1,14 @@
 import { OutreachSender, type IOutreachSender } from '@/models/outreach';
 
-/** Atomically takes one daily-quota slot; false when the sender is paused or already at its limit. */
-export async function reserveSenderSlot(sender: IOutreachSender): Promise<boolean> {
+/**
+ * Atomically takes one daily-quota slot; false when the sender is paused or already at its limit.
+ * With `apartSeconds` also when another run sent from it a moment ago.
+ */
+export async function reserveSenderSlot(sender: IOutreachSender, apartSeconds = 0): Promise<boolean> {
   const at = new Date();
+  const apart = apartSeconds > 0 ? { $or: [{ lastSentAt: null }, { lastSentAt: { $lte: new Date(at.getTime() - apartSeconds * 1000) } }] } : {};
   const res = await OutreachSender.updateOne(
-    { _id: sender._id, status: 'active', $expr: { $lt: ['$sentToday', '$dailyLimit'] } },
+    { _id: sender._id, status: 'active', $expr: { $lt: ['$sentToday', '$dailyLimit'] }, ...apart },
     { $inc: { sentToday: 1 }, $set: { lastSentAt: at } }
   );
   if (res.modifiedCount !== 1) return false;

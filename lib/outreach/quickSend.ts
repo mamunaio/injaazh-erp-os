@@ -11,6 +11,7 @@ import {
 import { LeadGenProspectModel } from '@/models/leadGen';
 import { prepareTrackedEmail, renderTemplateString } from './templateEngine';
 import { dispatchOutreachEmail } from './transport';
+import { renderBody, wordsFor } from './personalize';
 import { syncOutreachToLeadGen } from './leadGenSync';
 import { keepSentMail } from './mailStore';
 import { addSuppression, getSuppression } from './suppression';
@@ -100,25 +101,25 @@ export async function sendQuickEmail(
   if (input.prospectId) {
     prospect = await LeadGenProspectModel.findOne({ id: input.prospectId }).lean();
   }
-  const name = (input.toName || '').trim() || prospect?.company || '';
-  const vars: Record<string, string> = {
+  const person = {
     email: to,
-    name,
-    firstName: name.split(' ')[0] || '',
+    name: (input.toName || '').trim() || prospect?.contactName || '',
     company: prospect?.company || '',
-    ...(prospect
+    variables: prospect
       ? {
-          city: prospect.city || '',
-          state: prospect.state || '',
-          website: prospect.website || '',
-          mapsRank: String(prospect.mapsRank ?? ''),
-          reviewCount: String(prospect.reviewCount ?? ''),
-          rating: String(prospect.rating ?? ''),
-          gap: prospect.gap || '',
-          screenshotLink: prospect.screenshotLink || '',
+          city: prospect.city,
+          state: prospect.state,
+          website: prospect.website,
+          mapsRank: prospect.mapsRank,
+          reviewCount: prospect.reviewCount,
+          rating: prospect.rating,
+          gap: prospect.gap,
+          screenshotLink: prospect.screenshotLink,
         }
-      : {}),
+      : {},
   };
+  const vars = wordsFor(person);
+  const { name } = vars;
 
   const campaign = await getQuickSendCampaign(ctx.userEmail);
   const campaignId = String(campaign._id);
@@ -153,7 +154,7 @@ export async function sendQuickEmail(
   }
 
   const subject = renderTemplateString(subjectTemplate, vars);
-  const html = renderTemplateString(bodyTemplate, vars);
+  const html = renderBody(bodyTemplate, vars);
   const tracked = prepareTrackedEmail({
     html,
     baseUrl: ctx.baseUrl,
@@ -208,7 +209,7 @@ export async function sendQuickEmail(
     await keepSentMail({
       sender,
       to,
-      toName: name === vars.company ? '' : name,
+      toName: name,
       company: vars.company,
       subject,
       html,

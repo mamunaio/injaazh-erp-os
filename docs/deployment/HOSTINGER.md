@@ -27,19 +27,13 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ## 2. Scheduled jobs (hPanel → Advanced → Cron Jobs)
 
-The Outreach module needs two jobs. Both must send the secret in the `Authorization`
-header; the old `?secret=` query parameter is no longer accepted.
+The Outreach module needs one job (see `docs/architecture/OUTREACH_CAMPAIGNS.md`). It sends the
+secret in the `Authorization` header; the old `?secret=` query parameter is no longer accepted.
 
-Every 5 minutes (`*/5 * * * *`), send the email queue:
+Every 5 minutes (`*/5 * * * *`), read replies and send the email queue:
 
 ```bash
 curl -fsS -m 55 -X POST -H "Authorization: Bearer YOUR_CRON_SECRET" https://YOUR_DOMAIN/api/outreach/cron/send > /dev/null
-```
-
-Every 10 minutes (`*/10 * * * *`), sync IMAP replies:
-
-```bash
-curl -fsS -m 110 -X POST -H "Authorization: Bearer YOUR_CRON_SECRET" https://YOUR_DOMAIN/api/outreach/cron/sync-replies > /dev/null
 ```
 
 Replace `YOUR_CRON_SECRET` with the same value as the `CRON_SECRET` env variable, and

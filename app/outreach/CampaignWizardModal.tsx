@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   X,
   Send,
   Users,
@@ -20,19 +21,53 @@ import toast from 'react-hot-toast';
 import {
   createOutreachCampaign,
   getAvailableAudienceSources,
+  previewCampaignAudience,
 } from '@/app/actions/outreachActions';
+import type { History } from '@/lib/outreach/audience';
+import { DEFAULT_SCHEDULE, TIME_ZONES, hourWords, mayUseSender } from '@/lib/outreach/campaignRules';
 import { parseRecipientCsv } from '@/lib/outreach/csvRecipients';
+import { renderStep } from '@/lib/outreach/personalize';
+import { htmlToPlainText, isPlainHtml } from '@/lib/outreach/text';
+import { MailFrame } from './mailbox/parts';
 
 interface CampaignWizardModalProps {
   isOpen: boolean;
   onClose: () => void;
   senders: any[];
   templates: any[];
+  /** The job that sends campaigns ran a few minutes ago. */
+  automatic: boolean;
   onCreated: () => void;
 }
 
+type Preview = NonNullable<Awaited<ReturnType<typeof previewCampaignAudience>>['data']>;
+
+/** What was done before with a person, as short as a badge has to be. */
+const historyWords = (h: History): string =>
+  h.kind === 'waiting'
+    ? `In “${h.detail}”`
+    : h.kind === 'replied'
+      ? 'Replied before'
+      : h.kind === 'talking'
+        ? h.detail
+        : `Mailed ${new Date(h.at!).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The sending hours on the clock of whoever makes the campaign. */
+function hoursHere(startHour: number, endHour: number, timezone: string): string {
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (here === timezone) return '';
+  const now = new Date();
+  const offset = (zone: string) => new Date(now.toLocaleString('en-US', { timeZone: zone })).getTime();
+  const apart = Math.round((offset(here) - offset(timezone)) / 3_600_000);
+  const at = (hour: number) => hourWords((((hour + apart) % 24) + 24) % 24);
+  return `, which is ${at(startHour)} to ${at(endHour + 1)} for you`;
+}
+
 const MERGE_VARS = [
-  '{{name}}',
+  '{{firstName|there}}',
+  '{{name|there}}',
   '{{company}}',
   '{{city}}',
   '{{state}}',
@@ -48,6 +83,7 @@ export default function CampaignWizardModal({
   onClose,
   senders,
   templates,
+  automatic,
   onCreated,
 }: CampaignWizardModalProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -61,6 +97,8 @@ export default function CampaignWizardModal({
   const [prospects, setProspects] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [prospectFilter, setProspectFilter] = useState('All');
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [includeMailed, setIncludeMailed] = useState(false);
   const [selectedEmails, setSelectedEmails] = useState<Record<string, any>>({});
   const [csvText, setCsvText] = useState('');
 
@@ -71,9 +109,9 @@ export default function CampaignWizardModal({
     {
       stepNumber: 1,
       delayDays: 0,
-      subject: 'Quick question about {{company}}',
+      subject: 'Quick question about {{company|your website}}',
       bodyHtml:
-        '<p>Hi {{name|there}},</p><p>I noticed {{company}} in {{city}} and spotted a quick opportunity around {{gap|your online visibility}}.</p><p>Open to a quick 2-minute breakdown?</p>',
+        'Hi {{firstName|there}},\n\nI noticed {{company|your business}} in {{city|your area}} and spotted a quick opportunity around {{gap|your online visibility}}.\n\nOpen to a quick 2-minute breakdown?',
       sendIfNoReply: true,
     },
   ]);
@@ -83,9 +121,9 @@ export default function CampaignWizardModal({
   const [trackClicks, setTrackClicks] = useState(true);
   const [stopOnReply, setStopOnReply] = useState(true);
   const [includeUnsubscribe, setIncludeUnsubscribe] = useState(true);
-  const [startHour, setStartHour] = useState(9);
-  const [endHour, setEndHour] = useState(18);
-  const [timezone, setTimezone] = useState('UTC');
+  const [startHour, setStartHour] = useState(DEFAULT_SCHEDULE.startHour);
+  const [endHour, setEndHour] = useState(DEFAULT_SCHEDULE.endHour);
+  const [timezone, setTimezone] = useState(DEFAULT_SCHEDULE.timezone);
   const [showPreview, setShowPreview] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -100,18 +138,29 @@ export default function CampaignWizardModal({
         }
       })
       .finally(() => setLoadingAudience(false));
-
-    // Preselect active senders matching mode
-    const active = senders.filter((s) => s.status === 'active').map((s) => s._id);
-    if (active.length > 0 && selectedSenderIds.length === 0) {
-      setSelectedSenderIds([active[0]]);
-    }
   }, [isOpen]);
 
-  const filteredProspects = useMemo(() => {
-    if (prospectFilter === 'All') return prospects;
-    return prospects.filter((p) => p.status === prospectFilter);
-  }, [prospects, prospectFilter]);
+  const isCold = mode === 'cold_outreach';
+  /** An account for the other kind of mail can't be chosen at all. */
+  const usable = useMemo(() => senders.filter((s) => s.status === 'active' && mayUseSender(mode, s.usageMode)), [senders, mode]);
+  const chosenSenders = usable.filter((s) => selectedSenderIds.includes(s._id));
+  useEffect(() => {
+    if (!isOpen) return;
+    // Only an account kept for this kind of mail is chosen beforehand. One for both waits for a decision.
+    const own = usable.find((s) => s.usageMode === (isCold ? 'cold' : 'client'));
+    setSelectedSenderIds((ids) => (usable.some((s) => ids.includes(s._id)) || !own ? ids : [own._id]));
+  }, [isOpen, usable, isCold]);
+
+  /** Why this person can't get a cold mail, or '' */
+  const blockedBy = (p: any): string =>
+    p.suppressed ? 'Do not contact' : isCold && p.history && p.history.kind !== 'mailed' ? historyWords(p.history) : '';
+
+  const filteredProspects = useMemo(
+    () => prospects.filter((p) => (prospectFilter === 'All' || p.status === prospectFilter) && (!verifiedOnly || p.emailVerified === 'Yes')),
+    [prospects, prospectFilter, verifiedOnly]
+  );
+  /** "Select" takes everyone who can be mailed for the first time to an address that is not known to be wrong. */
+  const easy = (list: any[]) => list.filter((p) => !blockedBy(p) && !(isCold && p.history) && p.emailVerified !== 'No');
 
   const csvParse = useMemo(() => parseRecipientCsv(csvText), [csvText]);
   const csvRecipients = csvParse.recipients;
@@ -126,7 +175,7 @@ export default function CampaignWizardModal({
   }, [selectedEmails, csvRecipients]);
 
   const toggleRecipient = (item: any) => {
-    if (item.suppressed) return;
+    if (blockedBy(item) && !selectedEmails[item.email]) return;
     setSelectedEmails((prev) => {
       const next = { ...prev };
       if (next[item.email]) {
@@ -141,8 +190,8 @@ export default function CampaignWizardModal({
   const selectAllVisible = (list: any[]) => {
     setSelectedEmails((prev) => {
       const next = { ...prev };
-      list.forEach((item) => {
-        if (!item.suppressed) next[item.email] = item;
+      easy(list).forEach((item) => {
+        next[item.email] = item;
       });
       return next;
     });
@@ -162,7 +211,7 @@ export default function CampaignWizardModal({
         delayDays: 3,
         subject: `Re: ${prev[0]?.subject || 'Following up'}`,
         bodyHtml:
-          '<p>Hi {{name|there}},</p><p>Just bumping this to the top of your inbox in case it got buried. Happy to share the details whenever convenient.</p>',
+          'Hi {{firstName|there}},\n\nJust bumping this to the top of your inbox in case it got buried. Shall I send the details?',
         sendIfNoReply: true,
       },
     ]);
@@ -173,19 +222,40 @@ export default function CampaignWizardModal({
     if (!tpl) return;
     setSteps((prev) =>
       prev.map((s, idx) =>
-        idx === stepIdx ? { ...s, subject: tpl.subject, bodyHtml: tpl.bodyHtml } : s
+        idx === stepIdx
+          ? { ...s, subject: tpl.subject, bodyHtml: isPlainHtml(tpl.bodyHtml) ? htmlToPlainText(tpl.bodyHtml) : tpl.bodyHtml }
+          : s
       )
     );
     toast.success(`Applied template "${tpl.name}"`);
   };
+
+  // The server goes by the same check at the launch, so nobody is dropped as a surprise.
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [previewError, setPreviewError] = useState('');
+  useEffect(() => {
+    if (!isOpen || step !== 3 || !totalSelectedRecipients.length) return;
+    let stale = false;
+    setPreview(null);
+    void previewCampaignAudience({ mode, steps, recipients: totalSelectedRecipients, includeMailed }).then((res) => {
+      if (stale) return;
+      setPreview(res.data || null);
+      setPreviewError(res.error || '');
+    });
+    return () => {
+      stale = true;
+    };
+  }, [isOpen, step, mode, steps, totalSelectedRecipients, includeMailed]);
+  const notVerified = totalSelectedRecipients.filter((r) => r.emailVerified && r.emailVerified !== 'Yes').length;
+  const blind = steps.length > 1 && stopOnReply ? chosenSenders.filter((s) => !s.imapEnabled) : [];
 
   const handleSubmit = async (launchImmediately: boolean) => {
     if (!name.trim()) {
       toast.error('Enter a campaign name');
       return;
     }
-    if (selectedSenderIds.length === 0) {
-      toast.error('Select at least one sender');
+    if (chosenSenders.length === 0) {
+      toast.error('Choose a mail account');
       return;
     }
     if (totalSelectedRecipients.length === 0) {
@@ -198,10 +268,10 @@ export default function CampaignWizardModal({
       const res = await createOutreachCampaign({
         name,
         mode,
-        senderIds: selectedSenderIds,
+        senderIds: chosenSenders.map((s) => s._id),
         steps,
         schedule: {
-          daysOfWeek: mode === 'cold_outreach' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6],
+          daysOfWeek: isCold ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6],
           startHour,
           endHour,
           timezone,
@@ -211,6 +281,7 @@ export default function CampaignWizardModal({
         stopOnReply,
         includeUnsubscribe,
         launchImmediately,
+        includeMailed,
         recipients: totalSelectedRecipients,
       });
 
@@ -235,18 +306,6 @@ export default function CampaignWizardModal({
     name: 'Alex',
     company: 'Acme Co',
     variables: { city: 'Austin', state: 'TX', gap: 'Google Maps ranking', mapsRank: '#9' },
-  };
-
-  const renderPreviewText = (raw: string) => {
-    const vars: Record<string, string> = {
-      name: sampleRecipient.name || '',
-      company: sampleRecipient.company || '',
-      email: sampleRecipient.email || '',
-      ...(sampleRecipient.variables || {}),
-    };
-    return raw.replace(/\{\{\s*([a-zA-Z0-9_]+)(?:\|([^}]*))?\s*\}\}/g, (_m, k, fb) => {
-      return vars[k] ? vars[k] : fb || '';
-    });
   };
 
   return (
@@ -380,9 +439,10 @@ export default function CampaignWizardModal({
                     ))}
                   </div>
                   {audienceTab === 'prospects' && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <select
                         value={prospectFilter}
+                        aria-label="Status of the leads"
                         onChange={(e) => setProspectFilter(e.target.value)}
                         className="control control-sm w-auto"
                       >
@@ -391,12 +451,17 @@ export default function CampaignWizardModal({
                         <option value="Verified">Verified</option>
                         <option value="Email 1 sent">Email 1 sent</option>
                       </select>
+                      <label className="flex items-center gap-1.5 text-[13px] font-semibold text-secondary cursor-pointer">
+                        <input type="checkbox" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} className="accent-brand" />
+                        Verified addresses only
+                      </label>
                       <button
                         type="button"
                         onClick={() => selectAllVisible(filteredProspects)}
+                        title={isCold ? 'People who were mailed before, replied or wait in another campaign are not selected' : undefined}
                         className="btn btn-primary btn-sm"
                       >
-                        Select Visible ({filteredProspects.length})
+                        Select {isCold ? 'new' : 'all'} ({easy(filteredProspects).length})
                       </button>
                     </div>
                   )}
@@ -478,19 +543,21 @@ export default function CampaignWizardModal({
                     <div className="divide-y divide-black/5 dark:divide-white/5">
                       {(audienceTab === 'prospects' ? filteredProspects : clients).map((item) => {
                         const checked = Boolean(selectedEmails[item.email]);
+                        const blocked = blockedBy(item);
+                        const before = !blocked && isCold && item.history ? historyWords(item.history) : '';
                         return (
                           <label
                             key={`${item.sourceId}-${item.email}`}
-                            title={item.suppressed ? 'On the suppression list (unsubscribed or bounced)' : undefined}
+                            title={item.suppressed ? 'On the suppression list (unsubscribed or bounced)' : blocked ? 'Gets no cold mail' : undefined}
                             className={`flex items-center justify-between gap-3 py-2 px-2 rounded-lg hover:bg-surface-raised ${
-                              item.suppressed ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                              blocked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <input
                                 type="checkbox"
                                 checked={checked}
-                                disabled={item.suppressed}
+                                disabled={Boolean(blocked) && !checked}
                                 onChange={() => toggleRecipient(item)}
                                 className="rounded border-slate-400 accent-brand"
                               />
@@ -503,14 +570,23 @@ export default function CampaignWizardModal({
                                 </div>
                               </div>
                             </div>
-                            <span
-                              className={`text-[13px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
-                                item.suppressed
-                                  ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
-                                  : 'bg-surface-raised text-secondary'
-                              }`}
-                            >
-                              {item.suppressed ? 'Suppressed' : item.status}
+                            <span className="flex max-w-[55%] shrink-0 flex-wrap justify-end gap-1 text-[13px] font-semibold">
+                              {item.emailVerified && item.emailVerified !== 'Yes' && (
+                                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-800 dark:text-amber-300">
+                                  {item.emailVerified === 'No' ? 'Bad address' : 'Not verified'}
+                                </span>
+                              )}
+                              <span
+                                className={`max-w-48 truncate rounded-full px-2 py-0.5 ${
+                                  blocked
+                                    ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                    : before
+                                      ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                                      : 'bg-surface-raised text-secondary'
+                                }`}
+                              >
+                                {blocked || before || item.status}
+                              </span>
                             </span>
                           </label>
                         );
@@ -577,7 +653,7 @@ export default function CampaignWizardModal({
                             }
                             className="control control-sm w-14 text-center"
                           />
-                          days if no reply
+                          {stopOnReply ? 'days if no reply' : 'days'}
                         </div>
                       )}
                     </div>
@@ -616,12 +692,9 @@ export default function CampaignWizardModal({
                         Preview for: <span className="text-primary">{sampleRecipient.email}</span>
                       </div>
                       <div className="text-sm font-bold text-primary">
-                        Subject: {renderPreviewText(s.subject)}
+                        Subject: {renderStep(s, sampleRecipient).subject}
                       </div>
-                      <div
-                        className="prose prose-sm dark:prose-invert max-w-none text-xs pt-2 border-t border-line"
-                        dangerouslySetInnerHTML={{ __html: renderPreviewText(s.bodyHtml) }}
-                      />
+                      <MailFrame html={renderStep(s, sampleRecipient).html} pictures className="h-48" />
                     </div>
                   ) : (
                     <>
@@ -644,7 +717,7 @@ export default function CampaignWizardModal({
                             prev.map((item, i) => (i === idx ? { ...item, bodyHtml: e.target.value } : item))
                           )
                         }
-                        placeholder="Write HTML or plain message using {{name}}, {{company}}..."
+                        placeholder="Write the mail. {{firstName|there}} becomes the first name, or “there” when it is not known."
                         className="control tabular-nums"
                       />
                     </>
@@ -657,7 +730,7 @@ export default function CampaignWizardModal({
                 onClick={addFollowUpStep}
                 className="btn btn-soft w-full"
               >
-                <Plus size={14} /> Add Follow-Up Step (Auto-stops on Reply)
+                <Plus size={14} /> {stopOnReply ? 'Add a follow-up (stops when they reply)' : 'Add a follow-up'}
               </button>
             </div>
           )}
@@ -665,83 +738,84 @@ export default function CampaignWizardModal({
           {step === 3 && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-xs font-bold text-secondary mb-2">
-                  Select Sender Pool (Select Multiple for Inbox Rotation)
-                </h3>
-                {senders.length === 0 ? (
-                  <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-700 dark:text-amber-300">
-                    No senders configured yet. Add an SMTP or API sender in the Senders tab first.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {senders.map((s) => {
-                      const active = selectedSenderIds.includes(s._id);
-                      return (
-                        <button
-                          key={s._id}
-                          type="button"
-                          onClick={() => toggleSender(s._id)}
-                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                            active
-                              ? 'border-brand bg-brand/10'
-                              : 'border-line hover:border-black/20 dark:hover:border-white/20'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-primary truncate">
-                              {s.name}
-                            </div>
-                            <div className="text-[13px] text-secondary truncate">
-                              {s.email} • {s.providerType.toUpperCase()}
-                            </div>
-                          </div>
-                          {active && <CheckCircle2 size={16} className="text-brand-ink shrink-0" />}
-                        </button>
-                      );
-                    })}
+                <h3 className="text-sm font-bold text-primary mb-1">Send from</h3>
+                <p className="text-[13px] text-secondary mb-2">With more than one account they take turns. A follow-up comes from the account that wrote first.</p>
+                {usable.length === 0 && (
+                  <div role="alert" className="mb-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-[14px] leading-snug text-amber-900 dark:text-amber-200">
+                    {isCold
+                      ? 'No mail account is kept for cold mail. Add a separate one under Mail settings and set its use to “Cold only”.'
+                      : 'No mail account is kept for clients. Look at Mail settings.'}
                   </div>
                 )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {senders.map((s) => {
+                    const fits = mayUseSender(mode, s.usageMode);
+                    const can = fits && s.status === 'active';
+                    const active = can && selectedSenderIds.includes(s._id);
+                    return (
+                      <button
+                        key={s._id}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={!can}
+                        onClick={() => toggleSender(s._id)}
+                        className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
+                          active ? 'border-brand bg-brand/10' : can ? 'border-line hover:border-black/20 dark:hover:border-white/20' : 'border-line opacity-60'
+                        } ${can ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-sm font-bold text-primary truncate">{s.name}</span>
+                          <span className="block text-[13px] text-secondary truncate">{s.email}</span>
+                          <span className="block text-[13px] text-secondary">
+                            {!fits
+                              ? `Kept for ${isCold ? 'clients, never used for cold mail' : 'cold mail'}`
+                              : s.status !== 'active'
+                                ? `Not active (${s.status})`
+                                : `Up to ${s.dailyLimit} mails a day`}
+                          </span>
+                        </span>
+                        {active && <CheckCircle2 size={16} className="text-brand-ink shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {isCold ? (
                 <div>
-                  <label className="block text-xs font-semibold text-secondary mb-1">Start Hour (0-23)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={23}
-                    value={startHour}
-                    onChange={(e) => setStartHour(Number(e.target.value))}
-                    className="control"
-                  />
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <label className="block text-[13px] font-semibold text-secondary">
+                      From
+                      <select value={startHour} onChange={(e) => setStartHour(Number(e.target.value))} className="control mt-1">
+                        {Array.from({ length: 24 }, (_, h) => (
+                          <option key={h} value={h} disabled={h > endHour}>{hourWords(h)}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block text-[13px] font-semibold text-secondary">
+                      Until
+                      <select value={endHour} onChange={(e) => setEndHour(Number(e.target.value))} className="control mt-1">
+                        {Array.from({ length: 24 }, (_, h) => (
+                          <option key={h} value={h} disabled={h < startHour}>{h === 23 ? 'Midnight' : hourWords(h + 1)}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="col-span-2 block text-[13px] font-semibold text-secondary">
+                      Time of the leads
+                      <select value={timezone} onChange={(e) => setTimezone(e.target.value)} className="control mt-1">
+                        {TIME_ZONES.map(([zone, label]) => (
+                          <option key={zone} value={zone}>{label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <p className="mt-1.5 text-[13px] text-secondary">
+                    Monday to Friday, {hourWords(startHour)} to {endHour === 23 ? 'midnight' : hourWords(endHour + 1)}{hoursHere(startHour, endHour, timezone)}.
+                  </p>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-secondary mb-1">End Hour (0-23)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={23}
-                    value={endHour}
-                    onChange={(e) => setEndHour(Number(e.target.value))}
-                    className="control"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-secondary mb-1">Timezone</label>
-                  <select
-                    value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
-                    className="control"
-                  >
-                    <option value="UTC">UTC</option>
-                    <option value="America/New_York">America/New_York (EST)</option>
-                    <option value="America/Chicago">America/Chicago (CST)</option>
-                    <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
-                    <option value="Asia/Dhaka">Asia/Dhaka (BST)</option>
-                    <option value="Europe/London">Europe/London (GMT)</option>
-                  </select>
-                </div>
-              </div>
+              ) : (
+                <p className="text-[14px] text-secondary">Client updates go out at once, at any hour.</p>
+              )}
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
                 {[
@@ -763,6 +837,48 @@ export default function CampaignWizardModal({
                     <span>{opt.label}</span>
                   </label>
                 ))}
+              </div>
+
+              <div className="space-y-2 rounded-xl border border-line bg-surface-raised p-4 text-[14px] leading-snug" aria-live="polite" role="region" aria-label="Before you launch">
+                {!totalSelectedRecipients.length ? (
+                  <p>Nobody is selected yet.</p>
+                ) : previewError ? (
+                  <p className="text-rose-700 dark:text-rose-300">{previewError}</p>
+                ) : !preview ? (
+                  <p className="flex items-center gap-2 text-secondary"><Loader2 size={14} className="animate-spin" /> Checking the people...</p>
+                ) : (
+                  <>
+                    <p className="font-bold text-primary">{count(preview.count, 'person gets', 'people get')} this campaign.</p>
+                    {preview.left.suppressed + preview.left.waiting + preview.left.replied + preview.left.talking > 0 && (
+                      <p className="text-secondary">
+                        Left out:{' '}
+                        {[
+                          preview.left.waiting && `${preview.left.waiting} in another campaign`,
+                          preview.left.replied && `${preview.left.replied} replied before`,
+                          preview.left.talking && `${preview.left.talking} already being talked to`,
+                          preview.left.suppressed && `${preview.left.suppressed} on “Do not contact”`,
+                        ].filter(Boolean).join(', ')}.
+                      </p>
+                    )}
+                    {preview.left.mailed > 0 && (
+                      <label className="flex cursor-pointer items-start gap-2">
+                        <input type="checkbox" checked={includeMailed} onChange={(e) => setIncludeMailed(e.target.checked)} className="mt-1 accent-brand" />
+                        <span>{count(preview.left.mailed, 'person was', 'people were')} mailed before and did not answer. Write to them again.</span>
+                      </label>
+                    )}
+                    {[
+                      !chosenSenders.length && 'No mail account is chosen above.',
+                      preview.wordProblem,
+                      notVerified > 0 && `${count(notVerified, 'address is', 'addresses are')} not verified. Mail that comes back harms the account.`,
+                      blind.length > 0 && `${blind.map((s) => s.email).join(', ')} cannot read answers here, so follow-ups go out even to people who replied.`,
+                      !automatic && 'Mail does not go out by itself yet: the sending job is not running. See Mail settings.',
+                    ].filter((x): x is string => Boolean(x)).map((words) => (
+                      <p key={words} className="flex items-start gap-2 text-amber-900 dark:text-amber-200">
+                        <AlertTriangle size={15} className="mt-0.5 shrink-0" /> <span className="[overflow-wrap:anywhere]">{words}</span>
+                      </p>
+                    ))}
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -799,7 +915,7 @@ export default function CampaignWizardModal({
                 </button>
                 <button
                   type="button"
-                  disabled={submitting}
+                  disabled={submitting || !preview?.count || Boolean(preview.wordProblem) || !chosenSenders.length}
                   onClick={() => handleSubmit(true)}
                   className="btn btn-primary"
                 >

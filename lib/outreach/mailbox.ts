@@ -11,11 +11,12 @@ import {
 import type { Prospect } from '@/types/leadGen';
 import { findLeadByEmail, keepSentMail } from './mailStore';
 import type { ConversationRow, Folder, InboxTab, MailboxList, MailboxRow, MailConversation, MailDraft } from './mailboxTypes';
+import { personName, renderStep } from './personalize';
 import type { QuickSendResult } from './quickSend';
 import { releaseSenderSlot, reserveSenderSlot, resetDailyCountersIfNeeded } from './senderQuota';
 import { getSuppression } from './suppression';
 import { prepareTrackedEmail } from './templateEngine';
-import { htmlToPlainText, plainSubject, renderTemplateString, snippetOf, textToHtml } from './text';
+import { htmlToPlainText, plainSubject, snippetOf, textToHtml } from './text';
 import { dispatchOutreachEmail } from './transport';
 
 /** What the mailbox in Outreach shows and does. Mail comes in through mailStore.ts. */
@@ -111,14 +112,7 @@ async function rowsOf(conversations: IOutreachConversation[], now: Date): Promis
 function queuedMail(recipient: any, campaign: any) {
   const step = campaign?.steps?.[recipient.currentStep];
   if (!step) return null;
-  const vars = {
-    email: recipient.email,
-    name: recipient.name || '',
-    firstName: (recipient.name || '').split(' ')[0] || '',
-    company: recipient.company || '',
-    ...(recipient.variables || {}),
-  };
-  return { subject: renderTemplateString(step.subject, vars), text: htmlToPlainText(renderTemplateString(step.bodyHtml, vars)) };
+  return renderStep(step, recipient);
 }
 
 async function queuedRows(): Promise<MailboxRow[]> {
@@ -279,7 +273,8 @@ export async function readConversation(id: string, userId: string): Promise<Mail
     recipient && ['pending', 'scheduled'].includes(recipient.status) ? OutreachCampaign.findOne({ _id: recipient.campaignId }).lean() : null,
   ]);
   const next = recipient && campaign && recipient.nextSendAt ? queuedMail(recipient, campaign) : null;
-  const name = c.contactName || lead?.contactName || c.company || '';
+  const company = lead?.company || c.company || '';
+  const name = personName(c.contactName, company) || personName(lead?.contactName, company);
   return {
     ...rowOf(c, (lead as Lead) || undefined, opens, new Date()),
     email: c.contactEmail,
@@ -305,7 +300,7 @@ export async function readConversation(id: string, userId: string): Promise<Mail
       email: c.contactEmail,
       name,
       firstName: name.split(' ')[0] || '',
-      company: lead?.company || c.company || '',
+      company,
       city: lead?.city || '',
       state: lead?.state || '',
       website: lead?.website || '',

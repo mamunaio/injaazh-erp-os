@@ -10,6 +10,7 @@ import { isValidEmail } from '@/lib/emailService';
 import {
   OutreachCampaign,
   OutreachEvent,
+  OutreachJob,
   OutreachRecipient,
   OutreachSender,
   OutreachTemplate,
@@ -26,6 +27,8 @@ import MarketplaceClient from '@/models/MarketplaceClient';
 import { checkDomainDeliverability, verifyEmailsBatch } from '@/lib/outreach/deliverability';
 import { extractTemplateVariables } from '@/lib/outreach/templateEngine';
 import { dispatchOutreachEmail, verifySmtpConnection } from '@/lib/outreach/transport';
+import { checkAudience, historyOf, type AudienceCheck, type Person } from '@/lib/outreach/audience';
+import { DEFAULT_SCHEDULE, mayUseSender, scheduleProblem, type Schedule } from '@/lib/outreach/campaignRules';
 import { processOutreachQueue } from '@/lib/outreach/queueProcessor';
 import { checkMail } from '@/lib/outreach/imapSync';
 import { addSuppression, findSuppressed } from '@/lib/outreach/suppression';
@@ -58,7 +61,7 @@ export async function getOutreachWorkspaceData() {
 
     await connectToDatabase();
 
-    const [senders, templates, allCampaigns, recentEvents, dailyEvents, suppressionCount, unwatched] = await Promise.all([
+    const [senders, templates, allCampaigns, recentEvents, dailyEvents, suppressionCount, unwatched, job] = await Promise.all([
       OutreachSender.find().sort({ createdAt: -1 }).lean(),
       OutreachTemplate.find().sort({ updatedAt: -1 }).lean(),
       OutreachCampaign.find().sort({ createdAt: -1 }).lean(),
@@ -81,6 +84,7 @@ export async function getOutreachWorkspaceData() {
       ]),
       OutreachSuppression.countDocuments(),
       OutreachEvent.countDocuments({ type: 'sent', 'metadata.quickSend': true, 'metadata.opens': false }),
+      OutreachJob.findOne({ key: 'send' }).lean(),
     ]);
 
     // The Quick Send system campaign counts in totals but is not listed as a campaign.
@@ -140,6 +144,7 @@ export async function getOutreachWorkspaceData() {
         totals,
         suppressionCount,
         quickSendStats: serializeDoc(quickCampaign?.stats || null),
+        sendingJob: job ? { lastRunAt: new Date(job.lastRunAt).toISOString(), error: job.error } : null,
       },
     };
   } catch (err: any) {
@@ -379,10 +384,11 @@ export async function getAvailableAudienceSources() {
         sourceType: 'lead_gen_prospect' as const,
         sourceId: p.id || String(p._id),
         email: p.businessEmail.trim().toLowerCase(),
-        name: p.company || '',
+        // Only a person's name. With the company in its place mails began with "Hi Avery Roofing,".
+        name: p.contactName || '',
         company: p.company || '',
         status: p.status || 'New',
-        emailVerified: p.emailVerified || 'Pending',
+        emailVerified: (p.emailVerified || 'Pending') as 'Yes' | 'No' | 'Pending',
         variables: {
           company: p.company || '',
           city: p.city || '',
@@ -412,12 +418,12 @@ export async function getAvailableAudienceSources() {
         },
       }));
 
-    const suppressed = await findSuppressed([
-      ...mappedProspects.map((p) => p.email),
-      ...mappedClients.map((c) => c.email),
+    const [suppressed, history] = await Promise.all([
+      findSuppressed([...mappedProspects.map((p) => p.email), ...mappedClients.map((c) => c.email)]),
+      historyOf(mappedProspects.map((p) => p.email)),
     ]);
     const flag = <T extends { email: string }>(rows: T[]) =>
-      rows.map((r) => ({ ...r, suppressed: suppressed.has(r.email) }));
+      rows.map((r) => ({ ...r, suppressed: suppressed.has(r.email), history: history.get(r.email) || null }));
 
     return {
       success: true,
@@ -434,31 +440,72 @@ export async function getAvailableAudienceSources() {
 // ============================================================================
 // CAMPAIGNS CRUD & QUEUE CONTROL
 // ============================================================================
-export async function createOutreachCampaign(input: {
+interface CampaignInput {
   name: string;
   mode: CampaignMode;
   senderIds: string[];
   steps: ICampaignStep[];
-  schedule?: {
-    daysOfWeek: number[];
-    startHour: number;
-    endHour: number;
-    timezone: string;
-  };
+  schedule?: Schedule;
   trackOpens?: boolean;
   trackClicks?: boolean;
   stopOnReply?: boolean;
   includeUnsubscribe?: boolean;
   launchImmediately?: boolean;
-  recipients: Array<{
-    sourceType: 'lead_gen_prospect' | 'erp_client' | 'csv_import';
-    sourceId?: string;
-    email: string;
-    name?: string;
-    company?: string;
-    variables?: Record<string, string>;
-  }>;
-}) {
+  /** Also write to people who had a mail from the ERP before and did not answer. */
+  includeMailed?: boolean;
+  recipients: Person[];
+}
+
+/** Each valid address once. */
+function eachOnce(recipients: Person[]): Person[] {
+  const people = new Map<string, Person>();
+  for (const r of recipients || []) {
+    const email = (r.email || '').trim().toLowerCase();
+    if (isValidEmail(email) && !people.has(email)) people.set(email, { ...r, email });
+  }
+  return [...people.values()];
+}
+
+/** The accounts of a campaign that may send it, or what is wrong with them. */
+async function sendersFor(mode: CampaignMode, senderIds: string[]): Promise<{ ids: string[]; error?: string }> {
+  const found = await OutreachSender.find({ _id: { $in: senderIds || [] } }).lean();
+  if (!found.length) return { ids: [], error: 'Select at least one mail account.' };
+  const wrong = found.filter((s) => !mayUseSender(mode, s.usageMode));
+  if (wrong.length) {
+    const kind = mode === 'cold_outreach' ? ['clients', 'cold mail'] : ['cold mail', 'client updates'];
+    return { ids: [], error: `${wrong.map((s) => s.email).join(', ')} is kept for ${kind[0]}, so it cannot send ${kind[1]}. Choose another account, or change its use under Mail settings.` };
+  }
+  if (!found.some((s) => s.status === 'active')) return { ids: [], error: `${found.map((s) => s.email).join(', ')} is not active. Test it under Mail settings first.` };
+  return { ids: found.map((s) => String(s._id)) };
+}
+
+const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
+
+/** Who is left out of a campaign and why, in words. */
+function leftOutInWords(left: AudienceCheck['left'], includeMailed?: boolean): string {
+  const reasons = [
+    left.suppressed && `${left.suppressed} suppressed (unsubscribed or bounced)`,
+    left.waiting && `${left.waiting} in another campaign`,
+    left.replied && `${left.replied} replied before`,
+    left.talking && `${left.talking} already being talked to`,
+    !includeMailed && left.mailed && `${left.mailed} mailed before`,
+  ].filter(Boolean);
+  return reasons.length ? ` Left out: ${reasons.join(', ')}.` : '';
+}
+
+/** What the last step of the wizard shows before anything is saved. */
+export async function previewCampaignAudience(input: Pick<CampaignInput, 'mode' | 'steps' | 'recipients' | 'includeMailed'>) {
+  try {
+    await requireWriteAuth();
+    await connectToDatabase();
+    const { people: stay, left, wordProblem } = await checkAudience(eachOnce(input.recipients), input);
+    return { success: true, data: { count: stay.length, left, wordProblem } };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'The people could not be checked' };
+  }
+}
+
+export async function createOutreachCampaign(input: CampaignInput) {
   try {
     const user = await requireWriteAuth();
     await connectToDatabase();
@@ -466,31 +513,27 @@ export async function createOutreachCampaign(input: {
     if (!input.name?.trim()) {
       return { success: false, error: 'Campaign name is required.' };
     }
-    if (!input.senderIds || input.senderIds.length === 0) {
-      return { success: false, error: 'Select at least one active sender.' };
-    }
     if (!input.steps || input.steps.length === 0) {
       return { success: false, error: 'Add at least one email step.' };
     }
+    const emptyStep = input.steps.findIndex((s) => !s.subject?.trim() || !(s.bodyHtml || '').replace(/<[^>]*>|&nbsp;/g, '').trim());
+    if (emptyStep >= 0) return { success: false, error: `Mail ${emptyStep + 1} needs a subject and a text.` };
 
-    // Deduplicate valid recipient emails
-    const uniqueRecipientsMap = new Map<string, (typeof input.recipients)[number]>();
-    for (const r of input.recipients || []) {
-      const email = (r.email || '').trim().toLowerCase();
-      if (isValidEmail(email) && !uniqueRecipientsMap.has(email)) {
-        uniqueRecipientsMap.set(email, { ...r, email });
-      }
-    }
-    const suppressedEmails = await findSuppressed(Array.from(uniqueRecipientsMap.keys()));
-    const validRecipients = Array.from(uniqueRecipientsMap.values()).filter((r) => !suppressedEmails.has(r.email));
+    const mode: CampaignMode = input.mode === 'client_update' ? 'client_update' : 'cold_outreach';
+    const schedule = input.schedule || DEFAULT_SCHEDULE;
+    const wrongHours = mode === 'cold_outreach' ? scheduleProblem(schedule) : '';
+    if (wrongHours) return { success: false, error: wrongHours };
+
+    const senders = await sendersFor(mode, input.senderIds);
+    if (senders.error) return { success: false, error: senders.error };
+
+    const wanted = eachOnce(input.recipients);
+    const { people: validRecipients, left, wordProblem } = await checkAudience(wanted, { mode, steps: input.steps, includeMailed: input.includeMailed });
+    const leftOut = leftOutInWords(left, input.includeMailed);
     if (validRecipients.length === 0) {
-      return {
-        success: false,
-        error: suppressedEmails.size
-          ? 'Every recipient is on the suppression list (unsubscribed or bounced).'
-          : 'Add at least one valid recipient email.',
-      };
+      return { success: false, error: wanted.length ? `Nobody is left to write to.${leftOut}` : 'Add at least one valid recipient email.' };
     }
+    if (input.launchImmediately && wordProblem) return { success: false, error: `Not launched: ${wordProblem}` };
 
     const normalizedSteps = input.steps.map((s, idx) => ({
       stepNumber: idx + 1,
@@ -500,20 +543,14 @@ export async function createOutreachCampaign(input: {
       sendIfNoReply: s.sendIfNoReply !== false,
     }));
 
-    const initialStatus = input.launchImmediately ? 'running' : 'draft';
-
+    // A draft until all people are in: the sending job would close a running campaign without anyone in it.
     const campaign = await OutreachCampaign.create({
       name: input.name.trim(),
-      mode: input.mode || 'cold_outreach',
-      status: initialStatus,
-      senderIds: input.senderIds,
+      mode,
+      status: 'draft',
+      senderIds: senders.ids,
       steps: normalizedSteps,
-      schedule: input.schedule || {
-        daysOfWeek: [1, 2, 3, 4, 5],
-        startHour: 9,
-        endHour: 18,
-        timezone: 'UTC',
-      },
+      schedule,
       trackOpens: input.trackOpens !== false,
       trackClicks: input.trackClicks !== false,
       stopOnReply: input.stopOnReply !== false,
@@ -528,7 +565,6 @@ export async function createOutreachCampaign(input: {
         unsubscribed: 0,
         failed: 0,
       },
-      startedAt: input.launchImmediately ? new Date() : undefined,
       createdBy: user.email,
     });
 
@@ -548,14 +584,17 @@ export async function createOutreachCampaign(input: {
     }));
 
     await OutreachRecipient.insertMany(recipientDocs, { ordered: false });
+    if (input.launchImmediately) {
+      campaign.status = 'running';
+      campaign.startedAt = new Date();
+      await campaign.save();
+    }
 
     revalidatePath('/outreach');
     return {
       success: true,
       data: serializeDoc(campaign),
-      message: `Campaign "${campaign.name}" created with ${validRecipients.length} recipients.${
-        suppressedEmails.size ? ` ${suppressedEmails.size} suppressed address(es) were left out.` : ''
-      }`,
+      message: `"${campaign.name}" ${input.launchImmediately ? 'started' : 'saved as a draft'} with ${people(validRecipients.length)}.${leftOut}`,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to create campaign' };
@@ -571,23 +610,48 @@ export async function updateCampaignStatus(
     await connectToDatabase();
 
     const campaign = await OutreachCampaign.findById(campaignId);
-    if (!campaign) return { success: false, error: 'Campaign not found' };
+    if (!campaign || campaign.isQuickSend) return { success: false, error: 'Campaign not found' };
 
-    campaign.status = status;
+    let leftOut = '';
     if (status === 'running') {
-      if (!campaign.startedAt) campaign.startedAt = new Date();
+      const senders = await sendersFor(campaign.mode, campaign.senderIds);
+      if (senders.error) return { success: false, error: senders.error };
+
+      // A draft can be weeks old. Whoever was mailed or wrote back since then is taken out now.
+      const waiting = await OutreachRecipient.find({ campaignId: String(campaign._id), status: 'pending' }).lean();
+      if (waiting.length) {
+        const { people: stay, left, wordProblem } = await checkAudience(waiting as unknown as Person[], {
+          mode: campaign.mode,
+          steps: campaign.steps,
+          mailedSince: campaign.createdAt,
+          exceptCampaignId: String(campaign._id),
+        });
+        if (!stay.length) return { success: false, error: `Nobody is left to write to.${leftOutInWords(left)}` };
+        if (wordProblem) return { success: false, error: `Not started: ${wordProblem} Make the campaign again with these words.` };
+        leftOut = leftOutInWords(left);
+        const goes = new Set(stay.map((p) => p.email));
+        const out = waiting.filter((r) => !goes.has(r.email)).map((r) => r.email);
+        if (out.length) {
+          await OutreachRecipient.updateMany(
+            { campaignId: String(campaign._id), email: { $in: out }, status: 'pending' },
+            { $set: { status: 'suppressed', lastError: 'Left out at the start: mailed, replied or unsubscribed since the draft was made' } }
+          );
+        }
+      }
       await OutreachRecipient.updateMany(
         { campaignId: String(campaign._id), status: 'pending' },
         { $set: { status: 'scheduled', nextSendAt: new Date() } }
       );
+      if (!campaign.startedAt) campaign.startedAt = new Date();
     }
     if (status === 'completed') {
       campaign.completedAt = new Date();
     }
+    campaign.status = status;
     await campaign.save();
 
     revalidatePath('/outreach');
-    return { success: true, data: serializeDoc(campaign), message: `Campaign marked as ${status}.` };
+    return { success: true, data: serializeDoc(campaign), message: status === 'running' ? `Campaign started.${leftOut}` : `Campaign marked as ${status}.` };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to update campaign status' };
   }
@@ -598,14 +662,20 @@ export async function deleteOutreachCampaign(campaignId: string) {
     await requireWriteAuth();
     await connectToDatabase();
 
+    const campaign = await OutreachCampaign.findById(campaignId);
+    if (!campaign || campaign.isQuickSend) return { success: false, error: 'Campaign not found' };
+    // Whoever had a mail keeps a row: the unsubscribe link in that mail has to work for ever, their
+    // answers have to be recognised, and the next campaign has to know that they were mailed.
+    const mailed = { campaignId, lastSentAt: { $ne: null } };
+    await OutreachCampaign.deleteOne({ _id: campaignId });
     await Promise.all([
-      OutreachCampaign.findByIdAndDelete(campaignId),
-      OutreachRecipient.deleteMany({ campaignId }),
+      OutreachRecipient.updateMany({ ...mailed, status: { $in: ['pending', 'scheduled'] } }, { $set: { status: 'sent' }, $unset: { nextSendAt: 1 } }),
+      OutreachRecipient.deleteMany({ campaignId, lastSentAt: null }),
       OutreachEvent.deleteMany({ campaignId }),
     ]);
 
     revalidatePath('/outreach');
-    return { success: true, message: 'Campaign and its queue records deleted.' };
+    return { success: true, message: 'Campaign deleted.' };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to delete campaign' };
   }
@@ -633,15 +703,21 @@ export async function triggerManualQueueRun(campaignId?: string) {
     const summary = await processOutreachQueue({
       maxBatch: 10,
       campaignId,
-      ignoreScheduleWindow: true,
+      // One campaign by hand goes out now, whatever the hour. All of them together keep their hours.
+      ignoreScheduleWindow: Boolean(campaignId),
     });
     revalidatePath('/outreach');
+    const counts = [
+      `${summary.sent} sent`,
+      summary.bounced && `${summary.bounced} bounced`,
+      summary.failed && `${summary.failed} failed`,
+      summary.retried && `${summary.retried} will be tried again`,
+      summary.suppressed && `${summary.suppressed} skipped (suppressed)`,
+    ].filter(Boolean);
     return {
       success: true,
       data: summary,
-      message: `Processed ${summary.processed}: ${summary.sent} sent, ${summary.failed} failed, ${summary.bounced} bounced${
-        summary.retried ? `, ${summary.retried} will retry` : ''
-      }${summary.suppressed ? `, ${summary.suppressed} skipped (suppressed)` : ''}.`,
+      message: [`${counts.join(', ')}.`, ...new Set(summary.skippedReasons)].join(' '),
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Queue processing failed' };

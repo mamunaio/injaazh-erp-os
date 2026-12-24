@@ -174,6 +174,11 @@ export function memModel(model: any, name: string, opts: { unique?: string[] } =
     result.lean = () => result;
     return result;
   };
+  model.deleteMany = async (filter: Doc) => {
+    const rows = findRaw(filter);
+    rows.forEach((d) => store.splice(store.indexOf(d), 1));
+    return { deletedCount: rows.length };
+  };
   model.deleteOne = async (filter: Doc) => {
     const i = store.findIndex((d) => matches(d, filter));
     if (i >= 0) store.splice(i, 1);

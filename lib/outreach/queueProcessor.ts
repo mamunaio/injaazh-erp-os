@@ -1,12 +1,18 @@
 import connectToDatabase from '@/lib/mongodb';
 import {
+  IOutreachRecipient,
   IOutreachSender,
   OutreachCampaign,
   OutreachEvent,
   OutreachRecipient,
   OutreachSender,
+  type RecipientStatus,
 } from '@/models/outreach';
-import { prepareTrackedEmail, renderTemplateString } from './templateEngine';
+import { LeadGenProspectModel } from '@/models/leadGen';
+import { TALKING, isSendingTime, wrongUsageFor } from './campaignRules';
+import { checkMail } from './imapSync';
+import { personName, renderStep } from './personalize';
+import { prepareTrackedEmail } from './templateEngine';
 import { dispatchOutreachEmail } from './transport';
 import { syncOutreachToLeadGen } from './leadGenSync';
 import { keepSentMail } from './mailStore';
@@ -38,55 +44,60 @@ function getTodayDateString(): string {
   return new Date().toISOString().split('T')[0];
 }
 
-function isWithinCampaignSchedule(
-  schedule?: { daysOfWeek?: number[]; startHour?: number; endHour?: number; timezone?: string },
-  mode?: string
-): boolean {
-  // Client updates can send immediately without cold-outreach window restriction
-  if (mode === 'client_update') return true;
-  if (!schedule) return true;
+/** Answers that came in later than this may not be known when a follow-up goes out. */
+const READ_WITHIN_MS = 15 * 60_000;
 
-  const now = new Date();
-  const tz = schedule.timezone || 'UTC';
-  let day = now.getUTCDay();
-  let hour = now.getUTCHours();
+const secondsApart = (s: IOutreachSender) => s.minDelaySeconds || 0;
 
+const isLocal = (host: string) => ['localhost', '127.0.0.1', '[::1]'].includes(host);
+
+/**
+ * An ERP that runs on a PC works with the same campaigns as the live one, but links to "localhost"
+ * lead nowhere for the people who get the mail. A pretend mail server on the same PC is fine.
+ */
+function linksWork(baseUrl: string, senders: IOutreachSender[]): boolean {
   try {
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: tz,
-      weekday: 'short',
-      hour: 'numeric',
-      hour12: false,
-    }).formatToParts(now);
-    const weekdayMap: Record<string, number> = {
-      Sun: 0,
-      Mon: 1,
-      Tue: 2,
-      Wed: 3,
-      Thu: 4,
-      Fri: 5,
-      Sat: 6,
-    };
-    const w = parts.find((p) => p.type === 'weekday')?.value;
-    const h = parts.find((p) => p.type === 'hour')?.value;
-    if (w && weekdayMap[w] !== undefined) day = weekdayMap[w];
-    if (h !== undefined) hour = Number(h) % 24;
+    return !isLocal(new URL(baseUrl).hostname) || senders.every((s) => s.providerType === 'smtp' && isLocal(s.smtpHost || ''));
   } catch {
-    // fallback to UTC
+    return false;
   }
+}
 
-  const allowedDays = Array.isArray(schedule.daysOfWeek) && schedule.daysOfWeek.length > 0
-    ? schedule.daysOfWeek
-    : [0, 1, 2, 3, 4, 5, 6];
+/** Reads the mail accounts, and tells which of them could not be read: their follow-ups have to wait. */
+async function accountsNotRead(ids: string[]): Promise<Map<string, string>> {
+  await checkMail().catch((err) => console.error('[Outreach queue] Mail not read:', err));
+  const accounts = await OutreachSender.find({ _id: { $in: ids }, imapEnabled: true });
+  const late = accounts.filter((s) => !s.lastImapSyncAt || Date.now() - new Date(s.lastImapSyncAt).getTime() > READ_WITHIN_MS);
+  return new Map(late.map((s) => [String(s._id), s.email]));
+}
 
-  if (!allowedDays.includes(day)) return false;
+/** Takes a person out of the queue without sending. Whoever had a mail before stays "sent". */
+async function takeOut(recipient: IOutreachRecipient, why: string, status?: RecipientStatus): Promise<void> {
+  await OutreachRecipient.updateOne(
+    { _id: recipient._id, status: { $in: ['pending', 'scheduled'] } },
+    {
+      $set: { status: status || (recipient.currentStep > 0 ? 'sent' : 'suppressed'), lastError: why, lockedUntil: null },
+      $unset: { nextSendAt: 1 },
+    }
+  );
+}
 
-  const start = typeof schedule.startHour === 'number' ? schedule.startHour : 0;
-  const end = typeof schedule.endHour === 'number' ? schedule.endHour : 23;
-  if (start <= end) {
-    return hour >= start && hour <= end;
+/** People who were in touch since they were put in the campaign, on another way than by answering its mail. */
+async function inTouchSince(recipients: IOutreachRecipient[]): Promise<Map<string, string>> {
+  const [wrote, leads] = await Promise.all([
+    OutreachConversation.find({ contactEmail: { $in: recipients.map((r) => r.email) }, lastInAt: { $ne: null } }).lean(),
+    LeadGenProspectModel.find({
+      id: { $in: recipients.filter((r) => r.sourceType === 'lead_gen_prospect').map((r) => r.sourceId || '') },
+      status: { $in: [...TALKING, 'Suppressed'] },
+    }).lean(),
+  ]);
+  const found = new Map<string, string>();
+  for (const r of recipients) {
+    const lead = r.sourceType === 'lead_gen_prospect' && leads.find((l) => l.id === r.sourceId);
+    if (lead) found.set(String(r._id), `Stopped: the lead is at "${lead.status}"`);
+    else if (wrote.some((c) => c.contactEmail === r.email && new Date(c.lastInAt!) > new Date(r.createdAt))) found.set(String(r._id), 'Stopped: they wrote to you');
   }
-  return hour >= start || hour <= end;
+  return found;
 }
 
 /**
@@ -107,6 +118,7 @@ export async function processOutreachQueue(options?: {
     options?.baseUrl ||
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.APP_URL ||
+    process.env.NEXTAUTH_URL ||
     'http://localhost:3000';
   const today = getTodayDateString();
   const now = new Date();
@@ -142,9 +154,11 @@ export async function processOutreachQueue(options?: {
 
     if (
       !options?.ignoreScheduleWindow &&
-      !isWithinCampaignSchedule(campaign.schedule, campaign.mode)
+      // Client updates go out at once, the hours are for cold mail.
+      campaign.mode !== 'client_update' &&
+      !isSendingTime(campaign.schedule)
     ) {
-      summary.skippedReasons.push(`Campaign "${campaign.name}" is outside its sending window.`);
+      summary.skippedReasons.push(`"${campaign.name}" waits for its sending hours.`);
       continue;
     }
 
@@ -153,29 +167,39 @@ export async function processOutreachQueue(options?: {
       continue;
     }
 
-    // Load active senders assigned to this campaign
+    // The accounts of this campaign, without any that is kept for another kind of mail:
+    // what an account is for can change after the campaign was made.
     const senders = await OutreachSender.find({
       _id: { $in: campaign.senderIds || [] },
       status: 'active',
+      usageMode: { $ne: wrongUsageFor(campaign.mode) },
     }).sort({ sentToday: 1, lastSentAt: 1 });
 
     if (senders.length === 0) {
-      summary.skippedReasons.push(`Campaign "${campaign.name}" has no active senders.`);
+      summary.skippedReasons.push(`"${campaign.name}" has no account that can send it. Look at Mail settings.`);
+      continue;
+    }
+    if ((campaign.includeUnsubscribe || campaign.trackClicks || campaign.trackOpens) && !linksWork(baseUrl, senders)) {
+      summary.skippedReasons.push(`"${campaign.name}" was not sent: this ERP runs on a PC, so the links in its mails would not work. Send it from the live address.`);
       continue;
     }
 
     // Due recipients that no other run currently holds
     const remainingBudget = maxBatch - summary.processed;
-    const dueRecipients = await OutreachRecipient.find({
+    const due = {
       campaignId: String(campaign._id),
-      status: { $in: ['pending', 'scheduled'] },
+      status: { $in: ['pending', 'scheduled'] as RecipientStatus[] },
       $and: [
         { $or: [{ nextSendAt: { $lte: now } }, { nextSendAt: { $exists: false } }, { nextSendAt: null }] },
         UNLOCKED(now),
       ],
-    })
-      .sort({ nextSendAt: 1, createdAt: 1 })
-      .limit(remainingBudget);
+    };
+    // Follow-ups go first, or a long list of new people would push them back for days. New people are
+    // fetched as well, for when the follow-ups have to wait.
+    const [followUps, firstMails] = await Promise.all(
+      [{ $gt: 0 }, 0].map((currentStep) => OutreachRecipient.find({ ...due, currentStep }).sort({ nextSendAt: 1, createdAt: 1 }).limit(remainingBudget))
+    );
+    const dueRecipients = [...followUps, ...firstMails];
 
     if (dueRecipients.length === 0) {
       // Check if campaign has any remaining pending/scheduled recipients at all
@@ -191,20 +215,32 @@ export async function processOutreachQueue(options?: {
       continue;
     }
 
-    const suppressed = await findSuppressed(dueRecipients.map((r) => r.email));
+    // Answers first: nobody gets a "just checking in" an hour after they replied.
+    const notRead =
+      campaign.stopOnReply && followUps.length ? await accountsNotRead(followUps.map((r) => r.assignedSenderId || '')) : new Map<string, string>();
+    for (const email of notRead.values()) {
+      summary.skippedReasons.push(`Follow-ups of "${campaign.name}" wait: ${email} could not be read, so a reply could be missed.`);
+    }
+    const [suppressed, inTouch] = await Promise.all([
+      findSuppressed(dueRecipients.map((r) => r.email)),
+      campaign.stopOnReply && campaign.mode === 'cold_outreach' ? inTouchSince(dueRecipients) : new Map<string, string>(),
+    ]);
 
     for (const candidate of dueRecipients) {
       if (summary.processed >= maxBatch) break;
 
       // Global suppression list wins over every campaign.
       if (suppressed.has(candidate.email)) {
-        await OutreachRecipient.updateOne(
-          { _id: candidate._id, status: { $in: ['pending', 'scheduled'] } },
-          { $set: { status: 'suppressed', lastError: 'On the suppression list', lockedUntil: null }, $unset: { nextSendAt: 1 } }
-        );
+        await takeOut(candidate, 'On the suppression list', 'suppressed');
         summary.suppressed += 1;
         continue;
       }
+      const touched = inTouch.get(String(candidate._id));
+      if (touched) {
+        await takeOut(candidate, touched);
+        continue;
+      }
+      if (candidate.currentStep > 0 && notRead.has(candidate.assignedSenderId || '')) continue;
 
       // Atomically claim this recipient's current step. Another run that got here
       // first holds the lock, so this one skips it instead of sending twice.
@@ -222,6 +258,20 @@ export async function processOutreachQueue(options?: {
 
       try {
         const nextStepIndex = recipient.currentStep; // 0-based index into campaign.steps
+
+        // The last run stopped between handing over this mail and writing that down. It may have
+        // arrived, and the same cold mail twice is worse than one that is missing.
+        if (recipient.sendingStep) {
+          recipient.sendingStep = 0;
+          recipient.status = 'failed';
+          recipient.nextSendAt = undefined;
+          recipient.lastError = `The ERP stopped while mail ${nextStepIndex + 1} was going out. It may have arrived, so it is not sent again.`;
+          await recipient.save();
+          summary.failed += 1;
+          await OutreachCampaign.updateOne({ _id: campaign._id }, { $inc: { 'stats.failed': 1 } });
+          continue;
+        }
+
         const step = campaign.steps[nextStepIndex];
         if (!step) {
           // Recipient finished all steps
@@ -231,54 +281,32 @@ export async function processOutreachQueue(options?: {
           continue;
         }
 
-        // Select sender: keep sticky assigned sender for follow-ups if eligible, else Inbox Rotation
+        const spacing = campaign.mode === 'cold_outreach' ? secondsApart : () => 0;
         const isSenderEligible = (s: IOutreachSender) => {
-          if (s.sentToday >= s.dailyLimit) return false;
-          if (s.lastSentAt && s.minDelaySeconds > 0 && campaign.mode === 'cold_outreach') {
-            const elapsedSec = (Date.now() - new Date(s.lastSentAt).getTime()) / 1000;
-            if (elapsedSec < s.minDelaySeconds) return false;
-          }
-          return true;
+          if (s.status !== 'active' || s.sentToday >= s.dailyLimit) return false;
+          return !s.lastSentAt || (Date.now() - new Date(s.lastSentAt).getTime()) / 1000 >= spacing(s);
         };
-        const ordered: IOutreachSender[] = [];
-        if (recipient.assignedSenderId) {
-          const sticky = senders.find((s) => String(s._id) === recipient.assignedSenderId);
-          if (sticky && isSenderEligible(sticky)) ordered.push(sticky);
+        if (!senders.some(isSenderEligible)) {
+          summary.skippedReasons.push(`"${campaign.name}" waits: its accounts reached the limit for today or have just sent a mail.`);
+          break;
         }
-        ordered.push(
-          ...senders
-            .filter((s) => isSenderEligible(s) && !ordered.includes(s))
-            .sort((a, b) => a.sentToday - b.sentToday)
-        );
+
+        // A follow-up comes from the address that wrote first, also when that means waiting for it.
+        const own = senders.find((s) => String(s._id) === recipient.assignedSenderId);
+        const ordered = own ? [own].filter(isSenderEligible) : senders.filter(isSenderEligible).sort((a, b) => a.sentToday - b.sentToday);
 
         // Reserve a daily-quota slot atomically (safe across parallel runs)
         let chosenSender: IOutreachSender | undefined;
         for (const s of ordered) {
-          if (await reserveSenderSlot(s)) {
+          if (await reserveSenderSlot(s, spacing(s))) {
             chosenSender = s;
             break;
           }
-          s.sentToday = s.dailyLimit; // someone else used the last slot
+          s.sentToday = s.dailyLimit; // another run took the last slot
         }
+        if (!chosenSender) continue;
 
-        if (!chosenSender) {
-          summary.skippedReasons.push(
-            `Senders for "${campaign.name}" reached daily limit or throttle delay.`
-          );
-          break;
-        }
-
-        // Build merge variables
-        const mergeVars: Record<string, string> = {
-          email: recipient.email,
-          name: recipient.name || '',
-          firstName: (recipient.name || '').split(' ')[0] || '',
-          company: recipient.company || '',
-          ...(recipient.variables || {}),
-        };
-
-        const renderedSubject = renderTemplateString(step.subject, mergeVars);
-        const renderedHtml = renderTemplateString(step.bodyHtml, mergeVars);
+        const { subject: renderedSubject, html: renderedHtml } = renderStep(step, recipient);
 
         const tracked = prepareTrackedEmail({
           html: renderedHtml,
@@ -290,21 +318,39 @@ export async function processOutreachQueue(options?: {
           includeUnsubscribe: campaign.includeUnsubscribe,
         });
 
-        const lastMsgId =
-          recipient.messageIds && recipient.messageIds.length > 0
-            ? recipient.messageIds[recipient.messageIds.length - 1]
-            : undefined;
+        // Some providers answer with a number of their own, which means nothing to a mail program.
+        const earlierIds = (recipient.messageIds || []).filter((x) => /^<[^<>\s]+>$/.test(x));
 
+        recipient.sendingStep = nextStepIndex + 1;
+        await recipient.save();
         const dispatchRes = await dispatchOutreachEmail(chosenSender, {
           to: recipient.email,
-          toName: recipient.name || undefined,
+          toName: personName(recipient.name, recipient.company) || undefined,
           subject: renderedSubject,
           html: tracked.html,
           text: tracked.text,
-          inReplyTo: nextStepIndex > 0 ? lastMsgId : undefined,
-          references: nextStepIndex > 0 ? recipient.messageIds : undefined,
+          inReplyTo: earlierIds.at(-1),
+          references: earlierIds.length ? earlierIds : undefined,
           unsubscribeUrl: campaign.includeUnsubscribe ? tracked.unsubscribeUrl : undefined,
         });
+        recipient.sendingStep = 0;
+
+        // The account can't send, whoever the mail is for. This person keeps the place in the queue.
+        if (dispatchRes.senderProblem) {
+          await recipient.save();
+          await releaseSenderSlot(chosenSender);
+          const problem = (dispatchRes.error || 'The mail account cannot send').slice(0, 300);
+          if (dispatchRes.senderProblem === 'limit') {
+            chosenSender.sentToday = chosenSender.dailyLimit;
+            await OutreachSender.updateOne({ _id: chosenSender._id }, { $set: { sentToday: chosenSender.dailyLimit, lastError: problem } });
+            summary.skippedReasons.push(`${chosenSender.email} reached the limit of its mail provider and goes on tomorrow.`);
+          } else {
+            chosenSender.status = 'error';
+            await OutreachSender.updateOne({ _id: chosenSender._id }, { $set: { status: 'error', lastError: problem } });
+            summary.skippedReasons.push(`${chosenSender.email} cannot send: ${problem}`);
+          }
+          continue;
+        }
 
         summary.processed += 1;
 
@@ -368,7 +414,7 @@ export async function processOutreachQueue(options?: {
           await keepSentMail({
             sender: chosenSender,
             to: recipient.email,
-            toName: recipient.name === recipient.company ? '' : recipient.name,
+            toName: personName(recipient.name, recipient.company),
             company: recipient.company,
             subject: renderedSubject,
             html: renderedHtml,

@@ -6,7 +6,7 @@
  * 2. Queue: two parallel runs never send the same step twice.
  * 3. Queue: daily sender limit holds; suppressed recipients are skipped.
  * 4. Queue: temporary failures retry with backoff and give the quota slot back.
- * 5. Unsubscribe adds the address to the global suppression list.
+ * 5. Unsubscribe asks first, then adds the address to the global suppression list.
  * 6. Quick Send: sends, reuses the recipient row, blocks suppressed/over-quota.
  * 7. Campaign creation leaves suppressed addresses out; viewers cannot Quick Send.
  *
@@ -41,7 +41,7 @@ import { encrypt } from '../../lib/encryption';
 import { processOutreachQueue } from '../../lib/outreach/queueProcessor';
 import { sendQuickEmail } from '../../lib/outreach/quickSend';
 import { isTransientHttpStatus, isTransientSmtpError, retryDelayMs, shouldRetry } from '../../lib/outreach/retryPolicy';
-import { GET as unsubscribeGet } from '../../app/api/outreach/unsubscribe/[token]/route';
+import { GET as unsubscribeGet, POST as unsubscribePost } from '../../app/api/outreach/unsubscribe/[token]/route';
 import { createOutreachCampaign, sendOutreachQuickEmail } from '../../app/actions/outreachActions';
 import { generateAuthToken } from '../../lib/auth';
 import { memModel, type Doc } from './helpers/mem-model';
@@ -256,9 +256,15 @@ runner.test('5.1: Unsubscribe link puts the address on the global list', async (
   const sender = await seedSender();
   await seedCampaign(String(sender._id), ['leaver@x.test']);
   const token = recipients[0].trackingToken;
-  await unsubscribeGet(new Request(`https://erp.injaazh.test/api/outreach/unsubscribe/${token}`) as any, {
-    params: Promise.resolve({ token }),
-  } as any);
+  const visit = (init?: RequestInit) => new Request(`https://erp.injaazh.test/api/outreach/unsubscribe/${token}`, init) as any;
+  const context = { params: Promise.resolve({ token }) };
+
+  // A virus scanner opens the link. That only shows a question.
+  const asked = await (await unsubscribeGet(visit(), context)).text();
+  eq([asked.includes('<form method="post">'), suppressions.length, recipients[0].status], [true, 0, 'scheduled'], 'opening the link changes nothing');
+
+  const done = await (await unsubscribePost(visit({ method: 'POST', body: 'from=page' }), context)).text();
+  eq(done.includes('You are unsubscribed'), true, 'the button answers with a page');
   eq(suppressions.map((s) => [s.email, s.reason]), [['leaver@x.test', 'unsubscribed']], 'suppressed');
 
   const quick = await sendQuickEmail(

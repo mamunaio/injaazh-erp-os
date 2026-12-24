@@ -45,3 +45,38 @@ export function isTransientSmtpError(err: { code?: string; responseCode?: number
 export function isTransientHttpStatus(status: number): boolean {
   return status === 408 || status === 429 || status >= 500;
 }
+
+interface MailError {
+  code?: string;
+  command?: string;
+  responseCode?: number;
+  message?: string;
+}
+
+/** The mail server has nothing against the address, it refuses the mail or the account. */
+const REFUSED = /\b5\.7\.\d+|spam|blocked|blacklist|block list|policy|reputation|relay|not authori[sz]ed|limit|quota/i;
+
+/** The address does not exist. Only then may it go on the "Do not contact" list for good. */
+export function isBadAddress(err: MailError): boolean {
+  const message = err?.message || '';
+  if (REFUSED.test(message) || senderProblemOf(err)) return false;
+  return [550, 551, 553].includes(err?.responseCode || 0) || /user unknown|mailbox unavailable|does not exist|invalid recipient|no such user/i.test(message);
+}
+
+/**
+ * Trouble with the mail account itself. The next person would fail in the same way, so nobody in the
+ * campaign may be marked as failed for it: 'limit' waits for tomorrow, 'account' waits for a person.
+ */
+export function senderProblemOf(err: MailError): 'limit' | 'account' | undefined {
+  const message = err?.message || '';
+  const code = err?.responseCode || 0;
+  if (/\b[45]\.4\.5\b|daily (?:user )?(?:sending )?(?:limit|quota)|(?:sending|message|mail) (?:limit|quota)|(?:limit|quota) (?:was |has been )?(?:exceeded|reached)/i.test(message)) {
+    // "Quota exceeded" about one address means that person's mailbox is full.
+    return err?.command === 'RCPT TO' && !/\b[45]\.4\.5\b|send|daily/i.test(message) ? undefined : 'limit';
+  }
+  if (err?.code === 'EAUTH' || [530, 534, 535].includes(code)) return 'account';
+  if (err?.command === 'MAIL FROM' && code >= 500) return 'account';
+  // Our own mail server calls the mail spam or against its rules. Going on would only make that worse.
+  if (code >= 500 && /\b5\.7\.\d+/.test(message)) return 'account';
+  return undefined;
+}
