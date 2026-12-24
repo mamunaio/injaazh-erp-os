@@ -114,8 +114,9 @@ export default function DatePicker({
   const toMonth = (y: number, m: number) => setAt(new Date(y, m, Math.min(at.getDate(), new Date(y, m + 1, 0).getDate())));
 
   const onDayKey = (e: React.KeyboardEvent) => {
-    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -at.getDay(), End: 6 - at.getDay() }[e.key];
-    if (days !== undefined) setAt(new Date(year, month, at.getDate() + days));
+    const from = toDay((e.target as HTMLElement).dataset.day ?? '') ?? at;
+    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -from.getDay(), End: 6 - from.getDay() }[e.key];
+    if (days !== undefined) setAt(new Date(year, month, from.getDate() + days));
     else if (e.key === 'PageUp') toMonth(year, month - 1);
     else if (e.key === 'PageDown') toMonth(year, month + 1);
     else return;

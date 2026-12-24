@@ -163,9 +163,8 @@
     }
   }
 
-  .control:focus-visible,
-  .control[aria-expanded="true"],
-  .control:open {
+  /* `:is` lets a browser skip what it does not know. */
+  .control:is(:focus-visible, [aria-expanded="true"], :open) {
     border-color: var(--brand-ink);
     outline: 1px solid var(--brand-ink);
     outline-offset: 0;
@@ -197,6 +196,11 @@
     background-repeat: no-repeat;
     cursor: pointer;
     text-overflow: ellipsis;
+  }
+
+  select.control-sm {
+    padding-right: 1.75rem;
+    background-position-x: right 0.5rem;
   }
 
   .dark select.control {
@@ -284,6 +288,17 @@
   .menu-option[aria-selected="true"][data-active="true"],
   select.control option:checked:is(:hover, :focus-visible) {
     background: color-mix(in srgb, var(--brand) 20%, transparent);
+  }
+
+  /* The name above a group of choices. */
+  select.control optgroup {
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  select.control option {
+    color: var(--text-primary);
   }
 
   select.control option:disabled {

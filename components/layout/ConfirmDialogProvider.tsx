@@ -263,7 +263,7 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
                   type="button"
                   onClick={handleCancel}
                   disabled={isProcessing}
-                  className="btn btn-quiet"
+                  className="btn btn-quiet focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 >
                   {options.cancelText || 'Cancel'}
                 </button>
@@ -273,7 +273,7 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
                   onClick={handleConfirm}
                   disabled={isProcessing}
                   aria-busy={isProcessing ? 'true' : undefined}
-                  className={`btn ${isDanger ? 'btn-danger' : 'btn-primary'}`}
+                  className={`btn focus:outline-none focus:ring-2 focus:ring-brand-ink focus:ring-offset-2 focus:ring-offset-surface ${isDanger ? 'btn-danger' : 'btn-primary'}`}
                 >
                   {isProcessing ? (
                     <Loader2 size={18} className="animate-spin" />

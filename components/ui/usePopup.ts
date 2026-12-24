@@ -67,7 +67,7 @@ export function usePopup({ width, align = 'auto', direction = 'auto' }: { width:
     };
     const onKey = (e: KeyboardEvent) => {
       // A list that is open inside the popup answers first.
-      if (e.key !== 'Escape' || popupRef.current?.querySelector('select:open')) return;
+      if (e.key !== 'Escape' || popupRef.current?.querySelector('select:is(:open)')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       setOpen(false);

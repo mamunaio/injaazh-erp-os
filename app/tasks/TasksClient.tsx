@@ -2,7 +2,7 @@
 
 import { AskCopilot, Figures, PageHeader, primaryButton, quietButton, Tabs } from '@/components/ui/page';
 import CustomSelect, { BadgeSelect } from '@/components/ui/CustomSelect';
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Sparkles, Plus, Trash2, Check, Search, Calendar, Clock, Download, CheckCircle2, X, Tag, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';

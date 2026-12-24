@@ -1384,7 +1384,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                   ) : (
                     /* Time Range Mode (Any minute selectable) */
                     <div className="space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 items-end gap-3">
                         <div>
                           <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                             Start Time (যেকোনো মিনিট) *
