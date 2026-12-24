@@ -12,6 +12,7 @@ import { ConfirmDialogProvider } from '@/components/layout/ConfirmDialogProvider
 import { getCurrentUser, logoutUser } from '@/app/actions/authActions';
 import GlobalModalScrollLock from '@/components/layout/GlobalModalScrollLock';
 
+import { SCREEN_WINDOW } from '@/lib/workTimer/screen';
 import { motion } from 'framer-motion';
 
 export default function AppLayoutWrapper({ children, initialUser }: { children: React.ReactNode, initialUser?: any }) {
@@ -54,9 +55,7 @@ export default function AppLayoutWrapper({ children, initialUser }: { children: 
       <UserProvider initialUser={initialUser}>
         <ConfirmDialogProvider>
             <GlobalModalScrollLock />
-            <AppContent initialUser={initialUser}>
-              {children}
-            </AppContent>
+            {pathname === SCREEN_WINDOW ? <main>{children}</main> : <AppContent initialUser={initialUser}>{children}</AppContent>}
         </ConfirmDialogProvider>
       </UserProvider>
     </AppearanceProvider>

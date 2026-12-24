@@ -114,7 +114,7 @@ export function Expenses() {
         <ChartCard className="lg:col-span-2"><Chart className="h-[260px]" columns={7} /></ChartCard>
         <ChartCard><Donut /></ChartCard>
       </div>
-      <div className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5 ${bigCard}`}>
+      <div className={`flex flex-col gap-3 p-4 sm:min-h-[92px] sm:flex-row sm:items-center sm:p-5 ${bigCard}`}>
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Block className="h-10 w-10 shrink-0" />
           <div className="min-w-0 flex-1 text-[13px]"><Line w="w-24" /><Line w="w-2/3" />{times(2, (i) => <Line key={i} w="w-3/4" className="sm:hidden" />)}</div>
@@ -234,7 +234,7 @@ export function ProposalForm() {
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <Block className="h-10 w-10 shrink-0" />
-          <div className="min-w-0"><div className="text-xl"><Line w="w-44" /></div><div className="text-xs"><Line w="w-72" /></div></div>
+          <div className="min-w-0"><div className="text-xl"><Line w="w-44" /></div><div className="text-xs"><Line w="w-72" /><Line w="w-24" className="sm:hidden" /></div></div>
         </div>
         <div className="flex gap-2"><Block className="h-9 w-20" /><Block className="h-9 w-32" /><Block className="h-9 w-40" /></div>
       </div>
@@ -275,7 +275,7 @@ export function Projects() {
         <FigureRow notes="000110" />
         <div className={`space-y-3.5 p-4 ${card}`}>
           <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-            <Block className="h-[42px] w-full lg:w-96" />
+            <Block className="h-[46px] w-full lg:w-96" />
             <div className="flex flex-1 flex-wrap gap-2.5 lg:max-w-2xl"><Block className="h-[38px] min-w-[200px] flex-1" /><Block className="h-[38px] w-32" /><Block className="h-[38px] w-36" /></div>
           </div>
           <div className="border-t border-line pt-1 text-[13px]"><Line w="w-48" /></div>
@@ -353,7 +353,7 @@ export function TeamTime() {
       <FigureRow notes="0002" />
       <div className={`overflow-hidden ${card}`}>
         <div className="px-4 pb-3 pt-4 text-sm sm:px-5"><Line w="w-20" /></div>
-        <Table columns={7} rows={5} lines={2} head="py-2.5 border-t" cell="py-3" />
+        <Table columns={7} rows={4} lines={2} head="py-2.5 border-t" cell="py-3" />
       </div>
       <Panel title="w-40"><BarRows rows={4} /></Panel>
     </Page>
@@ -365,7 +365,7 @@ export function TeamLogs() {
     <Page>
       <Header title="w-28" note="w-72" />
       <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3"><div className={`p-5 ${bigCard}`}><Field /></div></div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3"><div className={`p-5 ${bigCard}`}><Field field="h-[50px]" /></div></div>
         <div className={`p-5 sm:p-6 ${bigCard}`}><ListRows rows={6} lines={2} /></div>
       </div>
     </Page>
@@ -378,7 +378,7 @@ export function Roadmap() {
       <Header title="w-28" note="w-72" buttons={['w-36', 'w-36', 'w-40']} />
       <FigureRow notes="100001" />
       <div className={`flex flex-col justify-between gap-3 p-2 xl:flex-row xl:items-center ${card}`}>
-        <Block className="h-[46px] w-full xl:w-80" />
+        <Block className="h-[50px] w-full xl:w-80" />
         <div className="flex flex-wrap gap-2"><Block className="h-[38px] w-72" /><Block className="h-[38px] w-52" /><Block className="h-[38px] w-40" /></div>
       </div>
       <div className="space-y-6">
@@ -386,7 +386,7 @@ export function Roadmap() {
           <div key={i} className={`overflow-hidden ${bigCard}`}>
             <div className="flex items-center gap-3 px-5 py-4">
               <Block className="h-9 w-9 shrink-0" />
-              <div className="min-w-0 flex-1 text-sm"><Line w={i % 2 ? 'w-52' : 'w-64'} /><Line w="w-32" className="text-[13px]" /></div>
+              <div className="min-w-0 flex-1 text-sm"><Line w={i % 2 ? 'w-52' : 'w-64'} /></div>
               <Block className="h-2 w-28 rounded-full" />
             </div>
             {i === 0 && (
@@ -415,7 +415,7 @@ export function Seo() {
       <FilterBar className={`flex flex-col items-center justify-between gap-3 p-3.5 md:flex-row ${card}`} search="md:flex-1" field="h-[42px]">{scrollPills}</FilterBar>
       <div className="space-y-4">
         {times(3, (i) => (
-          <div key={i} className={`flex flex-col justify-between gap-6 p-5 sm:p-6 lg:flex-row lg:items-center ${card}`}>
+          <div key={i} className={`flex flex-col justify-between gap-6 p-5 sm:p-6 lg:min-h-[207px] lg:flex-row lg:items-center ${card}`}>
             <div className="min-w-0 flex-1 space-y-2.5 text-xs"><Line w="w-48" /><div className="text-lg"><Line w={uneven(i)} /></div><Line w="w-2/3" /><Line w="w-1/2" /></div>
             <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-line p-3.5 sm:grid-cols-4">{times(4, (b) => <Block key={b} className="h-16 w-24" />)}</div>
             <div className="flex gap-2 lg:flex-col"><Block className="h-9 w-36" /><Block className="h-9 w-36" /></div>
@@ -431,14 +431,14 @@ export function SeoWorkspace() {
     <div className="mx-auto max-w-[1750px] space-y-6 pb-20">
       <Header title="w-64" note="w-80" long buttons={['w-32', 'w-40', 'w-36', 'w-32', 'w-32']} />
       <FigureRow notes="11111" />
-      <div className={`p-1.5 max-sm:pb-2.5 ${card}`}><Pills widths={['w-20', 'w-24', 'w-28', 'w-16', 'w-20']} className="h-10 rounded-xl px-4" /></div>
+      <div className={`p-1.5 max-sm:pb-2.5 ${card}`}><Pills widths={['w-20', 'w-24', 'w-28', 'w-16', 'w-20']} className="h-11 rounded-xl px-4" /></div>
       <div className="space-y-4">
         <div className={`flex flex-col items-center justify-between gap-3 p-3.5 lg:flex-row ${card}`}>
-          <Block className="h-[42px] w-full lg:w-52" />
+          <Block className="h-[46px] w-full lg:w-52" />
           <Block className="h-[38px] w-full max-w-md" />
           <div className="flex w-full flex-wrap gap-2 lg:w-auto"><Block className="h-[38px] w-44" /><Block className="h-[38px] w-52" /></div>
         </div>
-        <div className="px-1 text-xs"><Line w="w-48" /></div>
+        <div className="px-1 text-xs"><Line w="w-48" className="!h-6" /></div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">
           {times(6, (i) => (
             <div key={i} className={`p-5 text-xs ${card}`}>
@@ -537,7 +537,7 @@ export function Clients() {
         <FigureRow notes="2100" />
         <div className={`space-y-3.5 p-4 ${card}`}>
           <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-            <Block className="h-[42px] w-full lg:w-[420px]" />
+            <Block className="h-12 w-full lg:w-[420px]" />
             <div className="flex flex-wrap gap-2.5"><Block className="h-[38px] w-28" /><Block className="h-[38px] w-36" /><Block className="h-[38px] w-32" /></div>
           </div>
           <div className="border-t border-line pt-1 text-[13px]"><Line w="w-48" /></div>
