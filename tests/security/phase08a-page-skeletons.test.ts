@@ -78,7 +78,7 @@ runner.test('1.2: an unknown address and a trailing slash are handled', () => {
 runner.test('2.1: the skeleton follows the redirects written in each page', () => {
   const rules: [RegExp, string][] = [
     [/role !== 'owner'/, 'admin'],
-    [/!\['owner', 'admin', 'marketplace_team'\]\.includes/, 'editor'],
+    [/!MARKETPLACE_ROLES\.includes/, 'editor'],
     [/role === ["']team_member["']/, 'team_member'],
   ];
   for (const [rule, sentAway] of rules) {

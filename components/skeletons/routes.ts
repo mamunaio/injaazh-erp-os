@@ -1,4 +1,5 @@
 /** Which skeleton belongs to an address. Kept apart from the drawing, so it can be tested. */
+import { MARKETPLACE_ROLES } from '@/lib/access';
 
 export type SkeletonName =
   | 'dashboard' | 'expenses' | 'expenseArchive' | 'finance' | 'invoices' | 'invoiceForm'
@@ -10,7 +11,7 @@ export type SkeletonName =
   | 'plain';
 
 const OWNER = ['owner'];
-const MARKETPLACE = ['owner', 'admin', 'marketplace_team'];
+const MARKETPLACE = MARKETPLACE_ROLES;
 const NOT_TEAM_MEMBER = ['owner', 'admin', 'editor', 'marketplace_team', 'viewer'];
 
 /**
