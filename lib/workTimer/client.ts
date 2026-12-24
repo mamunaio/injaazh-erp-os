@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { StopResult, TimerChoices } from './server';
+import type { TimerChoices } from './server';
 import { AWAY_AFTER_MS, HEARTBEAT_MS, countedSeconds, isRunning, unanswered, type TimerView } from './time';
 
 /**
@@ -51,19 +51,20 @@ export function useTimerSeconds(): number {
 
 // ─── Talking to the server ────────────────────────────────────────────────────
 
-export type Result<T = object> = ({ success: true; now: number; timer: TimerView | null } & T) | { success: false; error: string; notSaved?: boolean };
+export type Result<T = object> = ({ success: true; now: number; timer: TimerView | null } & T) | { success: false; error: string; notSaved?: boolean; noAnswer?: boolean };
 
 let channel: BroadcastChannel | null = null;
 /** Answers that arrive out of order must not bring an older state back. */
 let lastRequest = 0;
 
-async function call<T = object>(body?: object | FormData): Promise<Result<T>> {
+async function call<T = object>(body?: object | FormData, patience = 20_000): Promise<Result<T>> {
   const request = ++lastRequest;
   const sentAt = Date.now();
+  const signal = AbortSignal.timeout(patience);
   try {
-    const res = body instanceof FormData ? await fetch('/api/work-timer/pictures', { method: 'POST', body }) : await fetch('/api/work-timer', body
-      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-      : { cache: 'no-store' });
+    const res = body instanceof FormData ? await fetch('/api/work-timer/pictures', { method: 'POST', body, signal }) : await fetch('/api/work-timer', body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }
+      : { cache: 'no-store', signal });
     const data: Result<T> = await res.json();
     if (data.success && request === lastRequest) {
       const receivedAt = Date.now();
@@ -71,14 +72,14 @@ async function call<T = object>(body?: object | FormData): Promise<Result<T>> {
     }
     return data;
   } catch {
-    return { success: false, error: 'No connection. The timer keeps counting, please try again.' };
+    return { success: false, noAnswer: true, error: 'No connection. The timer keeps counting, please try again.' };
   }
 }
 
-/** For something the person pressed: shows as busy, and other tabs hear about it. */
-export async function act<T = object>(body: object | FormData): Promise<Result<T>> {
+/** For something the person pressed: shows as busy, and other tabs hear about it. patience: when to give up, in ms. */
+export async function act<T = object>(body: object | FormData, patience?: number): Promise<Result<T>> {
   set({ busy: true });
-  const res = await call<T>(body);
+  const res = await call<T>(body, patience);
   set({ busy: false });
   channel?.postMessage('changed');
   return res;

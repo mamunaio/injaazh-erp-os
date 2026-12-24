@@ -19,7 +19,8 @@ export function useTimerActions() {
     if (!result) return;
     if (result.status === 'saved') {
       const seconds = result.logs.reduce((n: number, l: any) => n + l.durationSeconds, 0);
-      toast.success(`${hoursMinutes(seconds)} saved to Timesheets`);
+      const noPicture = result.logs.some((l: any) => l.missingPicture);
+      toast.success(`${hoursMinutes(seconds)} saved to Timesheets${noPicture ? ', without a last screenshot' : ''}`);
       window.dispatchEvent(new CustomEvent(TIME_SAVED_EVENT, { detail: result.logs }));
     } else if (result.status === 'too-short') {
       toast('Under a minute, so nothing was saved.');

@@ -12,9 +12,10 @@ timer works as before and takes no pictures.
 - **Deleting one:** people can delete their own. The minutes it stands for go off their time, and
   the owner sees that a picture was deleted.
 - **Start and stop:** the timer starts or resumes only once a picture is saved, so only in Chrome or
-  Edge on a computer with "Entire screen" shared. Pause and stop save one first. When the storage
-  does not answer, or on a phone, they work without it, and the owner sees that the last picture is
-  missing. Nobody loses time to an outage.
+  Edge on a computer with "Entire screen" shared. Pause and stop save one first while the
+  screen is shared, and never ask for the screen themselves. When it is not shared any more (after a
+  reload), on a phone, or when the picture is not saved within 8 seconds, they work without it, and
+  the owner sees that the last picture is missing and why. Nobody loses time or has to wait.
 - **Popup:** each picture shows a small popup with a delete button, over other apps as a notification
   of the system when the person allowed that.
 

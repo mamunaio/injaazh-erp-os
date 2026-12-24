@@ -58,9 +58,15 @@ memModel(SystemSettings, 'settings');
 
 const files = new Map<string, Buffer>();
 let storeDown = false;
+/** The files of the next picture stay on their way until released. */
+const slow = { files: 0, waiting: [] as (() => void)[] };
 const memStore: PictureStore = {
   async put(key, body) {
     if (storeDown) throw new Error('storage down');
+    if (slow.files > 0) {
+      slow.files--;
+      await new Promise<void>((done) => slow.waiting.push(done));
+    }
     files.set(key, body);
     return { key, version: `v-${key}` };
   },
@@ -302,7 +308,43 @@ test('a stop without a picture keeps the time, and the owner sees that it is mis
   storeDown = false;
   const entry = (await teamTime({ timeZone: DHAKA }, now)).members.find((m) => m.id === ANIKA)!.entries[0];
   eq(entry.missingPicture, 'failed');
-  await fails(actWithoutPicture(ANIKA, 'stop', { ...s, missing: 'whatever' }, now).then((r) => { if (r.result?.status === 'none') throw new Error('gone'); }), /gone/);
+  eq(saves(await actWithoutPicture(ANIKA, 'stop', s, now)), 9 * 60, 'pressed again, the same entry is the answer');
+  eq(logs.length, 1);
+});
+
+test('without a shared screen it ends at once and says so, but not for just any reason', async () => {
+  reset();
+  const now = Date.now();
+  const { timer } = await actWithPicture(ANIKA, 'start', startFields, both(), now - 9 * MIN);
+  const s = { sessionId: timer!.sessionId };
+  await fails(actWithoutPicture(ANIKA, 'stop', { ...s, missing: 'whatever' }, now), /needed first/);
+  eq(saves(await actWithoutPicture(ANIKA, 'stop', { ...s, missing: 'not-shared' }, now)), 9 * 60);
+  eq((await teamTime({ timeZone: DHAKA }, now)).members.find((m) => m.id === ANIKA)!.entries[0].missingPicture, 'not-shared');
+});
+
+test('a last picture that arrives too late changes nothing any more', async () => {
+  reset();
+  const now = Date.now();
+  const { timer } = await actWithPicture(ANIKA, 'start', startFields, both(), now - 9 * MIN);
+  const s = { sessionId: timer!.sessionId };
+  // The browser gave up waiting, paused without it, and the person already went on.
+  const onItsWay = async () => {
+    while (slow.waiting.length < 2) await new Promise((r) => setTimeout(r, 1));
+  };
+  const arrive = () => slow.waiting.splice(0).forEach((done) => done());
+  slow.files = 2;
+  let late = actWithPicture(ANIKA, 'pause', s, both(), now - 2 * MIN);
+  await onItsWay();
+  await actWithoutPicture(ANIKA, 'pause', { ...s, missing: 'failed' }, now - 2 * MIN);
+  await actWithPicture(ANIKA, 'resume', s, both(), now - MIN);
+  arrive();
+  eq([(await late).picture, timers[0].segments.at(-1).end], [undefined, null], 'still running');
+  slow.files = 2;
+  late = actWithPicture(ANIKA, 'stop', s, both(), now);
+  await onItsWay();
+  eq(saves(await actWithoutPicture(ANIKA, 'stop', { ...s, missing: 'failed' }, now)), 8 * 60);
+  arrive();
+  eq([(await late).timer, logs.length, pictures.length, files.size], [null, 1, 2, 4], 'and its files are gone');
 });
 
 test('a long silence is asked about before the last picture', async () => {

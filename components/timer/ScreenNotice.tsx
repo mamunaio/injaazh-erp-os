@@ -57,7 +57,7 @@ export default function ScreenNotice() {
     return (
       <div role="status" className="rounded-xl bg-amber-500/10 p-3">
         <p className="text-xs font-bold text-primary">Your screen is not shared any more</p>
-        <p className="mt-0.5 text-xs text-secondary">The timer goes on, but the owner sees that there are no screenshots. This happens when the ERP is reloaded or closed.</p>
+        <p className="mt-0.5 text-xs text-secondary">This happens when the ERP is reloaded or closed. The timer goes on without screenshots, and if you stop now, the owner sees that the last one is missing.</p>
         <button type="button" disabled={asking} onClick={() => void share()} className={`${primaryButton} mt-2.5`}>
           <MonitorUp className="h-4 w-4" /> Share entire screen
         </button>

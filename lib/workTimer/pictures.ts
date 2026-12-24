@@ -5,7 +5,7 @@ import TimeLog from '@/models/TimeLog';
 import WorkPicture from '@/models/WorkPicture';
 import WorkTimer from '@/models/WorkTimer';
 import { pictureStore, type StoredFile } from './pictureStore';
-import { TimerError, changeTimer, discardTimer, getTimer, startTimer, stateOf, stopTimer, timerEvent, type MissingReason, type StartInput, type StopResult } from './server';
+import { TimerError, changeTimer, discardTimer, getTimer, startTimer, stateOf, isMissingReason, stopTimer, timerEvent, type MissingReason, type StartInput, type StopResult } from './server';
 import { PICTURE_COVERS_MS, PICTURE_EVERY_MS, PICTURE_KEEP_DAYS, countedSeconds, cutSegments, dayKey, isPaused, isRunning, pictureStretch, safeTimeZone, sumMs, unanswered, type TimerView } from './time';
 
 export const MAX_PICTURE_BYTES = 2 * 1024 * 1024;
@@ -56,15 +56,16 @@ async function storeFiles(userId: string, day: string, files: Files): Promise<St
   const { type, thumbType } = usable(files);
   const base = `pictures/${userId}/${day}/${crypto.randomUUID()}`;
   const ext = (t: string) => (t === 'image/webp' ? 'webp' : 'jpg');
-  const saved: StoredFile[] = [];
-  try {
-    saved.push(await store.put(`${base}.${ext(type)}`, files.full, type));
-    saved.push(await store.put(`${base}-small.${ext(thumbType)}`, files.thumb, thumbType));
-    return saved;
-  } catch (err) {
-    await dropFiles(saved);
-    throw err;
-  }
+  // At the same time, because someone may be waiting for it.
+  const tries = await Promise.allSettled([
+    store.put(`${base}.${ext(type)}`, files.full, type),
+    store.put(`${base}-small.${ext(thumbType)}`, files.thumb, thumbType),
+  ]);
+  const saved = tries.flatMap((t) => (t.status === 'fulfilled' ? [t.value] : []));
+  const failed = tries.find((t) => t.status === 'rejected');
+  if (!failed) return saved;
+  await dropFiles(saved);
+  throw failed.reason;
 }
 
 async function createPicture(
@@ -124,8 +125,8 @@ export interface ActionResult {
 
 /**
  * Work begins and ends with a picture. Starting and resuming only happen once it is saved. Pausing
- * and stopping save it first; when the storage does not answer they can go on without it
- * (endWithoutPicture), so that nobody loses time to that.
+ * and stopping save it first. When the screen is not shared any more, or the storage does not answer,
+ * they go on without it (actWithoutPicture), so that nobody loses time or has to wait.
  */
 export async function actWithPicture(userId: string, action: PictureAction, input: StartInput & { sessionId?: unknown }, files: Files, now = Date.now()): Promise<ActionResult> {
   usable(files);
@@ -173,9 +174,16 @@ export async function actWithPicture(userId: string, action: PictureAction, inpu
   // A pause ended with a picture already.
   if (!timer || !isRunning(timer)) return action === 'stop' ? finish(userId, sessionId, now) : { timer };
 
+  const openSince = (t: TimerView) => t.segments.find((s) => s.end === null)?.start;
   const saved = await storeFiles(userId, day, files);
   let picture: SavedPicture;
   try {
+    // The browser does not wait long. It may have ended this work without the picture by now.
+    const still = await getTimer(userId);
+    if (still?.sessionId !== sessionId || openSince(still) !== openSince(timer)) {
+      await dropFiles(saved);
+      return { timer: still };
+    }
     picture = await createPicture({ ...timer, userId }, { takenAt: now, day, ...pictureStretch(timer, now, timer.lastPictureAt), kind: 'stop' }, files, saved);
   } catch (err) {
     await dropFiles(saved);
@@ -188,7 +196,12 @@ export async function actWithPicture(userId: string, action: PictureAction, inpu
 }
 
 async function finish(userId: string, sessionId: string, now: number, missing?: MissingReason): Promise<ActionResult> {
-  const result = await stopTimer(userId, sessionId, now, missing);
+  let result = await stopTimer(userId, sessionId, now, missing);
+  if (result.status === 'none') {
+    // Stopped a moment ago, and the browser did not hear about it.
+    const logs = await TimeLog.find({ userId, sessionId, source: 'timer' }).lean();
+    if (logs.length) result = { status: 'saved', logs: JSON.parse(JSON.stringify(logs)) };
+  }
   // No time was saved, so there is nothing its pictures belong to.
   if (result.status === 'too-short') await deleteSessionPictures(userId, sessionId);
   return { result, timer: result.status === 'question' ? result.timer : result.status === 'none' ? await getTimer(userId) : null };
@@ -211,7 +224,7 @@ export async function actWithoutPicture(userId: string, action: PictureAction, i
   }
   let missing: MissingReason | undefined;
   if (wanted && isRunning(stateOf(doc))) {
-    missing = input.missing === 'device' ? 'device' : input.missing === 'failed' || !needed ? 'failed' : undefined;
+    missing = isMissingReason(input.missing) ? input.missing : needed ? undefined : 'failed';
     if (!missing) throw new TimerError('A screenshot is needed first.');
   }
   if (action === 'stop') return finish(userId, sessionId, now, missing);

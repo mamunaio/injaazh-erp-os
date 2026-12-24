@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { DayScreenshots } from '@/components/timer/Screenshots';
 import { EmptyNote, Figures, PageHeader, Panel, quietButton } from '@/components/ui/page';
-import type { MemberStatus, TeamEntry, TeamMember, TeamTime } from '@/lib/workTimer/server';
+import type { MemberStatus, MissingReason, TeamEntry, TeamMember, TeamTime } from '@/lib/workTimer/server';
 import { addDays, hoursMinutes, stopwatch } from '@/lib/workTimer/time';
 
 const REFRESH_MS = 30_000;
@@ -18,6 +18,12 @@ const STATUS: Record<MemberStatus, { label: string; dot: string }> = {
 };
 
 const ROLES: Record<string, string> = { owner: 'Owner', admin: 'Admin', editor: 'Editor', marketplace_team: 'Marketplace team', viewer: 'View only' };
+
+const NO_PICTURE: Record<MissingReason, string> = {
+  device: 'stopped on a device that cannot take one',
+  'not-shared': 'the screen was not shared any more',
+  failed: 'it could not be saved',
+};
 
 const dayDate = (key: string) => new Date(`${key}T12:00:00`);
 const shortDay = (key: string) => dayDate(key).toLocaleDateString('en-US', { weekday: 'short' });
@@ -250,7 +256,7 @@ function Entries({ member, today }: { member: TeamMember; today: string }) {
               const notes = [
                 e.manual && 'typed in by hand',
                 e.edited && 'length changed afterwards',
-                e.missingPicture && (e.missingPicture === 'device' ? 'no last screenshot, stopped on a device that cannot take one' : 'no last screenshot, it could not be saved'),
+                e.missingPicture && `no last screenshot, ${NO_PICTURE[e.missingPicture]}`,
                 e.keptAwaySeconds && `${hoursMinutes(e.keptAwaySeconds)} of it away from the computer`,
               ].filter(Boolean);
               return (
