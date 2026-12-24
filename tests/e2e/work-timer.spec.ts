@@ -19,6 +19,8 @@ test.beforeAll(async () => {
   await mongoose.connection.db!.collection('timelogs').deleteMany({});
 });
 test.afterAll(() => mongoose.disconnect());
+// Like a phone, which cannot share its screen. Screenshots have their own tests in screenshots.spec.ts.
+test.beforeEach(({ page }) => page.addInitScript(() => delete (MediaDevices.prototype as any).getDisplayMedia));
 
 async function start(page: Page, task: string) {
   await page.getByRole('button', { name: 'Start work timer' }).click();

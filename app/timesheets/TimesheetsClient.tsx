@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { AskCopilot, Figures, PageHeader, primaryButton, quietButton } from '@/components/ui/page';
+import MyScreenshots from '@/components/timer/Screenshots';
 import TimerCard from '@/components/timer/TimerCard';
 import { TIME_SAVED_EVENT } from '@/components/timer/useTimerActions';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X, Loader2, ChevronLeft, ChevronRight, Download, Sparkles, RotateCcw, Check, Users, Zap } from 'lucide-react';
-import { createTimeLog, deleteTimeLog, updateTimeLog, updateTimeLogRate, getTimesheetKPIs, saveProjectHourlyRate, saveUserDefaultRate } from '@/app/actions/timesheetActions';
+import { createTimeLog, deleteTimeLog, getTimeLogs, updateTimeLog, updateTimeLogRate, getTimesheetKPIs, saveProjectHourlyRate, saveUserDefaultRate } from '@/app/actions/timesheetActions';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import DatePicker from 'react-datepicker';
@@ -38,6 +39,8 @@ export interface ProjectRateItem {
 }
 
 interface TimesheetsClientProps {
+  /** Storage for screenshots is set up. */
+  screenshots?: boolean;
   user: any;
   initialLogs: TimeLogItem[];
   initialKpis: any;
@@ -268,7 +271,7 @@ function PortalSelect({
 }
 
 // ─── Main Timesheets Client ───────────────────────────────────────────────────
-export default function TimesheetsClient({ user, initialLogs, initialKpis, initialProjectRates }: TimesheetsClientProps) {
+export default function TimesheetsClient({ screenshots, user, initialLogs, initialKpis, initialProjectRates }: TimesheetsClientProps) {
   const [logs, setLogs] = useState<TimeLogItem[]>(initialLogs || []);
   const [, setKpis] = useState<any>(initialKpis || {
     today: 0,
@@ -888,6 +891,12 @@ export default function TimesheetsClient({ user, initialLogs, initialKpis, initi
                 <Zap className="h-4 w-4" /> Rates
               </button>
             }
+          />
+        )}
+
+        {canTrack && screenshots && (
+          <MyScreenshots
+            onDeleted={() => void getTimeLogs().then((res) => res.success && setLogs(res.data))}
           />
         )}
 

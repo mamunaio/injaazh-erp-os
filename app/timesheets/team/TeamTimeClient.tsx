@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Camera, ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { DayScreenshots } from '@/components/timer/Screenshots';
 import { EmptyNote, Figures, PageHeader, Panel, quietButton } from '@/components/ui/page';
 import type { MemberStatus, TeamEntry, TeamMember, TeamTime } from '@/lib/workTimer/server';
 import { addDays, hoursMinutes, stopwatch } from '@/lib/workTimer/time';
@@ -134,9 +135,9 @@ export default function TeamTimeClient() {
                     <td className="px-4 py-3 align-top sm:px-5">
                       <p className="font-bold leading-snug text-primary">{m.name}</p>
                       <p className="text-[13px] leading-snug text-secondary">{ROLES[m.role] || m.role}</p>
-                      <div className="mt-1.5 md:hidden"><Now member={m} extra={extra} /></div>
+                      <div className="mt-1.5 md:hidden"><Now member={m} extra={extra} screenshots={data.pictures} now={data.now} /></div>
                     </td>
-                    <td className="hidden max-w-[360px] px-3 py-3 align-top md:table-cell"><Now member={m} extra={extra} /></td>
+                    <td className="hidden max-w-[360px] px-3 py-3 align-top md:table-cell"><Now member={m} extra={extra} screenshots={data.pictures} now={data.now} /></td>
                     {thisWeek && <td className="whitespace-nowrap px-3 py-3 text-right align-top font-bold tabular-nums text-primary">{hoursMinutes(m.days[today] || 0)}</td>}
                     <td className="whitespace-nowrap px-3 py-3 text-right align-top font-bold tabular-nums text-primary">{hoursMinutes(total(m))}</td>
                     {days.map((d) => (
@@ -186,12 +187,18 @@ export default function TeamTimeClient() {
   );
 }
 
-function Now({ member: m, extra }: { member: TeamMember; extra: number }) {
+function Now({ member: m, extra, screenshots, now }: { member: TeamMember; extra: number; screenshots: boolean; now: number }) {
   const s = STATUS[m.status];
   const note =
     m.status === 'idle' ? `Away from the computer since ${clock(m.now!.since)}`
     : m.status === 'unseen' ? `ERP closed or computer asleep since ${clock(m.now!.since)}`
     : m.status === 'paused' ? `Paused at ${clock(m.now!.since)}`
+    : null;
+  // A picture comes every 4 to 6 minutes, so ten without one means that nothing is shared.
+  const lastPicture = m.now?.lastPictureAt ?? m.now?.since ?? now;
+  const missing = !screenshots || m.status !== 'working' ? null
+    : !m.now!.pictures ? 'No screenshots from this device'
+    : now - lastPicture > 10 * 60_000 ? `No screenshot since ${clock(lastPicture)}`
     : null;
   return (
     <div className="flex gap-2">
@@ -205,6 +212,7 @@ function Now({ member: m, extra }: { member: TeamMember; extra: number }) {
             </p>
             <p className="text-[13px] leading-snug text-secondary">{m.now.project}</p>
             {note && <p className="text-[13px] leading-snug text-amber-700 dark:text-amber-300">{note}</p>}
+            {missing && <p className="text-[13px] leading-snug text-amber-700 dark:text-amber-300">{missing}</p>}
           </>
         ) : (
           <p className="text-secondary">{s.label}</p>
@@ -215,6 +223,7 @@ function Now({ member: m, extra }: { member: TeamMember; extra: number }) {
 }
 
 function Entries({ member, today }: { member: TeamMember; today: string }) {
+  const [shown, setShown] = useState<string | null>(null);
   if (!member.entries.length) return <p className="text-xs text-secondary">No time in this week yet.</p>;
   const byDay = new Map<string, TeamEntry[]>();
   member.entries.forEach((e) => byDay.set(e.day, [...(byDay.get(e.day) || []), e]));
@@ -226,6 +235,16 @@ function Entries({ member, today }: { member: TeamMember; today: string }) {
             <span>{day === today ? 'Today' : longDay(day)}</span>
             <span className="tabular-nums">{hoursMinutes(member.days[day] || 0)}</span>
           </p>
+          {member.pictures[day] && (
+            <div className="mb-2">
+              <button type="button" aria-expanded={shown === day} onClick={() => setShown(shown === day ? null : day)} className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-brand-ink hover:underline">
+                <Camera className="h-4 w-4" />
+                {shown === day ? 'Hide screenshots' : `${member.pictures[day].count} screenshot${member.pictures[day].count === 1 ? '' : 's'}`}
+                {member.pictures[day].deleted > 0 && <span className="font-normal text-secondary">{member.pictures[day].deleted} deleted by {member.name}</span>}
+              </button>
+              {shown === day && <div className="mt-1 rounded-xl border border-line bg-surface p-3"><DayScreenshots day={day} person={member.id} version={member.pictures[day].count} /></div>}
+            </div>
+          )}
           <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
             {entries.map((e) => {
               const notes = [

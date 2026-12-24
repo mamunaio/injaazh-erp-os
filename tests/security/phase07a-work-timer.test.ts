@@ -18,6 +18,7 @@ import { Project } from '../../models/Project';
 import { SystemSettings } from '../../models/SystemSettings';
 import TimeLog from '../../models/TimeLog';
 import User from '../../models/User';
+import WorkPicture from '../../models/WorkPicture';
 import WorkTimer from '../../models/WorkTimer';
 import { GET, POST } from '../../app/api/work-timer/route';
 import { GET as TEAM } from '../../app/api/work-timer/team/route';
@@ -79,6 +80,7 @@ const logs = memModel(TimeLog, 'timelogs', { unique: ['_id'] });
 const timers = memModel(WorkTimer, 'worktimers', { unique: ['_id'] });
 const projects = memModel(Project, 'projects');
 const settings = memModel(SystemSettings, 'settings');
+memModel(WorkPicture, 'workpictures');
 memModel(DailyTask, 'dailytasks');
 (User as any).find = () => {
   const c: any = { select: () => c, lean: async () => Object.values(mockUserStore).filter((u: any) => String(u._id).startsWith('aaaa')) };
