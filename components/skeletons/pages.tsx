@@ -37,22 +37,19 @@ const Donut = () => (
   </div>
 );
 
-/** Icon, two lines, body and footer: projects, clients and marketplace cards. */
-function PersonCard({ i, className, footer }: { i: number; className: string; footer: number }) {
+const split = (left: string, right: string) => <div className="flex justify-between"><Line w={left} /><Line w={right} /></div>;
+const progress = <div>{split('w-16', 'w-8')}<Block className="mt-1 h-1.5 rounded-full" /></div>;
+
+/** Icon, two lines and a badge on top: projects, clients and marketplace cards. */
+function PersonCard({ i, className, small, children }: { i: number; className: string; small?: boolean; children: React.ReactNode }) {
   return (
-    <div className={`flex flex-col justify-between ${card} ${className}`}>
-      <div>
-        <div className="mb-3.5 flex items-start gap-3">
-          <Block className="h-10 w-10 shrink-0" />
-          <div className="min-w-0 flex-1 text-[13px]"><Line w={uneven(i)} /><Line w={uneven(i + 1)} /></div>
-          <Block className="h-6 w-16 shrink-0 rounded-md" />
-        </div>
-        <div className="mb-3 text-sm"><Line w={uneven(i + 3)} /></div>
+    <div className={`${card} ${className}`}>
+      <div className={`flex gap-3 ${small ? 'mb-3 items-center' : 'mb-3.5 items-start'}`}>
+        <Block className={small ? 'h-8 w-8 shrink-0' : 'h-10 w-10 shrink-0'} />
+        <div className="min-w-0 flex-1 text-xs"><Line w={uneven(i)} />{!small && <Line w={uneven(i + 1)} />}</div>
+        <Block className="h-6 w-16 shrink-0 rounded-md" />
       </div>
-      <div className="space-y-3 border-t border-line pt-3 text-[13px]">
-        <div><div className="flex justify-between"><Line w="w-16" /><Line w="w-8" /></div><Block className="h-1.5 rounded-full" /></div>
-        {times(footer, (r) => <div key={r} className="flex justify-between"><Line w="w-20" /><Line w="w-14" /></div>)}
-      </div>
+      {children}
     </div>
   );
 }
@@ -135,6 +132,10 @@ export function ExpenseArchive() {
   return (
     <Page>
       {expensesTop(['w-40', 'w-36'])}
+      <div className={`flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center lg:p-5 ${bigCard}`}>
+        <div className="flex items-center gap-3"><Block className="h-10 w-10 shrink-0" /><div><div className="text-base sm:text-lg"><Line w="w-44" /></div><div className="mt-0.5 text-xs"><Line w="w-48" /></div></div></div>
+        <div className="flex gap-2.5"><Block className="h-10 w-40" /><Block className="h-10 w-40" /></div>
+      </div>
       <FigureRow notes="1111" />
       <div className={`space-y-4 p-5 ${bigCard}`}>
         <div className="flex flex-wrap gap-3"><Block className="h-[38px] w-full md:w-72" />{statusPills}</div>
@@ -236,7 +237,7 @@ export function ProposalForm() {
           <Block className="h-10 w-10 shrink-0" />
           <div className="min-w-0"><div className="text-xl"><Line w="w-44" /></div><div className="text-xs"><Line w="w-72" /><Line w="w-24" className="sm:hidden" /></div></div>
         </div>
-        <div className="flex gap-2"><Block className="h-9 w-20" /><Block className="h-9 w-32" /><Block className="h-9 w-40" /></div>
+        <div className="flex items-center gap-2"><Block className="h-9 w-20" /><Block className="h-9 w-32 max-sm:h-16" /><Block className="h-9 w-40 max-sm:h-16" /></div>
       </div>
       <div className="flex items-start gap-8">
         <div className="w-full shrink-0 space-y-6 xl:w-5/12">{formCard(4)}{formCard(4)}</div>
@@ -282,7 +283,17 @@ export function Projects() {
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {times(8, (i) => <PersonCard key={i} i={i} className="p-5" footer={2} />)}
+        {times(8, (i) => (
+          <PersonCard key={i} i={i} className="p-5">
+            <div className="mb-3 text-sm"><Line w={uneven(i + 3)} /></div>
+            <Block className="mb-4 h-6 w-32 rounded" />
+            <div className="space-y-3 border-t border-line pt-3 text-[13px]">
+              {progress}
+              <div className="pt-1">{split('w-20', 'w-14')}</div>
+              <div className="flex items-center justify-between border-t border-line pt-2"><Block className="h-8 w-28 rounded-lg" /><Block className="h-6 w-6 rounded-full" /></div>
+            </div>
+          </PersonCard>
+        ))}
       </div>
     </Page>
   );
@@ -460,7 +471,7 @@ export function Documents({ notes = '0000' }: { notes?: string }) {
       <Header title="w-36" note="w-64" buttons={['w-36', 'w-40']} />
       <FigureRow notes={notes} />
       <FilterBar className={`flex flex-col items-center justify-between gap-3 p-3.5 md:flex-row ${card}`} search="md:flex-1" field="h-[42px]">{scrollPills}</FilterBar>
-      <div className={`overflow-hidden ${card}`}><Table columns={6} rows={6} lines={2} icon="h-10 w-10" head="py-3.5" cell="py-4" /></div>
+      <div className={`overflow-hidden ${card}`}><Table columns={6} rows={6} lines={3} icon="h-10 w-10" head="py-3.5" cell="py-4" /></div>
     </Page>
   );
 }
@@ -487,7 +498,7 @@ export function Marketplace() {
           <Block className="h-[42px]" />
           <div className="space-y-2.5">{times(5, (i) => <div key={i} className={`p-4 text-xs ${card}`}><Block className="mb-1 h-6 w-40 rounded-md" /><Line w={uneven(i)} /><Line w="w-32" /></div>)}</div>
         </div>
-        <Panel><BarRows rows={4} /></Panel>
+        <div className="space-y-4"><div className="text-xs"><Line w="w-28" /></div><Panel><BarRows rows={4} /></Panel></div>
       </div>
     </Page>
   );
@@ -503,7 +514,14 @@ export function Platform() {
       <FigureRow notes="2101" />
       <Pills widths={['w-10', 'w-20', 'w-16', 'w-16', 'w-20']} />
       <div className="grid grid-cols-1 gap-5 pb-6 md:grid-cols-2 lg:grid-cols-3">
-        {times(6, (i) => <PersonCard key={i} i={i} className="p-6" footer={2} />)}
+        {times(6, (i) => (
+          <PersonCard key={i} i={i} small className="p-6">
+            <div className="mb-2 text-base leading-snug"><Line w={uneven(i + 3)} /></div>
+            <div className="mb-4 text-xs leading-relaxed"><Line w={uneven(i + 2)} /></div>
+            <div className="my-3 border-t border-line pb-4 pt-3 text-[13px]">{progress}</div>
+            <div className="border-t border-line pt-3 text-[13px]">{split('w-16', 'w-10')}{split('w-20', 'w-16')}</div>
+          </PersonCard>
+        ))}
       </div>
     </Page>
   );
@@ -544,7 +562,13 @@ export function Clients() {
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        {times(8, (i) => <PersonCard key={i} i={i} className="min-h-[220px] p-5 md:p-6" footer={1} />)}
+        {times(8, (i) => (
+          <PersonCard key={i} i={i} className="p-5 md:p-6">
+            <div className="space-y-1.5 border-y border-line py-2.5 text-[13px]">{split('w-16', 'w-16')}<Line w="w-40" /></div>
+            <div className="mt-2 pt-3.5 text-[13px]">{split('w-14', 'w-16')}<div className="text-base">{split('w-16', 'w-20')}</div></div>
+            <div className="mt-3 flex gap-1.5 border-t border-line pt-2"><Block className="h-8 flex-1 rounded-lg" /><Block className="h-8 w-7 rounded-lg" /><Block className="h-8 w-7 rounded-lg" /></div>
+          </PersonCard>
+        ))}
       </div>
     </Page>
   );
@@ -629,10 +653,10 @@ function CenteredFigures({ count }: { count: 5 | 6 }) {
   return (
     <div className={`grid grid-cols-2 gap-2.5 sm:grid-cols-3 ${count === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-6'}`}>
       {times(count, (i) => (
-        <div key={i} className={`flex flex-col items-center p-2.5 sm:p-3 ${card}`}>
-          <Line w="w-24" className="text-[13px]" />
+        <div key={i} className={`flex flex-col items-center p-2.5 sm:p-3 ${card} ${i === 4 && count === 5 ? 'max-sm:col-span-2' : ''}`}>
+          <Line w="w-24" />
           <div className="mt-0.5 text-xl"><Line w="w-12" /></div>
-          <Line w="w-20" className="text-[13px]" />
+          <Line w="w-20" />
         </div>
       ))}
     </div>
@@ -646,12 +670,12 @@ const leadGenTable = (columns: number) => (
   </div>
 );
 
-export function LeadGenList({ figures = 6, columns = 7 }: { figures?: 5 | 6; columns?: number }) {
+export function LeadGenList({ figures = 6, columns = 7, filters = 0 }: { figures?: 5 | 6; columns?: number; filters?: number }) {
   return (
     <div className="space-y-4 pb-6">
       <CenteredFigures count={figures} />
       <FilterBar className={`flex flex-col gap-3 p-3 lg:flex-row lg:items-center lg:justify-between lg:p-4 ${card}`} search="lg:flex-1" field="h-[46px] rounded-2xl">
-        <div className="flex flex-wrap gap-2.5"><Block className="h-10 w-36" /><Block className="h-10 w-44" /><Block className="h-10 w-32" /></div>
+        <div className="flex flex-wrap gap-2.5">{filters === 0 && <Block className="h-10 w-36" />}{times(filters, (i) => <Block key={i} className="h-10 w-44" />)}<Block className="h-10 w-44" /><Block className="h-10 w-40" /></div>
       </FilterBar>
       {leadGenTable(columns)}
     </div>

@@ -130,7 +130,7 @@ export function Chart({ className, columns = 14 }: { className: string; columns?
  * Rows of a table. `lines` is the height of the tallest cell in text lines. On a phone the last
  * columns are out of view in the real table, so they are left out here.
  */
-export function Table({ columns, rows = 8, lines = 1, head = 'py-3', cell = 'py-3.5', icon }: { columns: number; rows?: number; lines?: 1 | 2; head?: string; cell?: string; icon?: string }) {
+export function Table({ columns, rows = 8, lines = 1, head = 'py-3', cell = 'py-3.5', icon }: { columns: number; rows?: number; lines?: 1 | 2 | 3; head?: string; cell?: string; icon?: string }) {
   const show = (c: number) => (c === 0 ? 'flex-[2]' : c < 3 ? 'flex-1' : 'hidden flex-1 md:block');
   return (
     <div className="overflow-hidden text-xs">
@@ -144,7 +144,8 @@ export function Table({ columns, rows = 8, lines = 1, head = 'py-3', cell = 'py-
               {c === 0 && icon && <Block className={`shrink-0 ${icon}`} />}
               <div className="min-w-0 flex-1">
                 <Line w={uneven(r + c)} />
-                {c < 2 && lines === 2 && <Line w={uneven(r + c + 1)} className="text-[13px]" />}
+                {c < 2 && lines > 1 && <Line w={uneven(r + c + 1)} className="text-[13px]" />}
+                {c === 1 && lines === 3 && <Line w="w-3/4" className="text-[13px]" />}
               </div>
             </div>
           ))}
