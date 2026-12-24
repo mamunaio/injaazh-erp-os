@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import DatePicker from '@/components/ui/DatePicker';
 import { X, Calendar, DollarSign, Briefcase, User, Sparkles, Layers, Users as UsersIcon, Percent, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import 'react-datepicker/dist/react-datepicker.css';
 import { useScrollLock } from '@/lib/useScrollLock';
 
 interface CreateProjectModalProps {
@@ -90,7 +90,7 @@ export default function CreateProjectModal({ isOpen, onClose, onCreateProject }:
     }));
   };
 
-  const inputClasses = "w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors";
+  const inputClasses = "control";
   const labelClasses = "block text-[13px] font-heading font-bold text-secondary mb-1.5 flex items-center gap-1.5";
 
   return (
@@ -128,7 +128,7 @@ export default function CreateProjectModal({ isOpen, onClose, onCreateProject }:
             </div>
             <button 
               onClick={onClose} 
-              className="p-2 rounded-xl bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-line hover:border-rose-500/30 transition-colors"
+              className="icon-btn icon-btn-danger icon-btn-boxed"
             >
               <X size={16} />
             </button>
@@ -273,23 +273,13 @@ export default function CreateProjectModal({ isOpen, onClose, onCreateProject }:
                 <label className={labelClasses}>
                   <Calendar size={13} className="text-secondary" /> Start Date
                 </label>
-                <input 
-                  type="date" 
-                  value={formData.startDate}
-                  onChange={e => setFormData({...formData, startDate: e.target.value})}
-                  className={inputClasses}
-                />
+                <DatePicker value={formData.startDate} onChange={(date) => setFormData({...formData, startDate: date})} />
               </div>
               <div>
                 <label className={labelClasses}>
                   <Calendar size={13} className="text-secondary" /> Target Deadline
                 </label>
-                <input 
-                  type="date" 
-                  value={formData.deadline}
-                  onChange={e => setFormData({...formData, deadline: e.target.value})}
-                  className={inputClasses}
-                />
+                <DatePicker value={formData.deadline} onChange={(date) => setFormData({...formData, deadline: date})} />
               </div>
               <div>
                 <label className={labelClasses}>
@@ -314,7 +304,7 @@ export default function CreateProjectModal({ isOpen, onClose, onCreateProject }:
             <button 
               type="button" 
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
+              className="btn btn-plain"
             >
               Cancel
             </button>
@@ -322,7 +312,7 @@ export default function CreateProjectModal({ isOpen, onClose, onCreateProject }:
               type="submit"
               form="create-manual-project-form"
               disabled={isSubmitting || !formData.title}
-              className="px-6 py-2.5 rounded-xl bg-brand hover:brightness-110 disabled:opacity-50 text-xs font-heading font-bold text-white transition-all flex items-center gap-2"
+              className="btn btn-primary"
             >
               {isSubmitting ? 'Creating...' : 'Create Project'}
             </button>

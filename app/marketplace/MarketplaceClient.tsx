@@ -160,7 +160,7 @@ export default function MarketplaceClient({ allProjects = [] }: MarketplaceClien
       color: '#0E8A8F',
       glowColor: 'rgba(99,36,252,0.25)',
       borderColor: 'hover:border-brand/60',
-      badgeClass: 'bg-brand/10 text-purple-300 border-brand/30',
+      badgeClass: 'bg-brand/10 text-brand-ink border-brand/30',
       stats: platformStats.platforms.direct,
     },
     {
@@ -295,7 +295,7 @@ export default function MarketplaceClient({ allProjects = [] }: MarketplaceClien
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search projects, clients or platforms"
-                className="w-full bg-surface border border-line focus:border-brand rounded-xl pl-9 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                className="control pl-9"
               />
             </div>
 
@@ -423,14 +423,14 @@ export default function MarketplaceClient({ allProjects = [] }: MarketplaceClien
 
               {/* Quick Navigation Card Banner */}
               <div className="mt-6 pt-4 border-t border-line">
-                <div className="p-3.5 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-between">
+                <div className="p-3.5 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-between gap-3">
                   <div>
                     <h5 className="text-xs font-heading font-bold text-primary">Client Directory</h5>
                     <p className="text-[13px] font-sans text-secondary mt-0.5">Manage contacts & contracts</p>
                   </div>
                   <Link
                     href="/marketplace/clients"
-                    className="px-3 py-1.5 rounded-lg bg-brand hover:brightness-110 text-white text-[13px] font-heading font-bold transition-all flex items-center gap-1"
+                    className="btn btn-primary btn-sm shrink-0"
                   >
                     <span>View Clients</span>
                     <ChevronRight size={12} />

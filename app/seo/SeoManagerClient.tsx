@@ -378,7 +378,7 @@ export default function SeoManagerClient({
               placeholder="Search by client, website or number"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-9 pr-3.5 py-2.5 focus:outline-none focus:border-brand transition-all placeholder:text-secondary font-medium"
+              className="control pl-9"
             />
           </div>
 
@@ -429,14 +429,14 @@ export default function SeoManagerClient({
               <div className="flex items-center justify-center gap-3 mt-5">
                 <button
                   onClick={handleOpenCreateModal}
-                  className="px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold shadow-md hover:brightness-110 transition-all flex items-center gap-1.5"
+                  className="btn btn-primary"
                 >
                   <Plus size={14} /> Create First Project
                 </button>
                 <button
                   onClick={handleSeedHectorData}
                   disabled={isSeeding}
-                  className="px-4 py-2 rounded-xl bg-surface border border-line text-xs font-bold hover:bg-surface-raised transition-all flex items-center gap-1.5"
+                  className="btn btn-quiet"
                 >
                   <RefreshCw size={14} className={isSeeding ? 'animate-spin' : ''} /> Sync Excel Tracker
                 </button>
@@ -588,12 +588,12 @@ export default function SeoManagerClient({
                     </div>
 
                     {/* Right Column: Actions (Workspace, Client Report, Edit, Delete, Menu) */}
-                    <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-line shrink-0">
+                    <div className="flex flex-row flex-wrap lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-line shrink-0">
                       
                       {/* Primary Workspace CTA */}
                       <Link
                         href={`/seo/${project.slug || project._id}/manage`}
-                        className="px-4 py-2 rounded-xl bg-rail text-white dark:bg-brand text-xs font-heading font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 shadow-sm w-full sm:w-auto"
+                        className="btn btn-primary flex-1 whitespace-nowrap sm:flex-none"
                       >
                         <CheckSquare size={14} />
                         <span>Workspace ({totalTasks})</span>
@@ -603,7 +603,7 @@ export default function SeoManagerClient({
                       <Link
                         href={`/seo/${project.slug || project._id}`}
                         target="_blank"
-                        className="px-4 py-2 rounded-xl bg-surface border border-line text-primary hover:border-brand/50 text-xs font-heading font-semibold transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shadow-xs"
+                        className="btn btn-quiet flex-1 whitespace-nowrap sm:flex-none"
                       >
                         <Eye size={14} className="text-brand-ink" />
                         <span>Client Report</span>
@@ -617,7 +617,7 @@ export default function SeoManagerClient({
                           type="button"
                           onClick={() => handleRunAudit(project._id)}
                           disabled={isAuditingThis}
-                          className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors disabled:opacity-50"
+                          className="icon-btn"
                           title="Run Live Google PageSpeed Audit"
                         >
                           <Gauge size={15} className={isAuditingThis ? 'animate-spin text-brand-ink' : ''} />
@@ -627,7 +627,7 @@ export default function SeoManagerClient({
                         <button
                           type="button"
                           onClick={() => handleCopyClientLink(project)}
-                          className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand-ink/10 transition-colors"
+                          className="icon-btn"
                           title="Copy Client Weekly Report Link"
                         >
                           {copiedId === project._id ? (
@@ -641,7 +641,7 @@ export default function SeoManagerClient({
                         <button
                           type="button"
                           onClick={() => handleOpenEditModal(project)}
-                          className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
+                          className="icon-btn"
                           title="Edit Project Details"
                         >
                           <Edit2 size={15} />
@@ -651,7 +651,7 @@ export default function SeoManagerClient({
                         <button
                           type="button"
                           onClick={() => handleDeleteProject(project)}
-                          className="p-2 rounded-xl text-secondary hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                          className="icon-btn icon-btn-danger"
                           title="Delete Project"
                         >
                           <Trash2 size={15} />
@@ -698,7 +698,7 @@ export default function SeoManagerClient({
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
+                  className="icon-btn"
                 >
                   <X size={18} />
                 </button>
@@ -718,7 +718,7 @@ export default function SeoManagerClient({
                       placeholder="e.g. Hector Rivera"
                       value={formData.clientName}
                       onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                      className="control"
                     />
                   </div>
 
@@ -731,7 +731,7 @@ export default function SeoManagerClient({
                       placeholder="e.g. Hector Rivera Photography"
                       value={formData.clientCompany}
                       onChange={(e) => setFormData({ ...formData, clientCompany: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                      className="control"
                     />
                   </div>
                 </div>
@@ -747,7 +747,7 @@ export default function SeoManagerClient({
                       placeholder="https://example.com"
                       value={formData.url}
                       onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-none focus:border-brand transition-colors"
+                      className="control tabular-nums"
                     />
                   </div>
 
@@ -760,7 +760,7 @@ export default function SeoManagerClient({
                       placeholder="client@company.com"
                       value={formData.clientEmail}
                       onChange={(e) => setFormData({ ...formData, clientEmail: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                      className="control"
                     />
                   </div>
                 </div>
@@ -774,7 +774,7 @@ export default function SeoManagerClient({
                       type="text"
                       value={formData.docNumber}
                       onChange={(e) => setFormData({ ...formData, docNumber: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-none focus:border-brand transition-colors"
+                      className="control tabular-nums"
                     />
                   </div>
 
@@ -814,7 +814,7 @@ export default function SeoManagerClient({
                     placeholder="e.g. New Jersey, United States"
                     value={formData.targetLocation}
                     onChange={(e) => setFormData({ ...formData, targetLocation: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                    className="control"
                   />
                 </div>
 
@@ -827,7 +827,7 @@ export default function SeoManagerClient({
                     placeholder="Document baseline observations, technical platform (Squarespace/WordPress/Custom), and commercial SEO goals..."
                     value={formData.weeklyNotes}
                     onChange={(e) => setFormData({ ...formData, weeklyNotes: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                    className="control"
                   />
                 </div>
 
@@ -836,14 +836,14 @@ export default function SeoManagerClient({
                   <button
                     type="button"
                     onClick={() => setIsCreateModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-secondary hover:text-primary transition-colors"
+                    className="btn btn-plain"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+                    className="btn btn-primary"
                   >
                     {isSubmitting ? (
                       <>
@@ -893,7 +893,7 @@ export default function SeoManagerClient({
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
+                  className="icon-btn"
                 >
                   <X size={18} />
                 </button>
@@ -912,7 +912,7 @@ export default function SeoManagerClient({
                       required
                       value={formData.clientName}
                       onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                      className="control"
                     />
                   </div>
 
@@ -924,7 +924,7 @@ export default function SeoManagerClient({
                       type="text"
                       value={formData.clientCompany}
                       onChange={(e) => setFormData({ ...formData, clientCompany: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                      className="control"
                     />
                   </div>
                 </div>
@@ -939,7 +939,7 @@ export default function SeoManagerClient({
                       required
                       value={formData.url}
                       onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-none focus:border-brand transition-colors"
+                      className="control tabular-nums"
                     />
                   </div>
 
@@ -951,7 +951,7 @@ export default function SeoManagerClient({
                       type="email"
                       value={formData.clientEmail}
                       onChange={(e) => setFormData({ ...formData, clientEmail: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                      className="control"
                     />
                   </div>
                 </div>
@@ -965,7 +965,7 @@ export default function SeoManagerClient({
                       type="text"
                       value={formData.docNumber}
                       onChange={(e) => setFormData({ ...formData, docNumber: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-none focus:border-brand transition-colors"
+                      className="control tabular-nums"
                     />
                   </div>
 
@@ -1004,7 +1004,7 @@ export default function SeoManagerClient({
                     type="text"
                     value={formData.targetLocation}
                     onChange={(e) => setFormData({ ...formData, targetLocation: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                    className="control"
                   />
                 </div>
 
@@ -1016,7 +1016,7 @@ export default function SeoManagerClient({
                     rows={3}
                     value={formData.weeklyNotes}
                     onChange={(e) => setFormData({ ...formData, weeklyNotes: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand transition-colors"
+                    className="control"
                   />
                 </div>
 
@@ -1025,14 +1025,14 @@ export default function SeoManagerClient({
                   <button
                     type="button"
                     onClick={() => setIsEditModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-secondary hover:text-primary transition-colors"
+                    className="btn btn-plain"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+                    className="btn btn-primary"
                   >
                     {isSubmitting ? (
                       <>

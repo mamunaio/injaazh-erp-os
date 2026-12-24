@@ -16,10 +16,8 @@ const BADGE: Partial<Record<Prospect['status'], { text: string; className: strin
   'Message sent': { text: 'No answer yet', className: 'border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300' },
 };
 
-const button =
-  'inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-heading font-bold transition disabled:cursor-not-allowed disabled:opacity-40';
-const plain = `${button} border-line text-primary hover:bg-surface-raised`;
-const primary = `${button} border-brand bg-brand text-white hover:brightness-110`;
+const plain = 'btn btn-quiet btn-sm';
+const primary = 'btn btn-primary btn-sm';
 
 /** LinkedIn leads to write to today, with the prepared message ready to copy. */
 export default function MessageToday({
@@ -162,7 +160,7 @@ export default function MessageToday({
             value=""
             disabled={busy !== null}
             onChange={(e) => e.target.value && run(e.target.value, onAccepted)}
-            className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-[13px] font-semibold text-primary sm:w-72"
+            className="control sm:w-72"
           >
             <option value="">Choose who, {waiting.length} waiting</option>
             {waiting.map((p) => (

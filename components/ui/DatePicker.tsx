@@ -1,418 +1,322 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, Sparkles } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Calendar, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { keepTabInside, useLabelText, usePopup } from './usePopup';
 
-interface DatePickerProps {
-  value: string; // YYYY-MM-DD or ISO string
-  onChange: (val: string) => void;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const two = (n: number) => String(n).padStart(2, '0');
+
+/** A day as the calendar on the wall has it, without a time zone: 2026-12-24. */
+const toText = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+
+function toDay(value: string): Date | null {
+  if (!value) return null;
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Gives a field that is drawn with a button what a form expects of an input: a name with its value,
+ * and the browser's own "Please fill out this field" when it is required and empty.
+ */
+function FormValue({ name, value, required, onAsked }: { name?: string; value: string; required?: boolean; onAsked: () => void }) {
+  if (!required) return name ? <input type="hidden" name={name} value={value} /> : null;
+  return (
+    <input
+      name={name}
+      value={value}
+      required
+      onChange={() => {}}
+      onFocus={onAsked}
+      tabIndex={-1}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+    />
+  );
+}
+
+const Step = ({ label, onClick, icon: Icon }: { label: string; onClick: () => void; icon: typeof ChevronLeft }) => (
+  <button type="button" aria-label={label} onClick={onClick} className="icon-btn"><Icon className="h-4 w-4" /></button>
+);
+
+export interface DatePickerProps {
+  /** YYYY-MM-DD, or an ISO time of which the local day is shown. */
+  value: string;
+  /** Gets YYYY-MM-DD, or an empty text when the date is cleared. */
+  onChange: (value: string) => void;
   className?: string;
+  /** Classes of the field itself, for example `control-sm`. */
+  fieldClassName?: string;
   placeholder?: string;
   name?: string;
   icon?: 'calendar' | 'clock';
-  color?: string; // Brand accent color e.g. '#3B7DD8', '#0E8A8F', '#1A9A6C'
   align?: 'left' | 'right' | 'auto';
   direction?: 'up' | 'down' | 'auto';
   disabled?: boolean;
   required?: boolean;
+  /** First and last day that may be chosen, YYYY-MM-DD. */
+  min?: string;
+  max?: string;
+  'aria-label'?: string;
 }
 
-export default function DatePicker({ 
-  value, 
-  onChange, 
-  className = '', 
-  placeholder = 'Select Date', 
+export default function DatePicker({
+  value,
+  onChange,
+  className = '',
+  fieldClassName = '',
+  placeholder = 'Select date',
   name,
   icon = 'calendar',
-  color = '#0E8A8F',
   align = 'auto',
   direction = 'auto',
   disabled = false,
+  required = false,
+  min,
+  max,
+  'aria-label': ariaLabel,
 }: DatePickerProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [popupStyles, setPopupStyles] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    placement: 'top' | 'bottom';
-  }>({ left: 0, placement: 'bottom' });
+  const { open, setOpen, triggerRef, popupRef, style } = usePopup({ width: 316, align, direction });
+  const boxRef = useRef<HTMLDivElement>(null);
+  const label = useLabelText(boxRef, ariaLabel);
+  const chosen = toDay(value);
+  /** The day the keyboard stands on; its month is the one shown. */
+  const [at, setAt] = useState(() => chosen ?? new Date());
+  const moveFocus = useRef(false);
 
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
+  const today = new Date();
+  const year = at.getFullYear();
+  const month = at.getMonth();
+  const allowed = (day: string) => (!min || day >= min) && (!max || day <= max);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Parse current value safely (YYYY-MM-DD or ISO string)
-  const selectedDate = React.useMemo(() => {
-    if (!value) return null;
-    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      const d = new Date(value + 'T00:00:00');
-      return isNaN(d.getTime()) ? null : d;
-    }
-    const d = new Date(value);
-    return isNaN(d.getTime()) ? null : d;
-  }, [value]);
-  
-  // View state
-  const [currentMonth, setCurrentMonth] = useState(selectedDate ? selectedDate.getMonth() : new Date().getMonth());
-  const [currentYear, setCurrentYear] = useState(selectedDate ? selectedDate.getFullYear() : new Date().getFullYear());
-
-  // Synchronize calendar view with selected value when opened
-  useEffect(() => {
-    if (isOpen) {
-      if (selectedDate) {
-        setCurrentMonth(selectedDate.getMonth());
-        setCurrentYear(selectedDate.getFullYear());
-      } else {
-        const today = new Date();
-        setCurrentMonth(today.getMonth());
-        setCurrentYear(today.getFullYear());
-      }
-    }
-  }, [isOpen, value]);
-
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
-
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-
-  // Calculate coordinates & smart placement (Drop-up vs Drop-down)
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const calendarWidth = 285;
-    const calendarHeight = 295;
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceAbove = rect.top;
-
-    let placement: 'top' | 'bottom' = 'bottom';
-    if (direction === 'up') {
-      placement = 'top';
-    } else if (direction === 'down') {
-      placement = 'bottom';
-    } else {
-      // Auto: if not enough space below (< calendarHeight) and space above is bigger, open UPWARDS
-      if (spaceBelow < calendarHeight && spaceAbove > spaceBelow) {
-        placement = 'top';
-      } else if (spaceBelow < 280 && spaceAbove > 280) {
-        placement = 'top';
-      } else {
-        placement = 'bottom';
-      }
-    }
-
-    // Horizontal placement calculation
-    let left = rect.left;
-    if (align === 'right') {
-      left = rect.right - calendarWidth;
-    } else if (align === 'auto') {
-      if (rect.left + calendarWidth > viewportWidth - 16 || rect.left > viewportWidth / 2) {
-        left = rect.right - calendarWidth;
-      }
-    }
-
-    // Clamp horizontally to stay inside viewport with margin
-    left = Math.max(12, Math.min(left, viewportWidth - calendarWidth - 12));
-
-    if (placement === 'top') {
-      setPopupStyles({
-        bottom: viewportHeight - rect.top + 8,
-        left,
-        placement: 'top',
-      });
-    } else {
-      setPopupStyles({
-        top: rect.bottom + 8,
-        left,
-        placement: 'bottom',
-      });
-    }
-  }, [align, direction]);
-
-  // Position listener on open, resize, or scroll
-  useEffect(() => {
-    if (isOpen) {
-      updatePosition();
-      const handleScrollOrResize = () => updatePosition();
-      window.addEventListener('resize', handleScrollOrResize);
-      window.addEventListener('scroll', handleScrollOrResize, true);
-      return () => {
-        window.removeEventListener('resize', handleScrollOrResize);
-        window.removeEventListener('scroll', handleScrollOrResize, true);
-      };
-    }
-  }, [isOpen, updatePosition]);
-
-  // Close when clicking outside or pressing Escape
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current && triggerRef.current.contains(target)) return;
-      if (popupRef.current && popupRef.current.contains(target)) return;
-      setIsOpen(false);
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
-
-  const handlePrevMonth = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear(prev => prev - 1);
-    } else {
-      setCurrentMonth(prev => prev - 1);
-    }
+  const show = () => {
+    setAt(chosen ?? new Date());
+    moveFocus.current = true;
+    setOpen(true);
   };
 
-  const handleNextMonth = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear(prev => prev + 1);
-    } else {
-      setCurrentMonth(prev => prev + 1);
-    }
+  useEffect(() => {
+    if (!open || !moveFocus.current) return;
+    moveFocus.current = false;
+    popupRef.current?.querySelector<HTMLElement>('[data-day][tabindex="0"]')?.focus();
+  }, [open, at, popupRef]);
+
+  const pick = (day: string) => {
+    onChange(day);
+    setOpen(false);
+    triggerRef.current?.focus();
   };
 
-  const handleDateSelect = (day: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const yy = currentYear;
-    const mm = String(currentMonth + 1).padStart(2, '0');
-    const dd = String(day).padStart(2, '0');
-    onChange(`${yy}-${mm}-${dd}`);
-    setIsOpen(false);
+  /** Same day in another month, or the last one there is. */
+  const toMonth = (y: number, m: number) => setAt(new Date(y, m, Math.min(at.getDate(), new Date(y, m + 1, 0).getDate())));
+
+  const onDayKey = (e: React.KeyboardEvent) => {
+    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -at.getDay(), End: 6 - at.getDay() }[e.key];
+    if (days !== undefined) setAt(new Date(year, month, at.getDate() + days));
+    else if (e.key === 'PageUp') toMonth(year, month - 1);
+    else if (e.key === 'PageDown') toMonth(year, month + 1);
+    else return;
+    e.preventDefault();
+    moveFocus.current = true;
   };
 
-  const renderDays = () => {
-    const days = [];
-    // Empty cells for days before the 1st
-    for (let i = 0; i < firstDayOfMonth; i++) {
-      days.push(<div key={`empty-${i}`} className="w-8 h-8"></div>);
-    }
-    
-    // Days of the month
-    const today = new Date();
-    for (let i = 1; i <= daysInMonth; i++) {
-      const isSelected = selectedDate && 
-        selectedDate.getFullYear() === currentYear && 
-        selectedDate.getMonth() === currentMonth && 
-        selectedDate.getDate() === i;
-
-      const isToday = 
-        today.getFullYear() === currentYear && 
-        today.getMonth() === currentMonth && 
-        today.getDate() === i;
-
-      days.push(
-        <button
-          key={`day-${i}`}
-          type="button"
-          onClick={(e) => handleDateSelect(i, e)}
-          className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs tabular-nums font-semibold transition-all duration-150 relative ${
-            isSelected 
-              ? 'bg-brand text-white font-bold scale-105 z-10' 
-              : isToday
-                ? 'border border-sky-500/50 dark:border-brand-ink/60 text-sky-600 dark:text-brand-ink font-bold hover:bg-sky-500/10 dark:hover:bg-brand-ink/15'
-                : 'text-slate-700 dark:text-white/80 hover:bg-surface-raised hover:text-black dark:hover:text-white'
-          }`}
-        >
-          {i}
-        </button>
-      );
-    }
-    return days;
-  };
-
-  // Formatted display value
-  const displayValue = selectedDate 
-    ? selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-    : placeholder;
-
-  const IconComponent = icon === 'clock' ? Clock : CalendarIcon;
+  const Icon = icon === 'clock' ? Clock : Calendar;
+  const shown = chosen?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const firstYear = Math.min(year, today.getFullYear() - 15);
+  const years = Array.from({ length: Math.max(year, today.getFullYear() + 14) - firstYear + 1 }, (_, i) => firstYear + i);
 
   return (
-    <div className={`relative ${className}`}>
-      {name && <input type="hidden" name={name} value={value} />}
-
-      {/* Input Trigger Box */}
+    <div ref={boxRef} className={`relative ${className}`}>
+      <FormValue name={name} value={value || ''} required={required} onAsked={() => triggerRef.current?.focus()} />
       <button
         ref={triggerRef}
         type="button"
         disabled={disabled}
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-raised border transition-all duration-200 text-xs text-left group ${
-          isOpen 
-            ? 'border-brand dark:border-brand ' 
-            : 'border-line hover:border-brand/40'
-        } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`${label || 'Date'}: ${shown || 'not set'}`}
+        onClick={() => (open ? setOpen(false) : show())}
+        className={`control relative flex items-center gap-2 text-left ${fieldClassName}`}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <IconComponent 
-            size={14} 
-            className="shrink-0 transition-colors" 
-            style={{ color: value ? color : '#74858A' }} 
-          />
-          <span className={`tabular-nums truncate ${value ? 'text-black dark:text-white font-medium' : 'text-secondary'}`}>
-            {displayValue}
-          </span>
-        </div>
-
-        <CalendarIcon size={13} className="text-secondary group-hover:text-black dark:group-hover:text-white transition-colors shrink-0 ml-1.5 opacity-60" />
+        <span className={`min-w-0 flex-1 truncate tabular-nums ${shown ? '' : 'text-muted'}`}>{shown || placeholder}</span>
+        <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-secondary" />
       </button>
 
-      {/* Luxury Dropdown Calendar Popup - Rendered via React Portal */}
-      {mounted && isOpen && createPortal(
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              ref={popupRef}
-              initial={{ 
-                opacity: 0, 
-                y: popupStyles.placement === 'top' ? 8 : -8, 
-                scale: 0.96 
-              }}
-              animate={{ 
-                opacity: 1, 
-                y: 0, 
-                scale: 1 
-              }}
-              exit={{ 
-                opacity: 0, 
-                y: popupStyles.placement === 'top' ? 8 : -8, 
-                scale: 0.96 
-              }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
-              style={{
-                position: 'fixed',
-                top: popupStyles.top !== undefined ? `${popupStyles.top}px` : 'auto',
-                bottom: popupStyles.bottom !== undefined ? `${popupStyles.bottom}px` : 'auto',
-                left: `${popupStyles.left}px`,
-                zIndex: 99999,
-              }}
-              className="p-3.5 sm:p-4 bg-surface border border-line rounded-2xl w-[285px] max-w-[calc(100vw-24px)] select-none"
-              onClick={(e) => e.stopPropagation()}
-            >
+      {open &&
+        createPortal(
+          <div
+            ref={popupRef}
+            role="dialog"
+            aria-label={label || 'Choose a date'}
+            style={{ ...style, width: 316, maxWidth: 'calc(100vw - 24px)' }}
+            onKeyDown={keepTabInside}
+            onClick={(e) => e.stopPropagation()}
+            className="menu overflow-y-auto p-3 select-none"
+          >
+            <div className="mb-2 flex items-center gap-1">
+              <Step label="Previous month" icon={ChevronLeft} onClick={() => toMonth(year, month - 1)} />
+              <select aria-label="Month" value={month} onChange={(e) => toMonth(year, Number(e.target.value))} className="control control-sm min-w-0 flex-[3] font-bold">
+                {MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}
+              </select>
+              <select aria-label="Year" value={year} onChange={(e) => toMonth(Number(e.target.value), month)} className="control control-sm min-w-0 flex-[2] font-bold tabular-nums">
+                {years.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <Step label="Next month" icon={ChevronRight} onClick={() => toMonth(year, month + 1)} />
+            </div>
 
-              {/* Calendar Month & Year Navigation Header */}
-              <div className="flex items-center justify-between mb-3 px-1 pt-1">
-                <button 
-                  type="button" 
-                  onClick={handlePrevMonth}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-surface-raised hover:bg-surface-raised text-secondary hover:text-black dark:hover:text-white transition-all cursor-pointer"
-                  title="Previous Month"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-
-                <div className="font-heading font-extrabold text-xs text-black dark:text-white flex items-center gap-1">
-                  <select
-                    value={currentMonth}
-                    onChange={(e) => setCurrentMonth(Number(e.target.value))}
-                    className="bg-transparent text-xs font-heading font-extrabold text-black dark:text-white hover:text-brand-ink cursor-pointer focus:outline-none appearance-none"
+            <div aria-hidden="true" className="grid grid-cols-7 text-center text-[13px] font-semibold text-secondary">
+              {WEEKDAYS.map((d) => <span key={d} className="py-1">{d}</span>)}
+            </div>
+            <div onKeyDown={onDayKey} className="grid grid-cols-7 gap-0.5">
+              {Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, i) => {
+                const day = new Date(year, month, i + 1);
+                const text = toText(day);
+                return (
+                  <button
+                    key={text}
+                    type="button"
+                    data-day={text}
+                    tabIndex={i + 1 === at.getDate() ? 0 : -1}
+                    disabled={!allowed(text)}
+                    aria-label={day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+                    aria-pressed={!!chosen && toText(chosen) === text}
+                    aria-current={toText(today) === text ? 'date' : undefined}
+                    onClick={() => pick(text)}
+                    style={i === 0 ? { gridColumnStart: day.getDay() + 1 } : undefined}
+                    className="day"
                   >
-                    {monthNames.map((m, idx) => (
-                      <option key={m} value={idx} className="bg-surface text-primary">
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={currentYear}
-                    onChange={(e) => setCurrentYear(Number(e.target.value))}
-                    className="bg-transparent text-xs tabular-nums font-bold text-secondary hover:text-black dark:hover:text-white cursor-pointer focus:outline-none appearance-none"
-                  >
-                    {Array.from({ length: 30 }, (_, i) => new Date().getFullYear() - 15 + i).map((y) => (
-                      <option key={y} value={y} className="bg-surface text-primary">
-                        {y}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    {i + 1}
+                  </button>
+                );
+              })}
+            </div>
 
-                <button 
-                  type="button" 
-                  onClick={handleNextMonth}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-surface-raised hover:bg-surface-raised text-secondary hover:text-black dark:hover:text-white transition-all cursor-pointer"
-                  title="Next Month"
-                >
-                  <ChevronRight size={14} />
-                </button>
-              </div>
+            <div className="mt-2 flex gap-2 border-t border-line pt-2">
+              <button type="button" disabled={!allowed(toText(today))} onClick={() => pick(toText(today))} className="btn btn-soft btn-sm flex-1">Today</button>
+              {!required && value && <button type="button" onClick={() => pick('')} className="btn btn-plain btn-sm flex-1">Clear</button>}
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}
 
-              {/* Day of Week Headers */}
-              <div className="grid grid-cols-7 gap-1 mb-2 text-center">
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
-                  <div key={day} className="text-[13px] font-bold text-secondary">
-                    {day}
-                  </div>
-                ))}
-              </div>
+/** A month of a year. Value and result are YYYY-MM. */
+export function MonthPicker({ value, onChange, className = '', 'aria-label': ariaLabel }: { value: string; onChange: (value: string) => void; className?: string; 'aria-label'?: string }) {
+  const { open, setOpen, triggerRef, popupRef, style } = usePopup({ width: 288 });
+  const boxRef = useRef<HTMLDivElement>(null);
+  const label = useLabelText(boxRef, ariaLabel);
+  const [y, m] = (/^\d{4}-\d{2}$/.test(value) ? value : '').split('-').map(Number);
+  const [year, setYear] = useState(y || new Date().getFullYear());
+  const now = new Date();
 
-              {/* Days Matrix */}
-              <div className="grid grid-cols-7 gap-1 place-items-center">
-                {renderDays()}
-              </div>
-              
-              {/* Quick Action Buttons */}
-              <div className="mt-3 pt-2.5 border-t border-line flex items-center gap-2">
-                <button 
+  useEffect(() => {
+    if (open) (popupRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? popupRef.current?.querySelector<HTMLElement>('.day'))?.focus();
+  }, [open, popupRef]);
+
+  return (
+    <div ref={boxRef} className={`relative ${className}`}>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`${label || 'Month'}: ${m ? `${MONTHS[m - 1]} ${y}` : 'not set'}`}
+        onClick={() => {
+          setYear(y || now.getFullYear());
+          setOpen(!open);
+        }}
+        className="control flex items-center gap-2 text-left"
+      >
+        <span className={`flex-1 truncate ${m ? '' : 'text-muted'}`}>{m ? `${MONTHS[m - 1]} ${y}` : 'Select month'}</span>
+        <Calendar aria-hidden="true" className="h-4 w-4 shrink-0 text-secondary" />
+      </button>
+      {open &&
+        createPortal(
+          <div ref={popupRef} role="dialog" aria-label={label || 'Choose a month'} style={{ ...style, width: 288 }} onKeyDown={keepTabInside} className="menu p-3 select-none">
+            <div className="mb-2 flex items-center justify-between">
+              <Step label="Previous year" icon={ChevronLeft} onClick={() => setYear(year - 1)} />
+              <span aria-live="polite" className="text-sm font-bold tabular-nums">{year}</span>
+              <Step label="Next year" icon={ChevronRight} onClick={() => setYear(year + 1)} />
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {MONTHS.map((name, i) => (
+                <button
+                  key={name}
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const today = new Date();
-                    const yy = today.getFullYear();
-                    const mm = String(today.getMonth() + 1).padStart(2, '0');
-                    const dd = String(today.getDate()).padStart(2, '0');
-                    onChange(`${yy}-${mm}-${dd}`);
-                    setIsOpen(false);
+                  aria-label={`${name} ${year}`}
+                  aria-pressed={year === y && i + 1 === m}
+                  aria-current={year === now.getFullYear() && i === now.getMonth() ? 'date' : undefined}
+                  onClick={() => {
+                    onChange(`${year}-${two(i + 1)}`);
+                    setOpen(false);
+                    triggerRef.current?.focus();
                   }}
-                  className="flex-1 py-1.5 rounded-lg bg-brand/15 hover:bg-brand/25 border border-brand/40 text-xs font-heading font-bold text-brand-ink transition-all flex items-center justify-center gap-1 shadow-sm"
+                  className="day"
                 >
-                  <Sparkles size={11} /> Today
+                  {name.slice(0, 3)}
                 </button>
+              ))}
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}
 
-                <button 
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onChange('');
-                    setIsOpen(false);
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg bg-surface-raised hover:bg-rose-500/20 text-xs font-heading font-bold text-secondary hover:text-rose-500 transition-all"
-                >
-                  Clear
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+const HOURS = Array.from({ length: 12 }, (_, i) => i || 12);
+const MINUTES = Array.from({ length: 60 }, (_, i) => i);
+
+/** A time of day, typed into the field or chosen from the lists. Value and result are HH:mm, 24 hours. */
+export function TimeField({ value, onChange, required, 'aria-label': ariaLabel }: { value: string; onChange: (value: string) => void; required?: boolean; 'aria-label': string }) {
+  const { open, setOpen, triggerRef, popupRef, style } = usePopup({ width: 228, align: 'right' });
+  const id = useId();
+  const [h, min] = (/^\d{2}:\d{2}/.test(value) ? value : '09:00').split(':').map(Number);
+  const set = (hour: number, minute: number) => onChange(`${two(hour)}:${two(minute)}`);
+
+  useEffect(() => {
+    if (!open) return;
+    popupRef.current?.querySelectorAll('[aria-pressed="true"]').forEach((el) => el.scrollIntoView({ block: 'center' }));
+    popupRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }, [open, popupRef]);
+
+  const column = (label: string, items: { key: number | string; text: string; on: boolean; pick: () => void }[]) => (
+    <div role="group" aria-label={label} className="custom-scrollbar flex max-h-56 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain">
+      {items.map((i) => <button key={i.key} type="button" aria-pressed={i.on} onClick={i.pick} className="day shrink-0">{i.text}</button>)}
+    </div>
+  );
+
+  return (
+    <div className="relative">
+      <input id={id} type="time" step={60} aria-label={ariaLabel} required={required} value={value} onChange={(e) => onChange(e.target.value)} className="control pr-11 tabular-nums" />
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={`${ariaLabel}, choose from a list`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-xl text-secondary hover:text-primary"
+      >
+        <Clock className="h-4 w-4" />
+      </button>
+      {open &&
+        createPortal(
+          <div ref={popupRef} role="dialog" aria-label={ariaLabel} style={{ ...style, width: 228 }} onKeyDown={keepTabInside} className="menu p-2 select-none">
+            <div className="flex gap-1">
+              {column('Hour', HOURS.map((n) => ({ key: n, text: String(n), on: (h % 12 || 12) === n, pick: () => set((n % 12) + (h >= 12 ? 12 : 0), min) })))}
+              {column('Minute', MINUTES.map((n) => ({ key: n, text: two(n), on: min === n, pick: () => set(h, n) })))}
+              {column('AM or PM', ['AM', 'PM'].map((t) => ({ key: t, text: t, on: h >= 12 === (t === 'PM'), pick: () => set((h % 12) + (t === 'PM' ? 12 : 0), min) })))}
+            </div>
+            <button type="button" onClick={() => { setOpen(false); triggerRef.current?.focus(); }} className="btn btn-soft btn-sm mt-2 w-full">Done</button>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

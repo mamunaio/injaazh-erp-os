@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef } from 'react';
+import DatePicker from '@/components/ui/DatePicker';
 import { COMPANY } from '@/lib/companyInfo';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -247,7 +248,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
     }
   };
 
-  const inputClass = "w-full bg-surface-raised border border-line text-primary rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-brand transition-all placeholder:text-secondary";
+  const inputClass = "control";
   const labelClass = "block text-[13px] font-heading font-bold text-secondary mb-1.5";
   const currencySymbol = formData.currency || '$';
 
@@ -259,7 +260,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
         <div className="flex items-center gap-3">
           <Link 
             href="/proposals"
-            className="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-secondary hover:text-primary transition-all shadow-xs"
+            className="icon-btn icon-btn-boxed"
           >
             <ArrowLeft size={16} />
           </Link>
@@ -273,11 +274,11 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 [&>.btn]:whitespace-nowrap">
           <button
             onClick={handleDownloadPDF}
             disabled={isGeneratingPDF}
-            className="px-3.5 py-2 rounded-xl bg-surface border border-line text-primary hover:bg-surface-raised text-xs font-semibold flex items-center gap-1.5 transition-all"
+            className="btn btn-quiet"
           >
             {isGeneratingPDF ? <Loader2 size={14} className="animate-spin text-brand-ink" /> : <Download size={14} />}
             <span>PDF</span>
@@ -286,7 +287,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           <button
             onClick={() => handleSubmit('Draft')}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl bg-surface-raised border border-line text-primary text-xs font-bold hover:bg-surface-raised transition-all flex items-center gap-1.5"
+            className="btn btn-quiet"
           >
             <Save size={14} />
             <span>Save Draft</span>
@@ -295,7 +296,7 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
           <button
             onClick={() => handleSubmit('Sent')}
             disabled={isSubmitting}
-            className="px-5 py-2 rounded-xl bg-brand text-white text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95"
+            className="btn btn-primary"
           >
             {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
             <span>{initialData ? 'Update & Publish' : 'Create Proposal'}</span>
@@ -352,22 +353,12 @@ export default function ProposalBuilderClient({ initialData }: { initialData?: a
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelClass}>Issue Date</label>
-                <input
-                  type="date"
-                  className={inputClass}
-                  value={formData.issueDate}
-                  onChange={(e) => setFormData({ ...formData, issueDate: e.target.value })}
-                />
+                <DatePicker value={formData.issueDate} onChange={(date) => setFormData({ ...formData, issueDate: date })} />
               </div>
 
               <div>
                 <label className={labelClass}>Valid Until</label>
-                <input
-                  type="date"
-                  className={inputClass}
-                  value={formData.validUntil}
-                  onChange={(e) => setFormData({ ...formData, validUntil: e.target.value })}
-                />
+                <DatePicker value={formData.validUntil} onChange={(date) => setFormData({ ...formData, validUntil: date })} />
               </div>
             </div>
 

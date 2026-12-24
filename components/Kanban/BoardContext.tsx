@@ -219,7 +219,7 @@ export function BoardProvider({ children, initialColumns, onCardClick }: BoardPr
           {activeCard ? (
             <div className="rotate-3 scale-105 opacity-90">
               {/* Card preview will be rendered here */}
-              <div className="bg-white/90 dark:bg-slate-950/90 border border-purple-500/10 shadow-2xl rounded-xl p-4">
+              <div className="bg-white/90 dark:bg-slate-950/90 border border-line shadow-2xl rounded-xl p-4">
                 <h3 className="text-sm font-semibold text-primary">
                   {activeCard.title}
                 </h3>

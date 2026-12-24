@@ -46,7 +46,7 @@ export default function Column({ column }: ColumnProps) {
           {/* Add Button */}
           <button
             onClick={() => addProject(column.id)}
-            className="text-secondary hover:text-brand-ink transition-colors p-1.5 rounded-xl hover:bg-surface-raised"
+            className="icon-btn"
             title="Add new project"
           >
             <Plus size={16} />

@@ -331,7 +331,7 @@ export default function EditMarketplaceProjectModal({
             <button 
               type="button"
               onClick={onClose} 
-              className="p-2 rounded-xl bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-line hover:border-rose-500/30 transition-colors"
+              className="icon-btn icon-btn-danger icon-btn-boxed"
               title="Close modal (Esc)"
             >
               <X size={16} />
@@ -355,7 +355,7 @@ export default function EditMarketplaceProjectModal({
                 value={formData.title}
                 onChange={e => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Next.js ERP Ecosystem Architecture"
-                className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-brand/30 font-medium"
+                className="control"
               />
             </div>
 
@@ -390,7 +390,7 @@ export default function EditMarketplaceProjectModal({
                     }
                   }}
                   placeholder="Search existing client or type new name..."
-                  className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-3.5 pr-8 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-brand/30"
+                  className="control pr-8"
                 />
                 <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none opacity-60" />
 
@@ -439,7 +439,7 @@ export default function EditMarketplaceProjectModal({
                             type="button"
                             onClick={handleCreateClient}
                             disabled={isCreatingClient}
-                            className="flex items-center justify-center gap-1.5 w-full px-3 py-2 text-white font-heading font-bold rounded-xl text-xs transition-all shadow-md hover:brightness-110"
+                            className="btn text-white w-full"
                             style={{
                               backgroundColor: platformConfig.color,
                             }}
@@ -470,7 +470,7 @@ export default function EditMarketplaceProjectModal({
                     value={formData.budget}
                     onChange={e => setFormData({ ...formData, budget: e.target.value })}
                     placeholder="5000"
-                    className="w-full bg-surface-raised border border-line focus:border-emerald-500 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-primary tabular-nums placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-emerald-500/30 font-semibold"
+                    className="control pl-9 tabular-nums"
                   />
                 </div>
               </div>
@@ -485,7 +485,6 @@ export default function EditMarketplaceProjectModal({
                   onChange={val => setFormData({ ...formData, startDate: val })}
                   placeholder="Select start date"
                   icon="calendar"
-                  color={platformConfig.color}
                   align="left"
                   direction="auto"
                 />
@@ -501,7 +500,6 @@ export default function EditMarketplaceProjectModal({
                   onChange={val => setFormData({ ...formData, deadline: val })}
                   placeholder="Select deadline"
                   icon="clock"
-                  color={platformConfig.color}
                   align="right"
                   direction="auto"
                 />
@@ -575,7 +573,7 @@ export default function EditMarketplaceProjectModal({
                 type="button"
                 onClick={() => handleGenerateAi('both')}
                 disabled={isGeneratingAi || !formData.title.trim()}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold text-white transition-all shadow-md hover:brightness-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center gap-1.5"
+                className="btn text-white btn-sm shrink-0"
                 style={{
                   background: 'var(--brand)',
                   boxShadow: '0 0 14px rgba(99, 36, 252, 0.4)'
@@ -598,7 +596,7 @@ export default function EditMarketplaceProjectModal({
                     type="button"
                     onClick={() => handleGenerateAi('scope')}
                     disabled={isGeneratingAi || !formData.title.trim()}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[13px] font-heading font-bold text-brand-ink bg-brand/10 hover:bg-brand/20 border border-brand/25 transition-all disabled:opacity-50"
+                    className="btn btn-soft btn-sm"
                     title="Write or polish scope description using AI"
                   >
                     <Sparkles size={10} />
@@ -614,7 +612,7 @@ export default function EditMarketplaceProjectModal({
                 onChange={e => setFormData({ ...formData, scope: e.target.value })}
                 rows={3}
                 placeholder="What will be built and delivered"
-                className="w-full bg-surface-raised border border-line focus:border-brand rounded-2xl p-3 text-xs text-primary placeholder:text-secondary outline-none transition-all shadow-inner focus:ring-1 focus:ring-brand/30 resize-none leading-relaxed"
+                className="control resize-none leading-relaxed"
               />
             </div>
 
@@ -629,7 +627,7 @@ export default function EditMarketplaceProjectModal({
                     type="button"
                     onClick={() => handleGenerateAi('tasks')}
                     disabled={isGeneratingAi || !formData.title.trim()}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[13px] font-heading font-bold text-purple-700 dark:text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20 transition-all disabled:opacity-50"
+                    className="btn btn-quiet btn-sm"
                     title="Write milestones with AI"
                   >
                     <Sparkles size={10} />
@@ -643,7 +641,7 @@ export default function EditMarketplaceProjectModal({
                 onChange={e => setFormData({ ...formData, tasks: e.target.value })}
                 rows={3}
                 placeholder="1. Setup Github repository & architecture&#10;2. Design modern UI system&#10;3. API endpoint integration & testing"
-                className="w-full bg-surface-raised border border-line focus:border-brand rounded-2xl p-3 text-xs text-primary placeholder:text-secondary/60 outline-none tabular-nums transition-all shadow-inner focus:ring-1 focus:ring-brand/30 resize-none leading-relaxed"
+                className="control tabular-nums resize-none leading-relaxed"
               />
             </div>
           </form>
@@ -661,7 +659,7 @@ export default function EditMarketplaceProjectModal({
               <button 
                 type="button" 
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
+                className="btn btn-plain"
               >
                 Cancel
               </button>
@@ -670,7 +668,7 @@ export default function EditMarketplaceProjectModal({
                 type="submit"
                 form="edit-project-form"
                 disabled={isSubmitting || !formData.title.trim()}
-                className="px-6 py-2.5 rounded-xl text-xs font-heading font-bold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 hover:brightness-110 active:scale-95"
+                className="btn text-white"
                 style={{
                   background: 'var(--brand)',
                 }}

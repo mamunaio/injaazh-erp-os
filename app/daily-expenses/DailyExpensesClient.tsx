@@ -476,7 +476,9 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                     ))}
                   </Pie>
                   <Tooltip 
-                    contentStyle={{ backgroundColor: '#0a0a0d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', color: '#fff' }}
+                    contentStyle={{ backgroundColor: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', fontSize: '14px', fontWeight: 700, boxShadow: 'var(--shadow-menu)' }}
+                      itemStyle={{ color: 'var(--text-primary)' }}
+                      labelStyle={{ color: 'var(--text-secondary)' }}
                     formatter={(val: any) => formatCurrency(val as number)}
                   />
                   <Legend iconType="circle" formatter={(name) => <span className="text-secondary">{name}</span>} wrapperStyle={{ fontSize: '14px' }} />
@@ -508,7 +510,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
           </div>
           <button
             onClick={() => handleTabChange('archive')}
-            className="flex items-center justify-center gap-2 px-4 py-2 rounded-2xl font-heading font-bold text-xs bg-surface hover:bg-brand/10 text-brand-ink border border-brand/30 shadow-xs transition-all shrink-0 cursor-pointer self-start sm:self-auto group"
+            className="btn btn-quiet shrink-0 self-start sm:self-auto group"
           >
             <Archive size={14} />
             <span>Open archive ({archivedExpensesList.length})</span>
@@ -524,19 +526,19 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
               <div className="relative flex-1 md:w-64 group">
                 <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary group-focus-within:text-brand-ink transition-colors" />
                 <input type="text" placeholder="Search 7-day expenses..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-9 pr-3.5 py-2 focus:outline-none focus:border-brand transition-all placeholder:text-secondary" />
+                  className="control pl-9" />
               </div>
             </div>
 
             <div className="flex items-center gap-2.5 w-full md:w-auto">
               <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}
-                className="bg-white dark:bg-background border border-line text-primary text-xs font-heading font-bold rounded-xl pl-3.5 pr-8 py-2 appearance-none focus:outline-none focus:border-brand cursor-pointer w-full md:w-auto">
+                className="control pr-8 md:w-auto">
                 <option value="All">All Categories</option>
                 {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
               
               <select value={liveDateFilter} onChange={e => setLiveDateFilter(e.target.value as any)}
-                className="bg-white dark:bg-background border border-line text-primary text-xs font-heading font-bold rounded-xl pl-3.5 pr-8 py-2 appearance-none focus:outline-none focus:border-brand cursor-pointer w-full md:w-auto">
+                className="control pr-8 md:w-auto">
                 <option value="All7Days">All (Last 7 Days)</option>
                 <option value="Today">Today</option>
                 <option value="Yesterday">Yesterday</option>
@@ -612,7 +614,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                         </td>
                         <td className="px-4 py-3.5 text-secondary text-[13px]">{formatDate(e.date)}</td>
                         <td className="pr-5 pl-4 py-3.5 text-right">
-                          <button onClick={(ev) => { ev.stopPropagation(); handleDelete(e._id); }} className="p-1.5 opacity-0 group-hover:opacity-100 hover:text-rose-500 text-secondary transition-all">
+                          <button onClick={(ev) => { ev.stopPropagation(); handleDelete(e._id); }} className="icon-btn icon-btn-danger opacity-0 group-hover:opacity-100">
                             <Trash2 size={13} />
                           </button>
                         </td>
@@ -639,7 +641,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                 <div className="flex-shrink-0 p-5 border-b border-line bg-surface">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[13px] font-heading font-bold text-secondary">{editingExpense ? 'Edit Expense' : 'New Expense'}</span>
-                    <button type="button" onClick={() => setIsSlidePanelOpen(false)} className="p-1.5 rounded-xl text-secondary hover:text-primary bg-surface-raised border border-line transition-all">
+                    <button type="button" onClick={() => setIsSlidePanelOpen(false)} className="icon-btn icon-btn-boxed">
                       <X size={14} />
                     </button>
                   </div>
@@ -660,13 +662,13 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                   <div>
                     <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Amount (৳)</label>
                     <input required type="number" step="0.01" min="0" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})}
-                      className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-base tabular-nums focus:border-brand focus:outline-none" placeholder="0.00" />
+                      className="control tabular-nums" placeholder="0.00" />
                   </div>
 
                   <div>
                     <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Expense</label>
                     <input required type="text" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}
-                      className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-xs focus:border-brand focus:outline-none placeholder:text-secondary" placeholder="e.g. Client Dinner" />
+                      className="control" placeholder="e.g. Client Dinner" />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -675,14 +677,13 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                       <DatePicker 
                         value={formData.date}
                         onChange={(val) => setFormData({ ...formData, date: val || format(new Date(), 'yyyy-MM-dd') })}
-                        color="#0E8A8F"
                         placeholder="Select Date"
                       />
                     </div>
                     <div>
                       <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Category</label>
                       <select required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}
-                        className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-xs font-heading font-bold focus:border-brand focus:outline-none appearance-none cursor-pointer">
+                        className="control">
                         {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                       </select>
                     </div>
@@ -691,14 +692,14 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                   <div>
                     <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Payment Method</label>
                     <select required value={formData.paymentMethod} onChange={e => setFormData({...formData, paymentMethod: e.target.value})}
-                      className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-xs font-heading font-bold focus:border-brand focus:outline-none appearance-none cursor-pointer">
+                      className="control">
                       {PAYMENT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
                     </select>
                   </div>
 
                   <div className="pt-4 border-t border-line">
                     <button type="submit" disabled={isSubmitting || !formData.amount || !formData.description}
-                      className="w-full py-2.5 bg-brand hover:brightness-110 text-white font-heading font-bold text-xs rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+                      className="btn btn-primary w-full">
                       {isSubmitting ? <><Loader2 size={14} className="animate-spin" /> Saving...</> : 'Save Expense'}
                     </button>
                   </div>
@@ -749,7 +750,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                       <p className="text-[13px] text-secondary font-heading font-bold">AI Auto-Extraction</p>
                     </div>
                   </div>
-                  <button type="button" onClick={() => setIsUploadModalOpen(false)} className="p-1.5 rounded-xl text-secondary hover:text-primary bg-surface-raised border border-line transition-all">
+                  <button type="button" onClick={() => setIsUploadModalOpen(false)} className="icon-btn icon-btn-boxed">
                     <X size={14} />
                   </button>
                 </div>
@@ -768,13 +769,13 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                 </div>
 
                 <div className="p-4 border-t border-line bg-surface-raised flex gap-2.5 rounded-b-3xl">
-                  <button type="button" onClick={() => setIsUploadModalOpen(false)} className="flex-1 py-2 bg-surface border border-line hover:bg-surface-raised text-primary font-heading font-bold text-xs rounded-xl transition-all shadow-xs">
+                  <button type="button" onClick={() => setIsUploadModalOpen(false)} className="btn btn-quiet flex-1">
                     Cancel
                   </button>
                   <button type="button" onClick={() => {
                     toast.success("Receipt uploaded successfully!");
                     setIsUploadModalOpen(false);
-                  }} className="flex-1 py-2 bg-brand hover:brightness-110 text-white font-heading font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5">
+                  }} className="btn btn-primary flex-1">
                     <CheckCircle2 size={14} /> Extract Data
                   </button>
                 </div>

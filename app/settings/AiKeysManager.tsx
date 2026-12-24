@@ -107,7 +107,7 @@ export default function AiKeysManager() {
             <select
               value={provider}
               onChange={(e: any) => setProvider(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-heading font-bold appearance-none cursor-pointer"
+              className="control"
             >
               <option value="gemini">Google Gemini</option>
               <option value="openai">OpenAI (ChatGPT)</option>
@@ -123,7 +123,7 @@ export default function AiKeysManager() {
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-mono transition-all placeholder:text-secondary"
+              className="control font-mono"
               placeholder="sk-..."
               required
             />
@@ -134,7 +134,7 @@ export default function AiKeysManager() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs transition-all placeholder:text-secondary"
+              className="control"
               placeholder="e.g. Primary Groq Key"
             />
           </div>
@@ -144,7 +144,7 @@ export default function AiKeysManager() {
               type="text"
               value={modelId}
               onChange={(e) => setModelId(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-mono transition-all placeholder:text-secondary"
+              className="control font-mono"
               placeholder="e.g. gemini-1.5-pro"
             />
           </div>
@@ -154,7 +154,7 @@ export default function AiKeysManager() {
               type="number"
               value={dailyLimit}
               onChange={(e) => setDailyLimit(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-mono transition-all"
+              className="control font-mono"
               min="1"
             />
           </div>
@@ -162,7 +162,7 @@ export default function AiKeysManager() {
             <button
               type="submit"
               disabled={isAdding}
-              className="flex items-center gap-1.5 px-5 py-2.5 bg-brand hover:brightness-110 text-white font-heading font-bold rounded-xl transition-all disabled:opacity-50 text-xs"
+              className="btn btn-primary"
             >
               {isAdding ? <Activity className="animate-spin" size={14} /> : <Save size={14} />}
               Save API Key
@@ -222,7 +222,7 @@ export default function AiKeysManager() {
                   </div>
                   <button 
                     onClick={() => handleDelete(k._id)}
-                    className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors"
+                    className="icon-btn icon-btn-danger"
                   >
                     <Trash2 size={14} />
                   </button>

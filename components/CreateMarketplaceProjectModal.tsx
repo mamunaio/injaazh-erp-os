@@ -201,7 +201,7 @@ export default function CreateMarketplaceProjectModal({
 
             <button 
               onClick={onClose} 
-              className="p-2 rounded-xl bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-line hover:border-rose-500/30 transition-colors"
+              className="icon-btn icon-btn-danger icon-btn-boxed"
               title="Close modal"
             >
               <X size={16} />
@@ -255,7 +255,7 @@ export default function CreateMarketplaceProjectModal({
                   value={formData.title}
                   onChange={e => setFormData({ ...formData, title: e.target.value })}
                   placeholder="e.g. Fullstack Next.js ERP & API Integration..."
-                  className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                  className="control pl-10"
                 />
               </div>
             </div>
@@ -277,7 +277,7 @@ export default function CreateMarketplaceProjectModal({
                   }}
                   onFocus={() => setShowClientDropdown(true)}
                   placeholder="Search existing client or type new name..."
-                  className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-8 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                  className="control pl-10 pr-8"
                 />
                 <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none opacity-60" />
 
@@ -311,7 +311,7 @@ export default function CreateMarketplaceProjectModal({
                             type="button"
                             onClick={handleCreateClient}
                             disabled={isCreatingClient}
-                            className="flex items-center justify-center gap-1.5 w-full px-3 py-2 bg-brand hover:brightness-110 text-white font-heading font-bold rounded-lg text-xs transition-all shadow-md"
+                            className="btn btn-primary w-full"
                           >
                             <Plus size={13} /> {isCreatingClient ? 'Creating...' : `Create "${clientSearch}"`}
                           </button>
@@ -339,7 +339,7 @@ export default function CreateMarketplaceProjectModal({
                     value={formData.budget}
                     onChange={e => setFormData({ ...formData, budget: e.target.value })}
                     placeholder="1500"
-                    className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-primary tabular-nums placeholder:text-secondary outline-none transition-colors"
+                    className="control pl-9 tabular-nums"
                   />
                 </div>
               </div>
@@ -354,7 +354,6 @@ export default function CreateMarketplaceProjectModal({
                   onChange={val => setFormData({ ...formData, startDate: val })}
                   placeholder="Select start date"
                   icon="calendar"
-                  color={currentPlatformObj.color}
                   align="left"
                   direction="auto"
                 />
@@ -370,7 +369,6 @@ export default function CreateMarketplaceProjectModal({
                   onChange={val => setFormData({ ...formData, deadline: val })}
                   placeholder="Select deadline"
                   icon="clock"
-                  color={currentPlatformObj.color}
                   align="right"
                   direction="auto"
                 />
@@ -387,7 +385,7 @@ export default function CreateMarketplaceProjectModal({
                 value={formData.scope}
                 onChange={e => setFormData({ ...formData, scope: e.target.value })}
                 placeholder="Overview of requirements, milestones, client specifications or contract terms..."
-                className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl p-3 text-xs text-primary placeholder:text-secondary outline-none transition-colors resize-none leading-relaxed"
+                className="control resize-none leading-relaxed"
               />
             </div>
 
@@ -404,7 +402,7 @@ export default function CreateMarketplaceProjectModal({
                 value={formData.tasks}
                 onChange={e => setFormData({ ...formData, tasks: e.target.value })}
                 placeholder="1. Setup Github repository & architecture&#10;2. Complete Milestone 1 frontend sprint&#10;3. API testing & deployment"
-                className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl p-3 text-xs text-primary placeholder:text-secondary/60 outline-none tabular-nums transition-colors resize-none leading-relaxed"
+                className="control tabular-nums resize-none leading-relaxed"
               />
             </div>
 
@@ -415,7 +413,7 @@ export default function CreateMarketplaceProjectModal({
             <button 
               type="button" 
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
+              className="btn btn-plain"
             >
               Cancel
             </button>
@@ -423,7 +421,7 @@ export default function CreateMarketplaceProjectModal({
               type="submit"
               form="create-project-modal-form"
               disabled={isSubmitting || !formData.title.trim()}
-              className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-heading font-bold text-white transition-all flex items-center gap-2"
+              className="btn btn-primary"
             >
               <Sparkles size={14} />
               <span>{isSubmitting ? 'Creating Project...' : 'Launch Project'}</span>

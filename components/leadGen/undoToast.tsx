@@ -7,11 +7,11 @@ import toast from 'react-hot-toast';
 export function undoToast(message: string, onUndo: () => void) {
   toast(
     (t) => (
-      <span className="flex items-center gap-3 text-xs">
+      <span className="flex items-center justify-between gap-3">
         {message}
         <button
           type="button"
-          className="shrink-0 whitespace-nowrap font-bold underline"
+          className="btn btn-soft btn-sm shrink-0"
           onClick={() => {
             toast.dismiss(t.id);
             onUndo();
@@ -21,6 +21,6 @@ export function undoToast(message: string, onUndo: () => void) {
         </button>
       </span>
     ),
-    { duration: 6000 }
+    { duration: 6000, icon: 'done' }
   );
 }

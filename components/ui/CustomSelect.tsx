@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
+import { useLabelText, usePopup } from './usePopup';
 
 export interface CustomSelectOption {
   value: string;
@@ -16,6 +17,7 @@ export interface CustomSelectProps {
   value: string;
   onChange: (value: string) => void;
   options: CustomSelectOption[];
+  /** Shown before the choice, "Status: Open". */
   labelPrefix?: string;
   placeholder?: string;
   size?: 'sm' | 'md';
@@ -25,8 +27,15 @@ export interface CustomSelectProps {
   disabled?: boolean;
   align?: 'left' | 'right' | 'auto';
   id?: string;
+  'aria-label'?: string;
 }
 
+const Dot = ({ color }: { color: string }) => <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />;
+
+/**
+ * Dropdown for choices with a colour, an icon or a badge. For plain words a `<select className="control">`
+ * does the same with less; both look alike, see app/controls.css.
+ */
 export default function CustomSelect({
   value,
   onChange,
@@ -40,259 +49,107 @@ export default function CustomSelect({
   disabled = false,
   align = 'auto',
   id,
+  'aria-label': ariaLabel,
 }: CustomSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [highlightedIndex, setHighlightedIndex] = useState(-1);
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    placement: 'top' | 'bottom';
-  }>({
-    left: 0,
-    width: minWidth,
-    placement: 'bottom',
-  });
+  const { open, setOpen, triggerRef, popupRef, style } = usePopup({ width: minWidth, align });
+  const [active, setActive] = useState(0);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const label = useLabelText(boxRef, ariaLabel || labelPrefix);
+  const listId = useId();
+  const typed = useRef({ text: '', at: 0 });
 
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const chosenAt = options.findIndex((o) => o.value === value);
+  const chosen = options[chosenAt];
+  const Icon = chosen?.icon;
 
-  const selectedOpt = options.find((o) => o.value === value);
+  const show = () => {
+    setActive(Math.max(chosenAt, 0));
+    setOpen(true);
+  };
+  const pick = (at: number) => {
+    setOpen(false);
+    if (options[at]) onChange(options[at].value);
+  };
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (open) popupRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [open, active, popupRef]);
 
-  // Update dropdown position relative to viewport
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const dropdownHeight = Math.min(options.length * 40 + 20, 280);
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceAbove = rect.top;
-
-    let placement: 'top' | 'bottom' = 'bottom';
-    if (spaceBelow < dropdownHeight && spaceAbove > spaceBelow) {
-      placement = 'top';
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const last = options.length - 1;
+    const to = { ArrowDown: Math.min(active + 1, last), ArrowUp: Math.max(active - 1, 0), Home: 0, End: last }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      if (open) setActive(to);
+      else show();
+    } else if (e.key === 'Enter' || (e.key === ' ' && Date.now() - typed.current.at > 700)) {
+      e.preventDefault();
+      if (open) pick(active);
+      else show();
+    } else if (e.key === 'Tab') {
+      setOpen(false);
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Typing the first letters goes to that choice.
+      const now = Date.now();
+      typed.current = { text: (now - typed.current.at > 700 ? '' : typed.current.text) + e.key.toLowerCase(), at: now };
+      const found = options.findIndex((o) => o.label.toLowerCase().startsWith(typed.current.text));
+      if (!open) show();
+      if (found >= 0) setActive(found);
     }
-
-    const targetWidth = Math.max(minWidth, rect.width);
-    let left = rect.left;
-
-    if (align === 'right' || (align === 'auto' && left + targetWidth > viewportWidth - 12)) {
-      left = rect.right - targetWidth;
-    }
-    left = Math.max(12, Math.min(left, viewportWidth - targetWidth - 12));
-
-    if (placement === 'top') {
-      setCoords({
-        bottom: viewportHeight - rect.top + 6,
-        left,
-        width: targetWidth,
-        placement: 'top',
-      });
-    } else {
-      setCoords({
-        top: rect.bottom + 6,
-        left,
-        width: targetWidth,
-        placement: 'bottom',
-      });
-    }
-  }, [minWidth, options.length, align]);
-
-  // Position listener on scroll and resize
-  useEffect(() => {
-    if (!isOpen) return;
-
-    updatePosition();
-    const handleScrollOrResize = () => updatePosition();
-    window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current && triggerRef.current.contains(target)) return;
-      if (menuRef.current && menuRef.current.contains(target)) return;
-      setIsOpen(false);
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setHighlightedIndex((prev) => (prev + 1) % options.length);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setHighlightedIndex((prev) => (prev - 1 + options.length) % options.length);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        if (highlightedIndex >= 0 && highlightedIndex < options.length) {
-          onChange(options[highlightedIndex].value);
-          setIsOpen(false);
-          triggerRef.current?.focus();
-        }
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, updatePosition, highlightedIndex, onChange, options]);
-
-  // Sync highlighted index when opened
-  useEffect(() => {
-    if (isOpen) {
-      const idx = options.findIndex((o) => o.value === value);
-      setHighlightedIndex(idx >= 0 ? idx : 0);
-    }
-  }, [isOpen, value, options]);
-
-  const SelectedIcon = selectedOpt?.icon;
+  };
 
   return (
-    <div className={`relative inline-block ${className}`} id={id}>
+    <div ref={boxRef} className={`relative inline-block ${className}`} id={id}>
       <button
         ref={triggerRef}
         type="button"
+        role="combobox"
         disabled={disabled}
-        onClick={() => !disabled && setIsOpen(!isOpen)}
+        aria-label={label ? `${label}: ${chosen?.label ?? placeholder}` : undefined}
         aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        className={`group flex items-center justify-between gap-2 rounded-xl border transition-all outline-none select-none text-left ${
-          disabled
-            ? 'opacity-50 cursor-not-allowed bg-surface-raised border-line'
-            : isOpen
-            ? 'border-brand dark:border-brand bg-surface'
-            : 'border-line bg-surface-raised hover:border-brand/50 dark:hover:border-white/20 hover:bg-white dark:hover:bg-surface'
-        } ${
-          size === 'sm'
-            ? 'px-2.5 py-1.5 text-xs'
-            : 'px-3.5 py-2.5 text-xs'
-        } ${triggerClassName}`}
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (open) setOpen(false);
+          else show();
+        }}
+        onKeyDown={onKeyDown}
+        className={`control ${size === 'sm' ? 'control-sm' : ''} flex items-center gap-2 text-left select-none ${triggerClassName}`}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          {selectedOpt?.color && (
-            <span
-              className="w-2 h-2 rounded-full shrink-0 shadow-xs"
-              style={{
-                backgroundColor: selectedOpt.color,
-              }}
-            />
-          )}
-          {SelectedIcon && (
-            <SelectedIcon size={14} className="shrink-0 text-secondary" />
-          )}
-          {labelPrefix && (
-            <span className="text-secondary font-normal shrink-0">{labelPrefix}:</span>
-          )}
-          <span className="font-heading font-bold text-primary truncate">
-            {selectedOpt ? selectedOpt.label : placeholder}
-          </span>
-          {selectedOpt?.badge && (
-            <span className="text-[13px] px-1.5 py-0.5 rounded bg-surface-raised text-secondary shrink-0">
-              {selectedOpt.badge}
-            </span>
-          )}
-        </div>
-
-        <ChevronDown
-          size={14}
-          className={`text-secondary shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-brand-ink' : 'group-hover:text-slate-600 dark:group-hover:text-slate-200'
-          }`}
-        />
+        {chosen?.color && <Dot color={chosen.color} />}
+        {Icon && <Icon size={16} className="shrink-0 text-secondary" />}
+        {labelPrefix && <span className="shrink-0 text-secondary">{labelPrefix}:</span>}
+        <span className={`min-w-0 flex-1 truncate ${chosen ? '' : 'text-muted'}`}>{chosen ? chosen.label : placeholder}</span>
+        {chosen?.badge && <span className="shrink-0 rounded-md bg-surface-raised px-1.5 text-[13px] text-secondary">{chosen.badge}</span>}
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 opacity-70 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      {mounted &&
-        isOpen &&
+      {open &&
         createPortal(
-          <div
-            ref={menuRef}
-            role="listbox"
-            tabIndex={-1}
-            style={{
-              position: 'fixed',
-              top: coords.top !== undefined ? `${coords.top}px` : 'auto',
-              bottom: coords.bottom !== undefined ? `${coords.bottom}px` : 'auto',
-              left: `${coords.left}px`,
-              width: `${coords.width}px`,
-              zIndex: 999999,
-            }}
-            className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl animate-in fade-in-0 zoom-in-95 duration-150 overflow-hidden"
-          >
-            {labelPrefix && (
-              <div className="px-3 py-1.5 text-[13px] text-secondary border-b border-line mb-1 flex items-center justify-between">
-                <span>Select {labelPrefix}</span>
-                <span className="text-[13px] text-secondary">Esc to close</span>
-              </div>
-            )}
-
-            <div className="max-h-60 overflow-y-auto custom-scrollbar space-y-0.5">
-              {options.map((opt, idx) => {
-                const isSelected = opt.value === value;
-                const isHighlighted = idx === highlightedIndex;
-                const OptIcon = opt.icon;
-
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      onChange(opt.value);
-                      setIsOpen(false);
-                      triggerRef.current?.focus();
-                    }}
-                    onMouseEnter={() => setHighlightedIndex(idx)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-heading transition-colors text-left ${
-                      isSelected
-                        ? 'bg-brand/10 dark:bg-brand/20 text-brand-ink font-bold'
-                        : isHighlighted
-                        ? 'bg-surface-raised text-primary font-medium'
-                        : 'text-primary font-medium'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {opt.color && (
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0 shadow-xs"
-                          style={{
-                            backgroundColor: opt.color,
-                          }}
-                        />
-                      )}
-                      {OptIcon && (
-                        <OptIcon size={14} className="shrink-0 opacity-70" />
-                      )}
-                      <span className="truncate">{opt.label}</span>
-                      {opt.badge && (
-                        <span className="text-[13px] px-1.5 py-0.5 rounded bg-surface-raised text-secondary shrink-0">
-                          {opt.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    {isSelected && (
-                      <Check size={14} className="shrink-0 text-brand-ink" />
-                    )}
-                  </button>
-                );
-              })}
+          <div ref={popupRef} style={style} onClick={(e) => e.stopPropagation()} className="menu flex flex-col overflow-hidden">
+            <div id={listId} role="listbox" aria-label={label} className="custom-scrollbar max-h-80 overflow-y-auto overscroll-contain p-1.5">
+              {options.map((o, i) => (
+                <div
+                  key={o.value}
+                  id={`${listId}-${i}`}
+                  role="option"
+                  aria-selected={i === chosenAt}
+                  data-active={i === active}
+                  // The button keeps the focus.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseMove={() => setActive(i)}
+                  onClick={() => pick(i)}
+                  className="menu-option"
+                >
+                  {o.color && <Dot color={o.color} />}
+                  {o.icon && <o.icon size={16} className="shrink-0 opacity-70" />}
+                  <span className="min-w-0 flex-1">{o.label}</span>
+                  {o.badge && <span className="shrink-0 rounded-md bg-surface-raised px-1.5 text-[13px] text-secondary">{o.badge}</span>}
+                  {i === chosenAt && <Check aria-hidden="true" className="h-4 w-4 shrink-0" />}
+                </div>
+              ))}
             </div>
           </div>,
           document.body
@@ -301,3 +158,47 @@ export default function CustomSelect({
   );
 }
 
+/** Dropdown in a row of filters. The first option means "everything"; any other one shows that the list is filtered. */
+export function FilterSelect({ label, value, onChange, options, minWidth = 190, bare }: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: CustomSelectOption[];
+  minWidth?: number;
+  /** Without the name in front, where the first option already says it ("Any status"). */
+  bare?: boolean;
+}) {
+  const filtered = value !== options[0]?.value;
+  // "All" is no state of its own, so it gets no colour.
+  const choices = options.map((o, i) => (i === 0 ? { ...o, color: undefined } : o));
+  return (
+    <CustomSelect
+      value={value}
+      onChange={onChange}
+      options={choices}
+      minWidth={minWidth}
+      labelPrefix={bare ? undefined : label}
+      aria-label={label}
+      className="max-w-full"
+      triggerClassName={filtered ? 'border-brand-ink bg-brand/10' : ''}
+    />
+  );
+}
+
+/** A state inside a table row or card that can be changed on the spot. `tone` gives it its colours. */
+export function BadgeSelect({ label, tone, className = '', ...select }: Omit<CustomSelectProps, 'size' | 'labelPrefix' | 'triggerClassName'> & { label: string; tone: string }) {
+  return <CustomSelect {...select} size="sm" aria-label={label} className={className} triggerClassName={`font-bold ${tone}`} />;
+}
+
+export function PageSizeDropdown({ pageSize, onSelect, sizes = [10, 25, 50] }: { pageSize: number; onSelect: (size: number) => void; sizes?: number[] }) {
+  return (
+    <CustomSelect
+      value={String(pageSize)}
+      onChange={(v) => onSelect(Number(v))}
+      options={sizes.map((s) => ({ value: String(s), label: String(s) }))}
+      size="sm"
+      minWidth={96}
+      aria-label="Rows per page"
+    />
+  );
+}

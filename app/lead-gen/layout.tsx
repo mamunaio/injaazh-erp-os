@@ -9,8 +9,7 @@ import { LeadGenProvider, useLeadGen } from './LeadGenContext';
 import LeadModal from '@/components/leadGen/LeadModal';
 import ImportModal from '@/components/leadGen/ImportModal';
 
-const toolButton =
-  'inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 xl:px-3.5 text-xs font-semibold text-primary transition-colors hover:border-brand-ink disabled:opacity-60';
+const toolButton = 'btn btn-quiet px-3 xl:px-3.5';
 
 const tabRoutes = [
   { id: 'dashboard', label: 'Dashboard', href: '/lead-gen/dashboard' },

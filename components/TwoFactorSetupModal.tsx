@@ -116,7 +116,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, isDisabling = fal
             </div>
             <button 
               onClick={onClose}
-              className="p-2 text-secondary hover:text-rose-500 dark:hover:text-rose-400 bg-surface-raised rounded-xl border border-line transition-colors"
+              className="icon-btn icon-btn-danger icon-btn-boxed"
             >
               <X size={15} />
             </button>
@@ -159,7 +159,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, isDisabling = fal
                     </code>
                     <button 
                       onClick={handleCopy}
-                      className="p-1.5 text-secondary hover:text-brand-ink hover:bg-surface-raised rounded-lg transition-colors"
+                      className="icon-btn"
                       title="Copy to clipboard"
                     >
                       {copied ? <Check size={14} className="text-emerald-700 dark:text-emerald-300" /> : <Copy size={14} />}
@@ -170,7 +170,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, isDisabling = fal
                 <button 
                   onClick={() => setStep(2)}
                   disabled={!secretKey}
-                  className="w-full py-2.5 bg-brand hover:brightness-110 text-white font-heading font-bold text-xs rounded-xl transition-all disabled:opacity-50"
+                  className="btn btn-primary w-full"
                 >
                   Continue to Verification
                 </button>
@@ -200,7 +200,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, isDisabling = fal
                       value={token}
                       onChange={(e) => setToken(e.target.value.replace(/\D/g, ''))}
                       placeholder="000000"
-                      className="w-full text-center text-2xl tracking-[0.8em] tabular-nums py-3 bg-surface-raised border border-line focus:border-brand rounded-xl outline-none transition-colors text-primary"
+                      className="control text-center tabular-nums"
                       autoFocus
                     />
                   </div>
@@ -210,7 +210,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, isDisabling = fal
                       <button 
                         type="button"
                         onClick={() => setStep(1)}
-                        className="flex-1 py-2.5 bg-surface-raised text-secondary hover:text-primary font-heading font-bold text-xs rounded-xl transition-colors"
+                        className="btn btn-quiet flex-1"
                       >
                         Back
                       </button>

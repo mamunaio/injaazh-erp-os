@@ -44,7 +44,7 @@ export default function AeoTab({ ws }: { ws: SeoWorkspace }) {
               <button
                 type="button"
                 onClick={handleOpenAddAeoItem}
-                className="px-3.5 py-2 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-heading font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                className="btn btn-primary"
               >
                 <Plus size={14} />
                 <span>+ Add AEO Item</span>
@@ -97,7 +97,7 @@ export default function AeoTab({ ws }: { ws: SeoWorkspace }) {
                   placeholder="Search AEO queries, prompts, recommendations..."
                   value={aeoSearchQuery}
                   onChange={(e) => setAeoSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-surface-raised border border-line rounded-xl text-xs text-primary placeholder:text-slate-400 focus:outline-hidden focus:border-brand transition-colors"
+                  className="control pl-9"
                 />
               </div>
 
@@ -106,7 +106,6 @@ export default function AeoTab({ ws }: { ws: SeoWorkspace }) {
                   value={aeoPlatformFilter}
                   onChange={(val) => setAeoPlatformFilter(val)}
                   options={AEO_PLATFORM_FILTER_OPTIONS}
-                  size="sm"
                   minWidth={140}
                 />
 
@@ -114,7 +113,6 @@ export default function AeoTab({ ws }: { ws: SeoWorkspace }) {
                   value={aeoStatusFilter}
                   onChange={(val) => setAeoStatusFilter(val)}
                   options={AEO_STATUS_FILTER_OPTIONS}
-                  size="sm"
                   minWidth={140}
                 />
               </div>
@@ -151,7 +149,7 @@ export default function AeoTab({ ws }: { ws: SeoWorkspace }) {
                             <button
                               type="button"
                               onClick={handleOpenAddAeoItem}
-                              className="mt-4 px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold shadow-xs hover:brightness-110 transition-all"
+                              className="btn btn-primary mt-4"
                             >
                               + Add First AEO Item
                             </button>
@@ -237,7 +235,7 @@ export default function AeoTab({ ws }: { ws: SeoWorkspace }) {
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditAeoItem(item)}
-                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
+                                className="icon-btn"
                                 title="Edit AEO Item"
                               >
                                 <Edit size={13} />
@@ -245,7 +243,7 @@ export default function AeoTab({ ws }: { ws: SeoWorkspace }) {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteAeoItem(item)}
-                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                                className="icon-btn icon-btn-danger"
                                 title="Delete AEO Item"
                               >
                                 <Trash2 size={13} />

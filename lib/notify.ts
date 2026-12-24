@@ -60,7 +60,7 @@ export const notify = {
   info: (message: string, options?: ToastOptions) => {
     safePlaySound(sounds.notification);
     return toast(message, {
-      icon: 'ℹ️',
+      icon: 'info',
       duration: 4000,
       ...options,
     });
@@ -105,14 +105,8 @@ export const notify = {
   notification: (message: string, options?: ToastOptions) => {
     safePlaySound(sounds.notification);
     return toast(message, {
-      icon: '🔔',
+      icon: 'bell',
       duration: 4000,
-      style: {
-        background: '#0d0f17',
-        color: '#f8fafc',
-        border: '1px solid rgba(0, 229, 255, 0.4)',
-        boxShadow: '0 20px 45px -10px rgba(0,0,0,0.7), 0 0 25px rgba(0,229,255,0.25)',
-      },
       ...options,
     });
   },
@@ -170,14 +164,8 @@ export const notify = {
     // 3. Render toast immediately
     const toastId = toast(payload.message, {
       id: payload.id,
-      icon: payload.type === 'payment' ? '💰' : payload.type === 'lead' ? '🎯' : payload.sound === 'expense' ? '💸' : '🔔',
+      icon: payload.type === 'payment' ? 'money' : payload.type === 'lead' ? 'lead' : payload.sound === 'expense' ? 'expense' : 'bell',
       duration: 4000,
-      style: {
-        background: '#0d0f17',
-        color: '#f8fafc',
-        border: '1px solid rgba(0, 229, 255, 0.4)',
-        boxShadow: '0 20px 45px -10px rgba(0,0,0,0.7), 0 0 25px rgba(0,229,255,0.25)',
-      }
     });
 
     // 4. Dispatch instant event to Topbar so bell count & dropdown update at T = 0ms

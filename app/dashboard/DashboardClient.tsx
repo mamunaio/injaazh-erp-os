@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import DatePicker from '@/components/ui/DatePicker';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
@@ -271,7 +272,7 @@ export default function DashboardClient({ dashboardData, islamicQuote }: Dashboa
                           type="button"
                           onClick={() => handleDeleteTodo(task.id)}
                           aria-label={`Remove ${task.title}`}
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-secondary hover:text-rose-700 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100 dark:hover:text-rose-300"
+                          className="icon-btn icon-btn-danger shrink-0 lg:opacity-0 lg:group-hover:opacity-100"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -334,7 +335,7 @@ export default function DashboardClient({ dashboardData, islamicQuote }: Dashboa
                 disabled={isRefreshingAi}
                 aria-label="Write a new summary"
                 title="Write a new summary"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl hover:bg-black/10 disabled:opacity-50"
+                className="icon-btn text-inherit"
               >
                 <RefreshCw className={`h-4 w-4 ${isRefreshingAi ? 'animate-spin' : ''}`} />
               </button>
@@ -507,7 +508,7 @@ function EntryDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
           </label>
           <label>
             Date
-            <input type="date" required value={form.date} onChange={set('date')} className={`${fieldClass} mt-1`} />
+            <DatePicker required value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} className="mt-1" />
           </label>
           <label className="col-span-2">
             What was it for?

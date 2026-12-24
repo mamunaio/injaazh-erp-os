@@ -146,14 +146,14 @@ export default function ImportModal({ isOpen, onClose, onSuccess }: ImportModalP
         <div className="mt-6 flex justify-end space-x-3.5 pt-4 border-t border-line">
           <button
             onClick={close}
-            className="rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold text-secondary hover:text-primary transition"
+            className="btn btn-plain"
           >
             {message ? 'Close' : 'Cancel'}
           </button>
           <button
             disabled={!file || uploading}
             onClick={handleUpload}
-            className="rounded-xl bg-emerald-700 px-6 py-2.5 text-xs sm:text-sm font-bold text-white hover:opacity-95 disabled:opacity-50 transition shadow active:scale-95"
+            className="btn btn-primary"
           >
             {uploading ? 'Importing...' : 'Upload & Import'}
           </button>

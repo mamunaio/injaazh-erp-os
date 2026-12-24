@@ -87,8 +87,8 @@ export default function PlatformClient({ platform }: { platform: string }) {
         icon: Users,
         color: '#0E8A8F',
         glowColor: 'rgba(99,36,252,0.25)',
-        accent: 'text-purple-700 dark:text-purple-300',
-        badge: 'bg-brand/10 text-purple-300 border-brand/30',
+        accent: 'text-brand-ink',
+        badge: 'bg-brand/10 text-brand-ink border-brand/30',
         bgAccent: 'bg-brand',
       };
     }
@@ -269,7 +269,7 @@ export default function PlatformClient({ platform }: { platform: string }) {
             </p>
             <button
               onClick={() => setIsModalOpen(true)}
-              className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-heading font-bold transition-all"
+              className="btn btn-primary"
             >
               + Create New Project
             </button>
@@ -588,7 +588,7 @@ export default function PlatformClient({ platform }: { platform: string }) {
                     window.scrollTo({ top: 350, behavior: 'smooth' });
                   }}
                   disabled={validPage === 1}
-                  className="px-3.5 py-1.5 rounded-xl border border-line bg-surface text-xs font-heading font-bold text-primary disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface-raised transition-all flex items-center gap-1 shadow-sm"
+                  className="btn btn-quiet btn-sm"
                 >
                   <ChevronLeft size={14} />
                   <span>Prev</span>
@@ -628,7 +628,7 @@ export default function PlatformClient({ platform }: { platform: string }) {
                     window.scrollTo({ top: 350, behavior: 'smooth' });
                   }}
                   disabled={validPage === totalPages}
-                  className="px-3.5 py-1.5 rounded-xl border border-line bg-surface text-xs font-heading font-bold text-primary disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface-raised transition-all flex items-center gap-1 shadow-sm"
+                  className="btn btn-quiet btn-sm"
                 >
                   <span>Next</span>
                   <ChevronRight size={14} />

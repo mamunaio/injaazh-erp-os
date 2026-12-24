@@ -89,7 +89,7 @@ function TimerWidget({ hidden }: { hidden: boolean }) {
             <>
               <div className="mb-3 flex items-center gap-2">
                 <h2 className="mr-auto text-sm font-bold text-primary">{timer ? 'Working on' : 'What are you starting?'}</h2>
-                <button type="button" onClick={close} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-xl text-secondary hover:bg-surface-raised hover:text-primary">
+                <button type="button" onClick={close} aria-label="Close" className="icon-btn -mr-2">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -106,10 +106,10 @@ function TimerWidget({ hidden }: { hidden: boolean }) {
                     </p>
                   )}
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => void stop().then(() => !preset && close())} disabled={busy} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50">
+                    <button type="button" onClick={() => void stop().then(() => !preset && close())} disabled={busy} className="btn btn-primary flex-1">
                       <Square className="h-3.5 w-3.5 fill-current" /> Stop and save
                     </button>
-                    <button type="button" onClick={() => void discard()} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-rose-700 hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-300">
+                    <button type="button" onClick={() => void discard()} disabled={busy} className="btn btn-danger-quiet">
                       <Trash2 className="h-4 w-4" /> Discard
                     </button>
                   </div>
@@ -138,15 +138,15 @@ function TimerWidget({ hidden }: { hidden: boolean }) {
                 <Clock paused={paused} />
               </span>
             </button>
-            <button type="button" onClick={() => void toggle(paused)} disabled={busy} aria-label={paused ? 'Resume timer' : 'Pause timer'} className="grid h-10 w-10 place-items-center rounded-xl text-primary hover:bg-surface-raised disabled:opacity-50">
+            <button type="button" onClick={() => void toggle(paused)} disabled={busy} aria-label={paused ? 'Resume timer' : 'Pause timer'} className="icon-btn">
               {paused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
             </button>
-            <button type="button" onClick={() => void stop()} disabled={busy} aria-label="Stop work timer" className="grid h-10 w-10 place-items-center rounded-xl text-rose-700 hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-300">
+            <button type="button" onClick={() => void stop()} disabled={busy} aria-label="Stop work timer" className="icon-btn icon-btn-danger">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-4 w-4 fill-current" />}
             </button>
           </>
         ) : (
-          <button type="button" onClick={() => (open ? close() : setOpen(true))} aria-expanded={open} aria-label="Start work timer" className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-bold text-primary hover:bg-surface-raised">
+          <button type="button" onClick={() => (open ? close() : setOpen(true))} aria-expanded={open} aria-label="Start work timer" className="btn text-primary">
             <Timer className="h-4 w-4 text-brand-ink" /> <span className="hidden sm:inline">Start timer</span>
           </button>
         )}

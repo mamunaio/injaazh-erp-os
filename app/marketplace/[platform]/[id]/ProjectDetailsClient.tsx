@@ -389,7 +389,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                   </div>
                   <button 
                     onClick={() => { setEditingTask(null); setIsTaskModalOpen(true); }}
-                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold bg-brand hover:brightness-110 text-white transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                    className="btn btn-primary"
                   >
                     <Plus size={14} /> Add Task
                   </button>
@@ -427,14 +427,14 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button 
                           onClick={(e) => { e.stopPropagation(); setEditingTask(task); setIsTaskModalOpen(true); }}
-                          className="p-1.5 text-secondary hover:text-primary hover:bg-surface-raised rounded-lg transition-colors cursor-pointer"
+                          className="icon-btn"
                           title="Edit Task"
                         >
                           <Pencil size={14} />
                         </button>
                         <button 
                           onClick={(e) => { e.stopPropagation(); setTasks(tasks.filter(t => t.id !== task.id)); }}
-                          className="p-1.5 text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
+                          className="icon-btn icon-btn-danger"
                           title="Delete Task"
                         >
                           <Trash size={14} />
@@ -497,7 +497,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                             toast.success('Scope statement copied to clipboard');
                             setTimeout(() => setIsCopiedScope(false), 2000);
                           }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary bg-surface-raised border border-line hover:border-black/15 dark:hover:border-white/20 transition-all shadow-sm"
+                          className="btn btn-quiet btn-sm"
                           title="Copy scope text to clipboard"
                         >
                           {isCopiedScope ? <Check size={13} className="text-emerald-700 dark:text-emerald-300" /> : <Copy size={13} />}
@@ -508,7 +508,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       <button
                         type="button"
                         onClick={() => setIsEditModalOpen(true)}
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold text-white transition-all shadow-md hover:brightness-110 active:scale-95"
+                        className="btn text-white btn-sm"
                         style={{
                           backgroundColor: 'var(--brand)',
                         }}
@@ -532,7 +532,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       </p>
                       <button
                         onClick={() => setIsEditModalOpen(true)}
-                        className="mt-4 px-4 py-2 rounded-xl text-xs font-heading font-bold text-white transition-all shadow-md hover:brightness-110 flex items-center gap-1.5 mx-auto"
+                        className="btn text-white mt-4 mx-auto"
                         style={{ backgroundColor: 'var(--brand)' }}
                       >
                         <Sparkles size={13} />
@@ -683,7 +683,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       setMilestoneDate('');
                       setIsMilestoneModalOpen(true); 
                     }}
-                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold bg-brand hover:brightness-110 text-white transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                    className="btn btn-primary"
                   >
                     <Plus size={14} /> Add Milestone
                   </button>
@@ -723,14 +723,14 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                                   setMilestoneDate(milestone.date);
                                   setIsMilestoneModalOpen(true); 
                                 }}
-                                className="p-1.5 text-secondary hover:text-primary hover:bg-surface-raised rounded-lg transition-colors cursor-pointer"
+                                className="icon-btn"
                                 title="Edit Milestone"
                               >
                                 <Pencil size={13} />
                               </button>
                               <button 
                                 onClick={() => setMilestones(milestones.filter(m => m.id !== milestone.id))}
-                                className="p-1.5 text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
+                                className="icon-btn icon-btn-danger"
                                 title="Delete Milestone"
                               >
                                 <Trash size={13} />
@@ -768,7 +768,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       value={fileSearchQuery}
                       onChange={(e) => setFileSearchQuery(e.target.value)}
                       placeholder="Search files..." 
-                      className="w-full pl-9 pr-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs outline-none transition-colors" 
+                      className="control pl-9" 
                     />
                   </div>
                   
@@ -837,7 +837,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                               <Download size={14} />
                             </a>
                           ) : (
-                            <button className="p-2 text-secondary hover:text-primary hover:bg-surface-raised rounded-lg transition-colors cursor-pointer">
+                            <button className="icon-btn">
                               <Download size={14} />
                             </button>
                           )}
@@ -847,7 +847,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                               setFiles(updatedFiles);
                               saveToServer({ files: updatedFiles }, true);
                             }}
-                            className="p-2 text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
+                            className="icon-btn icon-btn-danger"
                             title="Delete File"
                           >
                             <Trash size={14} />
@@ -939,7 +939,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               <div className="flex gap-3 w-full">
                 <button 
                   onClick={() => setIsDeleteModalOpen(false)}
-                  className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-primary bg-surface-raised border border-line rounded-xl transition-all cursor-pointer"
+                  className="btn btn-quiet flex-1"
                 >
                   Cancel
                 </button>
@@ -954,7 +954,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       toast.error(res.error || 'Failed to delete project', { id: loadingToast });
                     }
                   }}
-                  className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-heading font-bold rounded-xl transition-all cursor-pointer"
+                  className="btn btn-danger flex-1"
                 >
                   Confirm Delete
                 </button>
@@ -992,13 +992,13 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
               <div className="flex gap-3 w-full">
                 <button 
                   onClick={() => setIsArchiveModalOpen(false)}
-                  className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-primary bg-surface-raised border border-line rounded-xl transition-all cursor-pointer"
+                  className="btn btn-quiet flex-1"
                 >
                   Cancel
                 </button>
                 <button 
                   onClick={() => router.push(`/marketplace/${platform.toLowerCase()}`)}
-                  className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-heading font-bold rounded-xl transition-all cursor-pointer"
+                  className="btn btn-primary flex-1"
                 >
                   Archive It
                 </button>
@@ -1032,7 +1032,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                 </h3>
                 <button 
                   onClick={() => setIsMilestoneModalOpen(false)}
-                  className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
+                  className="icon-btn"
                 >
                   <XCircle size={18} />
                 </button>
@@ -1069,7 +1069,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                     defaultValue={editingMilestone?.description} 
                     type="text" 
                     placeholder="e.g. Initial UI & Discovery Release" 
-                    className="w-full px-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs text-primary outline-none transition-colors" 
+                    className="control" 
                   />
                 </div>
                 
@@ -1082,7 +1082,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                       defaultValue={editingMilestone?.amount} 
                       type="number" 
                       placeholder="1500" 
-                      className="w-full px-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs text-primary outline-none transition-colors" 
+                      className="control" 
                     />
                   </div>
                   <div>
@@ -1100,7 +1100,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                   <select 
                     name="status" 
                     defaultValue={editingMilestone?.status || 'Pending'} 
-                    className="w-full px-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs text-primary outline-none cursor-pointer transition-colors"
+                    className="control"
                   >
                     <option value="Paid">Paid</option>
                     <option value="Pending">Pending</option>
@@ -1112,13 +1112,13 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                   <button 
                     type="button"
                     onClick={() => setIsMilestoneModalOpen(false)}
-                    className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-primary bg-surface-raised border border-line rounded-xl transition-all cursor-pointer"
+                    className="btn btn-quiet flex-1"
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit"
-                    className="flex-1 py-2.5 bg-brand hover:brightness-110 text-white text-xs font-heading font-bold rounded-xl transition-all cursor-pointer"
+                    className="btn btn-primary flex-1"
                   >
                     {editingMilestone ? 'Save Changes' : 'Create Milestone'}
                   </button>
@@ -1153,7 +1153,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                 </h3>
                 <button 
                   onClick={() => setIsTaskModalOpen(false)}
-                  className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
+                  className="icon-btn"
                 >
                   <XCircle size={18} />
                 </button>
@@ -1189,7 +1189,7 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                     defaultValue={editingTask?.title} 
                     type="text" 
                     placeholder="e.g. Design System Implementation & Tokens" 
-                    className="w-full px-4 py-2.5 bg-surface-raised border border-line focus:border-brand rounded-xl text-xs text-primary outline-none transition-colors" 
+                    className="control" 
                   />
                 </div>
 
@@ -1197,13 +1197,13 @@ export default function ProjectDetailsClient({ platform, projectId }: { platform
                   <button 
                     type="button"
                     onClick={() => setIsTaskModalOpen(false)}
-                    className="flex-1 py-2.5 text-xs font-heading font-bold text-slate-700 dark:text-secondary hover:text-primary bg-surface-raised border border-line rounded-xl transition-all cursor-pointer"
+                    className="btn btn-quiet flex-1"
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit"
-                    className="flex-1 py-2.5 bg-brand hover:brightness-110 text-white text-xs font-heading font-bold rounded-xl transition-all cursor-pointer"
+                    className="btn btn-primary flex-1"
                   >
                     {editingTask ? 'Save Changes' : 'Create Task'}
                   </button>

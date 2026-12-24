@@ -22,7 +22,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
       {/* MODAL: ADD / EDIT SEO TASK (Preserves Task ID on Edit, Custom Dropdowns) */}
       {/* ========================================================================= */}
       {isTaskModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-3xl border border-line shadow-2xl max-w-2xl w-full overflow-hidden text-primary animate-in fade-in zoom-in-95 duration-150">
 
             {/* Modal Header */}
@@ -41,7 +41,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
               <button
                 type="button"
                 onClick={() => setIsTaskModalOpen(false)}
-                className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
+                className="icon-btn"
               >
                 <X size={18} />
               </button>
@@ -131,7 +131,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. Homepage, /pricing, GSC, GBP"
                     value={taskForm.pageOrPlatform}
                     onChange={(e) => setTaskForm({ ...taskForm, pageOrPlatform: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                    className="control"
                   />
                 </div>
               </div>
@@ -146,7 +146,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Remove extra title in Code Block"
                   value={taskForm.task}
                   onChange={(e) => setTaskForm({ ...taskForm, task: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs font-bold focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -159,7 +159,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Public HTML contains duplicate title tags causing search engine snippet confusion..."
                   value={taskForm.beforeFinding}
                   onChange={(e) => setTaskForm({ ...taskForm, beforeFinding: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -172,7 +172,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Removed conflicting <title> tag from custom embedded code block on /pricing page..."
                   value={taskForm.doneProposedAction}
                   onChange={(e) => setTaskForm({ ...taskForm, doneProposedAction: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -185,7 +185,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Keeps single canonical title to prevent conflicting snippet output and indexation drops..."
                   value={taskForm.whyItMatters}
                   onChange={(e) => setTaskForm({ ...taskForm, whyItMatters: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -198,7 +198,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Acceptance criteria, next milestone, or follow-up action before implementation..."
                   value={taskForm.nextStep}
                   onChange={(e) => setTaskForm({ ...taskForm, nextStep: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -211,7 +211,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                     type="text"
                     value={taskForm.owner}
                     onChange={(e) => setTaskForm({ ...taskForm, owner: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                    className="control"
                   />
                 </div>
 
@@ -242,7 +242,7 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. URL link, screenshot citation, live HTML audit on Oct 28"
                   value={taskForm.evidence}
                   onChange={(e) => setTaskForm({ ...taskForm, evidence: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                  className="control tabular-nums"
                 />
               </div>
 
@@ -251,14 +251,14 @@ export default function TaskModal({ ws }: { ws: SeoWorkspace }) {
                 <button
                   type="button"
                   onClick={() => setIsTaskModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-secondary hover:text-black dark:hover:text-white transition-colors"
+                  className="btn btn-plain"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingTask}
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {isSubmittingTask ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   <span>{editingTask ? 'Save Task Changes' : 'Create Task Item'}</span>

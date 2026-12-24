@@ -7,30 +7,19 @@ import Topbar from '@/components/layout/Topbar';
 import AppleDock from '@/components/layout/AppleDock';
 import { AppearanceProvider, useAppearance } from '@/components/layout/AppearanceContext';
 import { UserProvider } from '@/components/layout/UserContext';
+import { isPublicPage } from '@/components/layout/publicPages';
 import { ConfirmDialogProvider } from '@/components/layout/ConfirmDialogProvider';
 import { getCurrentUser, logoutUser } from '@/app/actions/authActions';
 import GlobalModalScrollLock from '@/components/layout/GlobalModalScrollLock';
 
+import { isSignInPage } from '@/components/auth/signInPages';
 import { SCREEN_WINDOW } from '@/lib/workTimer/screen';
 import { motion } from 'framer-motion';
-
-const isSignInPage = (pathname: string) =>
-  ['/', '/login', '/register', '/forgot-password'].includes(pathname) || pathname.startsWith('/reset-password');
 
 export default function AppLayoutWrapper({ children, initialUser }: { children: React.ReactNode, initialUser?: any }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isAuthPage = 
-    pathname === '/' ||
-    pathname === '/login' || 
-    pathname === '/register' || 
-    pathname === '/forgot-password' || 
-    pathname.startsWith('/reset-password') ||
-    pathname === '/proposal' ||
-    pathname.startsWith('/proposal/') ||
-    (pathname.startsWith('/requirements/') && !pathname.startsWith('/requirements/create') && !pathname.includes('/edit')) ||
-    pathname.startsWith('/requirement/') ||
-    (pathname.startsWith('/seo/') && !pathname.startsWith('/seo/create') && !pathname.includes('/manage') && !pathname.includes('/edit'));
+  const isAuthPage = isPublicPage(pathname);
 
   React.useEffect(() => {
     // If not auth page and initialUser is null (session invalid in DB),

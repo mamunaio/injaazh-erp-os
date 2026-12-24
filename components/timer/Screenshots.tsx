@@ -97,7 +97,7 @@ function Viewer({ item: p, position, onClose, onBefore, onNext, onDelete }: { it
     return () => window.removeEventListener('keydown', key);
   }, [onClose, onBefore, onNext]);
 
-  const round = 'grid h-11 w-11 shrink-0 place-items-center rounded-xl text-primary hover:bg-surface-raised disabled:opacity-30';
+  const round = 'icon-btn h-11 w-11';
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`Screenshot at ${clock(p.takenAt)}`} className="fixed inset-0 z-[90] flex flex-col bg-black/70 p-2 sm:p-6" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="mx-auto flex max-h-full w-full max-w-[1400px] flex-col overflow-hidden rounded-2xl border border-line bg-surface">
@@ -109,7 +109,7 @@ function Viewer({ item: p, position, onClose, onBefore, onNext, onDelete }: { it
           <button type="button" aria-label="Screenshot before" disabled={!onBefore} onClick={onBefore} className={round}><ChevronLeft className="h-5 w-5" /></button>
           <button type="button" aria-label="Next screenshot" disabled={!onNext} onClick={onNext} className={round}><ChevronRight className="h-5 w-5" /></button>
           <a href={`${src(p.id)}?download=1`} download className={quietButton}><Download className="h-4 w-4" /> Download</a>
-          {onDelete && <button type="button" onClick={onDelete} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-rose-700 hover:bg-rose-500/10 dark:text-rose-300"><Trash2 className="h-4 w-4" /> Delete</button>}
+          {onDelete && <button type="button" onClick={onDelete} className="btn btn-danger-quiet"><Trash2 className="h-4 w-4" /> Delete</button>}
           <button type="button" aria-label="Close" onClick={onClose} className={round}><X className="h-5 w-5" /></button>
         </div>
         <div className="relative grid min-h-[200px] flex-1 place-items-center overflow-auto bg-surface-raised">
@@ -134,9 +134,9 @@ export default function MyScreenshots() {
       title="Your screenshots"
       action={
         <div className="flex items-center gap-1">
-          <button type="button" aria-label="Day before" disabled={day <= addDays(today, -PICTURE_KEEP_DAYS)} onClick={() => setDay(addDays(day, -1))} className="grid h-10 w-10 place-items-center rounded-xl text-secondary hover:bg-surface-raised disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+          <button type="button" aria-label="Day before" disabled={day <= addDays(today, -PICTURE_KEEP_DAYS)} onClick={() => setDay(addDays(day, -1))} className="icon-btn"><ChevronLeft className="h-4 w-4" /></button>
           <span className="min-w-[90px] text-center text-xs font-bold tabular-nums text-primary">{label}</span>
-          <button type="button" aria-label="Day after" disabled={day >= today} onClick={() => setDay(addDays(day, 1))} className="grid h-10 w-10 place-items-center rounded-xl text-secondary hover:bg-surface-raised disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+          <button type="button" aria-label="Day after" disabled={day >= today} onClick={() => setDay(addDays(day, 1))} className="icon-btn"><ChevronRight className="h-4 w-4" /></button>
         </div>
       }
     >
