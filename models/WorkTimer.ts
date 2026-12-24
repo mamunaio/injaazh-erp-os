@@ -19,6 +19,8 @@ const workTimerSchema = new mongoose.Schema(
     away: [{ _id: false, from: Date, to: Date, kind: { type: String, enum: ['idle', 'closed'] }, answer: { type: String, default: null } }],
     idleSince: { type: Date, default: null },
     lastSeenAt: { type: Date, required: true },
+    pictures: { type: Boolean, default: false },
+    lastPictureAt: { type: Date, default: null },
     endedAt: { type: Date, default: null },
     /** Goes up with every change, so two open tabs cannot overwrite each other. */
     rev: { type: Number, default: 0 },

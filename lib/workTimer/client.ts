@@ -32,6 +32,7 @@ const subscribe = (l: () => void) => {
 };
 
 export const useWorkTimer = () => useSyncExternalStore(subscribe, () => state, () => initial);
+export const currentTimer = () => state.timer;
 export const serverNow = () => Date.now() + state.offset;
 
 /** Seconds that count right now, redrawn every second. */
@@ -85,7 +86,7 @@ async function act<T = object>(body: object): Promise<Result<T>> {
 const session = () => ({ sessionId: state.timer?.sessionId });
 
 export const loadTimer = () => call();
-export const startTimer = (input: { project: string; projectId?: string; task: string; billable: boolean }) =>
+export const startTimer = (input: { project: string; projectId?: string; task: string; billable: boolean; pictures: boolean }) =>
   act({ action: 'start', ...input, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
 export const pauseTimer = () => act({ action: 'pause', ...session() });
 export const resumeTimer = () => act({ action: 'resume', ...session() });
@@ -126,7 +127,8 @@ export async function idlePermission(): Promise<PermissionState | 'unsupported'>
 /** Has to be called from a press, the browser then asks the person. */
 export async function askIdlePermission(): Promise<void> {
   try {
-    await idleApi()?.requestPermission();
+    const answer = await idleApi()?.requestPermission();
+    if (answer === 'granted' && watching && idleSince === undefined) void watchIdle(watching);
   } catch {
     // Without it the timer still works, it just cannot ask about time away.
   }
@@ -134,6 +136,10 @@ export async function askIdlePermission(): Promise<void> {
 
 /** undefined: this browser cannot tell. */
 let idleSince: number | null | undefined;
+export const isIdle = () => !!idleSince;
+
+/** Set while a timer runs in this tab. */
+let watching: AbortSignal | null = null;
 
 async function watchIdle(signal: AbortSignal) {
   if ((await idlePermission()) !== 'granted' || signal.aborted) return;
@@ -178,6 +184,7 @@ export function useTimerConnection() {
   useEffect(() => {
     if (!running) return;
     const stop = new AbortController();
+    watching = stop.signal;
     void watchIdle(stop.signal);
     const id = setInterval(() => void beat(), HEARTBEAT_MS);
     const back = () => document.visibilityState === 'visible' && void beat();
@@ -189,6 +196,7 @@ export function useTimerConnection() {
       .catch(() => {});
     return () => {
       stop.abort();
+      watching = null;
       idleSince = undefined;
       clearInterval(id);
       document.removeEventListener('visibilitychange', back);

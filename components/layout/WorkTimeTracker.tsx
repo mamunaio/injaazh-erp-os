@@ -5,10 +5,12 @@ import { usePathname } from 'next/navigation';
 import { Loader2, Pause, Play, Square, Timer, Trash2, X } from 'lucide-react';
 import AwayQuestion from '@/components/timer/AwayQuestion';
 import OldTimerNotice from '@/components/timer/OldTimerNotice';
+import ScreenNotice from '@/components/timer/ScreenNotice';
 import StartTimerForm from '@/components/timer/StartTimerForm';
 import { useTimerActions } from '@/components/timer/useTimerActions';
 import { useUser } from '@/components/layout/UserContext';
 import { openQuestion, useTimerConnection, useTimerSeconds, useWorkTimer } from '@/lib/workTimer/client';
+import { useScreenPictures } from '@/lib/workTimer/screen';
 import { LONG_SESSION_MS, hoursMinutes, isPaused, stopwatch } from '@/lib/workTimer/time';
 
 /** Sign-in and client-facing pages, where the timer has no business. */
@@ -31,6 +33,7 @@ export default function WorkTimeTracker() {
 
 function TimerWidget({ hidden }: { hidden: boolean }) {
   useTimerConnection();
+  const { missing } = useScreenPictures();
   const { timer, ready, busy } = useWorkTimer();
   const { stop, toggle, answer, discard } = useTimerActions();
   const [open, setOpen] = useState(false);
@@ -65,10 +68,15 @@ function TimerWidget({ hidden }: { hidden: boolean }) {
   return (
     <div className="floating-widget print:hidden">
       <OldTimerNotice />
+      {missing && !open && !question && (
+        <div className="fixed inset-x-3 bottom-40 z-[58] rounded-2xl border border-line bg-surface p-2 shadow-xl sm:left-auto sm:right-20 sm:w-[380px] lg:bottom-24 lg:right-24">
+          <ScreenNotice />
+        </div>
+      )}
 
       {(open || question) && (
         <div
-          className="fixed inset-x-3 bottom-40 z-[60] max-h-[70vh] overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-xl sm:left-auto sm:right-20 sm:w-[380px] lg:bottom-24 lg:right-24"
+          className="fixed inset-x-3 bottom-40 z-[60] max-h-[70vh] overflow-y-auto lg:max-h-[80vh] rounded-2xl border border-line bg-surface p-4 shadow-xl sm:left-auto sm:right-20 sm:w-[380px] lg:bottom-24 lg:right-24"
         >
           {question ? (
             <AwayQuestion away={question} onAnswer={answer} />
@@ -86,6 +94,7 @@ function TimerWidget({ hidden }: { hidden: boolean }) {
                     <p className="text-sm font-bold leading-snug text-primary">{timer.task}</p>
                     <p className="text-xs text-secondary">{timer.project}{timer.billable ? '' : ', not billable'}</p>
                   </div>
+                  <ScreenNotice />
                   {preset && preset !== timer.project && (
                     <p className="rounded-xl bg-surface-raised p-3 text-xs text-secondary">
                       To start on {preset}, stop this timer first. Its time is saved when you stop.
@@ -118,7 +127,7 @@ function TimerWidget({ hidden }: { hidden: boolean }) {
               aria-label="Timer details"
               className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-xl px-2.5 text-left hover:bg-surface-raised"
             >
-              <span className={`h-2 w-2 shrink-0 rounded-full ${paused ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+              <span className={`h-2 w-2 shrink-0 rounded-full ${paused || missing ? 'bg-amber-500' : 'bg-emerald-500'}`} />
               <span className="min-w-0">
                 <span className="block max-w-[110px] truncate text-[13px] font-semibold leading-tight text-secondary sm:max-w-[170px]">{timer.task}</span>
                 <Clock paused={paused} />

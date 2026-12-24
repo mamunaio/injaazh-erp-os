@@ -7,9 +7,11 @@ import { SystemSettings } from '@/models/SystemSettings';
 import TimeLog from '@/models/TimeLog';
 import User from '@/models/User';
 import WorkTimer from '@/models/WorkTimer';
+import WorkPicture from '@/models/WorkPicture';
+import { pictureStore } from './pictureStore';
 import {
   NO_PROJECT, addDays, applyEvent, clockTime, countedSeconds, countedSegments, dayKey, isPaused, keptAwayMs, newTimerState,
-  safeTimeZone, splitByDay, weekDays, DEFAULT_TIME_ZONE, AWAY_AFTER_MS,
+  safeTimeZone, splitByDay, weekDays, DEFAULT_TIME_ZONE, AWAY_AFTER_MS, PICTURE_KEEP_DAYS,
   type TimerEvent, type TimerState, type TimerView,
 } from './time';
 
@@ -18,7 +20,7 @@ export class TimerError extends Error {}
 
 const ms = (d: any): number | null => (d ? new Date(d).getTime() : null);
 
-function stateOf(doc: any): TimerState {
+export function stateOf(doc: any): TimerState {
   return {
     segments: (doc.segments || []).map((s: any) => ({ start: ms(s.start)!, end: ms(s.end) })),
     away: (doc.away || []).map((a: any) => ({ from: ms(a.from)!, to: ms(a.to)!, kind: a.kind, answer: a.answer ?? null })),
@@ -31,6 +33,8 @@ function stateOf(doc: any): TimerState {
 function viewOf(doc: any): TimerView {
   return {
     ...stateOf(doc),
+    pictures: !!doc.pictures,
+    lastPictureAt: ms(doc.lastPictureAt),
     sessionId: doc.sessionId,
     project: doc.project,
     task: doc.task,
@@ -55,7 +59,7 @@ export async function getTimer(userId: string): Promise<TimerView | null> {
 }
 
 /** Applies one event. Tried again when another tab changed the timer in between. */
-async function change(userId: string, sessionId: string, event: TimerEvent, now: number): Promise<any | null> {
+export async function changeTimer(userId: string, sessionId: string, event: TimerEvent, now: number): Promise<any | null> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const doc: any = await WorkTimer.findById(userId).lean();
     if (!doc || doc.sessionId !== sessionId) return null;
@@ -68,7 +72,7 @@ async function change(userId: string, sessionId: string, event: TimerEvent, now:
 
 export async function timerEvent(userId: string, sessionId: string, event: TimerEvent, now = Date.now()): Promise<TimerView | null> {
   await connectToDatabase();
-  const doc = await change(userId, sessionId, event, now);
+  const doc = await changeTimer(userId, sessionId, event, now);
   return doc ? viewOf(doc) : getTimer(userId);
 }
 
@@ -92,6 +96,8 @@ export interface StartInput {
   task?: unknown;
   billable?: unknown;
   timeZone?: unknown;
+  /** false when this device cannot share its screen */
+  pictures?: unknown;
 }
 
 export async function startTimer(userId: string, input: StartInput, now = Date.now()): Promise<TimerView> {
@@ -116,6 +122,8 @@ export async function startTimer(userId: string, input: StartInput, now = Date.n
     hourlyRate: await rateFor(userId, project, dbProject?.hourlyRate),
     billable: typeof input.billable === 'boolean' ? input.billable : project !== NO_PROJECT,
     timeZone: safeTimeZone(input.timeZone),
+    pictures: input.pictures === true && !!pictureStore(),
+    lastPictureAt: null,
     ...toDb(newTimerState(now)),
     rev: 0,
   };
@@ -153,7 +161,7 @@ export type StopResult =
 /** Stops the timer and saves one time entry per calendar day. Safe to call again after a failure. */
 export async function stopTimer(userId: string, sessionId: string, now = Date.now()): Promise<StopResult> {
   await connectToDatabase();
-  const doc = await change(userId, sessionId, { type: 'end' }, now);
+  const doc = await changeTimer(userId, sessionId, { type: 'end' }, now);
   if (!doc) return { status: 'none' };
   const state = stateOf(doc);
   if (state.endedAt === null) return { status: 'question', timer: viewOf(doc) };
@@ -204,6 +212,8 @@ export interface TimerChoices {
   projects: { id?: string; name: string; active: boolean }[];
   tasks: string[];
   recent: { project: string; projectId?: string; task: string }[];
+  /** A picture store is set up, so starting means sharing the screen. */
+  pictures: boolean;
 }
 
 export async function timerChoices(userId: string): Promise<TimerChoices> {
@@ -237,7 +247,7 @@ export async function timerChoices(userId: string): Promise<TimerChoices> {
       recent.push({ project: l.project, projectId: l.projectId?.toString() ?? projects.find((p) => p.name === l.project)?.id, task: l.task });
     }
   }
-  return { projects, tasks: [...tasks].slice(0, 80), recent };
+  return { projects, tasks: [...tasks].slice(0, 80), recent, pictures: !!pictureStore() };
 }
 
 // ─── The whole team, for the owner ────────────────────────────────────────────
@@ -266,8 +276,10 @@ export interface TeamMember {
   name: string;
   role: string;
   status: MemberStatus;
-  now?: { project: string; task: string; seconds: number; since: number };
+  now?: { project: string; task: string; seconds: number; since: number; pictures: boolean; lastPictureAt: number | null };
   days: Record<string, number>;
+  /** pictures per day that can still be opened, and how many the person deleted */
+  pictures: Record<string, { count: number; deleted: number }>;
   entries: TeamEntry[];
 }
 
@@ -276,6 +288,8 @@ export interface TeamTime {
   days: string[];
   members: TeamMember[];
   now: number;
+  /** A picture store is set up. */
+  pictures: boolean;
 }
 
 /** The role is read from the database, so a changed role counts at once. */
@@ -294,23 +308,32 @@ export async function teamTime(opts: { timeZone?: unknown; week?: string }, now 
   const days = weekDays(opts.week || today);
   const inWeek = new Set(days);
 
-  const [users, logs, timers]: any[][] = await Promise.all([
+  const [users, logs, timers, pictures]: any[][] = await Promise.all([
     User.find({}).select('name role').lean(),
     TimeLog.find({ date: { $gte: new Date(`${addDays(days[0], -1)}T00:00:00Z`), $lte: new Date(`${addDays(days[6], 1)}T00:00:00Z`) } })
       .select('userId project task date day startTime endTime durationSeconds trackedSeconds keptAwaySeconds source')
       .sort({ date: -1, startTime: -1 })
       .lean(),
     WorkTimer.find({}).lean(),
+    WorkPicture.find({ day: { $in: days }, takenAt: { $gt: new Date(now - PICTURE_KEEP_DAYS * 86_400_000) } }).select('userId day deletedAt').lean(),
   ]);
 
   const members = new Map<string, TeamMember>(
-    users.map((u) => [u._id.toString(), { id: u._id.toString(), name: u.name, role: u.role, status: 'off', days: {}, entries: [] }])
+    users.map((u) => [u._id.toString(), { id: u._id.toString(), name: u.name, role: u.role, status: 'off', days: {}, pictures: {}, entries: [] }])
   );
   const add = (m: TeamMember, e: TeamEntry) => {
     if (!inWeek.has(e.day)) return;
     m.entries.push(e);
     m.days[e.day] = (m.days[e.day] || 0) + e.seconds;
   };
+
+  for (const p of pictures) {
+    const m = members.get(p.userId.toString());
+    if (!m) continue;
+    const d = (m.pictures[p.day] ??= { count: 0, deleted: 0 });
+    if (p.deletedAt) d.deleted++;
+    else d.count++;
+  }
 
   const savedIds = new Set(logs.map((l) => l._id.toString()));
   for (const t of timers) {
@@ -328,6 +351,8 @@ export async function teamTime(opts: { timeZone?: unknown; week?: string }, now 
       task: t.task,
       seconds,
       since: m.status === 'idle' ? state.idleSince! : m.status === 'unseen' ? state.lastSeenAt : m.status === 'paused' ? lastEnd ?? state.lastSeenAt : state.segments[0]?.start ?? now,
+      pictures: !!t.pictures,
+      lastPictureAt: ms(t.lastPictureAt),
     };
     for (const d of splitByDay(countedSegments(state, now), t.timeZone)) {
       // A stop that failed halfway may have saved this day already.
@@ -366,6 +391,7 @@ export async function teamTime(opts: { timeZone?: unknown; week?: string }, now 
     today,
     days,
     now,
+    pictures: !!pictureStore(),
     members: [...members.values()]
       // Read-only accounts cannot track time.
       .filter((m) => m.role !== 'viewer' || m.entries.length > 0)

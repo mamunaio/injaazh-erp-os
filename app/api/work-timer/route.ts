@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireApiAuth, requireApiWriteAuth } from '@/lib/auth';
+import { deleteSessionPictures } from '@/lib/workTimer/pictures';
 import { TimerError, discardTimer, getTimer, renameTask, startTimer, stopTimer, timerChoices, timerEvent } from '@/lib/workTimer/server';
 
 /**
@@ -56,6 +57,7 @@ export async function POST(req: Request) {
         return reply({ timer: await renameTask(userId, sessionId, body.task) });
       case 'discard':
         await discardTimer(userId, sessionId);
+        await deleteSessionPictures(userId, sessionId);
         return reply({ timer: null });
       case 'stop': {
         const result = await stopTimer(userId, sessionId);

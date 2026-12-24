@@ -5,8 +5,10 @@ import { Loader2, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { fieldClass, primaryButton } from '@/components/ui/page';
 import { askIdlePermission, idlePermission, loadChoices, startTimer, useWorkTimer } from '@/lib/workTimer/client';
+import { canShareScreen, shareScreen, stopSharing } from '@/lib/workTimer/screen';
 import type { TimerChoices } from '@/lib/workTimer/server';
 import { NO_PROJECT } from '@/lib/workTimer/time';
+import { ScreenshotRules } from './ScreenNotice';
 
 /** Choose a project and a task, then start. Used in the corner and on Timesheets. */
 export default function StartTimerForm({ project: preset, wide, onStarted }: { project?: string; wide?: boolean; onStarted?: () => void }) {
@@ -26,10 +28,21 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
   }, []);
 
   const start = async (input: { project: string; projectId?: string; task: string; billable: boolean }) => {
-    // The browser only shows its question right after a press, so ask before anything else.
-    if (canAskIdle && askIdle) await askIdlePermission();
-    const res = await startTimer(input);
-    if (!res.success) return void toast.error(res.error);
+    // Until this is known the timer would start without screenshots by accident.
+    if (!choices && !failed) return void toast('One moment, still loading.');
+    // The browser only shows its questions right after a press, so ask before anything else.
+    const pictures = !!choices?.pictures && canShareScreen();
+    if (pictures) {
+      const problem = await shareScreen();
+      if (problem) return void toast.error(`${problem} The timer has not started.`);
+    } else if (canAskIdle && askIdle) {
+      await askIdlePermission();
+    }
+    const res = await startTimer({ ...input, pictures });
+    if (!res.success) {
+      if (pictures) stopSharing();
+      return void toast.error(res.error);
+    }
     toast.success(`Timer started: ${input.task}`);
     onStarted?.();
   };
@@ -46,6 +59,8 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
 
   return (
     <form onSubmit={submit} className="space-y-3">
+      {choices?.pictures && <ScreenshotRules possible={canShareScreen()} />}
+
       {!!choices?.recent.length && !preset && (
         <div>
           <p className="mb-1.5 text-xs font-semibold text-secondary">Continue</p>
@@ -104,7 +119,7 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
           <input type="checkbox" className="h-4 w-4 accent-[var(--brand)]" checked={billable && project !== NO_PROJECT} disabled={project === NO_PROJECT} onChange={(e) => setBillable(e.target.checked)} />
           Billable
         </label>
-        {canAskIdle && (
+        {canAskIdle && !(choices?.pictures && canShareScreen()) && (
           <label className="flex min-h-8 items-center gap-2">
             <input type="checkbox" className="h-4 w-4 accent-[var(--brand)]" checked={askIdle} onChange={(e) => setAskIdle(e.target.checked)} />
             Ask me about time away from the computer

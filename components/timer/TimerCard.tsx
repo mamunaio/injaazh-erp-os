@@ -6,6 +6,7 @@ import { Panel, fieldClass, primaryButton, quietButton } from '@/components/ui/p
 import { openQuestion, renameTask, useTimerSeconds, useWorkTimer } from '@/lib/workTimer/client';
 import { LONG_SESSION_MS, hoursMinutes, isPaused, stopwatch } from '@/lib/workTimer/time';
 import AwayQuestion from './AwayQuestion';
+import ScreenNotice from './ScreenNotice';
 import StartTimerForm from './StartTimerForm';
 import { useTimerActions } from './useTimerActions';
 
@@ -64,6 +65,7 @@ export default function TimerCard({ action }: { action?: React.ReactNode }) {
           </button>
         </div>
       </div>
+      {timer.pictures && <div className="mt-4 max-w-xl space-y-1"><ScreenNotice /></div>}
       {long && <p className="mt-3 text-xs text-amber-700 dark:text-amber-300">This has been running for {hoursMinutes(seconds)}. If you forgot it, stop now and correct the length in the list below.</p>}
     </Panel>
   );

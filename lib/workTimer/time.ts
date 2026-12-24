@@ -33,6 +33,9 @@ export interface TimerState {
 
 /** What the browser gets: the state plus what is being worked on, and the server's clock. */
 export interface TimerView extends TimerState {
+  /** Pictures of the screen belong to this session. */
+  pictures: boolean;
+  lastPictureAt: number | null;
   sessionId: string;
   project: string;
   task: string;
@@ -46,6 +49,12 @@ export const AWAY_AFTER_MS = 10 * 60_000;
 export const HEARTBEAT_MS = 60_000;
 /** A session longer than this is pointed out, it is usually a forgotten timer. */
 export const LONG_SESSION_MS = 10 * 3_600_000;
+/** Pictures of the screen: at a random moment in this range, so they cannot be prepared for. */
+export const PICTURE_EVERY_MS: [number, number] = [4 * 60_000, 6 * 60_000];
+/** What one picture stands for at most. Deleting it takes that stretch out of the time. */
+export const PICTURE_COVERS_MS = 7 * 60_000;
+/** Pictures and their files are gone after this. */
+export const PICTURE_KEEP_DAYS = 30;
 export const DEFAULT_TIME_ZONE = 'Asia/Dhaka';
 export const NO_PROJECT = 'General';
 
@@ -94,6 +103,8 @@ export type TimerEvent =
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'answer'; from: number; keep: boolean }
+  /** A deleted picture takes its minutes along. */
+  | { type: 'cut'; from: number; to: number }
   | { type: 'end' };
 
 export const newTimerState = (now: number): TimerState => ({
@@ -117,6 +128,7 @@ function settle(t: TimerState, now: number): TimerState {
 }
 
 export function applyEvent(t: TimerState, event: TimerEvent, now: number): TimerState {
+  if (event.type === 'cut') return { ...t, segments: cutSegments(t.segments, event.from, Math.min(event.to, now)) };
   if (t.endedAt !== null) return t;
   switch (event.type) {
     case 'touch': {
@@ -154,6 +166,14 @@ export function applyEvent(t: TimerState, event: TimerEvent, now: number): Timer
       return { ...s, segments: s.segments.map((x) => (x.end === null ? { ...x, end: now } : x)), endedAt: now };
     }
   }
+}
+
+export const nextPictureIn = (random = Math.random()) => Math.round(PICTURE_EVERY_MS[0] + random * (PICTURE_EVERY_MS[1] - PICTURE_EVERY_MS[0]));
+
+/** The stretch of work a picture stands for: since the one before, or since this stretch of work began. */
+export function pictureStretch(t: TimerState, takenAt: number, previousAt: number | null): { from: number; to: number } {
+  const open = t.segments.find((s) => s.end === null);
+  return { from: Math.min(takenAt, Math.max(open?.start ?? takenAt, previousAt ?? 0, takenAt - PICTURE_COVERS_MS)), to: takenAt };
 }
 
 // ─── Days ─────────────────────────────────────────────────────────────────────

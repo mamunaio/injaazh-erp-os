@@ -5,6 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
  * throwaway local MongoDB seeded by `npm run test:e2e:seed`. See tests/e2e/README.md.
  */
 const PORT = Number(process.env.E2E_PORT || 3100);
+/** Stand-in for the storage of the work timer screenshots. */
+const STORE_PORT = PORT + 99;
 const baseURL = process.env.E2E_BASE_URL || `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -32,10 +34,24 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : {
-        command: `npx next start -p ${PORT}`,
-        url: `${baseURL}/login`,
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
-      },
+    : [
+        {
+          command: 'node tests/e2e/picture-store.mjs',
+          url: `http://127.0.0.1:${STORE_PORT}/count`,
+          env: { PICTURE_STORE_PORT: String(STORE_PORT) },
+          reuseExistingServer: !process.env.CI,
+        },
+        {
+          command: `npx next start -p ${PORT}`,
+          url: `${baseURL}/login`,
+          env: {
+            SCREENSHOT_S3_ENDPOINT: `http://127.0.0.1:${STORE_PORT}`,
+            SCREENSHOT_S3_BUCKET: 'e2e',
+            SCREENSHOT_S3_KEY_ID: 'e2e',
+            SCREENSHOT_S3_SECRET: 'e2e',
+          },
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
+      ],
 });

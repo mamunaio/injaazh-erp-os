@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/app/actions/authActions';
 import { getTimeLogs, getTimesheetKPIs, getProjectRatesAndList } from '@/app/actions/timesheetActions';
 import { redirect } from 'next/navigation';
+import { pictureStore } from '@/lib/workTimer/pictureStore';
 import TimesheetsClient from './TimesheetsClient';
 
 export const metadata = {
@@ -20,6 +21,7 @@ export default async function TimesheetsPage() {
 
   return (
     <TimesheetsClient 
+      screenshots={!!pictureStore()}
       user={userRes.data} 
       initialLogs={logsRes.success ? logsRes.data : []} 
       initialKpis={kpisRes.success ? kpisRes.data : null} 
