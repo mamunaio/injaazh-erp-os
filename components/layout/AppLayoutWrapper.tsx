@@ -1,20 +1,21 @@
 'use client';
 
 import React from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Sidebar from '@/components/layout/Sidebar';
 import Topbar from '@/components/layout/Topbar';
 import AppleDock from '@/components/layout/AppleDock';
 import { AppearanceProvider, useAppearance } from '@/components/layout/AppearanceContext';
 import { UserProvider } from '@/components/layout/UserContext';
 import { ConfirmDialogProvider } from '@/components/layout/ConfirmDialogProvider';
-import { logoutUser } from '@/app/actions/authActions';
+import { getCurrentUser, logoutUser } from '@/app/actions/authActions';
 import GlobalModalScrollLock from '@/components/layout/GlobalModalScrollLock';
 
 import { motion } from 'framer-motion';
 
 export default function AppLayoutWrapper({ children, initialUser }: { children: React.ReactNode, initialUser?: any }) {
   const pathname = usePathname();
+  const router = useRouter();
   const isAuthPage = 
     pathname === '/' ||
     pathname === '/login' || 
@@ -30,14 +31,17 @@ export default function AppLayoutWrapper({ children, initialUser }: { children: 
   React.useEffect(() => {
     // If not auth page and initialUser is null (session invalid in DB),
     // force clear the cookie so middleware catches it properly.
-    if (!isAuthPage && !initialUser) {
-      logoutUser().then(() => {
-        // Full page load on purpose, so no stale client state survives the logout.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.href = '/login';
-      });
-    }
-  }, [isAuthPage, initialUser]);
+    // Right after signing in, though, the layout can still be the one of the login page, which
+    // has no user. So ask the server first, otherwise a fresh session is ended at once.
+    if (isAuthPage || initialUser) return;
+    void getCurrentUser().then(async (res) => {
+      if (res.success) return router.refresh();
+      await logoutUser();
+      // Full page load on purpose, so no stale client state survives the logout.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = '/login';
+    });
+  }, [isAuthPage, initialUser, router]);
 
   if (isAuthPage) {
     return (
