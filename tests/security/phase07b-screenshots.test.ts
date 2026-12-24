@@ -149,7 +149,9 @@ test('uploads: signed in, not read-only, a real picture, saved without its type 
   eq((await call(ANIKA, 'POST', '', POST, '', upload(id, Buffer.from('<script>alert(1)</script>')))).status, 409, 'not a picture');
   eq((await call(ANIKA, 'POST', '', POST, '', upload(id, Buffer.concat([webp(), Buffer.alloc(2 * 1024 * 1024)])))).status, 409, 'too large');
   eq(files.size, 0);
-  eq((await call(ANIKA, 'POST', '', POST, '', upload(id, webp()))).status, 201, 'fine');
+  const res = await call(ANIKA, 'POST', '', POST, '', upload(id, webp()));
+  const body = await res.json();
+  eq([res.status, body.id, body.task, body.seconds >= 299 && body.seconds <= 301], [201, String(pictures[0]._id), 'Menu page', true], 'what the popup shows');
   eq([...files.keys()].every((k) => k.startsWith(`pictures/${ANIKA}/`) && k.endsWith('.webp')), true);
   ok((await getTimer(ANIKA))!.lastPictureAt! > Date.now() - 5000, 'the timer knows about it');
 });

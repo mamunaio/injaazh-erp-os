@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
+import type { SavedPicture } from './pictures';
 import { currentTimer, isIdle, loadTimer, serverNow, useWorkTimer } from './client';
 import { isRunning, nextPictureIn } from './time';
 
@@ -14,9 +15,11 @@ interface ScreenStore {
   sharing: 'here' | 'other' | 'off';
   /** The last pictures did not reach the server. */
   failing: boolean;
+  /** Just taken, shown in a small popup until it was seen. */
+  taken: SavedPicture | null;
 }
 
-let state: ScreenStore = { sharing: 'off', failing: false };
+let state: ScreenStore = { sharing: 'off', failing: false, taken: null };
 const initial = state;
 const listeners = new Set<() => void>();
 const set = (patch: Partial<ScreenStore>) => {
@@ -83,6 +86,69 @@ export async function shareScreen(): Promise<string | null> {
   return null;
 }
 
+// ─── Telling the person ───────────────────────────────────────────────────────
+
+/** Fired in every ERP tab after a screenshot was deleted, so lists and totals can load again. */
+export const PICTURE_DELETED_EVENT = 'work-picture-deleted';
+
+export const closeTaken = () => set({ taken: null });
+
+function forget(id: string) {
+  if (state.taken?.id === id) closeTaken();
+  window.dispatchEvent(new CustomEvent(PICTURE_DELETED_EVENT, { detail: id }));
+  void loadTimer();
+}
+
+/** Deletes a screenshot of your own. The time it stands for goes with it. */
+export async function deletePicture(id: string): Promise<{ removedSeconds: number } | { error: string }> {
+  try {
+    const res = await (await fetch(`/api/work-timer/pictures/${id}`, { method: 'DELETE' })).json();
+    if (!res.success) return { error: res.error };
+    forget(id);
+    channel?.postMessage({ deleted: id });
+    return { removedSeconds: res.removedSeconds };
+  } catch {
+    return { error: 'No connection, please try again.' };
+  }
+}
+
+/** Mostly another app is in front when a screenshot is taken. Only a notification of the system is seen there. */
+export const popupPermission = () => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+
+export async function askPopupPermission(): Promise<void> {
+  try {
+    if (popupPermission() === 'default') await Notification.requestPermission();
+  } catch {
+    // The popup inside the ERP is still there.
+  }
+}
+
+function announce(taken: SavedPicture, thumb: Blob) {
+  set({ taken });
+  if (document.hasFocus() || popupPermission() !== 'granted') return;
+  const image = URL.createObjectURL(thumb);
+  try {
+    const popup = new Notification('Screenshot taken', {
+      body: `${taken.task}\nClick here to see or delete it.`,
+      icon: '/fav.png',
+      image,
+      tag: 'work-screenshot',
+      silent: true,
+    } as NotificationOptions);
+    popup.onclick = () => {
+      window.focus();
+      // It may have been closed in the meantime.
+      set({ taken });
+      popup.close();
+    };
+    // Otherwise the picture would stay in the notification list of the computer.
+    setTimeout(() => popup.close(), 10_000);
+  } catch {
+    // Some systems refuse it, the popup inside the ERP is still there.
+  }
+  setTimeout(() => URL.revokeObjectURL(image), 15_000);
+}
+
 // ─── Taking a picture ─────────────────────────────────────────────────────────
 
 const LONG_SIDE = 1600;
@@ -145,7 +211,8 @@ async function takeIfDue() {
     const form = new FormData();
     form.set('sessionId', timer.sessionId);
     form.set('full', await shrink(image, LONG_SIDE, 0.6));
-    form.set('thumb', await shrink(image, THUMB_SIDE, 0.6));
+    const thumb = await shrink(image, THUMB_SIDE, 0.6);
+    form.set('thumb', thumb);
     image.close();
     const res = await fetch('/api/work-timer/pictures', { method: 'POST', body: form });
     // 409: the timer changed meanwhile, or another tab was faster. Loading it again settles that.
@@ -153,8 +220,13 @@ async function takeIfDue() {
     failures = 0;
     retryAt = res.ok ? 0 : now + 60_000;
     if (state.failing) set({ failing: false });
+    if (res.ok) {
+      const { id, takenAt, task, seconds }: SavedPicture = await res.json();
+      const taken = { id, takenAt, task, seconds };
+      announce(taken, thumb);
+      channel?.postMessage({ taken });
+    }
     await loadTimer();
-    channel?.postMessage('picture');
   } catch {
     retryAt = now + 60_000;
     if (++failures >= 3) set({ failing: true });
@@ -171,7 +243,13 @@ export function useScreenPictures() {
   useEffect(() => {
     channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('injaazh-screen');
     // The lock is taken or freed a moment after the message.
-    if (channel) channel.onmessage = (e) => (e.data === 'picture' ? void loadTimer() : setTimeout(() => void lookForOtherTab(), 300));
+    if (channel) channel.onmessage = ({ data }) => {
+      if (data?.taken) {
+        set({ taken: data.taken });
+        void loadTimer();
+      } else if (data?.deleted) forget(data.deleted);
+      else setTimeout(() => void lookForOtherTab(), 300);
+    };
     void lookForOtherTab();
     return () => {
       channel?.close();

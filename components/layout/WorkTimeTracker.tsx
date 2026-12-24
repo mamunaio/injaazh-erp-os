@@ -6,6 +6,7 @@ import { Loader2, Pause, Play, Square, Timer, Trash2, X } from 'lucide-react';
 import AwayQuestion from '@/components/timer/AwayQuestion';
 import OldTimerNotice from '@/components/timer/OldTimerNotice';
 import ScreenNotice from '@/components/timer/ScreenNotice';
+import ScreenshotPopup from '@/components/timer/ScreenshotPopup';
 import StartTimerForm from '@/components/timer/StartTimerForm';
 import { useTimerActions } from '@/components/timer/useTimerActions';
 import { useUser } from '@/components/layout/UserContext';
@@ -58,7 +59,9 @@ function TimerWidget({ hidden }: { hidden: boolean }) {
     return () => window.removeEventListener('keydown', close);
   }, [open]);
 
-  if (!ready || hidden) return null;
+  if (!ready) return null;
+  // Shown on every page, also where the timer itself is in full.
+  if (hidden) return <ScreenshotPopup />;
 
   const close = () => {
     setOpen(false);
@@ -73,6 +76,8 @@ function TimerWidget({ hidden }: { hidden: boolean }) {
           <ScreenNotice />
         </div>
       )}
+
+      {!open && !question && <ScreenshotPopup />}
 
       {(open || question) && (
         <div

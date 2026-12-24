@@ -5,7 +5,7 @@ import { Loader2, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { fieldClass, primaryButton } from '@/components/ui/page';
 import { askIdlePermission, idlePermission, loadChoices, startTimer, useWorkTimer } from '@/lib/workTimer/client';
-import { canShareScreen, shareScreen, stopSharing } from '@/lib/workTimer/screen';
+import { askPopupPermission, canShareScreen, shareScreen, stopSharing } from '@/lib/workTimer/screen';
 import type { TimerChoices } from '@/lib/workTimer/server';
 import { NO_PROJECT } from '@/lib/workTimer/time';
 import { ScreenshotRules } from './ScreenNotice';
@@ -35,6 +35,7 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
     if (pictures) {
       const problem = await shareScreen();
       if (problem) return void toast.error(`${problem} The timer has not started.`);
+      void askPopupPermission();
     } else if (canAskIdle && askIdle) {
       await askIdlePermission();
     }

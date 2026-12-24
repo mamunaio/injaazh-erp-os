@@ -4,19 +4,20 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Download, ImageOff, Loader2, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import { EmptyNote, Panel, quietButton } from '@/components/ui/page';
 import { useScrollLock } from '@/lib/useScrollLock';
-import { loadTimer, useWorkTimer } from '@/lib/workTimer/client';
+import { useWorkTimer } from '@/lib/workTimer/client';
 import type { PictureInfo } from '@/lib/workTimer/pictures';
-import { PICTURE_KEEP_DAYS, addDays, dayKey, hoursMinutes } from '@/lib/workTimer/time';
+import { PICTURE_DELETED_EVENT } from '@/lib/workTimer/screen';
+import { PICTURE_KEEP_DAYS, addDays, dayKey } from '@/lib/workTimer/time';
+import { useDeletePicture } from './useDeletePicture';
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const src = (id: string, size?: 'thumb') => `/api/work-timer/pictures/${id}${size ? '?size=thumb' : ''}`;
 
 /** The screenshots of one person on one day. `person` empty: your own, which you can also delete. */
-export function DayScreenshots({ day, person, version, onDeleted }: { day: string; person?: string; version?: unknown; onDeleted?: () => void }) {
-  const { confirm } = useConfirm();
+export function DayScreenshots({ day, person, version }: { day: string; person?: string; version?: unknown }) {
+  const remove = useDeletePicture();
   const [items, setItems] = useState<PictureInfo[] | null>(null);
   const [error, setError] = useState('');
   const [open, setOpen] = useState<string | null>(null);
@@ -39,27 +40,11 @@ export function DayScreenshots({ day, person, version, onDeleted }: { day: strin
     return () => stop.abort();
   }, [load, version]);
 
-  const remove = async (p: PictureInfo) => {
-    const sure = await confirm({
-      title: 'Delete this screenshot?',
-      message: `The ${hoursMinutes(p.seconds)} before it go off your time too. This cannot be undone.`,
-      confirmText: 'Delete',
-      cancelText: 'Keep it',
-      variant: 'danger',
-    });
-    if (!sure) return;
-    try {
-      const res = await (await fetch(src(p.id), { method: 'DELETE' })).json();
-      if (!res.success) return void toast.error(res.error);
-      toast.success(`Screenshot deleted, ${hoursMinutes(res.removedSeconds)} taken off`);
-    } catch {
-      return void toast.error('No connection, please try again.');
-    }
-    setOpen(null);
-    void load();
-    void loadTimer();
-    onDeleted?.();
-  };
+  useEffect(() => {
+    const again = () => void load();
+    window.addEventListener(PICTURE_DELETED_EVENT, again);
+    return () => window.removeEventListener(PICTURE_DELETED_EVENT, again);
+  }, [load]);
 
   if (error) return <EmptyNote>{error}</EmptyNote>;
   if (!items) return <p className="flex items-center gap-2 py-3 text-xs text-secondary"><Loader2 className="h-4 w-4 animate-spin" /> Loading the screenshots</p>;
@@ -91,7 +76,7 @@ export function DayScreenshots({ day, person, version, onDeleted }: { day: strin
           onClose={() => setOpen(null)}
           onBefore={at > 0 ? () => setOpen(visible[at - 1].id) : undefined}
           onNext={at < visible.length - 1 ? () => setOpen(visible[at + 1].id) : undefined}
-          onDelete={person ? undefined : () => void remove(visible[at])}
+          onDelete={person ? undefined : () => void remove(visible[at]).then((gone) => gone && setOpen(null))}
         />
       )}
     </>
@@ -139,7 +124,7 @@ function Viewer({ item: p, position, onClose, onBefore, onNext, onDelete }: { it
 }
 
 /** Your own screenshots, on the Timesheets page. */
-export default function MyScreenshots({ onDeleted }: { onDeleted?: () => void }) {
+export default function MyScreenshots() {
   const { timer } = useWorkTimer();
   const today = dayKey(Date.now(), Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [day, setDay] = useState(today);
@@ -155,7 +140,7 @@ export default function MyScreenshots({ onDeleted }: { onDeleted?: () => void })
         </div>
       }
     >
-      <DayScreenshots key={day} day={day} version={timer?.lastPictureAt} onDeleted={onDeleted} />
+      <DayScreenshots key={day} day={day} version={timer?.lastPictureAt} />
       <p className="mt-3 text-xs text-secondary">Only you and the owner can see these. They are deleted after {PICTURE_KEEP_DAYS} days.</p>
     </Panel>
   );

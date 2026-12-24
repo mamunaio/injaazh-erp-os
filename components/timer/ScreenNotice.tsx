@@ -5,7 +5,7 @@ import { Camera, CameraOff, MonitorUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { primaryButton } from '@/components/ui/page';
 import { askIdlePermission, idlePermission, useWorkTimer } from '@/lib/workTimer/client';
-import { canShareScreen, shareScreen, useScreen } from '@/lib/workTimer/screen';
+import { askPopupPermission, canShareScreen, popupPermission, shareScreen, useScreen } from '@/lib/workTimer/screen';
 import { PICTURE_KEEP_DAYS, isPaused } from '@/lib/workTimer/time';
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -71,8 +71,23 @@ export default function ScreenNotice() {
       <Camera className="h-4 w-4 shrink-0" />
       {isPaused(timer) ? 'Paused, no screenshots are taken' : failing ? `Screenshots cannot be saved right now, ${last}` : `Screenshots are on, ${last}`}
     </p>
+    <PopupQuestion />
     <IdleQuestion />
     </>
+  );
+}
+
+/** Without this the popup is only seen while the ERP is in front. */
+function PopupQuestion() {
+  const [permission, setPermission] = useState<string>('unsupported');
+  const check = () => setPermission(popupPermission());
+  useEffect(check, []);
+  if (permission === 'denied') return <p className="text-xs text-secondary">Notifications are blocked for this site, so the screenshot popup only shows inside the ERP.</p>;
+  if (permission !== 'default') return null;
+  return (
+    <button type="button" onClick={() => void askPopupPermission().then(check)} className="block min-h-8 text-left text-xs font-semibold text-brand-ink hover:underline">
+      Show the screenshot popup over other apps too
+    </button>
   );
 }
 

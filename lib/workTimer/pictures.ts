@@ -12,6 +12,9 @@ export const MAX_PICTURE_BYTES = 2 * 1024 * 1024;
 const MAX_THUMB_BYTES = 100 * 1024;
 const DAY_MS = 86_400_000;
 
+/** What the browser shows right after taking one. */
+export type SavedPicture = Pick<PictureInfo, 'id' | 'takenAt' | 'task' | 'seconds'>;
+
 export interface PictureInfo {
   id: string;
   takenAt: number;
@@ -32,7 +35,7 @@ function imageType(b: Buffer): 'image/webp' | 'image/jpeg' | null {
 const oldest = (now: number) => new Date(now - PICTURE_KEEP_DAYS * DAY_MS);
 
 /** Saves a picture of the running session. The server says when it was taken. */
-export async function savePicture(userId: string, sessionId: string, full: Buffer, thumb: Buffer, now = Date.now()): Promise<{ takenAt: number }> {
+export async function savePicture(userId: string, sessionId: string, full: Buffer, thumb: Buffer, now = Date.now()): Promise<SavedPicture> {
   const store = pictureStore();
   if (!store) throw new TimerError('Pictures are not set up.');
   const [type, thumbType] = [imageType(full), imageType(thumb)];
@@ -53,14 +56,16 @@ export async function savePicture(userId: string, sessionId: string, full: Buffe
   const base = `pictures/${userId}/${day}/${crypto.randomUUID()}`;
   const ext = type === 'image/webp' ? 'webp' : 'jpg';
   const saved: StoredFile[] = [];
+  const { from, to } = pictureStretch(stateOf(doc), now, previous);
+  let id: string;
   try {
     saved.push(await store.put(`${base}.${ext}`, full, type));
     saved.push(await store.put(`${base}-small.${thumbType === 'image/webp' ? 'webp' : 'jpg'}`, thumb, thumbType));
-    const { from, to } = pictureStretch(stateOf(doc), now, previous);
-    await WorkPicture.create({
+    const row = await WorkPicture.create({
       userId, sessionId, project: doc.project, task: doc.task, takenAt: new Date(now), day, from: new Date(from), to: new Date(to),
       bytes: full.length + thumb.length, full: saved[0], thumb: saved[1],
     });
+    id = row._id.toString();
   } catch (err) {
     // Nothing half saved, and the browser may try again at once.
     await WorkTimer.updateOne({ _id: doc._id, sessionId }, { $set: { lastPictureAt: previous === null ? null : new Date(previous) } });
@@ -68,7 +73,7 @@ export async function savePicture(userId: string, sessionId: string, full: Buffe
     throw err;
   }
   void cleanUp(now).catch((err) => console.error('Picture clean-up:', err));
-  return { takenAt: now };
+  return { id, takenAt: now, task: doc.task, seconds: Math.round((to - from) / 1000) };
 }
 
 export async function listPictures(userId: string, day: string, now = Date.now()): Promise<PictureInfo[]> {

@@ -49,10 +49,36 @@ async function openWithScreen(page: Page, path: string) {
   await page.goto(path);
 }
 
+/** As if the timer had run for a while: the next screenshot is due at once. */
+async function takeNext(page: Page, startedMinutesAgo: number) {
+  await page.evaluate(() => void (Math.random = () => 0.01));
+  await collection('worktimers').updateOne({}, { $set: { segments: [{ start: ago(startedMinutesAgo), end: null }], lastPictureAt: ago(7), lastSeenAt: new Date() } });
+  await page.evaluate(() => new BroadcastChannel('injaazh-work-timer').postMessage('changed'));
+  const popup = page.getByRole('status', { name: 'Screenshot taken' });
+  await expect(popup).toBeVisible({ timeout: 30_000 });
+  return popup;
+}
+
+/** Records the notifications of the system, and acts as if another app were in front. */
+const inAnotherApp = (page: Page) =>
+  page.addInitScript(() => {
+    (window as any).shown = [];
+    (window as any).Notification = class {
+      static permission = 'granted';
+      onclick?: () => void;
+      constructor(title: string, options: object) {
+        (window as any).shown.push({ title, options, popup: this });
+      }
+      close() {}
+    };
+    document.hasFocus = () => false;
+  });
+
 test.describe('Screenshots (member)', () => {
   test.use({ storageState: STORAGE.editor });
 
   test('says what is recorded, wants the entire screen, takes a picture and shows it', async ({ page }) => {
+    await inAnotherApp(page);
     await openWithScreen(page, '/timesheets');
     await expect(page.getByText('share your "Entire screen"')).toBeVisible();
     await expect(page.getByText('Only you and the owner can see them')).toBeVisible();
@@ -73,11 +99,17 @@ test.describe('Screenshots (member)', () => {
     await start.click();
     await expect(page.getByText('Screenshots are on, the first one comes soon')).toBeVisible();
 
-    // As if the last seven minutes had passed: the next one is due.
-    await page.evaluate(() => void (Math.random = () => 0.01));
-    await collection('worktimers').updateOne({}, { $set: { 'segments.0.start': ago(12), lastPictureAt: ago(7), lastSeenAt: new Date() } });
-    await page.evaluate(() => new BroadcastChannel('injaazh-work-timer').postMessage('changed'));
-    await expect(page.getByRole('button', { name: /^Screenshot at/ })).toHaveCount(1, { timeout: 30_000 });
+    const popup = await takeNext(page, 12);
+    await expect(popup).toContainText('Header design');
+    await expect(popup).toContainText('Delete it and 7m are not saved.');
+    expect(await page.evaluate(() => (window as any).shown.length)).toBe(1);
+    await popup.getByRole('button', { name: 'Close the screenshot popup' }).click();
+    await expect(popup).toHaveCount(0);
+    // A press on the notification of the system brings it back.
+    await page.evaluate(() => (window as any).shown[0].popup.onclick());
+    await expect(popup).toBeVisible();
+    await popup.getByRole('button', { name: 'Close the screenshot popup' }).click();
+    await expect(page.getByRole('button', { name: /^Screenshot at/ })).toHaveCount(1);
     await expect(page.getByText(/Screenshots are on, last one at/)).toBeVisible();
 
     await page.getByRole('button', { name: /^Screenshot at/ }).click();
@@ -127,6 +159,18 @@ test.describe('Screenshots (member again)', () => {
     await expect(page.getByLabel('Time in this session')).toContainText(/00:0[4-7]:/);
     const row = await collection('workpictures').findOne({});
     expect([row!.full, row!.thumb]).toEqual([undefined, undefined]);
-    await collection('worktimers').deleteMany({});
+  });
+
+  test('deleted from the popup, its time is not saved', async ({ page }) => {
+    await openWithScreen(page, '/tasks');
+    await pick(page, 'monitor');
+    await page.getByRole('button', { name: 'Share entire screen' }).click();
+    const popup = await takeNext(page, 20);
+    await popup.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('alertdialog', { name: 'Delete this screenshot?' }).getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByText('Screenshot deleted, 7m taken off')).toBeVisible();
+    await expect(popup).toHaveCount(0);
+    await page.getByRole('button', { name: 'Stop work timer' }).click();
+    await expect(page.getByText('13m saved to Timesheets')).toBeVisible();
   });
 });
