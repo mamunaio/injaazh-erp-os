@@ -6,6 +6,8 @@ import { getWorkLogsByDate, updateWorkLog } from '@/app/actions/timeActions';
 import { useUser } from '@/components/layout/UserContext';
 import toast from 'react-hot-toast';
 import DatePicker from '@/components/ui/DatePicker';
+import { Loading } from '@/components/skeletons/PageSkeleton';
+import { ListRows } from '@/components/skeletons/blocks';
 
 export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
   const { user: contextUser } = useUser();
@@ -111,10 +113,7 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
       {/* Logs Table */}
       <div className="bg-surface border border-line rounded-3xl p-5 sm:p-6 shadow-sm overflow-hidden">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-12 text-secondary">
-            <Activity size={24} className="animate-spin mb-3 text-brand-ink" />
-            <p className="text-xs">Loading team logs...</p>
-          </div>
+          <Loading><ListRows rows={6} lines={2} /></Loading>
         ) : logs.length === 0 ? (
           <div className="text-center py-12 text-secondary">
             <Clock size={36} className="mx-auto mb-3 opacity-30" />

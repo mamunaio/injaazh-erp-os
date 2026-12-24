@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Camera, ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Camera, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import PageSkeleton from '@/components/skeletons/PageSkeleton';
 import { DayScreenshots } from '@/components/timer/Screenshots';
 import { EmptyNote, Figures, PageHeader, Panel, quietButton } from '@/components/ui/page';
 import type { MemberStatus, MissingReason, TeamEntry, TeamMember, TeamTime } from '@/lib/workTimer/server';
@@ -80,11 +81,12 @@ export default function TeamTimeClient() {
     return [...map.values()].sort((a, b) => b.seconds - a.seconds);
   }, [data]);
 
+  if (!data && !error) return <PageSkeleton />;
   if (!data) {
     return (
       <div className="mx-auto w-full max-w-[1600px] space-y-5">
         <PageHeader title="Team time" note="Who is working on what, and everyone's hours" />
-        <Panel>{error ? <EmptyNote>{error}</EmptyNote> : <p className="flex items-center justify-center gap-2 py-6 text-xs text-secondary"><Loader2 className="h-4 w-4 animate-spin" /> Loading</p>}</Panel>
+        <Panel><EmptyNote>{error}</EmptyNote></Panel>
       </div>
     );
   }

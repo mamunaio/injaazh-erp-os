@@ -7,7 +7,7 @@ import { toast } from 'react-hot-toast';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Bot, Check, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { useUser } from '@/components/layout/UserContext';
-import WorkspaceLoader from '@/components/ui/WorkspaceLoader';
+import PageSkeleton from '@/components/skeletons/PageSkeleton';
 import { EmptyNote, fieldClass, Figures, PageHeader, Panel, primaryButton, quietButton } from '@/components/ui/page';
 import { getRealtimeAiExecutiveBriefing } from '@/app/actions/aiActions';
 import { createDailyTask, toggleTaskComplete, deleteDailyTask } from '@/app/actions/taskActions';
@@ -162,11 +162,7 @@ export default function DashboardClient({ dashboardData, islamicQuote }: Dashboa
     window.dispatchEvent(new CustomEvent('open-ai-chat', initialPrompt ? { detail: { initialPrompt } } : undefined));
 
   if (loading) {
-    return (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-background">
-        <WorkspaceLoader />
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   if (!dashboardData) {

@@ -3,17 +3,13 @@
 import React from 'react';
 import DeliveryCalendarView from '@/components/leadGen/DeliveryCalendarView';
 import { useLeadGen } from '../LeadGenContext';
-import { Loader2 } from 'lucide-react';
+import { LeadGenSkeleton } from '@/components/skeletons/PageSkeleton';
 
 export default function DeliverySopsSubPage() {
   const { data, handleAddDeliveryItem, handleUpdateDeliveryItem, handleDeleteDeliveryItem } = useLeadGen();
 
   if (!data) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-ink" />
-      </div>
-    );
+    return <LeadGenSkeleton />;
   }
 
   return (
