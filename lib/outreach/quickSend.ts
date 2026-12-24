@@ -12,8 +12,12 @@ import { LeadGenProspectModel } from '@/models/leadGen';
 import { prepareTrackedEmail, renderTemplateString } from './templateEngine';
 import { dispatchOutreachEmail } from './transport';
 import { syncOutreachToLeadGen } from './leadGenSync';
+import { keepSentMail } from './mailStore';
 import { addSuppression, getSuppression } from './suppression';
 import { releaseSenderSlot, reserveSenderSlot, resetDailyCountersIfNeeded } from './senderQuota';
+
+/** Mails one person can send by hand, replies included: protects sender reputation from accidental loops. */
+export const QUICK_SEND_LIMIT = { perHour: 60, windowSec: 3600 };
 
 export const QUICK_SEND_LIMITS = { subject: 300, body: 100_000 };
 
@@ -148,8 +152,9 @@ export async function sendQuickEmail(
   }
 
   const subject = renderTemplateString(subjectTemplate, vars);
+  const html = renderTemplateString(bodyTemplate, vars);
   const tracked = prepareTrackedEmail({
-    html: renderTemplateString(bodyTemplate, vars),
+    html,
     baseUrl: ctx.baseUrl,
     trackingToken: recipient.trackingToken,
     stepNumber: (recipient.messageIds?.length || 0) + 1,
@@ -199,6 +204,21 @@ export async function sendQuickEmail(
       metadata: { subject, messageId: res.messageId, quickSend: true, sentBy: ctx.userEmail },
     });
     await syncOutreachToLeadGen({ recipient, eventType: 'sent', quickSend: true });
+    await keepSentMail({
+      sender,
+      to,
+      toName: name === vars.company ? '' : name,
+      company: vars.company,
+      subject,
+      html,
+      messageId: res.messageId,
+      sentBy: ctx.userEmail,
+      prospectId: prospect?.id,
+      campaignId,
+      recipientId: String(recipient._id),
+      trackedStep: input.trackOpens !== false ? stepNumber : 0,
+      unsubscribe: input.includeUnsubscribe !== false,
+    });
 
     return { success: true, message: `Email sent to ${to} from ${sender.email}.` };
   }

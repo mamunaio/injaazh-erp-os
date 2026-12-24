@@ -27,12 +27,9 @@ import { checkDomainDeliverability, verifyEmailsBatch } from '@/lib/outreach/del
 import { extractTemplateVariables } from '@/lib/outreach/templateEngine';
 import { dispatchOutreachEmail, verifySmtpConnection } from '@/lib/outreach/transport';
 import { processOutreachQueue } from '@/lib/outreach/queueProcessor';
-import { syncSenderImapReplies } from '@/lib/outreach/imapSync';
+import { checkMail } from '@/lib/outreach/imapSync';
 import { addSuppression, findSuppressed } from '@/lib/outreach/suppression';
-import { sendQuickEmail, type QuickSendInput } from '@/lib/outreach/quickSend';
-
-/** Quick Send budget per user: protects sender reputation from accidental loops. */
-const QUICK_SEND_LIMIT = { perHour: 60, windowSec: 3600 };
+import { QUICK_SEND_LIMIT, sendQuickEmail, type QuickSendInput } from '@/lib/outreach/quickSend';
 
 function serializeDoc<T>(doc: T): T {
   return JSON.parse(JSON.stringify(doc));
@@ -652,19 +649,10 @@ export async function triggerManualImapSync() {
     await requireWriteAuth();
     await connectToDatabase();
 
-    const imapSenders = await OutreachSender.find({
-      imapEnabled: true,
-      status: { $ne: 'paused' },
-    });
-
-    if (imapSenders.length === 0) {
+    if (!(await OutreachSender.countDocuments({ imapEnabled: true, status: { $ne: 'paused' } }))) {
       return { success: true, data: [], message: 'No senders have IMAP reply sync enabled.' };
     }
-
-    const results = [];
-    for (const s of imapSenders) {
-      results.push(await syncSenderImapReplies(s));
-    }
+    const results = await checkMail({ now: true });
 
     const totalReplies = results.reduce((sum, r) => sum + r.repliesDetected, 0);
     const totalBounces = results.reduce((sum, r) => sum + r.bouncesDetected, 0);
@@ -742,7 +730,7 @@ export async function sendOutreachQuickEmail(input: QuickSendInput) {
     if (!limit.allowed) {
       return {
         success: false,
-        error: `Quick Send limit reached (${QUICK_SEND_LIMIT.perHour} per hour). Try again in ${formatRetryAfter(limit.retryAfterSec)}.`,
+        error: `Mail limit reached (${QUICK_SEND_LIMIT.perHour} per hour). Try again in ${formatRetryAfter(limit.retryAfterSec)}.`,
       };
     }
 

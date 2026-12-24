@@ -1,5 +1,6 @@
 /**
- * Seeds the throwaway E2E database: test users, one project, one Lead Gen prospect and a few LinkedIn leads.
+ * Seeds the throwaway E2E database: test users, one project, one Lead Gen prospect, a few LinkedIn leads
+ * and a mail account that only exists in mail-mock.mjs.
  *
  * Refuses to run against anything but a local MongoDB, so it can never touch
  * the real (Atlas) database.
@@ -10,7 +11,7 @@ import crypto from 'crypto';
 import { mkdirSync, writeFileSync } from 'fs';
 import { dirname } from 'path';
 import mongoose from 'mongoose';
-import { CREDENTIALS_FILE, E2E_LEADS, E2E_PROJECT, E2E_PROSPECT, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
+import { CREDENTIALS_FILE, E2E_LEADS, E2E_MAIL, E2E_PROJECT, E2E_PROSPECT, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
 
 async function main() {
   assertLocalDatabase(process.env.MONGODB_URI);
@@ -19,6 +20,8 @@ async function main() {
   const User = (await import('../../models/User')).default;
   const { LeadGenProspectModel } = await import('../../models/leadGen');
   const { Project } = await import('../../models/Project');
+  const { OutreachSender, OutreachTemplate } = await import('../../models/outreach');
+  const { encrypt } = await import('../../lib/encryption');
   const { getLeadGenFullState } = await import('../../lib/leadGenStore');
 
   await connectToDatabase();
@@ -57,6 +60,29 @@ async function main() {
   for (const lead of E2E_LEADS) {
     await LeadGenProspectModel.create({ ...lead, channel: 'linkedin', status: 'Invite sent', invitedOn, lastContact: invitedOn });
   }
+
+  await OutreachSender.create({
+    name: 'E2E mail account',
+    email: E2E_MAIL.address,
+    fromName: 'E2E Studio',
+    providerType: 'smtp',
+    smtpHost: '127.0.0.1',
+    smtpPort: E2E_MAIL.smtpPort,
+    smtpSecure: false,
+    smtpUser: E2E_MAIL.address,
+    smtpPass: encrypt('e2e-password'),
+    imapEnabled: true,
+    imapHost: '127.0.0.1',
+    imapPort: E2E_MAIL.imapPort,
+    imapSecure: false,
+    minDelaySeconds: 5,
+  });
+  await OutreachTemplate.create({
+    name: 'E2E price question',
+    category: 'followup',
+    subject: 'Prices',
+    bodyHtml: '<p>Hi {{firstName|there}},</p><p>I will send the prices for {{company|you}} today.</p>',
+  });
 
   console.log(`Seeded ${Object.keys(E2E_USERS).length} users, 1 project, 1 prospect and ${E2E_LEADS.length} LinkedIn leads.`);
   await mongoose.disconnect();

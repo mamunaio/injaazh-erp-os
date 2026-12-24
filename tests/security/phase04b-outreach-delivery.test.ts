@@ -35,6 +35,8 @@ import {
   OutreachSender,
   OutreachSuppression,
 } from '../../models/outreach';
+import { OutreachConversation, OutreachMessage } from '../../models/outreach/mailbox';
+import { LeadGenProspectModel } from '../../models/leadGen';
 import { encrypt } from '../../lib/encryption';
 import { processOutreachQueue } from '../../lib/outreach/queueProcessor';
 import { sendQuickEmail } from '../../lib/outreach/quickSend';
@@ -50,8 +52,12 @@ const recipients = memModel(OutreachRecipient, 'recipient', { unique: ['campaign
 const events = memModel(OutreachEvent, 'event');
 const suppressions = memModel(OutreachSuppression, 'suppression', { unique: ['email'] });
 
+const conversations = memModel(OutreachConversation, 'conversation');
+const messages = memModel(OutreachMessage, 'message', { unique: ['mailKey'] });
+memModel(LeadGenProspectModel, 'prospect');
+
 function resetStores() {
-  for (const s of [senders, campaigns, recipients, events, suppressions]) s.length = 0;
+  for (const s of [senders, campaigns, recipients, events, suppressions, conversations, messages]) s.length = 0;
 }
 
 // ============================================================================

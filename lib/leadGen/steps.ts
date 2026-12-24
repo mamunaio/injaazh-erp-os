@@ -239,7 +239,7 @@ export function suggestedFollowUp(p: Prospect, today: string): string {
 
 /** Puts back everything a status change or a follow-up touched, the recorded steps included. */
 export type UndoPatch = Partial<Prospect> & { undo: true };
-export const undoPatch = (p: Prospect): UndoPatch => ({
+export const undoPatch = (p: Pick<Prospect, 'status' | 'replyTag' | 'invitedOn' | 'lastContact' | 'nextFollowUp' | 'steps'>): UndoPatch => ({
   status: p.status,
   replyTag: p.replyTag,
   invitedOn: p.invitedOn || '',

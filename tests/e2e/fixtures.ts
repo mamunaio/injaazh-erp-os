@@ -31,6 +31,15 @@ export const E2E_PROSPECT = {
   businessEmail: 'owner@e2e-arctic.test',
 };
 
+/** The invented mail account of the ERP. mail-mock.mjs answers for it. */
+const MAIL_PORT = Number(process.env.E2E_PORT || 3100) + 97;
+export const E2E_MAIL = {
+  address: 'hello@e2e-studio.test',
+  web: `http://127.0.0.1:${MAIL_PORT}`,
+  smtpPort: MAIL_PORT + 1000,
+  imapPort: MAIL_PORT + 2000,
+};
+
 /** Invented LinkedIn leads: invited, but without a follow-up date. */
 export const E2E_LEADS = ['Alex Sample', 'Bo Sample', 'Casey Sample'].map((contactName, i) => ({
   id: `E2E-LEAD-${i + 1}`,

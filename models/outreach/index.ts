@@ -28,6 +28,12 @@ export interface IOutreachSender extends Document {
   imapUser?: string;
   imapPass?: string;
   lastImapSyncAt?: Date;
+  /** When someone last started reading the account, also when that failed. */
+  lastImapCheckAt?: Date | null;
+  /** Set while the account is being read, so two runs never count the same mail. */
+  imapLockedUntil?: Date | null;
+  /** Why the account could not be read the last time. */
+  imapError?: string;
   // Encrypted API credentials (Resend / Brevo / SendGrid)
   apiKey?: string;
   // Quotas & Rotation
@@ -74,6 +80,9 @@ const OutreachSenderSchema = new Schema<IOutreachSender>(
     imapUser: { type: String, default: '' },
     imapPass: { type: String, default: '' },
     lastImapSyncAt: { type: Date },
+    lastImapCheckAt: { type: Date, default: null },
+    imapLockedUntil: { type: Date, default: null },
+    imapError: { type: String, default: '' },
     apiKey: { type: String, default: '' },
     dailyLimit: { type: Number, default: 50, min: 1 },
     sentToday: { type: Number, default: 0, min: 0 },

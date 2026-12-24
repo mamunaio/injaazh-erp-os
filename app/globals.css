@@ -202,6 +202,13 @@ html.modal-open .floating-widget {
   visibility: hidden;
 }
 
+/* An open mail fills a phone screen, with Send at the bottom where these buttons are. */
+@media (max-width: 1023px) {
+  html.mail-open .floating-widget {
+    visibility: hidden;
+  }
+}
+
 /* Modal Scroll Containment (Stops scroll chaining to background viewport) */
 [role="dialog"],
 [aria-modal="true"],
