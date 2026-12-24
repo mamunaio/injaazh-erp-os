@@ -32,7 +32,7 @@ const WORDS = {
   close: ['Close', 'বন্ধ করুন'],
   back: ['Back', 'ফিরে যান'],
   language: ['বাংলায় দেখুন', 'Switch to English'],
-  leftToday: ['requests left', 'রিকোয়েস্ট বাকি'],
+  leftToday: ['requests left', 'বার বাকি'],
   leftMeans: ['Requests that your AI keys have left today. One question takes one to a few.', 'আপনার AI key-গুলোতে আজ যত রিকোয়েস্ট বাকি। এক প্রশ্নে এক বা কয়েকটা লাগে।'],
   opening: ['Opening', 'খুলছি'],
   cardsOnly: ['ready questions only', 'শুধু তৈরি প্রশ্নগুলো চলবে'],
