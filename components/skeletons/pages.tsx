@@ -18,7 +18,9 @@ function FilterBar({ className, search, field = 'h-[38px]', children }: { classN
   );
 }
 
-const statusPills = <Pills widths={['w-10', 'w-12', 'w-14', 'w-16', 'w-14']} className="h-8 rounded-xl px-3" />;
+const statusPills = <Pills widths={['w-10', 'w-12', 'w-14', 'w-16', 'w-14']} className="h-[34px] rounded-xl px-3" />;
+/** The same in lists that leave room for a scrollbar on a phone. */
+const scrollPills = <div className="w-full pb-2 md:w-auto md:pb-0">{statusPills}</div>;
 
 function ChartCard({ className = '', children }: { className?: string; children: React.ReactNode }) {
   return (
@@ -107,14 +109,17 @@ export function Expenses() {
   return (
     <Page>
       {expensesTop(['w-40', 'w-24', 'w-36'])}
-      <FigureRow notes="1111" />
+      <FigureRow notes="1211" />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <ChartCard className="lg:col-span-2"><Chart className="h-[260px]" columns={7} /></ChartCard>
         <ChartCard><Donut /></ChartCard>
       </div>
-      <div className={`flex items-center gap-3 p-4 sm:p-5 ${bigCard}`}>
-        <Block className="h-10 w-10 shrink-0" />
-        <div className="min-w-0 flex-1 text-[13px]"><Line w="w-24" /><Line w="w-2/3" /></div>
+      <div className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5 ${bigCard}`}>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Block className="h-10 w-10 shrink-0" />
+          <div className="min-w-0 flex-1 text-[13px]"><Line w="w-24" /><Line w="w-2/3" />{times(2, (i) => <Line key={i} w="w-3/4" className="sm:hidden" />)}</div>
+        </div>
+        <Block className="h-[38px] w-full sm:w-40" />
       </div>
       <div className={`overflow-hidden ${bigCard}`}>
         <FilterBar className="flex flex-col justify-between gap-3 border-b border-line p-4 md:flex-row" search="md:w-64">
@@ -143,7 +148,11 @@ export function ExpenseArchive() {
 export function Finance() {
   return (
     <Page>
-      <Header title="w-28" note="w-72" buttons={['w-56', 'w-28', 'w-28', 'w-24', 'w-44']} />
+      <Header title="w-28" note="w-72" long buttons={['w-56', 'w-28', 'w-28', 'w-24', 'w-44']} />
+      <div className={`flex flex-col justify-between gap-4 p-4 sm:p-5 lg:flex-row lg:items-center ${bigCard}`}>
+        <div><div className="text-xs"><Line w="w-56" /></div><div className="mt-1 text-lg sm:text-xl"><Line w="w-36" /></div></div>
+        <div className="flex flex-wrap gap-2.5"><Block className="h-9 w-40" /><Block className="h-9 w-44" /></div>
+      </div>
       <FigureRow notes="1110" />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {times(4, (i) => (
@@ -289,8 +298,8 @@ export function Tasks() {
         <div className={`p-4 md:p-5 ${card}`}>
           <div className="mb-3 text-xs"><Line w="w-24" /></div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Block className="h-[42px] w-full flex-1" />
-            <div className="flex gap-2"><Block className="h-[38px] w-40" /><Block className="h-[38px] w-36" /></div>
+            <Block className="h-[42px] w-full sm:flex-1" />
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto"><Block className="h-9 w-40" /><Block className="h-9 w-36" /><Block className="h-9 w-28" /></div>
           </div>
         </div>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -320,6 +329,7 @@ export function Timesheets() {
       <Panel title="w-16" link="w-16">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_9rem] md:items-end"><Field /><Field /><Block className="h-11" /></div>
       </Panel>
+      <Panel title="w-36" link="w-32"><div className="py-6 text-xs"><Line w="w-44" className="justify-center" /></div><div className="mt-3 text-xs"><Line w="w-80" /></div></Panel>
       <FigureRow notes="000010" />
       <div className={`p-5 sm:p-6 ${bigCard}`}>
         <div className="mb-5 flex items-center justify-between text-xs"><Line w="w-24" className="h-7" /><Line w="w-40" /></div>
@@ -340,7 +350,7 @@ export function TeamTime() {
   return (
     <Page>
       <Header title="w-32" note="w-80" buttons={['w-10', 'w-32', 'w-10']} />
-      <FigureRow notes="0001" />
+      <FigureRow notes="0002" />
       <div className={`overflow-hidden ${card}`}>
         <div className="px-4 pb-3 pt-4 text-sm sm:px-5"><Line w="w-20" /></div>
         <Table columns={7} rows={5} lines={2} head="py-2.5 border-t" cell="py-3" />
@@ -401,8 +411,8 @@ export function Seo() {
   return (
     <Page>
       <Header title="w-48" note="w-80" buttons={['w-32', 'w-36', 'w-36']} />
-      <FigureRow notes="1100" />
-      <FilterBar className={`flex flex-col items-center justify-between gap-3 p-3.5 md:flex-row ${card}`} search="md:flex-1" field="h-[42px]">{statusPills}</FilterBar>
+      <FigureRow notes="11p0" />
+      <FilterBar className={`flex flex-col items-center justify-between gap-3 p-3.5 md:flex-row ${card}`} search="md:flex-1" field="h-[42px]">{scrollPills}</FilterBar>
       <div className="space-y-4">
         {times(3, (i) => (
           <div key={i} className={`flex flex-col justify-between gap-6 p-5 sm:p-6 lg:flex-row lg:items-center ${card}`}>
@@ -419,13 +429,15 @@ export function Seo() {
 export function SeoWorkspace() {
   return (
     <div className="mx-auto max-w-[1750px] space-y-6 pb-20">
-      <Header title="w-64" note="w-80" buttons={['w-32', 'w-40', 'w-36', 'w-32', 'w-32']} />
+      <Header title="w-64" note="w-80" long buttons={['w-32', 'w-40', 'w-36', 'w-32', 'w-32']} />
       <FigureRow notes="11111" />
-      <div className={`p-1.5 ${card}`}><Pills widths={['w-20', 'w-24', 'w-28', 'w-16', 'w-20']} className="h-10 rounded-xl px-4" /></div>
+      <div className={`p-1.5 max-sm:pb-2.5 ${card}`}><Pills widths={['w-20', 'w-24', 'w-28', 'w-16', 'w-20']} className="h-10 rounded-xl px-4" /></div>
       <div className="space-y-4">
-        <FilterBar className={`flex flex-col items-center justify-between gap-3 p-3.5 lg:flex-row ${card}`} search="lg:max-w-md">
-          <div className="flex flex-wrap gap-2"><Block className="h-[38px] w-36" /><Block className="h-[38px] w-36" /></div>
-        </FilterBar>
+        <div className={`flex flex-col items-center justify-between gap-3 p-3.5 lg:flex-row ${card}`}>
+          <Block className="h-[42px] w-full lg:w-52" />
+          <Block className="h-[38px] w-full max-w-md" />
+          <div className="flex w-full flex-wrap gap-2 lg:w-auto"><Block className="h-[38px] w-44" /><Block className="h-[38px] w-52" /></div>
+        </div>
         <div className="px-1 text-xs"><Line w="w-48" /></div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">
           {times(6, (i) => (
@@ -447,7 +459,7 @@ export function Documents({ notes = '0000' }: { notes?: string }) {
     <Page>
       <Header title="w-36" note="w-64" buttons={['w-36', 'w-40']} />
       <FigureRow notes={notes} />
-      <FilterBar className={`flex flex-col items-center justify-between gap-3 p-3.5 md:flex-row ${card}`} search="md:flex-1" field="h-[42px]">{statusPills}</FilterBar>
+      <FilterBar className={`flex flex-col items-center justify-between gap-3 p-3.5 md:flex-row ${card}`} search="md:flex-1" field="h-[42px]">{scrollPills}</FilterBar>
       <div className={`overflow-hidden ${card}`}><Table columns={6} rows={6} lines={2} icon="h-10 w-10" head="py-3.5" cell="py-4" /></div>
     </Page>
   );
@@ -456,8 +468,8 @@ export function Documents({ notes = '0000' }: { notes?: string }) {
 export function Marketplace() {
   return (
     <Page>
-      <Header title="w-36" note="w-96" buttons={['w-24', 'w-36']} />
-      <FigureRow notes="1100" />
+      <Header title="w-36" note="w-96" long buttons={['w-24', 'w-36']} />
+      <FigureRow notes="2100" />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {times(4, (i) => (
           <div key={i} className={`p-4 sm:p-5 ${bigCard}`}>
@@ -488,7 +500,7 @@ export function Platform() {
     <Page>
       <Header title="w-32" note="w-80" buttons={['w-36', 'w-36']} />
       {viewRow}
-      <FigureRow notes="1101" />
+      <FigureRow notes="2101" />
       <Pills widths={['w-10', 'w-20', 'w-16', 'w-16', 'w-20']} />
       <div className="grid grid-cols-1 gap-5 pb-6 md:grid-cols-2 lg:grid-cols-3">
         {times(6, (i) => <PersonCard key={i} i={i} className="p-6" footer={2} />)}
@@ -522,7 +534,7 @@ export function Clients() {
       <div className="space-y-4">
         <Header title="w-24" note="w-64" buttons={['w-36', 'w-32']} />
         {viewRow}
-        <FigureRow notes="1100" />
+        <FigureRow notes="2100" />
         <div className={`space-y-3.5 p-4 ${card}`}>
           <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
             <Block className="h-[42px] w-full lg:w-[420px]" />
@@ -547,7 +559,7 @@ export function Outreach() {
         <Block className="h-11 w-11 shrink-0" />
       </div>
       <div className="space-y-6">
-        <FigureRow notes="11011" />
+        <FigureRow notes="11012" />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div className={`self-start p-5 lg:col-span-2 ${card}`}><div className="mb-4 text-sm"><Line w="w-28" /></div><Chart className="h-72" /></div>
           <div className={`space-y-4 p-5 ${card}`}>

@@ -33,16 +33,19 @@ export function Page({ children, className = '' }: { children: React.ReactNode; 
   return <div className={`mx-auto w-full max-w-[1600px] space-y-5 ${className}`}>{children}</div>;
 }
 
-/** `buttons` are widths, in the order of the real ones. */
-export function Header({ title = 'w-32', note = 'w-64', buttons = [] }: { title?: string; note?: string | null; buttons?: string[] }) {
+/** `buttons` are widths, in the order of the real ones. A `long` note takes two lines on a phone. */
+export function Header({ title = 'w-32', note = 'w-64', long, buttons = [] }: { title?: string; note?: string | null; long?: boolean; buttons?: string[] }) {
   return (
-    <PageHeader title={<Line w={title} />} note={note && <Line w={note} />}>
+    <PageHeader title={<Line w={title} />} note={note && <><Line w={note} />{long && <Line w="w-32" className="sm:hidden" />}</>}>
       {buttons.length > 0 && buttons.map((w, i) => <Block key={i} className={`h-11 ${w}`} />)}
     </PageHeader>
   );
 }
 
-/** One character per number: "1" has a note under it, "0" has none. */
+/**
+ * One character per number: "0" has no note under it, "1" has one line, "2" has a note that wraps
+ * on a phone, and "p" has a label that wraps there.
+ */
 export function FigureRow({ notes }: { notes: string }) {
   return (
     <div className={figuresGrid}>
@@ -50,7 +53,8 @@ export function FigureRow({ notes }: { notes: string }) {
         <div key={i} className={figureCell}>
           <div className="text-xs"><Line w={uneven(i + 2)} /></div>
           <div className="text-lg leading-tight"><Line w="w-16" /></div>
-          {note === '1' && <div className="text-xs"><Line w={uneven(i)} /></div>}
+          {(note === '1' || note === '2') && <div className="text-xs"><Line w={uneven(i)} /></div>}
+          {(note === '2' || note === 'p') && <div className="text-xs sm:hidden"><Line w="w-1/2" /></div>}
         </div>
       ))}
     </div>
