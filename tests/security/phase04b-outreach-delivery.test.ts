@@ -63,7 +63,7 @@ function resetStores() {
 // ============================================================================
 // Fake email API (Resend) — records every send
 // ============================================================================
-let sendCalls: Array<{ to: string; subject: string }> = [];
+let sendCalls: Array<{ to: string; subject: string; html: string; text: string; headers: Record<string, string> }> = [];
 let nextApiStatus = 200;
 (globalThis as any).fetch = async (url: string, init: any) => {
   if (!String(url).includes('api.resend.com')) throw new Error(`Unexpected fetch ${url}`);
@@ -73,7 +73,7 @@ let nextApiStatus = 200;
     return { ok: false, status: nextApiStatus, json: async () => ({ message: `HTTP ${nextApiStatus}` }) } as any;
   }
   const body = JSON.parse(init.body);
-  sendCalls.push({ to: body.to[0], subject: body.subject });
+  sendCalls.push({ to: body.to[0], subject: body.subject, html: body.html, text: body.text, headers: body.headers || {} });
   return { ok: true, status: 200, json: async () => ({ id: `msg-${sendCalls.length}` }) } as any;
 };
 
@@ -312,6 +312,29 @@ runner.test('6.2: Quick Send validates input and respects the daily limit', asyn
   const failed = await sendQuickEmail({ ...base, to: 'a@x.test' }, ctx);
   eq([failed.code, senders[0].sentToday], ['failed', 0], 'failed send gives the slot back');
   if (!/temporary/i.test(failed.error || '')) throw new Error('Expected a "temporary problem" hint');
+});
+
+runner.test('6.3: A mail to one person is plain unless tracking or the unsubscribe link is asked for', async () => {
+  const sender = await seedSender();
+  const input = { senderId: String(sender._id), to: 'sam@x.test', subject: 'Hi', bodyHtml: '<p>Hi, <a href="https://injaazh.com">see</a></p>' };
+  await sendQuickEmail(input, ctx);
+  eq([sendCalls[0].html, sendCalls[0].headers], [input.bodyHtml, {}], 'sent as written');
+  if (/unsubscribe/i.test(sendCalls[0].text)) throw new Error('unsubscribe line in the plain text');
+  eq(events[0].metadata.opens, false, 'does not count for the open rate');
+
+  await sendQuickEmail({ ...input, trackOpens: true, trackClicks: true, includeUnsubscribe: true }, ctx);
+  const { html, headers } = sendCalls[1];
+  eq(['/track/open/', '/track/click/', '/unsubscribe/'].every((x) => html.includes(x)), true, 'all three in the mail');
+  eq(Boolean(headers['List-Unsubscribe']), true, 'header');
+});
+
+runner.test('6.4: Campaign mail keeps its tracking and unsubscribe link', async () => {
+  const sender = await seedSender();
+  await seedCampaign(String(sender._id), ['cold@x.test']);
+  Object.assign(campaigns[0], { trackOpens: true, trackClicks: true });
+  await processOutreachQueue({ maxBatch: 10, baseUrl: ctx.baseUrl });
+  eq(['/track/open/', '/unsubscribe/'].every((x) => sendCalls[0].html.includes(x)), true, 'still in the mail');
+  eq(Boolean(sendCalls[0].headers['List-Unsubscribe']), true, 'header');
 });
 
 runner.test('7.1: Campaign creation leaves suppressed addresses out', async () => {

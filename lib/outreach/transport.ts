@@ -27,7 +27,7 @@ export interface DispatchEmailResult {
 function generateMessageId(senderEmail: string): string {
   const domain = senderEmail.split('@')[1] || 'injaazh.local';
   const rand = crypto.randomBytes(10).toString('hex');
-  return `<outreach-${Date.now()}-${rand}@${domain}>`;
+  return `<${Date.now().toString(36)}.${rand}@${domain}>`;
 }
 
 /**
@@ -76,7 +76,8 @@ export async function dispatchOutreachEmail(
       const info = await transporter.sendMail({
         from: fromFormatted,
         to: payload.toName ? `"${payload.toName.replace(/"/g, '')}" <${payload.to}>` : payload.to,
-        replyTo: sender.replyTo || sender.email,
+        // Only when it says something new, as in an ordinary mail program.
+        replyTo: sender.replyTo && sender.replyTo !== sender.email ? sender.replyTo : undefined,
         subject: payload.subject,
         html: payload.html,
         text: payload.text,

@@ -28,6 +28,9 @@ const WORDS: [string, string][] = [
   ['{{website}}', 'Website'],
 ];
 
+/** A lead with one of these has been in touch, so the hint about the unsubscribe link is not needed. */
+const IN_TOUCH = ['Connected', 'Reply received', 'Audit sent', 'Call booked', 'Won'];
+
 /** The window for a new mail, at the bottom of the screen like in any mail program. */
 export default function Composer({
   draft,
@@ -56,7 +59,12 @@ export default function Composer({
   const [subject, setSubject] = useState(draft?.subject || '');
   const [body, setBody] = useState(draft?.body || '');
   const [html, setHtml] = useState(draft?.html || false);
-  const [options, setOptions] = useState({ trackOpens: true, trackClicks: true, includeUnsubscribe: true });
+  // All off: tracking and an unsubscribe link make a mail to one person look like advertising.
+  const [options, setOptions] = useState({
+    trackOpens: draft?.trackOpens || false,
+    trackClicks: draft?.trackClicks || false,
+    includeUnsubscribe: draft?.includeUnsubscribe || false,
+  });
   const [showOptions, setShowOptions] = useState(false);
   const [preview, setPreview] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -92,7 +100,7 @@ export default function Composer({
   // ---------- Saved while typing, so nothing is lost when the window closes ----------
   const latest = useRef<Partial<MailDraft>>({});
   useEffect(() => {
-    latest.current = { to, toName, prospectId, senderId, subject, body, html };
+    latest.current = { to, toName, prospectId, senderId, subject, body, html, ...options };
   });
   const saving = useRef<Promise<unknown>>(Promise.resolve());
   const finished = useRef(false);
@@ -122,7 +130,7 @@ export default function Composer({
     changed.current = true;
     const t = setTimeout(() => void saveRef.current(), 1200);
     return () => clearTimeout(t);
-  }, [to, toName, subject, body, html]);
+  }, [to, toName, subject, body, html, options]);
   useEffect(() => {
     const leave = () => void saveRef.current(true);
     window.addEventListener('pagehide', leave);
@@ -183,6 +191,7 @@ export default function Composer({
   };
 
   const blocked = Boolean(contact?.suppressed);
+  const stranger = /^\S+@\S+\.\S+$/.test(email) && !blocked && contact?.sourceType !== 'erp_client' && !IN_TOUCH.includes(contact?.status || '');
   const canSend = Boolean(sender && left > 0 && email && subject.trim() && body.trim() && !blocked && !sending);
   const send = async () => {
     if (!canSend) return;
@@ -309,6 +318,14 @@ export default function Composer({
             className={`control min-h-[220px] flex-1 resize-none tracking-normal ${html ? 'font-mono text-[14px]!' : ''}`}
           />
         )}
+        {(options.includeUnsubscribe || stranger) && (
+          <p className="flex flex-wrap items-center gap-x-2 text-[14px] text-secondary">
+            {options.includeUnsubscribe ? 'This mail has an unsubscribe link.' : 'Does this person not know you yet?'}
+            <button type="button" onClick={() => setOptions({ ...options, includeUnsubscribe: !options.includeUnsubscribe })} className="btn btn-plain btn-sm -mx-2">
+              {options.includeUnsubscribe ? 'Take it out' : 'Add an unsubscribe link'}
+            </button>
+          </p>
+        )}
         {missing.length > 0 && email && (
           <p className={note}>
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -333,7 +350,7 @@ export default function Composer({
                 </label>
               ))}
             </div>
-            {!options.includeUnsubscribe && <p className={note}>Keep the unsubscribe link in mail to people who do not know you yet.</p>}
+            <p className="text-[13px] text-secondary">Each of these three can move a mail to Promotions in Gmail.</p>
             <button type="button" onClick={switchHtml} className="btn btn-plain btn-sm -ml-2">
               <Code2 /> {html ? 'Write in plain words' : 'Write in HTML code'}
             </button>
