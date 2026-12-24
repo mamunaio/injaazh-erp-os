@@ -87,7 +87,7 @@ export default function InvoicesClient({ initialInvoices }: { initialInvoices: a
               placeholder="Search by client or invoice #..." 
               value={searchQuery} 
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-9 pr-3.5 py-2 focus:outline-none focus:border-brand transition-all placeholder:text-secondary" 
+              className="control pl-9" 
             />
           </div>
           
@@ -159,10 +159,10 @@ export default function InvoicesClient({ initialInvoices }: { initialInvoices: a
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <Link href={`/finance/invoices/create?edit=${inv._id}`} className="p-1.5 text-secondary hover:text-brand-ink hover:bg-surface-raised rounded-xl transition-colors" title="Edit & Preview PDF">
+                          <Link href={`/finance/invoices/create?edit=${inv._id}`} className="icon-btn" title="Edit & Preview PDF">
                             <Edit size={14} />
                           </Link>
-                          <button onClick={() => handleDelete(inv._id)} className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors" title="Delete">
+                          <button onClick={() => handleDelete(inv._id)} className="icon-btn icon-btn-danger" title="Delete">
                             <Trash2 size={14} />
                           </button>
                         </div>

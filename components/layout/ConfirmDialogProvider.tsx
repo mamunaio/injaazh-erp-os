@@ -210,7 +210,7 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-950/70 backdrop-blur-md"
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
               onClick={handleBackdropClick}
               aria-hidden="true"
             />
@@ -228,46 +228,42 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md my-auto rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-2xl flex flex-col gap-6 z-10 overscroll-contain max-h-[calc(100vh-2rem)] overflow-y-auto focus:outline-none"
+              className="relative z-10 my-auto flex max-h-[calc(100vh-2rem)] w-full max-w-md flex-col gap-5 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-5 shadow-2xl focus:outline-none sm:p-6"
             >
               <div className="flex gap-4 items-start">
                 <div
-                  className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center ${
-                    isDanger
-                      ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20'
-                      : 'bg-brand/10 text-brand-ink border border-brand/20'
-                  }`}
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${isDanger ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300' : 'bg-brand/10 text-brand-ink'}`}
                   aria-hidden="true"
                 >
                   {isDanger ? (
-                    <AlertTriangle size={24} />
+                    <AlertTriangle size={20} />
                   ) : (
-                    <Info size={24} />
+                    <Info size={20} />
                   )}
                 </div>
                 <div className="flex-1 pt-0.5">
                   <h3
                     id="confirm-dialog-title"
-                    className="text-xl font-black text-primary tracking-tight mb-2"
+                    className="mb-1 text-base font-extrabold leading-snug text-primary"
                   >
                     {options.title || (isDanger ? 'Confirm Deletion' : 'Confirm Action')}
                   </h3>
                   <p
                     id="confirm-dialog-description"
-                    className="text-sm font-medium text-secondary leading-relaxed"
+                    className="text-xs leading-relaxed text-secondary"
                   >
                     {options.description || options.message}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
+              <div className="flex justify-end gap-2.5 max-sm:[&>*]:flex-1">
                 <button
                   ref={cancelButtonRef}
                   type="button"
                   onClick={handleCancel}
                   disabled={isProcessing}
-                  className="px-5 py-2.5 rounded-xl border border-line bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-primary font-semibold text-sm transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400 dark:focus:ring-slate-600 dark:focus:ring-offset-surface"
+                  className="btn btn-quiet focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 >
                   {options.cancelText || 'Cancel'}
                 </button>
@@ -277,11 +273,7 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
                   onClick={handleConfirm}
                   disabled={isProcessing}
                   aria-busy={isProcessing ? 'true' : undefined}
-                  className={`px-5 py-2.5 font-bold text-sm rounded-xl transition-all shadow-md flex items-center gap-2 text-white active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-surface ${
-                    isDanger
-                      ? 'bg-rose-600 hover:bg-rose-700 focus:ring-rose-500'
-                      : 'bg-brand hover:opacity-95 focus:ring-brand'
-                  }`}
+                  className={`btn focus:outline-none focus:ring-2 focus:ring-brand-ink focus:ring-offset-2 focus:ring-offset-surface ${isDanger ? 'btn-danger' : 'btn-primary'}`}
                 >
                   {isProcessing ? (
                     <Loader2 size={18} className="animate-spin" />

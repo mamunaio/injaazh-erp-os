@@ -61,7 +61,7 @@ export class AiError extends Error {
 /** Milliseconds. Tests make them shorter. */
 export const WAITS = {
   /** Until the first sign of an answer: when another model could take over, and when there is none. */
-  first: 20_000,
+  first: 12_000,
   onlyOne: 30_000,
   /** Between two pieces of it. */
   next: 20_000,
@@ -389,7 +389,7 @@ async function attempt(key: UsableKey, model: string, req: ChatRequest, first: n
 }
 
 /** How long a model is asked last after it failed. The best one comes first again as soon as it can. */
-const REST_MS: Partial<Record<FailureKind, number>> = { model: 6 * 3_600_000, busy: 120_000, slow: 120_000, limit: 60_000 };
+const REST_MS: Partial<Record<FailureKind, number>> = { model: 6 * 3_600_000, busy: 600_000, slow: 600_000, limit: 60_000 };
 const resting = new Map<string, { until: number; kind: FailureKind }>();
 /** Here every model has a limit of its own, so another one may still have room. */
 const LIMIT_PER_MODEL: AiProvider[] = ['gemini', 'groq'];

@@ -218,7 +218,7 @@ export async function requestPasswordReset(formData: FormData) {
     // Dispatch the reset link through the internal transactional email service.
     // Plaintext reset tokens or URLs are never printed or disclosed in logs.
     const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const resetUrl = `${baseUrl}/reset-password?token=${resetToken}`;
+    const resetUrl = `${baseUrl}/reset-password/${resetToken}`;
     try {
       await sendPasswordResetEmail({
         to: user.email,

@@ -278,7 +278,7 @@ export default function ArchiveExpensesTab({
           {onBackToLive && (
             <button
               onClick={onBackToLive}
-              className="flex items-center justify-center gap-2 px-4 py-2 rounded-2xl font-heading font-bold text-xs bg-surface-raised hover:bg-surface-raised text-primary border border-line transition-all shadow-xs cursor-pointer"
+              className="btn btn-quiet"
             >
               <ArrowLeft size={14} />
               <span>Last 7 days</span>
@@ -291,7 +291,7 @@ export default function ArchiveExpensesTab({
           <button
             onClick={handleExportArchive}
             disabled={isExporting || filteredExpenses.length === 0}
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white transition-all disabled:opacity-50 shrink-0 cursor-pointer"
+            className="btn btn-primary shrink-0"
           >
             <Download size={14} />
             <span>Export archive</span>
@@ -323,7 +323,7 @@ export default function ArchiveExpensesTab({
               placeholder="Search archive by description, category, payment method, or amount..." 
               value={searchQuery} 
               onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-9 pr-3.5 py-2.5 focus:outline-none focus:border-brand transition-all placeholder:text-secondary" 
+              className="control pl-9" 
             />
           </div>
 
@@ -365,7 +365,6 @@ export default function ArchiveExpensesTab({
                   value={customStartDate}
                   onChange={(val) => { setCustomStartDate(val); setCurrentPage(1); }}
                   placeholder="Start Date"
-                  color="#BF7A10"
                 />
               </div>
               <span className="text-secondary text-xs">to</span>
@@ -374,7 +373,6 @@ export default function ArchiveExpensesTab({
                   value={customEndDate}
                   onChange={(val) => { setCustomEndDate(val); setCurrentPage(1); }}
                   placeholder="End Date"
-                  color="#BF7A10"
                 />
               </div>
             </div>
@@ -385,7 +383,7 @@ export default function ArchiveExpensesTab({
             <select 
               value={selectedCategory} 
               onChange={e => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
-              className="w-full md:w-auto bg-surface-raised border border-line text-primary text-xs font-heading font-bold rounded-xl px-3.5 py-2 appearance-none focus:outline-none focus:border-brand cursor-pointer"
+              className="control md:w-auto"
             >
               <option value="All">All Categories ({categories.length})</option>
               {categories.map(c => <option key={c} value={c}>{c}</option>)}
@@ -397,7 +395,7 @@ export default function ArchiveExpensesTab({
             <select 
               value={selectedPaymentMethod} 
               onChange={e => { setSelectedPaymentMethod(e.target.value); setCurrentPage(1); }}
-              className="w-full md:w-auto bg-surface-raised border border-line text-primary text-xs font-heading font-bold rounded-xl px-3.5 py-2 appearance-none focus:outline-none focus:border-brand cursor-pointer"
+              className="control md:w-auto"
             >
               <option value="All">All Payment Methods</option>
               {paymentMethods.map(m => <option key={m} value={m}>{m}</option>)}
@@ -410,7 +408,7 @@ export default function ArchiveExpensesTab({
             <select 
               value={sortOption} 
               onChange={e => { setSortOption(e.target.value as SortOption); setCurrentPage(1); }}
-              className="w-full md:w-auto bg-surface-raised border border-line text-primary text-xs font-heading font-bold rounded-xl px-3.5 py-2 appearance-none focus:outline-none focus:border-brand cursor-pointer"
+              className="control md:w-auto"
             >
               <option value="date-desc">Newest First</option>
               <option value="date-asc">Oldest First</option>
@@ -421,7 +419,7 @@ export default function ArchiveExpensesTab({
             {(searchQuery || selectedCategory !== 'All' || selectedPaymentMethod !== 'All' || datePreset !== 'all' || customStartDate || customEndDate) && (
               <button
                 onClick={resetFilters}
-                className="p-2 text-secondary hover:text-rose-500 bg-surface-raised rounded-xl border border-line transition-colors cursor-pointer shrink-0"
+                className="icon-btn icon-btn-danger icon-btn-boxed shrink-0"
                 title="Reset all filters"
               >
                 <RotateCcw size={13} />
@@ -481,7 +479,7 @@ export default function ArchiveExpensesTab({
                     {archivedExpenses.length > 0 && (
                       <button
                         onClick={resetFilters}
-                        className="mt-3.5 px-4 py-2 rounded-xl text-xs font-heading font-bold bg-brand/10 text-brand-ink hover:bg-brand/20 transition-all cursor-pointer"
+                        className="btn btn-soft mt-3.5"
                       >
                         Clear Filters
                       </button>
@@ -558,7 +556,7 @@ export default function ArchiveExpensesTab({
                           <button
                             type="button"
                             onClick={() => onEditExpense(e)}
-                            className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors cursor-pointer"
+                            className="icon-btn"
                             title="Edit this archived record"
                           >
                             <Edit3 size={13} />
@@ -567,7 +565,7 @@ export default function ArchiveExpensesTab({
                             type="button"
                             onClick={() => handleDelete(e)}
                             disabled={deletingId === e._id}
-                            className="p-1.5 rounded-lg text-secondary hover:text-rose-500 hover:bg-rose-500/10 transition-colors disabled:opacity-50 cursor-pointer"
+                            className="icon-btn icon-btn-danger"
                             title="Delete permanently"
                           >
                             <Trash2 size={13} />
@@ -595,7 +593,7 @@ export default function ArchiveExpensesTab({
                   type="button"
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="p-1.5 rounded-xl border border-line bg-surface text-secondary hover:text-primary disabled:opacity-40 transition-all cursor-pointer"
+                  className="icon-btn icon-btn-boxed"
                 >
                   <ChevronLeft size={14} />
                 </button>
@@ -606,7 +604,7 @@ export default function ArchiveExpensesTab({
                   type="button"
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="p-1.5 rounded-xl border border-line bg-surface text-secondary hover:text-primary disabled:opacity-40 transition-all cursor-pointer"
+                  className="icon-btn icon-btn-boxed"
                 >
                   <ChevronRight size={14} />
                 </button>

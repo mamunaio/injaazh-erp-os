@@ -28,32 +28,32 @@ export default function CommandCenter() {
 
   const allCommands: CommandItem[] = [
     // Quick Actions
-    { id: 'act-project', name: 'Start New Project', category: 'Actions', icon: Briefcase, path: '/projects?action=new', color: 'text-blue-700 dark:text-blue-300 bg-blue-500/10' },
-    { id: 'act-expense', name: 'Log Daily Expense', category: 'Actions', icon: Wallet, path: '/daily-expenses?action=new', color: 'text-rose-700 dark:text-rose-300 bg-rose-500/10' },
+    { id: 'act-project', name: 'Start New Project', category: 'Actions', icon: Briefcase, path: '/projects?action=new', color: 'text-brand-ink bg-brand/10' },
+    { id: 'act-expense', name: 'Log Daily Expense', category: 'Actions', icon: Wallet, path: '/daily-expenses?action=new', color: 'text-brand-ink bg-brand/10' },
 
     // Navigation
-    { id: 'nav-dashboard', name: 'Go to Dashboard & Insights', category: 'Navigation', icon: Layers, path: '/dashboard', color: 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/10' },
-    { id: 'nav-lead-gen', name: 'Lead Gen', category: 'Navigation', icon: Flame, path: '/lead-gen/dashboard', color: 'text-amber-700 dark:text-amber-300 bg-amber-500/10' },
-    { id: 'nav-outreach', name: 'Outreach', category: 'Navigation', icon: Mail, path: '/outreach', color: 'text-violet-700 dark:text-violet-300 bg-violet-500/10' },
-    { id: 'nav-lead-gen-prospects', name: 'Lead Gen: HVAC Prospects Pipeline', category: 'Navigation', icon: Users, path: '/lead-gen/prospects', color: 'text-amber-700 dark:text-amber-300 bg-amber-500/10' },
+    { id: 'nav-dashboard', name: 'Go to Dashboard & Insights', category: 'Navigation', icon: Layers, path: '/dashboard', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-lead-gen', name: 'Lead Gen', category: 'Navigation', icon: Flame, path: '/lead-gen/dashboard', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-outreach', name: 'Outreach', category: 'Navigation', icon: Mail, path: '/outreach', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-lead-gen-prospects', name: 'Lead Gen: HVAC Prospects Pipeline', category: 'Navigation', icon: Users, path: '/lead-gen/prospects', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-lead-gen-daily', name: 'Lead Gen: Daily Outreach Logs', category: 'Navigation', icon: Mail, path: '/lead-gen/daily-outreach', color: 'text-brand-ink bg-brand/10' },
-    { id: 'nav-lead-gen-clients', name: 'Lead Gen: Retainer Clients & MRR', category: 'Navigation', icon: Briefcase, path: '/lead-gen/clients', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' },
-    { id: 'nav-lead-gen-time', name: 'Lead Gen: Time Tracking & Hours', category: 'Navigation', icon: Clock, path: '/lead-gen/time-tracking', color: 'text-blue-700 dark:text-blue-300 bg-blue-500/10' },
-    { id: 'nav-lead-gen-tasks', name: 'Lead Gen: Team Tasks & Delegation', category: 'Navigation', icon: Activity, path: '/lead-gen/team-tasks', color: 'text-purple-700 dark:text-purple-300 bg-purple-500/10' },
-    { id: 'nav-lead-gen-sops', name: 'Lead Gen: Delivery SOPs & Cadence', category: 'Navigation', icon: Map, path: '/lead-gen/delivery-sops', color: 'text-teal-700 dark:text-teal-300 bg-teal-500/10' },
-    { id: 'nav-lead-gen-finance', name: 'Lead Gen: Financials, Invoices & PnL', category: 'Navigation', icon: DollarSign, path: '/lead-gen/financials', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' },
+    { id: 'nav-lead-gen-clients', name: 'Lead Gen: Retainer Clients & MRR', category: 'Navigation', icon: Briefcase, path: '/lead-gen/clients', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-lead-gen-time', name: 'Lead Gen: Time Tracking & Hours', category: 'Navigation', icon: Clock, path: '/lead-gen/time-tracking', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-lead-gen-tasks', name: 'Lead Gen: Team Tasks & Delegation', category: 'Navigation', icon: Activity, path: '/lead-gen/team-tasks', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-lead-gen-sops', name: 'Lead Gen: Delivery SOPs & Cadence', category: 'Navigation', icon: Map, path: '/lead-gen/delivery-sops', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-lead-gen-finance', name: 'Lead Gen: Financials, Invoices & PnL', category: 'Navigation', icon: DollarSign, path: '/lead-gen/financials', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-lead-gen-settings', name: 'Lead Gen: Settings & SOP Guide', category: 'Navigation', icon: Settings, path: '/lead-gen/settings', color: 'text-secondary bg-slate-500/10' },
     { id: 'nav-marketplace', name: 'Marketplace', category: 'Navigation', icon: Globe, path: '/marketplace', color: 'text-brand-ink bg-brand/10' },
-    { id: 'nav-clients', name: 'Marketplace Clients', category: 'Navigation', icon: Users, path: '/marketplace/clients', color: 'text-purple-700 dark:text-purple-300 bg-purple-500/10' },
-    { id: 'nav-projects', name: 'Projects Kanban Board', category: 'Navigation', icon: Briefcase, path: '/projects', color: 'text-blue-700 dark:text-blue-300 bg-blue-500/10' },
-    { id: 'nav-proposals', name: 'Proposals', category: 'Navigation', icon: FileText, path: '/proposals', color: 'text-violet-700 dark:text-violet-300 bg-violet-500/10' },
-    { id: 'nav-requirements', name: 'Requirements', category: 'Navigation', icon: ClipboardList, path: '/requirements', color: 'text-sky-700 dark:text-sky-300 bg-sky-500/10' },
-    { id: 'nav-seo', name: 'SEO Workspace', category: 'Navigation', icon: TrendingUp, path: '/seo', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' },
-    { id: 'nav-roadmap', name: 'Milestone Roadmap', category: 'Navigation', icon: Map, path: '/roadmap', color: 'text-amber-700 dark:text-amber-300 bg-amber-500/10' },
-    { id: 'nav-team-time', name: 'Team Time', category: 'Navigation', icon: Users, path: '/timesheets/team', color: 'text-orange-700 dark:text-orange-300 bg-orange-500/10' },
-    { id: 'nav-timesheets', name: 'Timesheets & Work Logs', category: 'Navigation', icon: Clock, path: '/timesheets', color: 'text-orange-700 dark:text-orange-300 bg-orange-500/10' },
-    { id: 'nav-finance', name: 'Finance', category: 'Navigation', icon: DollarSign, path: '/finance', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' },
-    { id: 'nav-expenses', name: 'Daily Expenses & Debts', category: 'Navigation', icon: Wallet, path: '/daily-expenses', color: 'text-rose-700 dark:text-rose-300 bg-rose-500/10' },
+    { id: 'nav-clients', name: 'Marketplace Clients', category: 'Navigation', icon: Users, path: '/marketplace/clients', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-projects', name: 'Projects Kanban Board', category: 'Navigation', icon: Briefcase, path: '/projects', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-proposals', name: 'Proposals', category: 'Navigation', icon: FileText, path: '/proposals', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-requirements', name: 'Requirements', category: 'Navigation', icon: ClipboardList, path: '/requirements', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-seo', name: 'SEO Workspace', category: 'Navigation', icon: TrendingUp, path: '/seo', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-roadmap', name: 'Milestone Roadmap', category: 'Navigation', icon: Map, path: '/roadmap', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-team-time', name: 'Team Time', category: 'Navigation', icon: Users, path: '/timesheets/team', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-timesheets', name: 'Timesheets & Work Logs', category: 'Navigation', icon: Clock, path: '/timesheets', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-finance', name: 'Finance', category: 'Navigation', icon: DollarSign, path: '/finance', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-expenses', name: 'Daily Expenses & Debts', category: 'Navigation', icon: Wallet, path: '/daily-expenses', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-settings', name: 'System Settings & AI Keys', category: 'Navigation', icon: Settings, path: '/settings', color: 'text-secondary bg-slate-500/10' },
 
     // AI & Tools
@@ -177,7 +177,7 @@ export default function CommandCenter() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[99999] flex items-start justify-center pt-[12vh] px-4 bg-black/75 backdrop-blur-xl overscroll-contain"
+          className="fixed inset-0 z-[99999] flex items-start justify-center pt-[12vh] px-4 bg-black/60 backdrop-blur-sm overscroll-contain"
         >
           <motion.div
             initial={{ opacity: 0 }}

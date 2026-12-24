@@ -418,7 +418,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
             placeholder="Search person, phone, note..." 
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full bg-surface-raised border border-line text-primary text-xs font-medium rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:border-brand transition-colors placeholder:text-secondary"
+            className="control pl-9"
           />
         </div>
 
@@ -448,7 +448,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
         {/* Add Record Button */}
         <button 
           onClick={openAddPanel} 
-          className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white transition-all shrink-0 whitespace-nowrap"
+          className="btn btn-primary shrink-0 whitespace-nowrap"
         >
           <Plus size={15} strokeWidth={2.5} /> Add Debt / Loan
         </button>
@@ -622,7 +622,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                           {!isSettled && (
                             <button
                               onClick={(e) => openPaymentModal(l, e)}
-                              className="px-2.5 py-1 rounded-lg text-[13px] font-heading font-bold bg-brand/10 text-brand-ink hover:bg-brand/20 transition-all flex items-center gap-1 shadow-xs"
+                              className="btn btn-soft btn-sm"
                               title={l.type === 'Lent' ? 'Record received installment' : 'Record repayment payment'}
                             >
                               <Plus size={11} strokeWidth={3} />
@@ -633,7 +633,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                           {/* History Icon */}
                           <button
                             onClick={() => setHistoryDrawerLoan(l)}
-                            className="p-1.5 rounded-lg text-secondary hover:text-primary bg-surface-raised border border-line transition-colors"
+                            className="icon-btn icon-btn-boxed"
                             title="View Installment History"
                           >
                             <History size={13} />
@@ -642,7 +642,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                           {/* Edit */}
                           <button
                             onClick={() => openEditPanel(l)}
-                            className="p-1.5 rounded-lg text-secondary hover:text-primary bg-surface-raised border border-line transition-colors"
+                            className="icon-btn icon-btn-boxed"
                             title="Edit Record"
                           >
                             <Edit3 size={13} />
@@ -651,7 +651,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                           {/* Delete */}
                           <button
                             onClick={() => handleDelete(l._id)}
-                            className="p-1.5 rounded-lg text-secondary hover:text-rose-500 bg-surface-raised border border-line hover:bg-rose-500/10 transition-colors"
+                            className="icon-btn icon-btn-danger icon-btn-boxed"
                             title="Delete Record"
                           >
                             <Trash2 size={13} />
@@ -697,7 +697,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                 </div>
                 <button 
                   onClick={() => setPaymentModalLoan(null)} 
-                  className="p-1.5 text-secondary hover:text-primary bg-surface-raised rounded-xl transition-colors"
+                  className="icon-btn"
                 >
                   <X size={14} />
                 </button>
@@ -748,7 +748,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                     max={Math.max(0, paymentModalLoan.amount - (paymentModalLoan.paidAmount || 0))}
                     value={paymentForm.amount} 
                     onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} 
-                    className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-base tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors" 
+                    className="control tabular-nums" 
                     placeholder="0.00" 
                     required 
                     autoFocus
@@ -761,7 +761,6 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                     <DatePicker 
                       value={typeof paymentForm.date === 'string' ? paymentForm.date : format(new Date(paymentForm.date), 'yyyy-MM-dd')}
                       onChange={(val) => setPaymentForm({ ...paymentForm, date: val || format(new Date(), 'yyyy-MM-dd') })}
-                      color="#1A9A6C"
                       placeholder="Select Date"
                     />
                   </div>
@@ -770,7 +769,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                     <select
                       value={paymentForm.paymentMethod}
                       onChange={e => setPaymentForm({...paymentForm, paymentMethod: e.target.value})}
-                      className="w-full bg-surface-raised border border-line rounded-xl px-3 py-2 text-xs font-heading font-bold text-primary focus:outline-none focus:border-brand cursor-pointer"
+                      className="control"
                     >
                       {['Cash', 'bKash', 'Nagad', 'Rocket', 'Bank Transfer', 'Credit Card', 'Other'].map(m => (
                         <option key={m} value={m}>{m}</option>
@@ -785,7 +784,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                     type="text" 
                     value={paymentForm.note} 
                     onChange={e => setPaymentForm({...paymentForm, note: e.target.value})} 
-                    className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary" 
+                    className="control" 
                     placeholder="e.g. Received via bKash or 1st installment" 
                   />
                 </div>
@@ -794,14 +793,14 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                   <button 
                     type="button" 
                     onClick={() => setPaymentModalLoan(null)} 
-                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
+                    className="btn btn-plain"
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit" 
                     disabled={isRecordingPayment || !paymentForm.amount} 
-                    className="flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl font-heading font-bold text-xs bg-emerald-700 hover:brightness-110 text-white transition-all disabled:opacity-50"
+                    className="btn btn-primary"
                   >
                     {isRecordingPayment ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                     <span>Confirm Repayment</span>
@@ -843,7 +842,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                 </div>
                 <button 
                   onClick={() => setHistoryDrawerLoan(null)} 
-                  className="p-1.5 text-secondary hover:text-primary bg-surface-raised rounded-xl transition-colors"
+                  className="icon-btn"
                 >
                   <X size={14} />
                 </button>
@@ -902,7 +901,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                         <button
                           onClick={() => handleDeletePaymentEntry(p._id!)}
                           disabled={isDeletingPaymentId === p._id}
-                          className="p-1.5 text-secondary hover:text-rose-500 opacity-60 group-hover:opacity-100 transition-all rounded-lg hover:bg-rose-500/10"
+                          className="icon-btn icon-btn-danger group-hover:opacity-100"
                           title="Delete this installment"
                         >
                           {isDeletingPaymentId === p._id ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
@@ -918,7 +917,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                 <button
                   type="button"
                   onClick={() => setHistoryDrawerLoan(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary"
+                  className="btn btn-plain"
                 >
                   Close
                 </button>
@@ -930,7 +929,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                       setHistoryDrawerLoan(null);
                       openPaymentModal(l);
                     }}
-                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-white bg-emerald-700 hover:brightness-110 flex items-center gap-1.5 shadow-xs"
+                    className="btn btn-primary"
                   >
                     <Plus size={13} />
                     <span>Record New Payment</span>
@@ -952,7 +951,7 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 15 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 15 }} transition={{ type: 'spring', damping: 28, stiffness: 320 }} className="relative w-full max-w-lg my-auto bg-surface border border-line shadow-2xl rounded-3xl overflow-hidden max-h-[90vh] flex flex-col z-10">
               <div className="px-5 py-4 border-b border-line flex items-center justify-between bg-surface-raised">
                 <h3 className="text-base font-heading font-extrabold text-primary">{editingLoan ? 'Edit Debt / Loan Record' : 'Add Debt / Loan Record'}</h3>
-                <button onClick={() => setIsSlidePanelOpen(false)} className="p-2 text-secondary hover:text-rose-500 dark:hover:text-rose-400 bg-surface-raised rounded-xl border border-line transition-colors"><X size={15} /></button>
+                <button onClick={() => setIsSlidePanelOpen(false)} className="icon-btn icon-btn-danger icon-btn-boxed"><X size={15} /></button>
               </div>
 
               <div className="flex-1 overflow-y-auto p-5 custom-scrollbar">
@@ -972,22 +971,22 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Person Name *</label>
-                      <input type="text" value={formData.personName} onChange={e => setFormData({...formData, personName: e.target.value})} className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary" placeholder="e.g. Imtiaz Bhai" required />
+                      <input type="text" value={formData.personName} onChange={e => setFormData({...formData, personName: e.target.value})} className="control" placeholder="e.g. Imtiaz Bhai" required />
                     </div>
                     <div>
                       <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Phone Number (Optional)</label>
-                      <input type="text" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary" placeholder="e.g. 017xxxxxxxx" />
+                      <input type="text" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="control" placeholder="e.g. 017xxxxxxxx" />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Total Amount (৳) *</label>
-                      <input type="number" step="0.01" min="1" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary" placeholder="50000" required />
+                      <input type="number" step="0.01" min="1" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} className="control tabular-nums" placeholder="50000" required />
                     </div>
                     <div>
                       <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Already Paid / Repaid (৳)</label>
-                      <input type="number" step="0.01" min="0" value={formData.paidAmount} onChange={e => setFormData({...formData, paidAmount: e.target.value})} className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs tabular-nums text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary" placeholder="0" />
+                      <input type="number" step="0.01" min="0" value={formData.paidAmount} onChange={e => setFormData({...formData, paidAmount: e.target.value})} className="control tabular-nums" placeholder="0" />
                     </div>
                   </div>
 
@@ -997,7 +996,6 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                       <DatePicker 
                         value={typeof formData.date === 'string' ? formData.date : (formData.date ? format(new Date(formData.date), 'yyyy-MM-dd') : '')}
                         onChange={(val) => setFormData({ ...formData, date: val || format(new Date(), 'yyyy-MM-dd') })}
-                        color="#0E8A8F"
                         placeholder="Select Date"
                       />
                     </div>
@@ -1006,7 +1004,6 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
                       <DatePicker 
                         value={typeof formData.expectedReturnDate === 'string' ? formData.expectedReturnDate : (formData.expectedReturnDate ? format(new Date(formData.expectedReturnDate), 'yyyy-MM-dd') : '')}
                         onChange={(val) => setFormData({ ...formData, expectedReturnDate: val })}
-                        color="#BF7A10"
                         placeholder="Expected Return Date"
                       />
                     </div>
@@ -1014,16 +1011,16 @@ export default function BorrowLendTab({ initialLoans }: { initialLoans: any[] })
 
                   <div>
                     <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">Description / Note</label>
-                    <textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} rows={2} className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors resize-none placeholder:text-secondary" placeholder="Reason, terms or repayment note..."></textarea>
+                    <textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} rows={2} className="control resize-none" placeholder="Reason, terms or repayment note..."></textarea>
                   </div>
                 </form>
               </div>
 
               <div className="p-4 border-t border-line bg-surface-raised flex items-center justify-end gap-2">
-                <button type="button" onClick={() => setIsSlidePanelOpen(false)} className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors">
+                <button type="button" onClick={() => setIsSlidePanelOpen(false)} className="btn btn-plain">
                   Cancel
                 </button>
-                <button type="submit" form="loan-form" disabled={isSubmitting} className="flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white transition-all disabled:opacity-50">
+                <button type="submit" form="loan-form" disabled={isSubmitting} className="btn btn-primary">
                   {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
                   {editingLoan ? 'Save Changes' : 'Add Record'}
                 </button>

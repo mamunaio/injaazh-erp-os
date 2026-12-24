@@ -221,7 +221,7 @@ export default function ProposalsManagerClient({
               placeholder="Search proposals by title, client, or number..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-9 pr-3.5 py-2.5 focus:outline-none focus:border-brand transition-all placeholder:text-secondary font-medium"
+              className="control pl-9"
             />
           </div>
 
@@ -276,7 +276,7 @@ export default function ProposalsManagerClient({
               </p>
               <Link
                 href="/proposals/create"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-heading font-bold transition-all"
+                className="btn btn-primary"
               >
                 <Plus size={14} /> Create Proposal
               </Link>
@@ -370,7 +370,7 @@ export default function ProposalsManagerClient({
                             <Link
                               href={`/proposal/${proposal.slug || proposal.proposalNumber || proposal._id}`}
                               target="_blank"
-                              className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
+                              className="icon-btn"
                               title="Open Client View"
                             >
                               <ExternalLink size={15} />
@@ -380,7 +380,7 @@ export default function ProposalsManagerClient({
                             <button
                               type="button"
                               onClick={() => handleCopyClientLink(proposal)}
-                              className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
+                              className="icon-btn"
                               title="Copy Client Proposal Link"
                             >
                               {copiedId === proposal._id ? (
@@ -395,7 +395,7 @@ export default function ProposalsManagerClient({
                               type="button"
                               onClick={() => handleSendEmail(proposal)}
                               disabled={sendingEmailId === proposal._id}
-                              className="p-2 rounded-xl text-secondary hover:text-blue-500 hover:bg-blue-500/10 transition-colors disabled:opacity-50"
+                              className="icon-btn"
                               title="Send Proposal Email to Client"
                             >
                               {sendingEmailId === proposal._id ? (
@@ -408,7 +408,7 @@ export default function ProposalsManagerClient({
                             {/* Edit */}
                             <Link
                               href={`/proposals/${proposal._id}/edit`}
-                              className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand-ink/10 transition-colors"
+                              className="icon-btn"
                               title="Edit Proposal"
                             >
                               <Edit size={15} />
@@ -418,7 +418,7 @@ export default function ProposalsManagerClient({
                             <button
                               type="button"
                               onClick={() => handleDelete(proposal._id)}
-                              className="p-2 rounded-xl text-secondary hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                              className="icon-btn icon-btn-danger"
                               title="Delete Proposal"
                             >
                               <Trash2 size={15} />

@@ -194,7 +194,7 @@ export default function Topbar() {
       sidebarLayout === 'expanded' ? 'lg:left-[240px]' : sidebarLayout === 'dock' ? '' : 'lg:left-[84px]'
     }`}>
       <Link href="/dashboard" aria-label="Injaazh home" className={sidebarLayout === 'dock' ? '' : 'lg:hidden'}>
-        <Image src="/assets/logo.webp" alt="" width={112} height={28} unoptimized priority className="h-7 w-auto max-w-none dark:brightness-0 dark:invert" />
+        <span aria-hidden="true" className="block h-7 w-28 bg-brand dark:bg-white" style={{ mask: 'url(/assets/logo.webp) left center / contain no-repeat' }} />
       </Link>
 
       {/* Search / command trigger */}
@@ -268,7 +268,7 @@ export default function Topbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-3 w-[calc(100vw-32px)] sm:w-96 bg-surface border border-line rounded-3xl shadow-2xl overflow-hidden z-50 backdrop-blur-2xl"
+                className="absolute right-0 mt-3 w-[calc(100vw-32px)] sm:w-96 bg-surface border border-line rounded-2xl shadow-[var(--shadow-menu)] overflow-hidden z-50"
               >
                 <div className="px-5 py-3.5 border-b border-line flex justify-between items-center bg-surface-raised">
                   <div className="flex items-center gap-2">
@@ -383,7 +383,7 @@ export default function Topbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-3 w-64 bg-surface border border-line rounded-3xl shadow-2xl overflow-hidden z-50 p-2 backdrop-blur-2xl"
+                className="absolute right-0 mt-3 w-64 bg-surface border border-line rounded-2xl shadow-[var(--shadow-menu)] overflow-hidden z-50 p-2"
               >
                 <div className="px-3 py-2.5 mb-1 border-b border-line flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/40 p-[1.5px] shrink-0">

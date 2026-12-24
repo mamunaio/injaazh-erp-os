@@ -179,7 +179,7 @@ export function useSeoWorkspace(initialProject: any) {
         subtitle: 'Everything on the list',
         badge: '100% Scope',
         icon: CheckSquare,
-        color: '#6324FC',
+        color: '#0E8A8F',
       },
       {
         id: 'verified-live',
@@ -209,7 +209,7 @@ export function useSeoWorkspace(initialProject: any) {
         subtitle: 'Being worked on',
         badge: 'Active Sprints',
         icon: Clock,
-        color: '#00E5FF',
+        color: '#3B7DD8',
       },
       {
         id: 'pending-backlog',

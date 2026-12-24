@@ -23,8 +23,6 @@ const WHY: Record<FailureKind, string> = {
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-const QUIET = 'inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-[13px] font-bold text-primary transition-colors hover:border-brand-ink disabled:opacity-50';
-
 function State({ on, paused }: { on: boolean; paused: boolean }) {
   const [word, look] = !on
     ? ['Off', 'text-secondary bg-surface-raised border-line']
@@ -56,7 +54,7 @@ function ModelPicker({ provider, value, onChange, className }: { provider: AiPro
   const [byHand, setByHand] = useState(!!value && !known.includes(value));
   return (
     <>
-      <select value={byHand ? OTHER : value} onChange={(e) => (setByHand(e.target.value === OTHER), onChange(e.target.value === OTHER ? '' : e.target.value))} className={`${className} cursor-pointer`}>
+      <select value={byHand ? OTHER : value} onChange={(e) => (setByHand(e.target.value === OTHER), onChange(e.target.value === OTHER ? '' : e.target.value))} className={className}>
         <option value="">Automatic (recommended)</option>
         {known.map((m) => <option key={m} value={m}>{m}</option>)}
         <option value={OTHER}>Another one…</option>
@@ -93,18 +91,18 @@ function ModelLine({ provider, model, save }: { provider: AiProvider; model: str
     >
       <label className="block text-[13px] font-bold text-secondary">
         Model
-        <ModelPicker provider={provider} value={draft} onChange={setDraft} className="mt-1 w-full rounded-xl border border-line bg-surface-raised px-3 py-2 text-[13px] font-normal text-primary placeholder:text-secondary focus:border-brand focus:outline-none" />
+        <ModelPicker provider={provider} value={draft} onChange={setDraft} className="control control-sm mt-1" />
       </label>
       <div className="flex gap-1.5">
-        <button type="submit" disabled={saving} className="inline-flex min-h-9 items-center rounded-xl bg-brand px-3 text-[13px] font-bold text-white hover:brightness-110 disabled:opacity-50">Save model</button>
-        <button type="button" onClick={() => setDraft(null)} className={QUIET}>Cancel</button>
+        <button type="submit" disabled={saving} className="btn btn-primary btn-sm">Save model</button>
+        <button type="button" onClick={() => setDraft(null)} className="btn btn-quiet btn-sm">Cancel</button>
       </div>
     </form>
   );
 }
 
 const TestButton = ({ busy, disabled, onClick }: { busy: boolean; disabled: boolean; onClick(): void }) => (
-  <button type="button" disabled={disabled} onClick={onClick} className={QUIET}>
+  <button type="button" disabled={disabled} onClick={onClick} className="btn btn-quiet btn-sm">
     {busy ? <Activity size={14} className="animate-spin" /> : <Zap size={14} />} {busy ? 'Testing' : 'Test'}
   </button>
 );
@@ -243,7 +241,7 @@ export default function AiKeysManager() {
             <select
               value={provider}
               onChange={(e: any) => (setProvider(e.target.value), setModelId(''))}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-heading font-bold appearance-none cursor-pointer"
+              className="control"
             >
               <option value="gemini">Google Gemini</option>
               <option value="openai">OpenAI (ChatGPT)</option>
@@ -259,7 +257,7 @@ export default function AiKeysManager() {
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-mono transition-all placeholder:text-secondary"
+              className="control font-mono"
               placeholder="sk-..."
               required
             />
@@ -270,7 +268,7 @@ export default function AiKeysManager() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs transition-all placeholder:text-secondary"
+              className="control"
               placeholder="e.g. Primary Groq Key"
             />
           </div>
@@ -281,7 +279,7 @@ export default function AiKeysManager() {
               provider={provider}
               value={modelId}
               onChange={setModelId}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs transition-all placeholder:text-secondary"
+              className="control"
             />
             <p className="mt-1.5 text-[13px] leading-snug text-secondary">Automatic takes the best one that answers.</p>
           </div>
@@ -291,7 +289,7 @@ export default function AiKeysManager() {
               type="number"
               value={dailyLimit}
               onChange={(e) => setDailyLimit(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs font-mono transition-all"
+              className="control font-mono"
               min="1"
             />
           </div>
@@ -299,7 +297,7 @@ export default function AiKeysManager() {
             <button
               type="submit"
               disabled={isAdding}
-              className="flex items-center gap-1.5 px-5 py-2.5 bg-brand hover:brightness-110 text-white font-heading font-bold rounded-xl transition-all disabled:opacity-50 text-xs"
+              className="btn btn-primary"
             >
               {isAdding ? <Activity className="animate-spin" size={14} /> : <Save size={14} />}
               Save API Key
@@ -373,14 +371,14 @@ export default function AiKeysManager() {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <TestButton busy={testing === k._id} disabled={testing !== null} onClick={() => handleTest(k._id)} />
-                      <button type="button" onClick={() => handleToggle(k._id, k.isActive)} className={k.isActive ? QUIET : 'inline-flex min-h-9 items-center rounded-xl bg-brand px-3 text-[13px] font-bold text-white transition-all hover:brightness-110'}>
+                      <button type="button" onClick={() => handleToggle(k._id, k.isActive)} className={`btn btn-sm ${k.isActive ? 'btn-quiet' : 'btn-primary'}`}>
                         {k.isActive ? 'Turn off' : 'Turn on'}
                       </button>
                       <button
                         type="button"
                         aria-label="Delete key"
                         onClick={() => handleDelete(k._id)}
-                        className="inline-flex h-9 w-9 items-center justify-center text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors"
+                        className="icon-btn icon-btn-danger"
                       >
                         <Trash2 size={14} />
                       </button>

@@ -31,13 +31,13 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
         <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => retry()}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:brightness-110 transition-all"
+            className="btn btn-primary"
           >
             <RotateCcw size={16} /> Try again
           </button>
           <Link
             href="/dashboard"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-line px-5 py-2.5 text-sm font-bold text-primary hover:border-brand/50 transition-all"
+            className="btn btn-quiet"
           >
             <LayoutDashboard size={16} /> Dashboard
           </Link>

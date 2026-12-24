@@ -526,7 +526,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                 <select
                   value={tierFilter}
                   onChange={(e: any) => setTierFilter(e.target.value)}
-                  className="bg-surface-raised border border-line rounded-xl px-3 py-2 text-xs font-heading font-bold text-slate-700 dark:text-secondary focus:text-slate-900 dark:focus:text-white outline-none cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-all"
+                  className="control w-auto"
                 >
                   <option value="All">All sizes</option>
                   <option value="VIP">Over $5,000</option>
@@ -538,7 +538,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                 <select
                   value={sortBy}
                   onChange={(e: any) => setSortBy(e.target.value)}
-                  className="bg-surface-raised border border-line rounded-xl px-3 py-2 text-xs font-heading font-bold text-slate-700 dark:text-secondary focus:text-slate-900 dark:focus:text-white outline-none cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-all"
+                  className="control w-auto"
                 >
                   <option value="revenue-desc">Highest spend</option>
                   <option value="revenue-asc">Lowest spend</option>
@@ -550,7 +550,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                 {/* Export CSV Button */}
                 <button 
                   onClick={handleExportCSV}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-heading font-bold bg-surface-raised hover:bg-surface-raised text-slate-700 dark:text-secondary hover:text-primary border border-line hover:border-black/20 dark:hover:border-white/20 transition-all cursor-pointer shadow-sm"
+                  className="btn btn-quiet"
                   title="Export Clients to CSV"
                 >
                   <DownloadCloud size={14} />
@@ -600,7 +600,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
             </p>
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-heading font-bold transition-all"
+              className="btn btn-primary"
             >
               <Plus size={14} /> Add New Client
             </button>
@@ -715,7 +715,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           <button
                             type="button"
                             onClick={(e) => handleCopyEmail(client.email, e)}
-                            className="p-1 text-secondary hover:text-brand-ink transition-colors"
+                            className="icon-btn"
                             title="Copy Email"
                           >
                             {copiedEmail === client.email ? <Check size={11} className="text-emerald-700 dark:text-emerald-300" /> : <Copy size={11} />}
@@ -755,7 +755,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           e.stopPropagation();
                           setSelectedClient(client);
                         }}
-                        className="flex-1 py-1.5 rounded-lg bg-surface-raised hover:bg-brand/10 dark:hover:bg-brand/20 text-slate-700 dark:text-secondary hover:text-brand-ink text-[13px] font-heading font-bold transition-all flex items-center justify-center gap-1 border border-line hover:border-indigo-300 dark:hover:border-brand/40"
+                        className="btn btn-quiet btn-sm flex-1"
                       >
                         <FileText size={12} /> Details
                       </button>
@@ -776,7 +776,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                       <button
                         type="button"
                         onClick={(e) => openEditModal(client, e)}
-                        className="p-1.5 rounded-lg bg-surface-raised hover:bg-surface-raised text-slate-600 dark:text-secondary hover:text-primary transition-colors border border-line"
+                        className="icon-btn icon-btn-boxed"
                         title="Edit Client"
                       >
                         <Edit2 size={13} />
@@ -785,7 +785,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                       <button
                         type="button"
                         onClick={(e) => handleDeleteClient(client._id, e)}
-                        className="p-1.5 rounded-lg bg-surface-raised hover:bg-rose-50 dark:hover:bg-rose-500/20 text-slate-600 dark:text-secondary hover:text-rose-600 dark:hover:text-rose-400 transition-colors border border-line hover:border-rose-200 dark:hover:border-rose-500/30"
+                        className="icon-btn icon-btn-danger icon-btn-boxed"
                         title="Delete Client"
                       >
                         <Trash2 size={13} />
@@ -934,7 +934,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                               <button
                                 type="button"
                                 onClick={() => setSelectedClient(client)}
-                                className="p-1.5 rounded-lg bg-surface-raised hover:bg-surface-raised text-slate-600 dark:text-secondary hover:text-primary transition-colors"
+                                className="icon-btn"
                                 title="Open details"
                               >
                                 <FileText size={13} />
@@ -942,7 +942,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                               <button
                                 type="button"
                                 onClick={(e) => openEditModal(client, e)}
-                                className="p-1.5 rounded-lg bg-surface-raised hover:bg-surface-raised text-slate-600 dark:text-secondary hover:text-primary transition-colors"
+                                className="icon-btn"
                                 title="Edit"
                               >
                                 <Edit2 size={13} />
@@ -950,7 +950,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                               <button
                                 type="button"
                                 onClick={(e) => handleDeleteClient(client._id, e)}
-                                className="p-1.5 rounded-lg bg-surface-raised hover:bg-rose-50 dark:hover:bg-rose-500/20 text-slate-600 dark:text-secondary hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                                className="icon-btn icon-btn-danger"
                                 title="Delete"
                               >
                                 <Trash2 size={13} />
@@ -987,7 +987,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                     window.scrollTo({ top: 350, behavior: 'smooth' });
                   }}
                   disabled={validPage === 1}
-                  className="px-3.5 py-1.5 rounded-xl border border-line bg-surface text-xs font-heading font-bold text-primary disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface-raised transition-all flex items-center gap-1 shadow-sm"
+                  className="btn btn-quiet btn-sm"
                 >
                   <ChevronLeft size={14} />
                   <span>Prev</span>
@@ -1023,7 +1023,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                     window.scrollTo({ top: 350, behavior: 'smooth' });
                   }}
                   disabled={validPage === totalPages}
-                  className="px-3.5 py-1.5 rounded-xl border border-line bg-surface text-xs font-heading font-bold text-primary disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface-raised transition-all flex items-center gap-1 shadow-sm"
+                  className="btn btn-quiet btn-sm"
                 >
                   <span>Next</span>
                   <ChevronRight size={14} />
@@ -1096,7 +1096,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
 
                     <button 
                       onClick={() => setSelectedClient(null)} 
-                      className="p-2 rounded-xl bg-surface-raised hover:bg-rose-50 dark:hover:bg-rose-500/20 text-slate-600 dark:text-secondary hover:text-rose-600 dark:hover:text-rose-400 border border-line hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors shrink-0"
+                      className="icon-btn icon-btn-danger icon-btn-boxed shrink-0"
                     >
                       <X size={16} />
                     </button>
@@ -1300,14 +1300,14 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           value={notesDraft}
                           onChange={(e) => setNotesDraft(e.target.value)}
                           placeholder="Record project briefs, negotiation notes, preferred communication channels, hourly rates, or delivery expectations..."
-                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-2xl p-4 text-xs text-primary placeholder:text-secondary outline-none transition-colors resize-none leading-relaxed font-sans"
+                          className="control resize-none leading-relaxed"
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
                             onClick={handleSaveNotes}
                             disabled={isSavingNotes || notesDraft === (selectedClient.notes || '')}
-                            className="px-5 py-2 rounded-xl bg-brand hover:brightness-110 disabled:opacity-40 text-xs font-heading font-bold text-white transition-all flex items-center gap-1.5"
+                            className="btn btn-primary"
                           >
                             <Sparkles size={13} />
                             <span>{isSavingNotes ? 'Saving...' : 'Save Notes'}</span>
@@ -1360,7 +1360,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                   <button
                     type="button"
                     onClick={(e) => handleDeleteClient(selectedClient._id, e)}
-                    className="px-3.5 py-2 rounded-xl text-xs font-heading font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors border border-transparent hover:border-rose-200 dark:hover:border-rose-500/30 flex items-center gap-1.5"
+                    className="btn btn-danger-quiet"
                   >
                     <Trash2 size={13} /> Delete Client
                   </button>
@@ -1369,7 +1369,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                     <button
                       type="button"
                       onClick={() => openEditModal(selectedClient)}
-                      className="px-4 py-2 rounded-xl bg-surface-raised hover:bg-surface-raised text-xs font-heading font-bold text-primary border border-line transition-colors flex items-center gap-1.5"
+                      className="btn btn-quiet"
                     >
                       <Edit2 size={13} /> Edit Profile
                     </button>
@@ -1379,7 +1379,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                         setCreateProjectPlatform(selectedClient.platform || 'Freelancer');
                         setIsCreateProjectOpen(true);
                       }}
-                      className="px-4 py-2 rounded-xl bg-brand hover:brightness-110 text-xs font-heading font-bold text-white transition-all flex items-center gap-1.5"
+                      className="btn btn-primary"
                     >
                       <Plus size={13} /> New Project
                     </button>
@@ -1432,7 +1432,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
 
                   <button 
                     onClick={closeModal} 
-                    className="p-2 rounded-xl bg-surface-raised hover:bg-rose-50 dark:hover:bg-rose-500/20 text-slate-600 dark:text-secondary hover:text-rose-600 dark:hover:text-rose-400 border border-line hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors"
+                    className="icon-btn icon-btn-danger icon-btn-boxed"
                   >
                     <X size={16} />
                   </button>
@@ -1488,7 +1488,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           value={formData.name}
                           onChange={e => setFormData({ ...formData, name: e.target.value })}
                           placeholder="e.g. Sarah Jenkins"
-                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                          className="control pl-10"
                         />
                       </div>
                     </div>
@@ -1504,7 +1504,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           value={formData.company}
                           onChange={e => setFormData({ ...formData, company: e.target.value })}
                           placeholder="e.g. Apex Digital Corp"
-                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                          className="control pl-10"
                         />
                       </div>
                     </div>
@@ -1523,7 +1523,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           value={formData.email}
                           onChange={e => setFormData({ ...formData, email: e.target.value })}
                           placeholder="sarah@apexdigital.com"
-                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                          className="control pl-10"
                         />
                       </div>
                     </div>
@@ -1539,7 +1539,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           value={formData.country}
                           onChange={handleCountryChange}
                           placeholder="e.g. United States, Germany, UAE"
-                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                          className="control pl-10"
                         />
                       </div>
                     </div>
@@ -1557,7 +1557,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                         value={formData.timezone}
                         onChange={e => setFormData({ ...formData, timezone: e.target.value })}
                         placeholder="e.g. America/New_York or EST (UTC-5)"
-                        className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary tabular-nums placeholder:text-secondary outline-none transition-colors"
+                        className="control pl-10 tabular-nums"
                       />
                     </div>
                   </div>
@@ -1575,7 +1575,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           value={formData.profileLink}
                           onChange={e => setFormData({ ...formData, profileLink: e.target.value })}
                           placeholder="https://freelancer.com/u/clientname"
-                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                          className="control pl-10"
                         />
                       </div>
                     </div>
@@ -1591,7 +1591,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                           value={formData.profilePic}
                           onChange={e => setFormData({ ...formData, profilePic: e.target.value })}
                           placeholder="https://..."
-                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                          className="control pl-10"
                         />
                       </div>
                     </div>
@@ -1607,7 +1607,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                       value={formData.notes}
                       onChange={e => setFormData({ ...formData, notes: e.target.value })}
                       placeholder="Brief notes about the client, project preferences, or contract details..."
-                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl p-3 text-xs text-primary placeholder:text-secondary outline-none transition-colors resize-none leading-relaxed"
+                      className="control resize-none leading-relaxed"
                     />
                   </div>
 
@@ -1618,7 +1618,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-slate-600 dark:text-secondary hover:text-primary transition-colors"
+                    className="btn btn-plain"
                   >
                     Cancel
                   </button>
@@ -1626,7 +1626,7 @@ export default function ClientHubClient({ initialClients = [] }: ClientHubClient
                     type="submit"
                     form="client-form"
                     disabled={isSubmitting || !formData.name.trim()}
-                    className="px-6 py-2.5 rounded-xl bg-brand hover:brightness-110 disabled:opacity-50 text-xs font-heading font-bold text-white transition-all flex items-center gap-2"
+                    className="btn btn-primary"
                   >
                     {isSubmitting ? (
                       <>

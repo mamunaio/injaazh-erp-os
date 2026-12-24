@@ -12,9 +12,8 @@ import { undoToast } from './undoToast';
 
 const REPLIES: ReplyTag[] = ['None', 'Positive', 'Neutral', 'Negative', 'Unsubscribe'];
 
-const field = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-primary';
-const button =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-primary transition-colors hover:border-brand-ink disabled:cursor-not-allowed disabled:opacity-50';
+const field = 'control';
+const button = 'btn btn-quiet';
 
 interface ProspectsFocusProps {
   /** Prospects that match the current search and filters. */
@@ -105,7 +104,7 @@ export default function ProspectsFocus({
               type="button"
               onClick={onNew}
               disabled={readOnly}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+              className="btn btn-primary"
             >
               <Plus className="h-4 w-4" /> Add
             </button>
@@ -349,7 +348,7 @@ function ProspectDetail({ prospect: p, today, readOnly, onContacted, onMove, onC
             type="button"
             onClick={onContacted}
             disabled={readOnly}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50 sm:w-auto"
+            className="btn btn-primary w-full sm:w-auto"
           >
             <Check className="h-5 w-5" /> {linkedin && p.status === 'Connected' ? 'Message sent, show next' : 'Contacted, show next'}
           </button>

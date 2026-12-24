@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { CalendarDays, PlusCircle, Building, Sparkles, Check, Edit2, Trash2, X, Search, RotateCcw, Table as TableIcon, LayoutGrid, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronDown, AlertTriangle, Clock } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { FilterSelect, PageSizeDropdown } from '@/components/ui/CustomSelect';
+import { CalendarDays, PlusCircle, Building, Sparkles, Check, Edit2, Trash2, X, Search, RotateCcw, Table as TableIcon, LayoutGrid, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertTriangle, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DeliveryItem, Client } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -124,278 +124,11 @@ const QUICK_SOP_PRESETS = [
   'Bi-Weekly Google Review Response & Monitoring',
 ];
 
-// ==========================================
-// React Portal Dropdown (Never Clipped)
-// ==========================================
-interface DropdownPortalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  triggerRef: React.RefObject<HTMLElement | null>;
-  children: React.ReactNode;
-  minWidth?: number;
-  className?: string;
-}
-
-function DropdownPortal({
-  isOpen,
-  onClose,
-  triggerRef,
-  children,
-  minWidth = 190,
-  className = '',
-}: DropdownPortalProps) {
-  const [mounted, setMounted] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    placement: 'top' | 'bottom';
-  }>({
-    left: 0,
-    width: minWidth,
-    placement: 'bottom',
-  });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const dropdownHeight = 260;
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceAbove = rect.top;
-
-    let placement: 'top' | 'bottom' = 'bottom';
-    if (spaceBelow < dropdownHeight && spaceAbove > spaceBelow) {
-      placement = 'top';
-    }
-
-    const targetWidth = Math.max(minWidth, rect.width);
-    let left = rect.left;
-    if (left + targetWidth > viewportWidth - 12) {
-      left = rect.right - targetWidth;
-    }
-    left = Math.max(12, Math.min(left, viewportWidth - targetWidth - 12));
-
-    if (placement === 'top') {
-      setCoords({
-        bottom: viewportHeight - rect.top + 6,
-        left,
-        width: targetWidth,
-        placement: 'top',
-      });
-    } else {
-      setCoords({
-        top: rect.bottom + 6,
-        left,
-        width: targetWidth,
-        placement: 'bottom',
-      });
-    }
-  }, [minWidth, triggerRef]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    updatePosition();
-    const handleScrollOrResize = () => updatePosition();
-    window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current && triggerRef.current.contains(target)) return;
-      if (menuRef.current && menuRef.current.contains(target)) return;
-      onClose();
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose, updatePosition, triggerRef]);
-
-  if (!mounted || !isOpen) return null;
-
-  return createPortal(
-    <div
-      ref={menuRef}
-      style={{
-        position: 'fixed',
-        top: coords.placement === 'bottom' ? `${coords.top}px` : undefined,
-        bottom: coords.placement === 'top' ? `${coords.bottom}px` : undefined,
-        left: `${coords.left}px`,
-        width: `${coords.width}px`,
-        zIndex: 999999,
-      }}
-      className={`animate-in fade-in-0 zoom-in-95 duration-150 ${className}`}
-    >
-      {children}
-    </div>,
-    document.body
-  );
-}
-
 // Custom Filter Select Component (Portal Powered)
 interface FilterOption {
   value: string;
   label: string;
   color?: string;
-}
-
-interface FilterSelectProps {
-  label: string;
-  value: string;
-  onChange: (val: string) => void;
-  options: FilterOption[];
-  minWidth?: number;
-}
-
-function FilterSelect({ label, value, onChange, options, minWidth = 190 }: FilterSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const selectedOpt = options.find((o) => o.value === value) || options[0];
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-xs font-semibold text-primary hover:border-slate-300 dark:hover:border-white/20 transition-all select-none"
-      >
-        <div className="flex items-center space-x-1.5">
-          {selectedOpt?.color && (
-            <span
-              className="h-2 w-2 rounded-full shrink-0"
-              style={{
-                backgroundColor: selectedOpt.color,
-              }}
-            />
-          )}
-          <span className="text-secondary font-normal">{label}:</span>
-          <span className="font-bold text-primary max-w-[130px] truncate">
-            {selectedOpt?.label || value}
-          </span>
-        </div>
-        <ChevronDown className={`h-3.5 w-3.5 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={minWidth}
-        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
-      >
-        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
-          {label}
-        </div>
-        <div className="max-h-60 overflow-y-auto custom-scrollbar">
-          {options.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
-                  isSelected
-                    ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                    : 'text-primary hover:bg-surface-raised'
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  {opt.color && (
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: opt.color,
-                      }}
-                    />
-                  )}
-                  <span className="truncate">{opt.label}</span>
-                </div>
-                {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
-              </button>
-            );
-          })}
-        </div>
-      </DropdownPortal>
-    </>
-  );
-}
-
-// Page Size Dropdown
-interface PageSizeDropdownProps {
-  pageSize: number;
-  onSelect: (size: number) => void;
-}
-
-function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const options = [10, 25, 50];
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-1 rounded-xl border border-line bg-surface-raised px-2.5 py-1 text-xs tabular-nums font-bold text-primary hover:bg-surface-raised transition"
-      >
-        <span>{pageSize}</span>
-        <ChevronDown className={`h-3 w-3 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={90}
-        className="rounded-xl border border-line bg-surface p-1 shadow-2xl "
-      >
-        {options.map((opt) => (
-          <button
-            key={opt}
-            type="button"
-            onClick={() => {
-              onSelect(opt);
-              setIsOpen(false);
-            }}
-            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs tabular-nums transition-colors ${
-              opt === pageSize
-                ? 'bg-brand/10 text-brand-ink font-bold'
-                : 'text-primary hover:bg-surface-raised'
-            }`}
-          >
-            <span>{opt}</span>
-            {opt === pageSize && <Check size={12} className="text-brand-ink" />}
-          </button>
-        ))}
-      </DropdownPortal>
-    </>
-  );
 }
 
 export default function DeliveryCalendarView({
@@ -788,7 +521,7 @@ export default function DeliveryCalendarView({
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-2xl border border-line bg-surface-raised py-2.5 pl-10 pr-9 text-sm text-primary placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
+            className="control pl-10 pr-9"
           />
           {searchTerm && (
             <button
@@ -844,7 +577,7 @@ export default function DeliveryCalendarView({
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition"
+              className="btn btn-danger-quiet"
               title="Reset all filters"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -900,7 +633,7 @@ export default function DeliveryCalendarView({
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition active:scale-95"
+            className="btn btn-primary"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Add task</span>
@@ -1097,7 +830,7 @@ export default function DeliveryCalendarView({
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
+                              className="btn btn-primary"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset Filters</span>
@@ -1228,7 +961,7 @@ export default function DeliveryCalendarView({
                               <button
                                 type="button"
                                 onClick={() => handleMarkDoneToday(item)}
-                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-white bg-emerald-700 hover:opacity-95 shadow-sm transition active:scale-95"
+                                className="btn btn-primary btn-sm"
                                 title="Mark Completed Today & Advance Cadence"
                               >
                                 <Check className="h-3 w-3" />
@@ -1238,7 +971,7 @@ export default function DeliveryCalendarView({
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(item)}
-                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition"
+                                className="icon-btn"
                                 title="Edit task"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1246,7 +979,7 @@ export default function DeliveryCalendarView({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteWithConfirm(item)}
-                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
+                                className="icon-btn icon-btn-danger"
                                 title="Delete task"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1288,7 +1021,7 @@ export default function DeliveryCalendarView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage(1)}
-                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="icon-btn"
                     title="First Page"
                   >
                     <ChevronsLeft className="h-4 w-4" />
@@ -1297,7 +1030,7 @@ export default function DeliveryCalendarView({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="icon-btn"
                     title="Previous Page"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -1330,7 +1063,7 @@ export default function DeliveryCalendarView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="icon-btn"
                     title="Next Page"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -1339,7 +1072,7 @@ export default function DeliveryCalendarView({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage(totalPages)}
-                    className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:pointer-events-none transition"
+                    className="icon-btn"
                     title="Last Page"
                   >
                     <ChevronsRight className="h-4 w-4" />
@@ -1366,7 +1099,7 @@ export default function DeliveryCalendarView({
                 {hasActiveFilters && (
                   <button
                     onClick={handleResetFilters}
-                    className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
+                    className="btn btn-primary"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset Filters</span>
@@ -1459,7 +1192,7 @@ export default function DeliveryCalendarView({
                       <button
                         type="button"
                         onClick={() => handleMarkDoneToday(item)}
-                        className="flex items-center space-x-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:opacity-95 shadow-sm transition active:scale-95"
+                        className="btn btn-primary btn-sm"
                       >
                         <Check size={13} />
                         <span>Done Today</span>
@@ -1469,14 +1202,14 @@ export default function DeliveryCalendarView({
                         <button
                           type="button"
                           onClick={() => handleStartEdit(item)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-brand-ink bg-brand/10 hover:bg-brand/20 transition"
+                          className="btn btn-soft btn-sm"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteWithConfirm(item)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition"
+                          className="btn btn-danger-quiet btn-sm"
                         >
                           Delete
                         </button>
@@ -1530,7 +1263,7 @@ export default function DeliveryCalendarView({
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="rounded-full p-2 text-secondary hover:text-slate-600 dark:hover:text-white hover:bg-surface-raised transition"
+                  className="icon-btn"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1556,7 +1289,7 @@ export default function DeliveryCalendarView({
                         <select
                           value={formClient}
                           onChange={(e) => setFormClient(e.target.value)}
-                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
+                          className="control"
                         >
                           {clients.map((c) => (
                             <option key={c.id} value={c.name}>
@@ -1571,7 +1304,7 @@ export default function DeliveryCalendarView({
                           placeholder="e.g. Apex Comfort HVAC"
                           value={formClient}
                           onChange={(e) => setFormClient(e.target.value)}
-                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
+                          className="control"
                         />
                       )}
                     </div>
@@ -1583,7 +1316,7 @@ export default function DeliveryCalendarView({
                       <select
                         value={formFrequency}
                         onChange={(e) => setFormFrequency(e.target.value as CadenceFrequency)}
-                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3 py-2 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
+                        className="control"
                       >
                         <option value="Weekly">Weekly (Every 7 Days)</option>
                         <option value="Bi-weekly">Bi-weekly (Every 14 Days)</option>
@@ -1613,7 +1346,7 @@ export default function DeliveryCalendarView({
                     placeholder="e.g. Weekly GBP offer post & geo-tagged photo..."
                     value={formTask}
                     onChange={(e) => setFormTask(e.target.value)}
-                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-primary outline-none transition-colors font-medium"
+                    className="control"
                   />
 
                   {/* Preset Quick Chips */}
@@ -1627,7 +1360,7 @@ export default function DeliveryCalendarView({
                           key={pst}
                           type="button"
                           onClick={() => setFormTask(pst)}
-                          className="rounded-lg bg-surface border border-line hover:border-slate-300 dark:hover:border-white/20 px-2 py-1 text-[13px] text-secondary hover:text-primary transition"
+                          className="chip"
                         >
                           + {pst}
                         </button>
@@ -1653,7 +1386,6 @@ export default function DeliveryCalendarView({
                       <DatePicker
                         value={formNextDue}
                         onChange={setFormNextDue}
-                        color="#0E8A8F"
                         placeholder="Select Next Due Date"
                       />
                     </div>
@@ -1676,7 +1408,7 @@ export default function DeliveryCalendarView({
                     placeholder="e.g. Canva design template: https://canva.com/..., Geo-imgr upload folder attached in client hub..."
                     value={formNotes}
                     onChange={(e) => setFormNotes(e.target.value)}
-                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl p-3 text-xs text-primary outline-none transition-colors resize-none leading-relaxed"
+                    className="control resize-none leading-relaxed"
                   />
                 </div>
 
@@ -1687,7 +1419,7 @@ export default function DeliveryCalendarView({
                       <button
                         type="button"
                         onClick={() => handleDeleteWithConfirm(editingItem)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
+                        className="btn btn-danger-quiet"
                       >
                         <Trash2 size={13} />
                         <span>Delete SOP</span>
@@ -1699,14 +1431,14 @@ export default function DeliveryCalendarView({
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised border border-line transition"
+                      className="btn btn-quiet"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-brand hover:opacity-95 shadow-md transition disabled:opacity-50 active:scale-95"
+                      className="btn btn-primary"
                     >
                       {submitting ? 'Saving...' : editingItem ? 'Save changes' : 'Save task'}
                     </button>

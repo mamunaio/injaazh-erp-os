@@ -218,7 +218,7 @@ export default function RequirementsManagerClient({
               placeholder="Search specifications by title, client, or doc number..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-9 pr-3.5 py-2.5 focus:outline-none focus:border-brand transition-all placeholder:text-secondary font-medium"
+              className="control pl-9"
             />
           </div>
 
@@ -273,7 +273,7 @@ export default function RequirementsManagerClient({
               </p>
               <Link
                 href="/requirements/create"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-heading font-bold transition-all"
+                className="btn btn-primary"
               >
                 <Plus size={14} /> Create Requirement Doc
               </Link>
@@ -383,7 +383,7 @@ export default function RequirementsManagerClient({
                             <Link
                               href={`/requirements/${doc.slug || doc.docNumber || doc._id}`}
                               target="_blank"
-                              className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
+                              className="icon-btn"
                               title="Open Client Public Scope View"
                             >
                               <ExternalLink size={15} />
@@ -393,7 +393,7 @@ export default function RequirementsManagerClient({
                             <button
                               type="button"
                               onClick={() => handleCopyClientLink(doc)}
-                              className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
+                              className="icon-btn"
                               title="Copy Shareable Public Link"
                             >
                               {copiedId === doc._id ? (
@@ -408,7 +408,7 @@ export default function RequirementsManagerClient({
                               type="button"
                               onClick={() => handleSendEmail(doc)}
                               disabled={sendingEmailId === doc._id}
-                              className="p-2 rounded-xl text-secondary hover:text-blue-500 hover:bg-blue-500/10 transition-colors disabled:opacity-50"
+                              className="icon-btn"
                               title="Send Specification Email to Client"
                             >
                               {sendingEmailId === doc._id ? (
@@ -421,7 +421,7 @@ export default function RequirementsManagerClient({
                             {/* Edit */}
                             <Link
                               href={`/requirements/${doc._id}/edit`}
-                              className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand-ink/10 transition-colors"
+                              className="icon-btn"
                               title="Edit Requirement Document"
                             >
                               <Edit size={15} />
@@ -431,7 +431,7 @@ export default function RequirementsManagerClient({
                             <button
                               type="button"
                               onClick={() => handleDelete(doc._id)}
-                              className="p-2 rounded-xl text-secondary hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                              className="icon-btn icon-btn-danger"
                               title="Delete Requirement Document"
                             >
                               <Trash2 size={15} />

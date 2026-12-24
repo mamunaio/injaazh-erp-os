@@ -108,7 +108,7 @@ export default function IslamicSplashModal({ islamicQuote }: IslamicSplashModalP
               <div className="mt-16 mb-auto flex justify-center w-full">
                 <button 
                   onClick={() => setMinimized(true)}
-                  className="flex items-center gap-3 px-10 py-5 bg-brand hover:from-indigo-400 hover:to-purple-500 text-primary font-bold text-lg rounded-2xl shadow-xl transition-all transform active:scale-95"
+                  className="btn btn-plain"
                 >
                   <PlayCircle size={28} />
                   Bismillah, Start Work
@@ -144,7 +144,7 @@ export default function IslamicSplashModal({ islamicQuote }: IslamicSplashModalP
                   setShowSplash(true);
                   setMinimized(false);
                 }}
-                className="text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 px-5 py-2 rounded-xl transition-all shrink-0 border border-indigo-500/20"
+                className="btn btn-quiet shrink-0"
               >
                 Read Full
               </button>

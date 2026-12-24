@@ -43,8 +43,8 @@ export const TASK_APPROVAL_SCOPE_OPTIONS: CustomSelectOption[] = [
 ];
 
 export const KEYWORD_TYPE_OPTIONS: CustomSelectOption[] = [
-  { value: 'Primary', label: 'Primary Target', color: '#6324FC' },
-  { value: 'Secondary', label: 'Secondary / Long-Tail', color: '#00E5FF' },
+  { value: 'Primary', label: 'Primary Target', color: '#0E8A8F' },
+  { value: 'Secondary', label: 'Secondary / Long-Tail', color: '#3B7DD8' },
 ];
 
 export const KEYWORD_TYPE_FILTER_OPTIONS: CustomSelectOption[] = [
@@ -54,7 +54,7 @@ export const KEYWORD_TYPE_FILTER_OPTIONS: CustomSelectOption[] = [
 
 export const SEARCH_INTENT_OPTIONS: CustomSelectOption[] = [
   { value: 'Commercial', label: 'Commercial (High Intent)', color: '#10B981' },
-  { value: 'Transactional', label: 'Transactional (Booking/Purchase)', color: '#6324FC' },
+  { value: 'Transactional', label: 'Transactional (Booking/Purchase)', color: '#0E8A8F' },
   { value: 'Informational', label: 'Informational (Guides/Articles)', color: '#3B82F6' },
   { value: 'Navigational', label: 'Navigational (Brand/Location)', color: '#F59E0B' },
 ];
@@ -87,8 +87,8 @@ export const REPORT_STATUS_OPTIONS: CustomSelectOption[] = [
 ];
 
 export const KEYWORD_ROLE_OPTIONS: CustomSelectOption[] = [
-  { value: 'Primary', label: 'Primary Strategic Role', color: '#6324FC' },
-  { value: 'Secondary', label: 'Secondary / Supporting Role', color: '#00E5FF' },
+  { value: 'Primary', label: 'Primary Strategic Role', color: '#0E8A8F' },
+  { value: 'Secondary', label: 'Secondary / Supporting Role', color: '#3B7DD8' },
 ];
 
 export const KEYWORD_ROLE_FILTER_OPTIONS: CustomSelectOption[] = [
@@ -97,7 +97,7 @@ export const KEYWORD_ROLE_FILTER_OPTIONS: CustomSelectOption[] = [
 ];
 
 export const OBSERVATION_SOURCE_OPTIONS: CustomSelectOption[] = [
-  { value: 'Manual', label: 'Manual Entry', color: '#6324FC' },
+  { value: 'Manual', label: 'Manual Entry', color: '#0E8A8F' },
   { value: 'GSC', label: 'Google Search Console', color: '#3B82F6' },
   { value: 'GBP', label: 'Google Business Profile', color: '#10B981' },
   { value: 'PageSpeed', label: 'Google PageSpeed Insights', color: '#F59E0B' },
@@ -134,7 +134,7 @@ export const AEO_PLATFORM_OPTIONS: CustomSelectOption[] = [
   { value: 'Perplexity', label: 'Perplexity AI', color: '#20B2AA' },
   { value: 'Gemini', label: 'Google Gemini', color: '#1A73E8' },
   { value: 'Claude', label: 'Anthropic Claude', color: '#D97706' },
-  { value: 'Other', label: 'Other AI Platform', color: '#6324FC' },
+  { value: 'Other', label: 'Other AI Platform', color: '#0E8A8F' },
 ];
 
 export const AEO_PLATFORM_FILTER_OPTIONS: CustomSelectOption[] = [

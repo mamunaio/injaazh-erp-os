@@ -22,7 +22,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
       {/* MODAL: ADD / EDIT KEYWORD MAPPING (Phase 5) */}
       {/* ========================================================================= */}
       {isKeywordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-3xl border border-line shadow-2xl max-w-xl w-full overflow-hidden text-primary animate-in fade-in zoom-in-95 duration-150">
 
             {/* Modal Header */}
@@ -41,7 +41,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
               <button
                 type="button"
                 onClick={() => setIsKeywordModalOpen(false)}
-                className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors"
+                className="icon-btn"
               >
                 <X size={18} />
               </button>
@@ -60,7 +60,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. wedding photographer new jersey"
                   value={keywordForm.keyword}
                   onChange={(e) => setKeywordForm({ ...keywordForm, keyword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs font-bold focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -116,7 +116,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. https://hectorriveraphotography.com/pricing"
                   value={keywordForm.targetUrl}
                   onChange={(e) => setKeywordForm({ ...keywordForm, targetUrl: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                  className="control tabular-nums"
                 />
               </div>
 
@@ -131,7 +131,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 1200"
                     value={keywordForm.searchVolume || ''}
                     onChange={(e) => setKeywordForm({ ...keywordForm, searchVolume: parseInt(e.target.value) || 0 })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                    className="control tabular-nums"
                   />
                 </div>
 
@@ -146,7 +146,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 42"
                     value={keywordForm.keywordDifficulty || ''}
                     onChange={(e) => setKeywordForm({ ...keywordForm, keywordDifficulty: parseInt(e.target.value) || 0 })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                    className="control tabular-nums"
                   />
                 </div>
 
@@ -159,7 +159,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. New Jersey, US"
                     value={keywordForm.targetLocation}
                     onChange={(e) => setKeywordForm({ ...keywordForm, targetLocation: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                    className="control"
                   />
                 </div>
               </div>
@@ -175,7 +175,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 18 (leave empty if unranked)"
                     value={keywordForm.currentPosition}
                     onChange={(e) => setKeywordForm({ ...keywordForm, currentPosition: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                    className="control tabular-nums"
                   />
                 </div>
 
@@ -189,7 +189,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 3"
                     value={keywordForm.targetPosition}
                     onChange={(e) => setKeywordForm({ ...keywordForm, targetPosition: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                    className="control tabular-nums"
                   />
                 </div>
               </div>
@@ -231,7 +231,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Matches core wedding photography service in Passaic County, high local purchase intent..."
                   value={keywordForm.selectionRationale}
                   onChange={(e) => setKeywordForm({ ...keywordForm, selectionRationale: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -244,7 +244,7 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Align H1, meta description, and alt tags with NJ wedding portfolio gallery..."
                   value={keywordForm.notes}
                   onChange={(e) => setKeywordForm({ ...keywordForm, notes: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -253,14 +253,14 @@ export default function KeywordModal({ ws }: { ws: SeoWorkspace }) {
                 <button
                   type="button"
                   onClick={() => setIsKeywordModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-secondary hover:text-black dark:hover:text-white transition-colors"
+                  className="btn btn-plain"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingKeyword}
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {isSubmittingKeyword ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   <span>{editingKeyword ? 'Update Keyword Mapping' : 'Save Keyword'}</span>

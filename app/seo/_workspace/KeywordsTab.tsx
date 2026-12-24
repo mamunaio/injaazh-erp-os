@@ -119,7 +119,7 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                 placeholder="Search keywords, target URL, or strategy notes..."
                 value={keywordSearchQuery}
                 onChange={(e) => setKeywordSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-surface-raised border border-line rounded-xl text-xs text-primary placeholder:text-slate-400 focus:outline-hidden focus:border-brand transition-colors"
+                className="control pl-9"
               />
             </div>
 
@@ -129,7 +129,6 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                 value={keywordRoleFilter}
                 onChange={(val) => setKeywordRoleFilter(val)}
                 options={KEYWORD_ROLE_FILTER_OPTIONS}
-                size="sm"
                 minWidth={130}
               />
 
@@ -137,7 +136,6 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                 value={keywordTypeFilter}
                 onChange={(val) => setKeywordTypeFilter(val)}
                 options={KEYWORD_TYPE_FILTER_OPTIONS}
-                size="sm"
                 minWidth={130}
               />
 
@@ -145,7 +143,6 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                 value={keywordIntentFilter}
                 onChange={(val) => setKeywordIntentFilter(val)}
                 options={SEARCH_INTENT_FILTER_OPTIONS}
-                size="sm"
                 minWidth={140}
               />
 
@@ -153,7 +150,6 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                 value={keywordStatusFilter}
                 onChange={(val) => setKeywordStatusFilter(val)}
                 options={KEYWORD_STATUS_FILTER_OPTIONS}
-                size="sm"
                 minWidth={140}
               />
             </div>
@@ -200,7 +196,7 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                           <button
                             type="button"
                             onClick={handleOpenAddKeyword}
-                            className="mt-4 px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold shadow-xs hover:brightness-110 transition-all"
+                            className="btn btn-primary mt-4"
                           >
                             + Add First Target Keyword
                           </button>
@@ -222,7 +218,7 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                                 <button
                                   type="button"
                                   onClick={() => setExpandedRationaleKwId(expandedRationaleKwId === (kw._id || kw.keyword) ? null : (kw._id || kw.keyword))}
-                                  className="px-1.5 py-0.5 rounded text-[13px] font-bold bg-brand/10 hover:bg-brand/20 text-brand-ink border border-brand/20 transition-colors flex items-center gap-1 cursor-pointer"
+                                  className="btn btn-soft btn-sm"
                                   title="View Strategic Selection Rationale"
                                 >
                                   <Info size={10} />
@@ -366,7 +362,7 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditKeyword(kw)}
-                                className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
+                                className="icon-btn"
                                 title="Edit keyword mapping"
                               >
                                 <Edit size={14} />
@@ -374,7 +370,7 @@ export default function KeywordsTab({ ws }: { ws: SeoWorkspace }) {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteKeyword(kw)}
-                                className="p-1.5 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                                className="icon-btn icon-btn-danger"
                                 title="Delete keyword"
                               >
                                 <Trash2 size={14} />

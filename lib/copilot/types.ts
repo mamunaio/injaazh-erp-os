@@ -129,7 +129,7 @@ export interface CopilotStatus {
   state: 'ready' | 'cards';
   /** Name of the AI that answers, or the reason why none does. */
   label: string;
-  /** Answers left today, for owner and admin. */
+  /** Requests to the AI left today, for owner and admin. One question takes one to a few. */
   left?: number;
 }
 

@@ -34,8 +34,7 @@ function previewRender(text: string, vars: Record<string, string>) {
   });
 }
 
-const inputCls =
-  'w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand';
+const inputCls = 'control';
 
 export default function QuickSendModal({ isOpen, onClose, senders, templates, onSent }: QuickSendModalProps) {
   const activeSenders = useMemo(() => senders.filter((s) => s.status === 'active'), [senders]);
@@ -181,7 +180,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-line">
           <div>
@@ -193,7 +192,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised"
+            className="icon-btn"
             aria-label="Close"
           >
             <X size={18} />
@@ -353,7 +352,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
                   onChange={(e) => setBodyHtml(e.target.value)}
                   rows={10}
                   placeholder={'Hi {{firstName|there}},\n\n...'}
-                  className="w-full p-3 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-none focus:border-brand"
+                  className="control tabular-nums"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                   {VARS.map((v) => (
@@ -361,7 +360,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
                       key={v}
                       type="button"
                       onClick={() => insertVar(v)}
-                      className="px-2 py-0.5 rounded-lg text-[13px] bg-brand/10 text-brand-ink dark:text-[#a594ff] hover:bg-brand/20"
+                      className="chip"
                     >
                       {v}
                     </button>
@@ -429,7 +428,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-4 rounded-xl border border-line text-xs font-semibold hover:bg-surface-raised"
+              className="btn btn-quiet"
             >
               Cancel
             </button>
@@ -437,7 +436,7 @@ export default function QuickSendModal({ isOpen, onClose, senders, templates, on
               type="button"
               onClick={handleSend}
               disabled={!canSend || sending}
-              className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn btn-primary"
             >
               {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
               Send now

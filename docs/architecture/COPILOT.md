@@ -15,7 +15,7 @@ The panel behind the button in the corner. Code: `components/copilot` (screen), 
 
 | What happens | What it does |
 |---|---|
-| A model is overloaded (503), silent for 20 seconds, or gone | the next model of the same key. The failed one is asked last for two minutes, one that is gone for six hours |
+| A model is overloaded (503), silent for 12 seconds, or gone | the next model of the same key. The failed one is asked last for ten minutes, one that is gone for six hours |
 | Its limit is reached (429) | with Gemini and Groq the next model, otherwise the next key |
 | The model saved with a key does not exist | the usual models of that provider. Settings says so, and the model can be changed there |
 | The key is refused, or has no credit | the next key. This one pauses for one hour, or six. The ERP never switches a key off |

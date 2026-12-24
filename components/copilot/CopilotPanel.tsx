@@ -176,7 +176,7 @@ function Status({ status, failed, t }: { status: CopilotStatus | null; failed: b
   return (
     <p className="flex items-center gap-1.5 truncate text-[13px] text-secondary">
       <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${ready ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-      <span className="truncate">{status.label}{ready ? status.left !== undefined && ` · ${status.left} ${t('leftToday')}` : ` · ${t('cardsOnly')}`}</span>
+      <span className="truncate" title={ready && status.left !== undefined ? t('leftMeans') : undefined}>{status.label}{ready ? status.left !== undefined && ` · ${status.left} ${t('leftToday')}` : ` · ${t('cardsOnly')}`}</span>
     </p>
   );
 }

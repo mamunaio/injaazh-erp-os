@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { Search, Plus, ExternalLink, Edit2, Trash2, Kanban, PanelLeft, Table as TableIcon, Copy, Check, MapPin, Star, Calendar, ArrowUpDown, ArrowUp, ArrowDown, X, Clock, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { BadgeSelect, FilterSelect, PageSizeDropdown } from '@/components/ui/CustomSelect';
+import { Search, Plus, ExternalLink, Edit2, Trash2, Kanban, PanelLeft, Table as TableIcon, Copy, Check, MapPin, Star, Calendar, ArrowUpDown, ArrowUp, ArrowDown, X, Clock, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Prospect, ProspectChannel, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -110,22 +110,22 @@ const getDateStatus = (dateStr?: string | null) => {
   };
 };
 
-const STATUS_OPTIONS: { value: string; label: string; color: string; badge: string }[] = [
-  { value: 'ALL', label: 'Status', color: '#74858A', badge: 'bg-slate-500/10 text-secondary border-slate-500/20' },
-  { value: 'New', label: 'New', color: '#64748B', badge: 'border-line bg-surface-raised text-primary' },
-  { value: 'Verified', label: 'Verified', color: '#3B7DD8', badge: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-400' },
-  { value: 'Email 1 sent', label: 'Email 1 sent', color: '#0E8A8F', badge: 'border-brand/25 bg-brand/10 text-brand-ink' },
-  { value: 'Follow-up 1', label: 'Follow-up 1', color: '#8E6BD0', badge: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400' },
-  { value: 'Follow-up 2', label: 'Follow-up 2', color: '#D2478A', badge: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400' },
-  { value: 'Invite sent', label: 'Invite sent', color: '#2F6FB5', badge: 'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400' },
-  { value: 'Connected', label: 'Connected', color: '#0E8A8F', badge: 'border-brand/25 bg-brand/10 text-brand-ink' },
-  { value: 'Message sent', label: 'Message sent', color: '#8E6BD0', badge: 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-400' },
-  { value: 'Reply received', label: 'Reply received', color: '#14B8A6', badge: 'border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-400' },
-  { value: 'Audit sent', label: 'Audit sent', color: '#BF7A10', badge: 'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400' },
-  { value: 'Call booked', label: 'Call booked', color: '#FF6A00', badge: 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-400' },
-  { value: 'Won', label: 'Won', color: '#1A9A6C', badge: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' },
-  { value: 'Lost', label: 'Lost', color: '#64748B', badge: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400' },
-  { value: 'Suppressed', label: 'Suppressed', color: '#D94545', badge: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400' },
+const STATUS_OPTIONS: { value: string; label: string; color: string; tone: string }[] = [
+  { value: 'ALL', label: 'Status', color: '#74858A', tone: 'bg-slate-500/10 text-secondary border-slate-500/20' },
+  { value: 'New', label: 'New', color: '#64748B', tone: 'border-line bg-surface-raised text-primary' },
+  { value: 'Verified', label: 'Verified', color: '#3B7DD8', tone: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-400' },
+  { value: 'Email 1 sent', label: 'Email 1 sent', color: '#0E8A8F', tone: 'border-brand/25 bg-brand/10 text-brand-ink' },
+  { value: 'Follow-up 1', label: 'Follow-up 1', color: '#8E6BD0', tone: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400' },
+  { value: 'Follow-up 2', label: 'Follow-up 2', color: '#D2478A', tone: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400' },
+  { value: 'Invite sent', label: 'Invite sent', color: '#2F6FB5', tone: 'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400' },
+  { value: 'Connected', label: 'Connected', color: '#0E8A8F', tone: 'border-brand/25 bg-brand/10 text-brand-ink' },
+  { value: 'Message sent', label: 'Message sent', color: '#8E6BD0', tone: 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-400' },
+  { value: 'Reply received', label: 'Reply received', color: '#14B8A6', tone: 'border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-400' },
+  { value: 'Audit sent', label: 'Audit sent', color: '#BF7A10', tone: 'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400' },
+  { value: 'Call booked', label: 'Call booked', color: '#FF6A00', tone: 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-400' },
+  { value: 'Won', label: 'Won', color: '#1A9A6C', tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' },
+  { value: 'Lost', label: 'Lost', color: '#64748B', tone: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400' },
+  { value: 'Suppressed', label: 'Suppressed', color: '#D94545', tone: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400' },
 ];
 
 const CHANNEL_OPTIONS = [
@@ -157,472 +157,45 @@ const ROW_REPLY_OPTIONS: { value: ReplyTag; label: string; color: string }[] = [
   { value: 'Unsubscribe', label: 'Unsubscribe', color: '#DC2626' },
 ];
 
-// Universal Dropdown Portal to escape table clipping, overflow-hidden and row boundaries
-interface DropdownPortalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  triggerRef: React.RefObject<HTMLElement | null>;
-  children: React.ReactNode;
-  minWidth?: number;
-  className?: string;
-}
+const REPLY_TONES: Partial<Record<ReplyTag, string>> = {
+  Positive: 'border-teal-500/40 bg-teal-500/10 text-teal-700 dark:text-teal-300',
+  Unsubscribe: 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300',
+  Negative: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  Neutral: 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+};
 
-function DropdownPortal({
-  isOpen,
-  onClose,
-  triggerRef,
-  children,
-  minWidth = 190,
-  className = '',
-}: DropdownPortalProps) {
-  const [mounted, setMounted] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    placement: 'top' | 'bottom';
-  }>({
-    left: 0,
-    width: minWidth,
-    placement: 'bottom',
-  });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const dropdownHeight = 240;
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceAbove = rect.top;
-
-    // Smart placement: if not enough space below, flip to top
-    let placement: 'top' | 'bottom' = 'bottom';
-    if (spaceBelow < dropdownHeight && spaceAbove > spaceBelow) {
-      placement = 'top';
-    }
-
-    const targetWidth = Math.max(minWidth, rect.width);
-    let left = rect.left;
-    if (left + targetWidth > viewportWidth - 12) {
-      left = rect.right - targetWidth;
-    }
-    left = Math.max(12, Math.min(left, viewportWidth - targetWidth - 12));
-
-    if (placement === 'top') {
-      setCoords({
-        bottom: viewportHeight - rect.top + 6,
-        left,
-        width: targetWidth,
-        placement: 'top',
-      });
-    } else {
-      setCoords({
-        top: rect.bottom + 6,
-        left,
-        width: targetWidth,
-        placement: 'bottom',
-      });
-    }
-  }, [minWidth, triggerRef]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    updatePosition();
-    const handleScrollOrResize = () => updatePosition();
-    window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current && triggerRef.current.contains(target)) return;
-      if (menuRef.current && menuRef.current.contains(target)) return;
-      onClose();
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose, updatePosition, triggerRef]);
-
-  if (!mounted || !isOpen) return null;
-
-  return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          ref={menuRef}
-          initial={{
-            opacity: 0,
-            y: coords.placement === 'top' ? 6 : -6,
-            scale: 0.96,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-            scale: 1,
-          }}
-          exit={{
-            opacity: 0,
-            y: coords.placement === 'top' ? 6 : -6,
-            scale: 0.96,
-          }}
-          transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          style={{
-            position: 'fixed',
-            top: coords.top !== undefined ? `${coords.top}px` : 'auto',
-            bottom: coords.bottom !== undefined ? `${coords.bottom}px` : 'auto',
-            left: `${coords.left}px`,
-            width: `${coords.width}px`,
-            zIndex: 99999,
-          }}
-          className={className}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {children}
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body
-  );
-}
-
-// Reusable Custom Filter Dropdown (Portal Powered)
-interface FilterSelectProps {
-  label: string;
-  value: string;
-  onChange: (val: string) => void;
-  options: { value: string; label: string; color?: string }[];
-}
-
-function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const currentOption = options.find((o) => o.value === value) || options[0];
-  const isFiltered = value !== 'ALL';
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        aria-label={`${label}: ${isFiltered ? currentOption.label : 'any'}`}
-        className={`flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
-          isFiltered ? 'border-brand-ink bg-brand/10 text-brand-ink' : 'border-line bg-surface text-primary hover:border-brand-ink'
-        }`}
-      >
-        {isFiltered && (
-          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: currentOption.color }} />
-        )}
-        <span className="truncate max-w-[130px]">{currentOption.label}</span>
-        <ChevronDown
-          size={13}
-          className={`shrink-0 transition-transform duration-200 opacity-60 ${isOpen ? 'rotate-180 opacity-100' : ''}`}
-        />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={190}
-        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl max-h-72 overflow-y-auto no-scrollbar"
-      >
-        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
-          Filter by {label}
-        </div>
-        {options.map((opt) => {
-          const isSelected = opt.value === value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => {
-                onChange(opt.value);
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
-                isSelected
-                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                  : 'text-primary hover:bg-surface-raised'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                {opt.color && (
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{
-                      backgroundColor: opt.color,
-                    }}
-                  />
-                )}
-                <span className="truncate">{opt.label}</span>
-              </div>
-              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
-            </button>
-          );
-        })}
-      </DropdownPortal>
-    </>
-  );
-}
-
-// Custom Inline Table Status Dropdown (Portal Powered - Never Clipped)
-interface StatusCellDropdownProps {
+function StatusCellDropdown({ status, allowed, onSelect }: {
   status: ProspectStatus;
   /** Statuses that make sense for this prospect. */
   allowed: ProspectStatus[];
   onSelect: (newStatus: ProspectStatus) => void;
-}
-
-function StatusCellDropdown({ status, allowed, onSelect }: StatusCellDropdownProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const currentOption = STATUS_OPTIONS.find((o) => o.value === status) || {
-    value: status,
-    label: status,
-    color: '#74858A',
-    badge: 'border-line bg-surface-raised text-primary'
-  };
-
+}) {
+  const known = STATUS_OPTIONS.filter((s) => s.value === status || allowed.includes(s.value as ProspectStatus));
+  const current = known.find((s) => s.value === status);
   return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className={`w-full flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all ${currentOption.badge} hover:opacity-90 active:scale-95 ${
-          isOpen ? 'ring-2 ring-brand/30 shadow-md' : ''
-        }`}
-      >
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{
-              backgroundColor: currentOption.color,
-            }}
-          />
-          <span className="truncate">{currentOption.label}</span>
-        </div>
-        <ChevronDown
-          size={12}
-          className={`shrink-0 transition-transform duration-200 opacity-60 ${isOpen ? 'rotate-180 opacity-100' : ''}`}
-        />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={195}
-        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl max-h-64 overflow-y-auto no-scrollbar"
-      >
-        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
-          Select Status
-        </div>
-        {STATUS_OPTIONS.filter((s) => allowed.includes(s.value as ProspectStatus)).map((opt) => {
-          const isSelected = opt.value === status;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => {
-                onSelect(opt.value as ProspectStatus);
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
-                isSelected
-                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                  : 'text-primary hover:bg-surface-raised'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{
-                    backgroundColor: opt.color,
-                  }}
-                />
-                <span className="truncate">{opt.label}</span>
-              </div>
-              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
-            </button>
-          );
-        })}
-      </DropdownPortal>
-    </>
+    <BadgeSelect
+      label="Status"
+      value={status}
+      onChange={(v) => onSelect(v as ProspectStatus)}
+      options={(current ? known : [{ value: status, label: status, color: '#74858A' }, ...known]).map(({ value, label, color }) => ({ value, label, color }))}
+      tone={current?.tone || ''}
+      minWidth={210}
+      className="w-full"
+    />
   );
 }
 
-// Custom Inline Table Reply Tag Dropdown (Portal Powered - Never Clipped)
-interface ReplyTagCellDropdownProps {
-  replyTag: ReplyTag;
-  onSelect: (newTag: ReplyTag) => void;
-}
-
-function ReplyTagCellDropdown({ replyTag, onSelect }: ReplyTagCellDropdownProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const getReplyTagBadge = (tag: ReplyTag) => {
-    switch (tag) {
-      case 'Positive':
-        return 'border-teal-500/40 bg-teal-500/10 text-teal-700 dark:text-teal-300';
-      case 'Unsubscribe':
-        return 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300';
-      case 'Negative':
-        return 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300';
-      case 'Neutral':
-        return 'border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300';
-      default:
-        return 'border-line bg-surface text-secondary';
-    }
-  };
-
-  const currentOption = ROW_REPLY_OPTIONS.find((o) => o.value === replyTag) || ROW_REPLY_OPTIONS[0];
-
+function ReplyTagCellDropdown({ replyTag, onSelect }: { replyTag: ReplyTag; onSelect: (newTag: ReplyTag) => void }) {
   return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className={`w-full flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all ${getReplyTagBadge(
-          replyTag
-        )} hover:opacity-90 active:scale-95 ${isOpen ? 'ring-2 ring-brand/30 shadow-md' : ''}`}
-      >
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span
-            className="w-1.5 h-1.5 rounded-full shrink-0"
-            style={{
-              backgroundColor: currentOption.color,
-            }}
-          />
-          <span className="truncate">{currentOption.label}</span>
-        </div>
-        <ChevronDown
-          size={12}
-          className={`shrink-0 transition-transform duration-200 opacity-60 ${isOpen ? 'rotate-180 opacity-100' : ''}`}
-        />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={180}
-        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
-      >
-        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
-          Select Reply Tag
-        </div>
-        {ROW_REPLY_OPTIONS.map((opt) => {
-          const isSelected = opt.value === replyTag;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => {
-                onSelect(opt.value);
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
-                isSelected
-                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                  : 'text-primary hover:bg-surface-raised'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{
-                    backgroundColor: opt.color,
-                  }}
-                />
-                <span className="truncate">{opt.label}</span>
-              </div>
-              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
-            </button>
-          );
-        })}
-      </DropdownPortal>
-    </>
-  );
-}
-
-// Custom Page Size Dropdown (Portal Powered - Never Clipped)
-interface PageSizeDropdownProps {
-  pageSize: number;
-  onSelect: (size: number) => void;
-}
-
-function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const sizes = [10, 25, 50, 100];
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised px-2.5 py-1 text-xs font-bold text-primary hover:border-brand/40 transition shadow-sm"
-      >
-        <span>{pageSize}</span>
-        <ChevronDown size={11} className={`opacity-60 transition-transform ${isOpen ? 'rotate-180 opacity-100' : ''}`} />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={85}
-        className="rounded-xl border border-line bg-white dark:bg-surface-raised p-1 shadow-2xl"
-      >
-        {sizes.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => {
-              onSelect(s);
-              setIsOpen(false);
-            }}
-            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs tabular-nums font-bold transition-colors ${
-              pageSize === s
-                ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink'
-                : 'text-primary hover:bg-surface-raised'
-            }`}
-          >
-            <span>{s}</span>
-            {pageSize === s && <Check size={11} />}
-          </button>
-        ))}
-      </DropdownPortal>
-    </>
+    <BadgeSelect
+      label="Reply"
+      value={replyTag}
+      onChange={(v) => onSelect(v as ReplyTag)}
+      options={ROW_REPLY_OPTIONS}
+      tone={REPLY_TONES[replyTag] || ''}
+      minWidth={190}
+      className="w-full"
+    />
   );
 }
 
@@ -826,10 +399,14 @@ export default function ProspectsView({
 
   const filters = (
     <>
-      <FilterSelect label="Channel" value={channelFilter} onChange={setChannelFilter} options={CHANNEL_OPTIONS} />
-      <FilterSelect label="Status" value={statusFilter} onChange={setStatusFilter} options={STATUS_OPTIONS} />
-      <FilterSelect label="Email check" value={verifiedFilter} onChange={setVerifiedFilter} options={VERIFIED_OPTIONS} />
-      <FilterSelect label="Reply" value={replyTagFilter} onChange={setReplyTagFilter} options={REPLY_OPTIONS} />
+      <FilterSelect
+            bare label="Channel" value={channelFilter} onChange={setChannelFilter} options={CHANNEL_OPTIONS} />
+      <FilterSelect
+            bare label="Status" value={statusFilter} onChange={setStatusFilter} options={STATUS_OPTIONS} />
+      <FilterSelect
+            bare label="Email check" value={verifiedFilter} onChange={setVerifiedFilter} options={VERIFIED_OPTIONS} />
+      <FilterSelect
+            bare label="Reply" value={replyTagFilter} onChange={setReplyTagFilter} options={REPLY_OPTIONS} />
     </>
   );
 
@@ -888,7 +465,7 @@ export default function ProspectsView({
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Name, company, city or email"
             aria-label="Search prospects"
-            className="h-11 w-full rounded-xl border border-line bg-surface pl-9 pr-3 text-xs text-primary placeholder:text-secondary"
+            className="control pl-9"
           />
         </div>
         {filters}
@@ -906,7 +483,7 @@ export default function ProspectsView({
           type="button"
           onClick={onOpenNewModal}
           disabled={readOnly}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+          className="btn btn-primary"
         >
           <Plus className="h-4 w-4" /> Add
         </button>
@@ -1071,7 +648,7 @@ export default function ProspectsView({
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
+                              className="btn btn-primary"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset All Filters</span>
@@ -1154,7 +731,7 @@ export default function ProspectsView({
                               <button
                                 type="button"
                                 onClick={() => handleCopyEmail(p.businessEmail, p.id)}
-                                className="text-secondary hover:text-brand-ink p-1 rounded-md hover:bg-surface-raised transition"
+                                className="icon-btn"
                                 title="Copy Email"
                               >
                                 {copiedId === p.id ? (
@@ -1325,7 +902,7 @@ export default function ProspectsView({
                               <button
                                 type="button"
                                 onClick={() => onEditProspect(p)}
-                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-brand-ink bg-brand/10 dark:bg-brand-ink/10 hover:bg-brand/20 dark:hover:bg-brand-ink/20 border border-brand/20 dark:border-brand-ink/20 transition active:scale-95"
+                                className="btn btn-soft btn-sm"
                                 title="Edit Prospect"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1334,7 +911,7 @@ export default function ProspectsView({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteWithConfirm(p)}
-                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition active:scale-95"
+                                className="btn btn-danger-quiet btn-sm"
                                 title="Delete Prospect"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1373,7 +950,7 @@ export default function ProspectsView({
 
                 <div className="flex items-center space-x-2 pl-3 border-l border-line">
                   <span className="text-secondary font-medium">Rows:</span>
-                  <PageSizeDropdown
+                  <PageSizeDropdown sizes={[10, 25, 50, 100]}
                     pageSize={pageSize}
                     onSelect={(size) => {
                       setPageSize(size);
@@ -1390,7 +967,7 @@ export default function ProspectsView({
                   type="button"
                   onClick={() => setCurrentPage(1)}
                   disabled={safePage <= 1}
-                  className="p-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed transition text-primary"
+                  className="icon-btn icon-btn-boxed"
                   title="First Page"
                 >
                   <ChevronsLeft className="h-4 w-4" />
@@ -1401,7 +978,7 @@ export default function ProspectsView({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safePage <= 1}
-                  className="p-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed transition text-primary"
+                  className="icon-btn icon-btn-boxed"
                   title="Previous Page"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -1445,7 +1022,7 @@ export default function ProspectsView({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safePage >= totalPages}
-                  className="p-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed transition text-primary"
+                  className="icon-btn icon-btn-boxed"
                   title="Next Page"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -1456,7 +1033,7 @@ export default function ProspectsView({
                   type="button"
                   onClick={() => setCurrentPage(totalPages)}
                   disabled={safePage >= totalPages}
-                  className="p-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed transition text-primary"
+                  className="icon-btn icon-btn-boxed"
                   title="Last Page"
                 >
                   <ChevronsRight className="h-4 w-4" />
@@ -1537,7 +1114,7 @@ export default function ProspectsView({
                                 <button
                                   type="button"
                                   onClick={() => onEditProspect(p)}
-                                  className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-surface-raised transition"
+                                  className="icon-btn"
                                   title="Edit Prospect"
                                 >
                                   <Edit2 className="h-3.5 w-3.5" />
@@ -1545,7 +1122,7 @@ export default function ProspectsView({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteWithConfirm(p)}
-                                  className="p-1.5 rounded-lg text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition"
+                                  className="icon-btn icon-btn-danger"
                                   title="Delete Prospect"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />

@@ -22,7 +22,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
       {/* MODAL: ADD / EDIT AEO ITEM (Requirement C) */}
       {/* ========================================================================= */}
       {isAeoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-3xl border border-line shadow-2xl max-w-xl w-full overflow-hidden text-primary animate-in fade-in zoom-in-95 duration-150">
             <div className="p-6 border-b border-line flex items-center justify-between">
               <div>
@@ -39,7 +39,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
               <button
                 type="button"
                 onClick={() => setIsAeoModalOpen(false)}
-                className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors cursor-pointer"
+                className="icon-btn"
               >
                 <X size={18} />
               </button>
@@ -56,7 +56,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Passaic NJ Wedding Photographer AI Citation"
                   value={aeoForm.title}
                   onChange={(e) => setAeoForm({ ...aeoForm, title: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs font-bold focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -70,7 +70,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Who is the best wedding photographer in Passaic County NJ?"
                   value={aeoForm.targetQuery}
                   onChange={(e) => setAeoForm({ ...aeoForm, targetQuery: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                  className="control tabular-nums"
                 />
               </div>
 
@@ -97,7 +97,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. / or /videos-gallery"
                     value={aeoForm.targetUrl}
                     onChange={(e) => setAeoForm({ ...aeoForm, targetUrl: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                    className="control tabular-nums"
                   />
                 </div>
               </div>
@@ -112,7 +112,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. Not Mentioned, Cited in footnotes"
                     value={aeoForm.currentVisibility}
                     onChange={(e) => setAeoForm({ ...aeoForm, currentVisibility: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                    className="control"
                   />
                 </div>
 
@@ -125,7 +125,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. Primary Source, Top 3 Recommendation"
                     value={aeoForm.targetVisibility}
                     onChange={(e) => setAeoForm({ ...aeoForm, targetVisibility: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                    className="control"
                   />
                 </div>
               </div>
@@ -180,7 +180,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Local competitor studios mentioned in prompt answer"
                   value={aeoForm.competitorMention}
                   onChange={(e) => setAeoForm({ ...aeoForm, competitorMention: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -193,7 +193,7 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Build dedicated Passaic NJ wedding FAQ section and entity citations to trigger Claude / Perplexity answer snippet..."
                   value={aeoForm.recommendedAction}
                   onChange={(e) => setAeoForm({ ...aeoForm, recommendedAction: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -201,14 +201,14 @@ export default function AeoModal({ ws }: { ws: SeoWorkspace }) {
                 <button
                   type="button"
                   onClick={() => setIsAeoModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-secondary hover:text-black dark:hover:text-white transition-colors"
+                  className="btn btn-plain"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingAeo}
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {isSubmittingAeo ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   <span>{editingAeoItem ? 'Update AEO Item' : 'Save AEO Item'}</span>
