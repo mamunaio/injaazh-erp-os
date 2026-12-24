@@ -22,7 +22,7 @@ export interface ToolCall {
 export type Turn =
   | { role: 'user'; text: string }
   /** raw: the provider's own form of this message. It has to go back to the same provider unchanged. */
-  | { role: 'assistant'; text: string; calls?: ToolCall[]; raw?: unknown }
+  | { role: 'assistant'; text: string; calls?: ToolCall[]; raw?: unknown; model?: string }
   | { role: 'tools'; results: { id: string; name: string; content: string }[] };
 
 export interface ChatRequest {
@@ -33,27 +33,55 @@ export interface ChatRequest {
   answerOnly?: boolean;
   signal?: AbortSignal;
   onText?: (piece: string) => void;
+  /** Another try follows, because of this. */
+  onWait?: (why: FailureKind) => void;
+  /** No new try begins after this moment. */
+  until?: number;
 }
 
 export interface ChatReply {
   text: string;
   calls: ToolCall[];
   raw: unknown;
+  model?: string;
+  /** The model saved with the key no longer exists, another one answered. */
+  ownModelGone?: boolean;
 }
 
-export type FailureKind = 'limit' | 'key' | 'tools' | 'busy' | 'other';
+/** model: no longer there. busy: overloaded, says the provider. slow: no answer in time. offline: this server got no connection to it. */
+export type FailureKind = 'limit' | 'key' | 'credit' | 'model' | 'tools' | 'busy' | 'slow' | 'offline' | 'empty' | 'other';
 
 export class AiError extends Error {
-  constructor(message: string, readonly status: number, readonly kind: FailureKind) {
+  /** code: what the network says when there is no status, such as ENOTFOUND. */
+  constructor(message: string, readonly status: number, readonly kind: FailureKind, readonly code = '') {
     super(message);
   }
 }
 
-function kindOf(status: number, message: string): FailureKind {
+/** Milliseconds. Tests make them shorter. */
+export const WAITS = {
+  /** Until the first sign of an answer: when another model could take over, and when there is none. */
+  first: 12_000,
+  onlyOne: 30_000,
+  /** Between two pieces of it. */
+  next: 20_000,
+  /** One request from start to end. */
+  request: 90_000,
+  /** All tries of one step together, and what has to be left of that to begin one more. */
+  step: 50_000,
+  least: 6_000,
+  /** Before everything is tried once more. */
+  pause: 1_500,
+};
+
+export function kindOf(status: number, message: string): FailureKind {
   if (status === 429 || /quota|rate limit|resource_exhausted/i.test(message)) return 'limit';
-  if (status === 401 || status === 402 || status === 403 || /api key|api_key|Insufficient Balance|credits|credit balance/i.test(message)) return 'key';
+  if (status === 402 || /insufficient (balance|credit)|more credits|credit balance/i.test(message)) return 'credit';
+  if (status === 401 || status === 403 || /api key|api_key/i.test(message)) return 'key';
   if ((status === 400 || status === 404 || status === 422) && /tool|function/i.test(message)) return 'tools';
-  if (status >= 500 || status === 408) return 'busy';
+  if (isMissingModel(status, message)) return 'model';
+  if (status === 504 || status === 408) return 'slow';
+  if (status >= 500) return 'busy';
   return 'other';
 }
 
@@ -72,22 +100,13 @@ function hostOf(provider: AiProvider): string {
   return test && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(test) ? `${test}/${provider}` : HOSTS[provider];
 }
 
-const STEP_TIMEOUT_MS = 60_000;
-
 async function post(url: string, headers: Record<string, string>, body: object, signal?: AbortSignal): Promise<Response> {
-  const limit = AbortSignal.timeout(STEP_TIMEOUT_MS);
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify(body),
-      signal: signal ? AbortSignal.any([signal, limit]) : limit,
-    });
-  } catch (err) {
-    if (signal?.aborted) throw err;
-    throw new AiError('The AI service could not be reached.', 0, 'busy');
-  }
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal,
+  });
   if (!res.ok) {
     const text = (await res.text().catch(() => '')).slice(0, 1000);
     throw new AiError(text || res.statusText, res.status, kindOf(res.status, text));
@@ -96,7 +115,7 @@ async function post(url: string, headers: Record<string, string>, body: object, 
 }
 
 /** The JSON of every "data:" line of a server-sent event stream. */
-export async function* events(res: Response): AsyncGenerator<any> {
+export async function* events(res: Response, alive?: () => void): AsyncGenerator<any> {
   if (!res.body) return;
   const decoder = new TextDecoder();
   let rest = '';
@@ -115,7 +134,10 @@ export async function* events(res: Response): AsyncGenerator<any> {
     rest = lines.pop()!;
     for (const line of lines) {
       const event = parse(line);
-      if (event) yield event;
+      if (!event) continue;
+      // Not for every byte: some send empty lines for minutes while the question waits in their queue.
+      alive?.();
+      yield event;
     }
   }
   const last = parse(rest + decoder.decode());
@@ -129,6 +151,9 @@ const parseArgs = (json: string): unknown => {
     return null;
   }
 };
+
+/** One request. alive is called for every piece that arrives. */
+type Attempt = ChatRequest & { alive: () => void };
 
 // ─── Gemini ───────────────────────────────────────────────────────────────────
 
@@ -146,7 +171,20 @@ export function geminiSchema(schema: any): any {
   return out;
 }
 
-async function gemini(key: UsableKey, model: string, req: ChatRequest): Promise<ChatReply> {
+/**
+ * A call has to go back with the signature of the model that made it. After a change of model there is
+ * none that fits, and this is Google's own word for that case. The other parts can do without.
+ */
+const fromAnotherModel = (parts: any[]) =>
+  parts
+    .filter((p) => !p.thought)
+    .map(({ thoughtSignature: _old, ...p }) => p)
+    .map((p, i, all) => (p.functionCall && i === all.findIndex((x) => x.functionCall) ? { ...p, thoughtSignature: 'skip_thought_signature_validator' } : p));
+
+/** They think at length unless told otherwise. For a chat a short thought is enough, and the answer comes sooner. */
+const THINKS_LONG = /^gemini-3\.[68]-flash$/;
+
+async function gemini(key: UsableKey, model: string, req: Attempt): Promise<ChatReply> {
   const contents = req.turns.map((t) => {
     if (t.role === 'user') return { role: 'user', parts: [{ text: t.text }] };
     if (t.role === 'tools') {
@@ -157,7 +195,8 @@ async function gemini(key: UsableKey, model: string, req: ChatRequest): Promise<
         })),
       };
     }
-    return { role: 'model', parts: t.raw || [{ text: t.text || '…' }] };
+    if (!Array.isArray(t.raw)) return { role: 'model', parts: [{ text: t.text || '…' }] };
+    return { role: 'model', parts: t.model && t.model !== model ? fromAnotherModel(t.raw) : t.raw };
   });
   const res = await post(
     `${hostOf('gemini')}/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
@@ -165,6 +204,7 @@ async function gemini(key: UsableKey, model: string, req: ChatRequest): Promise<
     {
       systemInstruction: { parts: [{ text: req.system }] },
       contents,
+      ...(THINKS_LONG.test(model) ? { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } } : {}),
       ...(req.tools?.length
         ? {
             tools: [{
@@ -183,7 +223,7 @@ async function gemini(key: UsableKey, model: string, req: ChatRequest): Promise<
   let text = '';
   const parts: any[] = [];
   const calls: ToolCall[] = [];
-  for await (const e of events(res)) {
+  for await (const e of events(res, req.alive)) {
     if (e.error) throw new AiError(e.error.message || 'Gemini error', e.error.code || 500, kindOf(e.error.code || 500, e.error.message || ''));
     for (const part of e.candidates?.[0]?.content?.parts || []) {
       parts.push(part);
@@ -200,7 +240,7 @@ async function gemini(key: UsableKey, model: string, req: ChatRequest): Promise<
 
 // ─── OpenAI and everyone who speaks its language ──────────────────────────────
 
-async function openAi(key: UsableKey, model: string, req: ChatRequest): Promise<ChatReply> {
+async function openAi(key: UsableKey, model: string, req: Attempt): Promise<ChatReply> {
   const { provider } = key;
   const messages: any[] = [{ role: 'system', content: req.system }];
   for (const t of req.turns) {
@@ -232,7 +272,7 @@ async function openAi(key: UsableKey, model: string, req: ChatRequest): Promise<
   let reasoning = '';
   const reasoningDetails: any[] = [];
   const open = new Map<number, { id: string; name: string; json: string }>();
-  for await (const e of events(res)) {
+  for await (const e of events(res, req.alive)) {
     if (e.error) throw new AiError(e.error.message || 'AI error', Number(e.error.code) || 500, kindOf(Number(e.error.code) || 500, e.error.message || ''));
     const delta = e.choices?.[0]?.delta;
     if (!delta) continue;
@@ -267,7 +307,7 @@ async function openAi(key: UsableKey, model: string, req: ChatRequest): Promise<
 
 // ─── Claude ───────────────────────────────────────────────────────────────────
 
-async function anthropic(key: UsableKey, model: string, req: ChatRequest): Promise<ChatReply> {
+async function anthropic(key: UsableKey, model: string, req: Attempt): Promise<ChatReply> {
   const messages = req.turns.map((t) => {
     if (t.role === 'user') return { role: 'user', content: t.text };
     if (t.role === 'tools') return { role: 'user', content: t.results.map((r) => ({ type: 'tool_result', tool_use_id: r.id, content: r.content })) };
@@ -295,7 +335,7 @@ async function anthropic(key: UsableKey, model: string, req: ChatRequest): Promi
   let stop = '';
   const blocks: any[] = [];
   const json: Record<number, string> = {};
-  for await (const e of events(res)) {
+  for await (const e of events(res, req.alive)) {
     if (e.type === 'error') throw new AiError(e.error?.message || 'Claude error', 500, kindOf(500, e.error?.message || ''));
     if (e.type === 'content_block_start') blocks[e.index] = { ...e.content_block };
     else if (e.type === 'message_delta') stop = e.delta?.stop_reason || stop;
@@ -321,26 +361,88 @@ async function anthropic(key: UsableKey, model: string, req: ChatRequest): Promi
 
 const ADAPTERS: Record<AiProvider, typeof openAi> = { gemini, anthropic, openai: openAi, groq: openAi, deepseek: openAi, openrouter: openAi };
 
-/** Model that last worked for a provider, so a retired one is asked for only once. */
-const working = new Map<string, string>();
-
-export async function chatStep(key: UsableKey, req: ChatRequest): Promise<ChatReply> {
-  const adapter = ADAPTERS[key.provider];
-  if (!adapter) throw new AiError(`Unsupported provider: ${key.provider}`, 400, 'other');
-  const models = modelsFor(key);
-  const known = working.get(key.provider);
-  const order = known && models.includes(known) ? [known, ...models.filter((m) => m !== known)] : models;
-  let last: unknown;
-  for (const model of order) {
-    try {
-      const reply = await adapter(key, model, req);
-      if (!reply.text && !reply.calls.length) throw new AiError('The AI gave an empty answer.', 200, 'other');
-      if (!key.modelId) working.set(key.provider, model);
-      return reply;
-    } catch (err) {
-      last = err;
-      if (!(err instanceof AiError) || !isMissingModel(err.status, err.message)) throw err;
-    }
+/** Runs one request with its time limits, and turns whatever goes wrong into an AiError. */
+async function attempt(key: UsableKey, model: string, req: ChatRequest, first: number): Promise<ChatReply> {
+  const limit = new AbortController();
+  const over = () => limit.abort();
+  let quiet = setTimeout(over, first);
+  const whole = setTimeout(over, WAITS.request);
+  const alive = () => {
+    clearTimeout(quiet);
+    quiet = setTimeout(over, WAITS.next);
+  };
+  try {
+    const signal = req.signal ? AbortSignal.any([req.signal, limit.signal]) : limit.signal;
+    const reply = await ADAPTERS[key.provider](key, model, { ...req, signal, alive });
+    if (!reply.text && !reply.calls.length) throw new AiError('The AI gave an empty answer.', 200, 'empty');
+    return { ...reply, model };
+  } catch (err) {
+    if (err instanceof AiError || req.signal?.aborted) throw err;
+    if (limit.signal.aborted) throw new AiError('No answer in time.', 0, 'slow', 'TIMEOUT');
+    const cause: any = (err as any)?.cause;
+    const code = String(cause?.code || cause?.errors?.[0]?.code || '');
+    throw new AiError(`No connection: ${(err as Error)?.message}`, 0, 'offline', /^[A-Z_\d]+$/.test(code) ? code : '');
+  } finally {
+    clearTimeout(quiet);
+    clearTimeout(whole);
   }
-  throw last;
+}
+
+/** How long a model is asked last after it failed. The best one comes first again as soon as it can. */
+const REST_MS: Partial<Record<FailureKind, number>> = { model: 6 * 3_600_000, busy: 600_000, slow: 600_000, limit: 60_000 };
+const resting = new Map<string, { until: number; kind: FailureKind }>();
+/** Here every model has a limit of its own, so another one may still have room. */
+const LIMIT_PER_MODEL: AiProvider[] = ['gemini', 'groq'];
+
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((done) => {
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener('abort', () => (clearTimeout(timer), done()), { once: true });
+  });
+
+/**
+ * One step, with whichever model of this key answers. An overloaded, slow or retired model hands over to
+ * the next one. Once words have reached the person it stays with the error, and the caller begins again.
+ */
+export async function chatStep(key: UsableKey, req: ChatRequest): Promise<ChatReply> {
+  if (!ADAPTERS[key.provider]) throw new AiError(`Unsupported provider: ${key.provider}`, 400, 'other');
+  const models = modelsFor(key);
+  const id = (model: string) => `${key.id} ${key.provider} ${model}`;
+  const rest = (model: string) => {
+    const r = resting.get(id(model));
+    return r && r.until > Date.now() ? r.kind : undefined;
+  };
+  const until = Math.min(Date.now() + WAITS.step, req.until ?? Infinity);
+  let failure: AiError | undefined;
+  let wrote = false;
+  const onText = (piece: string) => {
+    wrote = true;
+    req.onText?.(piece);
+  };
+
+  for (let round = 1; round <= 2; round++) {
+    const order = [...models].sort((a, b) => Number(!!rest(a)) - Number(!!rest(b)));
+    for (const model of order) {
+      const left = until - Date.now();
+      if (failure && left < WAITS.least) throw failure;
+      try {
+        const reply = await attempt(key, model, { ...req, onText }, models.length > 1 ? Math.min(WAITS.first, Math.max(left, WAITS.least)) : WAITS.onlyOne);
+        return { ...reply, ownModelGone: !!key.modelId && rest(key.modelId.trim()) === 'model' };
+      } catch (err) {
+        if (!(err instanceof AiError) || req.signal?.aborted) throw err;
+        // That an old name is gone says less than what went wrong with the others.
+        if (err.kind !== 'model' || !failure) failure = err;
+        if (REST_MS[err.kind]) resting.set(id(model), { until: Date.now() + REST_MS[err.kind]!, kind: err.kind });
+        console.warn(`[ai] ${key.provider} ${model}: ${err.status || err.code} ${err.kind}`);
+        const goOn = ['model', 'busy', 'slow', 'empty', 'offline'].includes(err.kind) || (err.kind === 'limit' && LIMIT_PER_MODEL.includes(key.provider));
+        if (!goOn || wrote) throw err;
+        if (err.kind === 'offline') break; // the other models live at the same address
+        if (err.kind !== 'model') req.onWait?.(err.kind);
+      }
+    }
+    if (round === 2 || !failure || !['busy', 'offline'].includes(failure.kind)) break;
+    req.onWait?.(failure.kind);
+    await sleep(WAITS.pause, req.signal);
+  }
+  throw failure!;
 }

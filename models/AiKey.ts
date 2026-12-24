@@ -9,6 +9,11 @@ export interface IAiKey extends Document {
   dailyLimit: number;
   sentToday: number;
   lastResetDate: Date;
+  /** Set by the ERP when the provider refuses the key. isActive is only changed by a person. */
+  pausedUntil?: Date;
+  /** Kind of the last failure (lib/ai/chat.ts) and when. Gone after the next answer. */
+  lastProblem?: string;
+  lastProblemAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,6 +27,9 @@ const AiKeySchema = new Schema<IAiKey>({
   dailyLimit: { type: Number, default: 50 },
   sentToday: { type: Number, default: 0 },
   lastResetDate: { type: Date, default: Date.now },
+  pausedUntil: { type: Date },
+  lastProblem: { type: String },
+  lastProblemAt: { type: Date },
 }, { timestamps: true });
 
 // Prevent mongoose from using the old cached schema without openrouter

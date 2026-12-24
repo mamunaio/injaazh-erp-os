@@ -105,6 +105,99 @@ test.describe('Copilot (owner)', () => {
     await expect(panel(page).getByText('Open leads')).toBeVisible();
   });
 
+  test('an overloaded model is no reason to give up, the next one answers', async ({ page }) => {
+    await open(page);
+    await panel(page).getByRole('button', { name: 'New chat' }).click();
+    await fetch(`${AI}/fail?status=503&only=gemini-3.8-flash`);
+    await ask(page, 'How is this month going?');
+    await expect(panel(page).getByText('Income is', { exact: false })).toBeVisible();
+    await expect(panel(page).getByRole('alert')).toHaveCount(0);
+  });
+
+  test('when everything is overloaded it says so, and a new try takes the place of the failed one', async ({ page }) => {
+    await open(page);
+    await panel(page).getByRole('button', { name: 'New chat' }).click();
+    await fetch(`${AI}/fail?status=503`);
+    await ask(page, 'Which one first?');
+    await expect(panel(page).getByRole('alert')).toContainText('Gemini is overloaded right now. Try again in a minute (503).');
+    await fetch(`${AI}/reset`);
+    await panel(page).getByRole('button', { name: 'Try again' }).click();
+    await expect(panel(page).getByText('You asked: Which one first?')).toBeVisible();
+    await expect(panel(page).getByText('Which one first?', { exact: true })).toHaveCount(1);
+    await page.reload();
+    await page.getByRole('button', { name: 'Open Copilot' }).click();
+    await expect(panel(page).getByText('You asked: Which one first?')).toBeVisible();
+    await expect(panel(page).getByText('Which one first?', { exact: true })).toHaveCount(1);
+    await expect(panel(page).getByRole('alert')).toHaveCount(0);
+  });
+
+  test('stopping, a new chat and an earlier chat all end a running answer without an error', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await fetch(`${AI}/slow`);
+    await open(page);
+    const start = panel(page).getByRole('button', { name: 'New chat' });
+    const answer = panel(page).getByText('You asked: Tell me', { exact: false });
+    await start.click();
+
+    await ask(page, 'Tell me something long, first');
+    await expect(answer).toBeVisible();
+    await panel(page).getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(panel(page).getByRole('alert')).toContainText('Stopped.');
+
+    // Before the first word.
+    await ask(page, 'Tell me something long, second');
+    await panel(page).getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(panel(page).getByRole('alert')).toHaveCount(2);
+
+    // Nothing of the old answer comes into the new chat, and the next question is taken at once.
+    await ask(page, 'Tell me something long, third');
+    await expect(answer).toHaveCount(2);
+    await start.click();
+    await fetch(`${AI}/reset`);
+    await ask(page, 'And this one?');
+    await expect(panel(page).getByText('You asked: And this one?')).toBeVisible();
+    await expect(answer).toHaveCount(0);
+    await expect(panel(page).getByRole('alert')).toHaveCount(0);
+
+    // The same with an earlier chat.
+    await fetch(`${AI}/slow`);
+    await start.click();
+    await ask(page, 'Tell me something long, fourth');
+    await expect(answer).toBeVisible();
+    await panel(page).getByRole('button', { name: 'Earlier chats' }).click();
+    await panel(page).getByRole('button', { name: 'And this one?' }).first().click();
+    await expect(panel(page).getByText('You asked: And this one?')).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(answer).toHaveCount(0);
+    await expect(panel(page).getByRole('alert')).toHaveCount(0);
+    expect(errors.filter((e) => /abort/i.test(e))).toEqual([]);
+  });
+
+  test('Settings shows which keys are on, tests one, and changes its model without the key', async ({ page }) => {
+    await table('aikeys').insertOne({ provider: 'openrouter', name: 'Spare', apiKey: 'also-not-a-key', modelId: 'sample/one:free', isActive: false, dailyLimit: 50, sentToday: 0, lastResetDate: new Date() });
+    await page.goto('/settings');
+    await page.getByRole('button', { name: /API Keys/i }).first().click();
+    await expect(page.getByText('1 on, 1 off')).toBeVisible();
+    const card = page.locator('div.rounded-2xl').filter({ hasText: 'OpenRouter - Spare' }).last();
+    await expect(card.getByText('Off', { exact: true })).toBeVisible();
+    await card.getByRole('button', { name: 'Test' }).click();
+    await expect(card.getByText('It works. openrouter/free answered', { exact: false })).toBeVisible();
+    await expect(card.getByText('The provider has no model of that name', { exact: false })).toBeVisible();
+    await card.getByRole('button', { name: 'Change' }).click();
+    await card.getByRole('textbox').fill('4.1');
+    await card.getByRole('button', { name: 'Save model' }).click();
+    await expect(page.getByText('This is not a model name of that provider', { exact: false })).toBeVisible();
+    await card.getByRole('combobox').selectOption({ label: 'Automatic (recommended)' });
+    await card.getByRole('button', { name: 'Save model' }).click();
+    await expect(card.getByText('(automatic)')).toBeVisible();
+    await expect(card.getByText('no model of that name', { exact: false })).toHaveCount(0);
+    await card.getByRole('button', { name: 'Turn on' }).click();
+    await expect(page.getByText('2 on, 0 off')).toBeVisible();
+    expect((await table('aikeys').findOne({ name: 'Spare' }))!.apiKey).toBe('also-not-a-key');
+    await table('aikeys').deleteOne({ name: 'Spare' });
+  });
+
   test('a question from the dashboard is asked at once, in a chat of its own', async ({ page }) => {
     await page.goto('/dashboard');
     await page.getByRole('button', { name: 'How is this month going?' }).click();

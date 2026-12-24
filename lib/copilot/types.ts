@@ -119,6 +119,8 @@ export type CopilotEvent =
   | { t: 'text'; piece: string }
   /** What was written so far is dropped, another AI starts over. */
   | { t: 'restart' }
+  /** It takes longer, and why. */
+  | { t: 'wait'; label: string }
   | { t: 'block'; block: Block }
   | { t: 'end'; message: ChatMessage; status: CopilotStatus };
 
@@ -127,7 +129,7 @@ export interface CopilotStatus {
   state: 'ready' | 'cards';
   /** Name of the AI that answers, or the reason why none does. */
   label: string;
-  /** Answers left today, for owner and admin. */
+  /** Requests to the AI left today, for owner and admin. One question takes one to a few. */
   left?: number;
 }
 
@@ -141,6 +143,13 @@ export interface CopilotHome {
   ready: ReadyQuestion[];
   chats: { id: string; title: string; at: number }[];
   canAct: boolean;
+}
+
+/** The last question and its failed answer, which a new try replaces. An offered change stays where it can be found. */
+export function failedTry(messages: ChatMessage[]): ChatMessage[] {
+  const last = messages[messages.length - 1];
+  if (last?.from !== 'ai' || !last.problem || last.blocks?.some((b) => b.type === 'action')) return [];
+  return messages[messages.length - 2]?.from === 'user' ? messages.slice(-2) : [];
 }
 
 /** Fired in the browser after the Copilot changed something, so an open page can show it. */

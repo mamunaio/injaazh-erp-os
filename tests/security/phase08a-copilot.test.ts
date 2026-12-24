@@ -6,7 +6,7 @@
  * 2. The AI can only make an offer. Calling a tool for a change writes nothing but the card.
  * 3. What goes to the AI holds no email address, phone number or LinkedIn page.
  * 4. All three ways of talking to a provider: streaming, tool calls, and sending them back.
- * 5. Retired models, refused keys, models without tools, and no key at all.
+ * 5. Overloaded, slow and retired models, refused keys, models without tools, and no key at all.
  * 6. The language of the question, and the follow-up questions at the end of an answer.
  *
  * All people here are invented and no provider is called. Run via: npx tsx tests/security/phase08a-copilot.test.ts
@@ -20,14 +20,15 @@ import {
   LeadGenClientModel, LeadGenDailyLogModel, LeadGenDeliveryItemModel, LeadGenExpenseModel, LeadGenInvoiceModel, LeadGenProspectModel,
   LeadGenSettingsModel, LeadGenTeamTaskModel, LeadGenTimeLogModel,
 } from '../../models/leadGen';
-import { chatStep, geminiSchema, type ChatRequest } from '../../lib/ai/chat';
+import { AiError, chatStep, geminiSchema, WAITS, type ChatRequest } from '../../lib/ai/chat';
 import type { UsableKey } from '../../lib/ai/keys';
+import { cleanModel, DEFAULT_MODELS, looksLikeModel } from '../../lib/ai/models';
 import { answer, Desk, statusFor, TextFilter, withoutContacts } from '../../lib/copilot/answer';
 import { actionsFor, confirmAction, offerAction } from '../../lib/copilot/act';
 import { languageOf, type Ctx } from '../../lib/copilot/context';
 import { systemPrompt } from '../../lib/copilot/prompt';
 import { guess, readToolsFor, readyQuestions } from '../../lib/copilot/read';
-import type { CopilotEvent } from '../../lib/copilot/types';
+import { failedTry, type ActionBlock, type ChatMessage, type CopilotEvent } from '../../lib/copilot/types';
 import { memModel } from './helpers/mem-model';
 
 class TestRunner {
@@ -88,7 +89,11 @@ memModel(LeadGenSettingsModel, 'lgsettings').push({ _id: 's', id: 'default' });
   const k = keys.find((x) => x._id === id)!;
   if (u.$inc) k.sentToday += u.$inc.sentToday;
   Object.assign(k, u.$set);
+  Object.keys(u.$unset || {}).forEach((f) => delete (k as any)[f]);
 };
+(AiKey as any).exists = async () => keys.length > 0;
+delete process.env.GEMINI_API_KEY;
+Object.assign(WAITS, { first: 60, onlyOne: 60, next: 60, step: 2_000, least: 10, pause: 1 });
 
 const lead = {
   id: 'L-1', company: 'Sample Realty', contactName: 'Alex Sample', contactTitle: 'Broker', city: 'Austin', state: 'TX', channel: 'linkedin', status: 'Message sent', replyTag: 'None', steps: {},
@@ -98,16 +103,26 @@ const lead = {
 // ─── A provider made of canned answers ────────────────────────────────────────
 
 let sent: { url: string; headers: any; body: any }[] = [];
-let replies: ((body: any, url: string) => Response)[] = [];
+let replies: ((body: any, url: string, signal: AbortSignal) => Response)[] = [];
 globalThis.fetch = (async (url: any, init: any) => {
   const call = { url: String(url), headers: init.headers, body: JSON.parse(init.body) };
   sent.push(call);
   const next = replies.shift();
   if (!next) throw new Error('No answer prepared');
-  return next(call.body, call.url);
+  return next(call.body, call.url, init.signal);
 }) as any;
 const stream = (...events: unknown[]) => () => new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(''));
 const refuse = (status: number, message: string) => () => new Response(JSON.stringify({ error: { message } }), { status });
+/** Accepts the question and then says nothing more. */
+const silence = (...events: unknown[]) => (_body: any, _url: string, signal: AbortSignal) =>
+  new Response(new ReadableStream({
+    start(c) {
+      events.forEach((e) => c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(e)}\n\n`)));
+      signal.addEventListener('abort', () => c.error(signal.reason));
+    },
+  }));
+const overloaded = refuse(503, 'This model is currently experiencing high demand.');
+const modelOf = (n: number) => /models\/([^:]+):/.exec(sent[n].url)?.[1] || sent[n].body.model;
 const gem = (...parts: unknown[]) => ({ candidates: [{ content: { parts } }] });
 const reset = (...provider: string[]) => {
   sent = [];
@@ -196,16 +211,19 @@ runner.test('Text inside a lead is handed over as a result, and the rules say th
 // ─── Providers ────────────────────────────────────────────────────────────────
 
 const request = (extra: Partial<ChatRequest> = {}): ChatRequest => ({ system: 'S', turns: [{ role: 'user', text: 'Hi' }], tools: [{ name: 'look', description: 'Looks', schema: { type: 'object', properties: { q: { type: 'string' } } } }], ...extra });
-const key = (provider: string, modelId?: string) => ({ id: 'k', provider, apiKey: 'test', modelId }) as UsableKey;
+let keyNumber = 0;
+/** A new one each time, because a model that failed with a key is asked last for a while. */
+const key = (provider: string, modelId?: string) => ({ id: `k${++keyNumber}`, provider, apiKey: 'test', modelId }) as UsableKey;
 
 runner.test('Gemini: text streams in, and a call goes back exactly as it came', async () => {
   reset();
   const part = { functionCall: { id: 'c1', name: 'look', args: { q: 'x' } }, thoughtSignature: 'keep-me' };
   replies = [stream(gem({ text: 'Let ' }), gem({ text: 'me see' }), gem(part)), stream(gem({ text: 'Done' }))];
   const pieces: string[] = [];
-  const first = await chatStep(key('gemini'), request({ onText: (p) => pieces.push(p) }));
+  const mine = key('gemini');
+  const first = await chatStep(mine, request({ onText: (p) => pieces.push(p) }));
   eq([pieces, first.text, first.calls], [['Let ', 'me see'], 'Let me see', [{ id: 'c1', name: 'look', args: { q: 'x' } }]]);
-  await chatStep(key('gemini'), request({ turns: [{ role: 'user', text: 'Hi' }, { role: 'assistant', ...first }, { role: 'tools', results: [{ id: 'c1', name: 'look', content: '{}' }] }] }));
+  await chatStep(mine, request({ turns: [{ role: 'user', text: 'Hi' }, { role: 'assistant', ...first }, { role: 'tools', results: [{ id: 'c1', name: 'look', content: '{}' }] }] }));
   eq(sent[1].body.contents[1].parts[2], part);
   eq(sent[1].body.contents[2].parts[0].functionResponse.id, 'c1');
   ok(!sent[0].url.includes('test') && sent[0].headers['x-goog-api-key'] === 'test', 'the key is not in the address');
@@ -239,6 +257,63 @@ runner.test('A model that was retired is replaced by the next one', async () => 
   ok(sent[0].body.model !== sent[1].body.model, 'another model');
 });
 
+runner.test('An overloaded model hands over at once, and is asked last for a while', async () => {
+  reset();
+  const mine = key('gemini');
+  const waits: string[] = [];
+  replies = [overloaded, stream(gem({ text: 'Hello' })), stream(gem({ text: 'Again' }))];
+  const first = await chatStep(mine, request({ onWait: (why) => waits.push(why) }));
+  eq([first.text, first.model, waits], ['Hello', DEFAULT_MODELS.gemini[1], ['busy']]);
+  await chatStep(mine, request());
+  eq([modelOf(0), modelOf(1), modelOf(2)], [DEFAULT_MODELS.gemini[0], DEFAULT_MODELS.gemini[1], DEFAULT_MODELS.gemini[1]]);
+  eq(sent[0].body.generationConfig.thinkingConfig, { thinkingLevel: 'low' }, 'short thoughts');
+});
+
+runner.test('A model that says nothing is given up in time, also half-way', async () => {
+  reset();
+  replies = [silence(), stream(gem({ text: 'Hello' }))];
+  eq((await chatStep(key('gemini'), request())).text, 'Hello');
+  replies = [silence(gem({ text: 'Hel' }))];
+  const err = await chatStep(key('gemini'), request({ onText: () => {} })).catch((e) => e);
+  ok(err instanceof AiError && err.kind === 'slow', `${err}`);
+  eq(sent.length, 3, 'words were already shown, so the caller decides');
+});
+
+runner.test('When all of them are overloaded, one more round and then the truth', async () => {
+  reset();
+  replies = Array.from({ length: 20 }, () => overloaded);
+  const err = await chatStep(key('gemini'), request()).catch((e) => e);
+  eq([err.kind, err.status, sent.length], ['busy', 503, DEFAULT_MODELS.gemini.length * 2]);
+});
+
+runner.test('The model saved with a key no longer exists: the usual one answers with the same key', async () => {
+  reset();
+  replies = [refuse(404, 'sample/one:free is no longer available on OpenRouter: no provider serves this model anymore.'), stream({ choices: [{ delta: { content: 'Hello' } }] })];
+  const res = await chatStep(key('openrouter', 'sample/one:free'), request());
+  eq([res.text, res.model, res.ownModelGone, modelOf(0)], ['Hello', 'openrouter/free', true, 'sample/one:free']);
+});
+
+runner.test('A name that was never a model is caught when it is saved, and does no harm when it was saved before', async () => {
+  const names: [string, string, boolean][] = [['deepseek', '4.1', false], ['gemini', '3.8 flash', false], ['gemini', 'flash', false], ['openrouter', 'hy3:free', false], ['gemini', 'gemini-3.8-flash', true], ['openrouter', 'maker/one:free', true], ['openai', 'gpt-4o-mini', true]];
+  eq(names.map(([p, n]) => looksLikeModel(p, n)), names.map((n) => n[2]));
+  eq(cleanModel(' models/gemini-3.8-flash '), 'gemini-3.8-flash');
+  for (const text of ['* GenerateContentRequest.model: unexpected model name format', '4.1 is not a valid model ID', 'Model Not Exist']) {
+    reset();
+    replies = [refuse(400, text), stream(gem({ text: 'Hello' }))];
+    const res = await chatStep(key('gemini', 'wrong'), request());
+    eq([res.model, res.ownModelGone], [DEFAULT_MODELS.gemini[0], true], text);
+  }
+});
+
+runner.test('Another model gets the calls of the first one without its signature', async () => {
+  reset();
+  const raw = [{ text: 'hm', thought: true }, { functionCall: { id: 'a', name: 'look', args: {} }, thoughtSignature: 'old' }, { functionCall: { id: 'b', name: 'look', args: {} } }];
+  const turns: ChatRequest['turns'] = [{ role: 'user', text: 'Hi' }, { role: 'assistant', text: '', raw, model: 'gemini-gone' }, { role: 'tools', results: [{ id: 'a', name: 'look', content: '{}' }, { id: 'b', name: 'look', content: '{}' }] }];
+  replies = [stream(gem({ text: 'Done' }))];
+  await chatStep(key('gemini'), request({ turns }));
+  eq(sent[0].body.contents[1].parts.map((p: any) => p.thoughtSignature ?? null), ['skip_thought_signature_validator', null]);
+});
+
 runner.test('Gemini gets a schema it accepts', () => {
   eq(geminiSchema({ type: 'object', additionalProperties: false, properties: { d: { anyOf: [{ type: 'string', const: '' }, { type: 'string', pattern: 'x' }] }, s: { enum: ['a', 'b'], type: 'string' } }, required: ['s'] }), {
     type: 'object', properties: { d: { type: 'string' }, s: { type: 'string', enum: ['a', 'b'] } }, required: ['s'],
@@ -260,11 +335,53 @@ runner.test('Look-up, then words, then ideas for what to ask next', async () => 
 runner.test('A key that is refused hands over to another one, and cards are not shown twice', async () => {
   reset('gemini', 'groq');
   replies = [
-    stream(gem({ functionCall: { name: 'find_leads', args: {} } })), refuse(429, 'Quota exceeded'),
+    stream(gem({ functionCall: { name: 'find_leads', args: {} } })), ...DEFAULT_MODELS.gemini.map(() => refuse(429, 'Quota exceeded')),
     stream({ choices: [{ delta: { tool_calls: [{ index: 0, id: 'x', function: { name: 'find_leads', arguments: '{}' } }] } }] }), stream({ choices: [{ delta: { content: 'One lead.' } }] }),
   ];
   const res = await ask('show my leads');
   eq([res.text, res.blocks.length, res.problem], ['One lead.', 1, undefined]);
+});
+
+runner.test('An answer that breaks off begins again with another model, and nothing is looked up twice', async () => {
+  reset('gemini');
+  replies = [
+    stream(gem({ functionCall: { name: 'find_leads', args: {} } })), silence(gem({ text: 'One le' })),
+    stream(gem({ functionCall: { name: 'find_leads', args: {} } })), stream(gem({ text: 'One lead.' })),
+  ];
+  const res = await ask('show my leads');
+  eq([res.text, res.blocks.length, res.problem], ['One lead.', 1, undefined]);
+  ok(res.events.some((e) => e.t === 'restart') && modelOf(1) !== modelOf(2), 'starts over elsewhere');
+});
+
+runner.test('Each reason is given to whoever can do something about it, and only the passing one to the others', async () => {
+  const fail = async (role: string) => {
+    reset('gemini', 'deepseek');
+    replies = [...Array.from({ length: DEFAULT_MODELS.gemini.length * 2 }, () => overloaded), refuse(402, 'Insufficient Balance')];
+    return (await ask('Which one first?', ctx(role))).problem!;
+  };
+  ok(/Gemini is overloaded.*\(503\).*DeepSeek has no credit left \(402\)/.test(await fail('owner')), await fail('owner'));
+  ok(/Gemini is overloaded/.test(await fail('editor')) && !/DeepSeek|503/.test(await fail('editor')), await fail('editor'));
+});
+
+runner.test('A key without credit pauses, says so, and is never switched off by the ERP', async () => {
+  reset('deepseek');
+  replies = [refuse(402, 'Insufficient Balance')];
+  await ask('leads');
+  ok(keys[0].isActive && keys[0].lastProblem === 'credit' && keys[0].pausedUntil > new Date(), 'paused');
+  eq([keys[0].sentToday, (await statusFor(ctx())).state], [0, 'cards']);
+  ok(/refused the keys/.test((await ask('leads')).problem!) && sent.length === 1, 'left alone for now');
+  keys[0].pausedUntil = new Date(Date.now() - 1000);
+  replies = [stream({ choices: [{ delta: { content: 'Back.' } }] })];
+  eq([(await ask('leads')).text, keys[0].lastProblem], ['Back.', undefined], 'tried again later');
+  keys[0].isActive = false;
+  ok(/switched off/.test((await ask('leads')).problem!), 'off is said as such');
+});
+
+runner.test('A new try replaces the failed one, but never an offered change', () => {
+  const asked = { id: 'q', from: 'user', text: 'Hi', at: 1 } as ChatMessage;
+  const failed = { id: 'a', from: 'ai', text: '', at: 2, problem: 'Busy' } as ChatMessage;
+  const card = { type: 'action', id: 'x', title: '', lines: [], button: '', state: 'waiting' } as ActionBlock;
+  eq([[asked, failed], [asked, { ...failed, problem: undefined }], [asked, { ...failed, blocks: [card] }], []].map((m) => failedTry(m).map((x) => x.id)), [['q', 'a'], [], [], []]);
 });
 
 runner.test('An AI that cannot use tools gets the look-up along with the question', async () => {

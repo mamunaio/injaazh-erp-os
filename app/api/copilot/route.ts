@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { checkAiRateLimit } from '@/lib/rateLimit';
 import { answer, answerReady, statusFor, type Answer } from '@/lib/copilot/answer';
-import { deleteChat, historyFor, listChats, newId, openChat, saveMessages, type SavedMessage } from '@/lib/copilot/chats';
+import { deleteChat, dropFailedTry, historyFor, listChats, newId, openChat, saveMessages, type SavedMessage } from '@/lib/copilot/chats';
 import { contextOf, languageOf, mayWrite } from '@/lib/copilot/context';
 import { readyById, readyQuestions } from '@/lib/copilot/read';
 import type { CopilotEvent, CopilotHome } from '@/lib/copilot/types';
@@ -67,6 +67,7 @@ export async function POST(req: Request) {
       if (!limit.allowed) return wrong(limit.message, 429, { 'Retry-After': String(limit.retryAfterSec) });
     }
 
+    if (body.again === true) await dropFailedTry(ctx, body.chat);
     const history = ready ? [] : await historyFor(ctx, body.chat);
     const asked: SavedMessage = { id: newId(), from: 'user', text: question, at: ctx.now };
     const stop = new AbortController();
