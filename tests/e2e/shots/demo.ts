@@ -11,7 +11,7 @@ async function main() {
   const connect = (await import('../../../lib/mongodb')).default; await connect();
   const User = (await import('../../../models/User')).default;
   const owner = await User.findOne({ email: E2E_USERS.owner.email });
-  const M = async (f: string, n?: string) => { const m: any = await import(`../../../models/${f}`); return n ? m[n] : m.default; };
+  const M = async (f: string, n?: string) => { const m: any = await import(`../../../models/${f}`); return m[n || f] ?? m.default; };
   const Expense = await M('DailyExpense'); const Tx = await M('Transaction'); const Inv = await M('Invoice', 'Invoice');
   const MC = await M('MarketplaceClient'); const MP = await M('MarketplaceProject'); const P = await M('Project', 'Project');
   const Prop = await M('Proposal'); const Req = await M('ProjectRequirement'); const Seo = await M('SeoProject');
