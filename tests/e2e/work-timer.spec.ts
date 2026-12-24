@@ -20,7 +20,7 @@ test.beforeAll(async () => {
   await mongoose.connection.db!.collection('timelogs').deleteMany({});
 });
 test.afterAll(() => mongoose.disconnect());
-test.beforeEach(({ page }) => withScreen(page));
+test.beforeEach(({ context }) => withScreen(context));
 
 async function start(page: Page, task: string) {
   await page.getByRole('button', { name: 'Start work timer' }).click();

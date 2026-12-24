@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import AppLayoutWrapper from "@/components/layout/AppLayoutWrapper";
 import CommandCenter from "@/components/layout/CommandCenter";
 import WorkTimeTracker from "@/components/layout/WorkTimeTracker";
+import NotInScreenWindow from "@/components/timer/NotInScreenWindow";
 import GlobalToaster from "@/components/ui/GlobalToaster";
 import { getCurrentUser } from "@/app/actions/authActions";
 import ChatWidget from "@/components/ui/ChatWidget";
@@ -90,11 +91,11 @@ export default async function RootLayout({
           <AppLayoutWrapper initialUser={initialUser}>
             {children}
             {initialUser && (
-              <>
+              <NotInScreenWindow>
                 <CommandCenter />
                 <WorkTimeTracker />
                 <ChatWidget />
-              </>
+              </NotInScreenWindow>
             )}
           </AppLayoutWrapper>
           <GlobalToaster />
