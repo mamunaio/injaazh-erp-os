@@ -9,7 +9,7 @@ import { useDeletePicture } from './useDeletePicture';
 const SHOWN_SECONDS = 12;
 
 /** A small note in the corner each time a screenshot was taken. It only counts down while it can be seen. */
-export default function ScreenshotPopup() {
+export default function ScreenshotPopup({ small }: { small?: boolean }) {
   const { taken } = useScreen();
   const remove = useDeletePicture();
   const [asking, setAsking] = useState(false);
@@ -34,7 +34,7 @@ export default function ScreenshotPopup() {
       aria-label="Screenshot taken"
       onMouseEnter={() => (hover.current = true)}
       onMouseLeave={() => (hover.current = false)}
-      className="fixed bottom-40 right-3 z-[57] w-[300px] max-w-[calc(100vw-24px)] rounded-2xl border border-line bg-surface p-2.5 shadow-xl animate-in fade-in-0 slide-in-from-bottom-2 print:hidden sm:right-20 lg:bottom-24 lg:right-24"
+      className={`fixed z-[57] w-[300px] max-w-[calc(100vw-24px)] rounded-2xl border border-line bg-surface p-2.5 shadow-xl animate-in fade-in-0 slide-in-from-bottom-2 print:hidden ${small ? 'bottom-3 right-3' : 'bottom-40 right-3 sm:right-20 lg:bottom-24 lg:right-24'}`}
     >
       <div className="flex gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- private picture, must not go through the image cache */}

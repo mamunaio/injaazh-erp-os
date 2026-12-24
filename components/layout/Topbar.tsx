@@ -1,5 +1,6 @@
 'use client';
 
+import { tellOtherTabs } from '@/lib/workTimer/client';
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, Bell, ChevronDown, Settings, LogOut, CheckCircle2, DollarSign, Users, Sparkles, ArrowUpRight, Trash2 } from 'lucide-react';
@@ -172,6 +173,7 @@ export default function Topbar() {
     setShowProfile(false);
     const result = await logoutUser();
     if (result.success) {
+      tellOtherTabs();
       notify.success('Signed out successfully');
       router.push('/login');
     } else {

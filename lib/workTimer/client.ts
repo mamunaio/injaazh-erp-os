@@ -15,9 +15,10 @@ interface TimerStore {
   /** server clock minus this computer's clock */
   offset: number;
   busy: boolean;
+  signedOut: boolean;
 }
 
-let state: TimerStore = { ready: false, timer: null, offset: 0, busy: false };
+let state: TimerStore = { ready: false, timer: null, offset: 0, busy: false, signedOut: false };
 const listeners = new Set<() => void>();
 const initial = state;
 
@@ -65,6 +66,7 @@ async function call<T = object>(body?: object | FormData, patience = 20_000): Pr
     const res = body instanceof FormData ? await fetch('/api/work-timer/pictures', { method: 'POST', body, signal }) : await fetch('/api/work-timer', body
       ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }
       : { cache: 'no-store', signal });
+    if (res.status === 401) set({ signedOut: true });
     const data: Result<T> = await res.json();
     if (data.success && request === lastRequest) {
       const receivedAt = Date.now();
@@ -83,6 +85,13 @@ export async function act<T = object>(body: object | FormData, patience?: number
   set({ busy: false });
   channel?.postMessage('changed');
   return res;
+}
+
+/** After signing out: a window that still takes screenshots then ends. */
+export function tellOtherTabs() {
+  const c = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('injaazh-work-timer');
+  c?.postMessage('changed');
+  c?.close();
 }
 
 const session = () => ({ sessionId: state.timer?.sessionId });

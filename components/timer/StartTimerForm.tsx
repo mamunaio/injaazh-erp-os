@@ -5,14 +5,15 @@ import { Loader2, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { fieldClass, primaryButton } from '@/components/ui/page';
 import { askIdlePermission, idlePermission, loadChoices, useWorkTimer } from '@/lib/workTimer/client';
-import { canShareScreen, startWork } from '@/lib/workTimer/screen';
+import { canShareScreen, startWork, useScreen } from '@/lib/workTimer/screen';
 import type { TimerChoices } from '@/lib/workTimer/server';
 import { NO_PROJECT } from '@/lib/workTimer/time';
-import { ScreenshotRules } from './ScreenNotice';
+import { ChoosingHint, ScreenshotRules } from './ScreenNotice';
 
 /** Choose a project and a task, then start. Used in the corner and on Timesheets. */
 export default function StartTimerForm({ project: preset, wide, onStarted }: { project?: string; wide?: boolean; onStarted?: () => void }) {
   const { busy } = useWorkTimer();
+  const { choosing } = useScreen();
   const id = useId();
   const [choices, setChoices] = useState<TimerChoices | null>(null);
   const [failed, setFailed] = useState(false);
@@ -108,6 +109,8 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
         </button>
       </div>
 
+      {choosing && <ChoosingHint />}
+
       <div className={`text-xs text-secondary ${wide ? 'flex flex-wrap items-center gap-x-5 gap-y-1' : 'space-y-1'}`}>
         <label className="flex min-h-8 items-center gap-2">
           <input type="checkbox" className="h-4 w-4 accent-[var(--brand)]" checked={billable && project !== NO_PROJECT} disabled={project === NO_PROJECT} onChange={(e) => setBillable(e.target.checked)} />
@@ -119,7 +122,7 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
             Ask me about time away from the computer
           </label>
         )}
-        <p>Keep one ERP tab open, any app can be in front. The owner sees your project, task and time.</p>
+        <p>{screenshots ? '' : 'Keep one ERP tab open, any app can be in front. '}The owner sees your project, task and time.</p>
         {failed && <p className="text-rose-700 dark:text-rose-300">Projects could not be loaded. Reload the page to try again.</p>}
       </div>
     </form>
