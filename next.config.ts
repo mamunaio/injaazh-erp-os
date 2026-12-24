@@ -41,6 +41,10 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   experimental: {
+    // Compiles in processes of their own that give their memory back before the type check starts.
+    // Next.js does this by itself except when a plugin (here Sentry) brings its own webpack settings.
+    // Without it the build needs over 4 GB, and the server that builds the live site has exactly that.
+    webpackBuildWorker: true,
     agentUpgrade: "security",
     optimizePackageImports: [
       "lucide-react",
