@@ -358,7 +358,6 @@ function SortableProjectCard({ project }: { project: Project }) {
           onClick={(e) => {
             e.stopPropagation();
             window.dispatchEvent(new CustomEvent('start-project-timer', { detail: { projectName: project.title } }));
-            toast.success(`Timer started for "${cleanTitle}"`);
           }}
           className="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[13px] font-heading font-bold flex items-center gap-1 transition-colors border border-emerald-500/20"
         >
@@ -1033,7 +1032,6 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                             onClick={(e) => {
                               e.stopPropagation();
                               window.dispatchEvent(new CustomEvent('start-project-timer', { detail: { projectName: p.title } }));
-                              toast.success(`Timer started for "${cleanTitle}"`);
                             }}
                             className="px-2.5 py-1.5 rounded-lg bg-surface-raised hover:bg-emerald-500/20 text-secondary hover:text-emerald-600 dark:hover:text-emerald-400 text-[13px] font-heading font-bold flex items-center gap-1 transition-all border border-line hover:border-emerald-500/30"
                           >

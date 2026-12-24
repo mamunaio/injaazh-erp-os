@@ -10,6 +10,7 @@ export default async function TeamLogsPage() {
     redirect('/login');
   }
   const user = authRes.data;
+  if (user.role !== 'owner') redirect('/timesheets');
 
   // Pass user info (role, etc.) to the client component so we know if they can edit
   const serializedUser = JSON.parse(JSON.stringify(user));

@@ -4,7 +4,7 @@ import { E2E_USERS, STORAGE, assertLocalDatabase, readSeededPasswords } from './
 // Guard: the app under test must be talking to the throwaway database.
 if (!process.env.E2E_BASE_URL) assertLocalDatabase(process.env.MONGODB_URI);
 
-for (const role of ['editor', 'viewer'] as const) {
+for (const role of ['editor', 'owner', 'viewer'] as const) {
   setup(`sign in as ${role}`, async ({ page }) => {
     const user = E2E_USERS[role];
     const password = readSeededPasswords()[role];

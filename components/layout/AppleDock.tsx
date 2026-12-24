@@ -195,7 +195,7 @@ export default function AppleDock() {
     }
 
     if (user.role === 'marketplace_team') {
-      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/outreach', '/tasks'];
+      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/outreach', '/tasks', '/timesheets'];
       return allowed.includes(item.href);
     }
     
