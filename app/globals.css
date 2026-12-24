@@ -131,7 +131,17 @@
     line-height: 1.6;
   }
 
-  /* Pages outside the app shell (sign-in, client proposals, requirement forms, SEO reports)
+  /* One focus ring and one colour for ticks everywhere in the ERP. */
+  :focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"], input[type="radio"], input[type="range"], progress {
+    accent-color: var(--brand);
+  }
+
+  /* Pages for clients (proposals, requirement forms, SEO reports)
      keep their own look: Geist and the original neutral palette. */
   .public-page {
     --font-sans: var(--font-public);
@@ -145,6 +155,15 @@
     --bg-opacity-80: rgba(248, 250, 252, 0.92);
     color: var(--text-primary);
     font-family: var(--font-public), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .public-page :focus-visible {
+    outline: revert;
+    outline-offset: revert;
+  }
+
+  .public-page :is(input, progress) {
+    accent-color: auto;
   }
 
   html.dark .public-page {
