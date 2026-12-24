@@ -59,7 +59,9 @@ const PAGES = files
     path: '/' + f.replace(/\/?page\.tsx$/, '').replace(/\([^)]*\)\/?/g, '').replace(/\[[^\]]+\]/g, 'sample'),
     source: readFileSync(join(APP, f), 'utf8'),
   }));
-const INTERNAL = PAGES.filter((p) => !isPublicPage(p.path));
+/** The small screenshot window has no menu and shows the plain spinner. */
+const OWN_WINDOW = '/timer-screen';
+const INTERNAL = PAGES.filter((p) => !isPublicPage(p.path) && p.path !== OWN_WINDOW);
 
 const runner = new TestRunner();
 

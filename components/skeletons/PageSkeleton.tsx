@@ -4,6 +4,7 @@ import React from 'react';
 import { usePathname } from 'next/navigation';
 import { useUser } from '@/components/layout/UserContext';
 import { isPublicPage } from '@/components/layout/publicPages';
+import { SCREEN_WINDOW } from '@/lib/workTimer/screen';
 import * as pages from './pages';
 import { skeletonFor, type SkeletonName } from './routes';
 
@@ -63,7 +64,8 @@ export default function PageSkeleton() {
   const pathname = usePathname();
   const { user } = useUser();
 
-  if (isPublicPage(pathname)) {
+  // Client pages, sign-in and the small screenshot window have no menu and no ERP look.
+  if (isPublicPage(pathname) || pathname === SCREEN_WINDOW) {
     return (
       <Loading>
         <div className="grid min-h-screen place-items-center">
