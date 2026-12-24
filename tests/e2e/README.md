@@ -32,4 +32,4 @@ Shell variables take priority over `.env`, so the app under test uses the local 
 | `page-skeletons.spec.ts` | the menu stays usable while a page loads, Lead Gen keeps its tabs |
 | `controls.spec.ts` | the shared dropdown, calendar, question before a delete and message: keyboard, Escape, colours |
 | `copilot.spec.ts` | answers with cards, changes only after a press, undo, rights per role, no contact details sent to the AI (`ai-mock.mjs` stands in for the providers) |
-| `outreach.spec.ts` | Quick Send needs a sender, suppression list blocks an address |
+| `outreach.spec.ts` | the mailbox: send, replies and answers in one conversation, lead status with undo, star, reminder, done, drafts, search, dangerous mail, suppression list, phone, rights per role (`mail-mock.mjs` stands in for the mail account) |

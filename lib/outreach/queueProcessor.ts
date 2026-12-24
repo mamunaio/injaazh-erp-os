@@ -9,6 +9,8 @@ import {
 import { prepareTrackedEmail, renderTemplateString } from './templateEngine';
 import { dispatchOutreachEmail } from './transport';
 import { syncOutreachToLeadGen } from './leadGenSync';
+import { keepSentMail } from './mailStore';
+import { OutreachConversation } from '@/models/outreach/mailbox';
 import { addSuppression, findSuppressed } from './suppression';
 import { retryDelayMs, shouldRetry } from './retryPolicy';
 import { releaseSenderSlot, reserveSenderSlot } from './senderQuota';
@@ -356,6 +358,27 @@ export async function processOutreachQueue(options?: {
             eventType: 'sent',
             stepNumber: completedStepNumber,
             nextFollowUpDate: nextFollowUpIso || undefined,
+          });
+
+          // A follow-up goes under the first mail to this person.
+          const earlier =
+            nextStepIndex > 0
+              ? await OutreachConversation.findOne({ recipientId: String(recipient._id) }).sort({ lastAt: -1 }).lean()
+              : null;
+          await keepSentMail({
+            sender: chosenSender,
+            to: recipient.email,
+            toName: recipient.name === recipient.company ? '' : recipient.name,
+            company: recipient.company,
+            subject: renderedSubject,
+            html: renderedHtml,
+            messageId: dispatchRes.messageId,
+            prospectId: recipient.sourceType === 'lead_gen_prospect' ? recipient.sourceId : '',
+            campaignId: String(campaign._id),
+            recipientId: String(recipient._id),
+            trackedStep: campaign.trackOpens ? step.stepNumber || nextStepIndex + 1 : 0,
+            unsubscribe: campaign.includeUnsubscribe,
+            conversationId: earlier ? String(earlier._id) : undefined,
           });
         } else if (dispatchRes.isBounce) {
           summary.bounced += 1;

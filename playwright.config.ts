@@ -9,6 +9,8 @@ const PORT = Number(process.env.E2E_PORT || 3100);
 const STORE_PORT = PORT + 99;
 /** Stand-in for the AI providers, for the Copilot. */
 const AI_PORT = PORT + 98;
+/** Stand-in for a mail account, see fixtures.ts for its other two ports. */
+const MAIL_PORT = PORT + 97;
 const baseURL = process.env.E2E_BASE_URL || `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -47,6 +49,12 @@ export default defineConfig({
           command: 'node tests/e2e/ai-mock.mjs',
           url: `http://127.0.0.1:${AI_PORT}/sent`,
           env: { AI_MOCK_PORT: String(AI_PORT) },
+          reuseExistingServer: !process.env.CI,
+        },
+        {
+          command: 'node tests/e2e/mail-mock.mjs',
+          url: `http://127.0.0.1:${MAIL_PORT}/sent`,
+          env: { MAIL_MOCK_PORT: String(MAIL_PORT) },
           reuseExistingServer: !process.env.CI,
         },
         {

@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAuthorizedCronRequest } from '@/lib/cronAuth';
 import connectToDatabase from '@/lib/mongodb';
-import { OutreachSender } from '@/models/outreach';
-import { syncSenderImapReplies } from '@/lib/outreach/imapSync';
+import { checkMail } from '@/lib/outreach/imapSync';
 
 
 async function handleCronImapSync(req: NextRequest) {
@@ -12,15 +11,7 @@ async function handleCronImapSync(req: NextRequest) {
 
   try {
     await connectToDatabase();
-    const senders = await OutreachSender.find({
-      imapEnabled: true,
-      status: { $ne: 'paused' },
-    });
-
-    const results = [];
-    for (const sender of senders) {
-      results.push(await syncSenderImapReplies(sender));
-    }
+    const results = await checkMail({ now: true });
 
     return NextResponse.json({ success: true, data: results });
   } catch (err: any) {

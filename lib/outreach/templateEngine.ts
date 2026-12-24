@@ -1,4 +1,7 @@
 import { isSafeUrl } from '@/lib/emailService';
+import { htmlToPlainText, renderTemplateString } from './text';
+
+export { htmlToPlainText, renderTemplateString };
 
 /**
  * Extracts {{variable}} names from subject + body strings.
@@ -11,50 +14,6 @@ export function extractTemplateVariables(text: string): string[] {
     if (m[1]) vars.add(m[1]);
   }
   return Array.from(vars);
-}
-
-/**
- * Interpolates {{variable}} and {{variable|fallback}} placeholders safely.
- */
-export function renderTemplateString(
-  template: string,
-  variables: Record<string, string | number | undefined | null>
-): string {
-  if (!template) return '';
-  return template.replace(
-    /\{\{\s*([a-zA-Z0-9_]+)(?:\|([^}]*))?\s*\}\}/g,
-    (_match, key: string, fallback?: string) => {
-      const val = variables[key];
-      if (val !== undefined && val !== null && String(val).trim() !== '') {
-        return String(val).trim();
-      }
-      return fallback !== undefined ? fallback.trim() : '';
-    }
-  );
-}
-
-/**
- * Converts HTML into a clean plain-text fallback for better deliverability.
- */
-export function htmlToPlainText(html: string): string {
-  if (!html) return '';
-  return html
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/p>/gi, '\n\n')
-    .replace(/<\/div>/gi, '\n')
-    .replace(/<\/li>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '• ')
-    .replace(/<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '$2 ($1)')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
 }
 
 /**

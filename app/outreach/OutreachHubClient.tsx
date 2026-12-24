@@ -1,9 +1,18 @@
 'use client';
 
 import { Figures, PageHeader, primaryButton, quietButton, Tabs } from '@/components/ui/page';
+import { useAppearance } from '@/components/layout/AppearanceContext';
+import { useUser } from '@/components/layout/UserContext';
+import { useSearchParams } from 'next/navigation';
+import type { Folder, MailboxList, MailboxRow, MailDraft } from '@/lib/outreach/mailboxTypes';
+import Composer from './mailbox/Composer';
+import MailList from './mailbox/MailList';
+import Reader from './mailbox/Reader';
+import SideMenu, { ViewPicker, isFolder, viewOf, type View } from './mailbox/SideMenu';
+import { useMailbox } from './mailbox/useMailbox';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import React, { useMemo, useState } from 'react';
-import { Send, ShieldCheck, Plus, Play, Pause, Trash2, RefreshCw, CheckCircle2, XCircle, Loader2, Edit3, X, Zap, Globe, Search } from 'lucide-react';
+import { Send, ShieldCheck, Plus, Play, Pause, Trash2, RefreshCw, CheckCircle2, XCircle, Loader2, Edit3, X, Zap, Globe, Search, Pencil } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -25,12 +34,10 @@ import {
   saveOutreachSender,
   saveOutreachTemplate,
   testOutreachSender,
-  triggerManualImapSync,
   triggerManualQueueRun,
   updateCampaignStatus,
 } from '@/app/actions/outreachActions';
 import CampaignWizardModal from './CampaignWizardModal';
-import QuickSendModal from './QuickSendModal';
 import SuppressionPanel from './SuppressionPanel';
 
 interface OutreachHubData {
@@ -52,6 +59,31 @@ interface OutreachHubData {
   quickSendStats?: { sent: number; total: number } | null;
 }
 
+const NEW_SENDER = {
+  _id: undefined,
+  name: '',
+  email: '',
+  fromName: '',
+  replyTo: '',
+  providerType: 'smtp',
+  usageMode: 'both',
+  smtpHost: 'smtp.hostinger.com',
+  smtpPort: 465,
+  smtpSecure: true,
+  smtpUser: '',
+  smtpPass: '',
+  imapEnabled: true,
+  imapHost: 'imap.hostinger.com',
+  imapPort: 993,
+  imapSecure: true,
+  imapUser: '',
+  imapPass: '',
+  apiKey: '',
+  dailyLimit: 50,
+  minDelaySeconds: 120,
+  status: 'active',
+};
+
 type OutreachTab =
   | 'overview'
   | 'campaigns'
@@ -61,17 +93,37 @@ type OutreachTab =
   | 'suppression'
   | 'activity';
 
-export default function OutreachHubClient({ initialData }: { initialData: OutreachHubData }) {
+/** The panels behind each entry of the side menu that is not a mail folder. */
+const PANELS: Record<Exclude<View, Folder>, OutreachTab[]> = {
+  campaigns: ['campaigns'],
+  templates: ['templates'],
+  results: ['overview', 'activity'],
+  settings: ['senders', 'deliverability', 'suppression'],
+};
+
+function Notice({ words, action, onAction }: { words: string; action: string; onAction: () => void }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-amber-500/10 px-3.5 py-2.5 text-[14px] leading-snug text-amber-900 dark:text-amber-200">
+      <span className="min-w-40 flex-1 [overflow-wrap:anywhere]">{words}</span>
+      <button type="button" onClick={onAction} className="btn btn-quiet btn-sm">{action}</button>
+    </p>
+  );
+}
+
+export default function OutreachHubClient({ initialData, firstMail }: { initialData: OutreachHubData; firstMail: MailboxList | null }) {
   const { confirm } = useConfirm();
+  const { user } = useUser();
+  const { sidebarLayout, mounted } = useAppearance();
+  const isDock = mounted && sidebarLayout === 'dock';
+  const canWrite = user?.role !== 'viewer';
   const [data, setData] = useState<OutreachHubData>(initialData);
-  const [activeTab, setActiveTab] = useState<OutreachTab>('overview');
   const [refreshing, setRefreshing] = useState(false);
   const [runningQueue, setRunningQueue] = useState(false);
-  const [syncingImap, setSyncingImap] = useState(false);
 
   // Modals
   const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
-  const [isQuickSendOpen, setIsQuickSendOpen] = useState(false);
+  /** A new mail is being written, or one from Drafts is gone on with. */
+  const [writing, setWriting] = useState<{ draft?: MailDraft } | null>(null);
   const [isSenderModalOpen, setIsSenderModalOpen] = useState(false);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [viewingCampaign, setViewingCampaign] = useState<any | null>(null);
@@ -79,30 +131,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
   const [loadingRecipients, setLoadingRecipients] = useState(false);
 
   // Sender form state
-  const [senderForm, setSenderForm] = useState<any>({
-    _id: undefined,
-    name: '',
-    email: '',
-    fromName: '',
-    replyTo: '',
-    providerType: 'smtp',
-    usageMode: 'both',
-    smtpHost: 'smtp.hostinger.com',
-    smtpPort: 465,
-    smtpSecure: true,
-    smtpUser: '',
-    smtpPass: '',
-    imapEnabled: true,
-    imapHost: 'imap.hostinger.com',
-    imapPort: 993,
-    imapSecure: true,
-    imapUser: '',
-    imapPass: '',
-    apiKey: '',
-    dailyLimit: 50,
-    minDelaySeconds: 120,
-    status: 'active',
-  });
+  const [senderForm, setSenderForm] = useState<any>(NEW_SENDER);
   const [savingSender, setSavingSender] = useState(false);
   const [testingSenderId, setTestingSenderId] = useState<string | null>(null);
 
@@ -155,19 +184,45 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
     }
   };
 
-  const handleImapSync = async () => {
-    setSyncingImap(true);
-    try {
-      const res = await triggerManualImapSync();
-      if (res.success) {
-        toast.success(res.message || 'Replies synced');
-        await reloadData();
-      } else {
-        toast.error(res.error || 'IMAP sync failed');
-      }
-    } finally {
-      setSyncingImap(false);
-    }
+  // ---------- Where in Outreach we are is in the address, so Back and a reload keep the place ----------
+  const params = useSearchParams();
+  const view = viewOf(params.get('view'));
+  const openId = isFolder(view) ? params.get('mail') || '' : '';
+  const go = (to: { view?: View; mail?: string; tab?: OutreachTab }) => {
+    const next = new URLSearchParams();
+    const nextView = to.view || view;
+    if (nextView !== 'inbox') next.set('view', nextView);
+    if (to.mail) next.set('mail', to.mail);
+    if (to.tab) next.set('tab', to.tab);
+    const address = `/outreach${next.size ? `?${next}` : ''}`;
+    // From one mail to the next Back still goes to the list.
+    if (openId && to.mail) window.history.replaceState(null, '', address);
+    else window.history.pushState(null, '', address);
+  };
+  const panels = isFolder(view) ? [] : PANELS[view];
+  const activeTab = panels.find((t) => t === params.get('tab')) || panels[0];
+  const setActiveTab = (tab: OutreachTab) => go({ view: (Object.keys(PANELS) as (keyof typeof PANELS)[]).find((v) => PANELS[v].includes(tab)), tab });
+
+  const activeSenders = data.senders.filter((s) => s.status === 'active');
+  const box = useMailbox({
+    first: firstMail,
+    folder: isFolder(view) ? view : null,
+    openId,
+    onOpen: (id) => go({ mail: id }),
+    readsMail: data.senders.some((s) => s.imapEnabled && s.status !== 'paused'),
+    canWrite,
+  });
+  const pickRow = (row: MailboxRow) => {
+    if (row.kind === 'conversation') go({ mail: row.id });
+    else if (row.kind === 'queued') go({ mail: row.conversationId || `q-${row.id}` });
+    else if (row.draft.conversationId) go({ mail: row.draft.conversationId });
+    else setWriting({ draft: row.draft });
+  };
+  const queued = box.rows?.find((r) => r.kind === 'queued' && `q-${r.id}` === openId);
+
+  const openSenderForm = () => {
+    setSenderForm(NEW_SENDER);
+    setIsSenderModalOpen(true);
   };
 
   const applySenderPreset = (preset: 'hostinger' | 'gmail' | 'resend' | 'brevo' | 'sendgrid') => {
@@ -327,42 +382,84 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
   const bounceRate =
     data.totals.sent > 0 ? Math.round((data.totals.bounced / data.totals.sent) * 100) : 0;
 
-  return (
-    <div className="mx-auto w-full max-w-[1600px] space-y-5 text-primary">
-      {/* Header */}
-      <PageHeader title="Outreach" note="Cold email and client updates">
-        <button type="button" onClick={handleImapSync} disabled={syncingImap} className={quietButton}>
-          <RefreshCw className={`h-4 w-4 ${syncingImap ? 'animate-spin' : ''}`} /> Sync replies
-        </button>
-        <button type="button" onClick={() => handleRunQueue()} disabled={runningQueue} className={quietButton}>
-          {runningQueue ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send queued emails
-        </button>
-        <button type="button" onClick={() => setIsQuickSendOpen(true)} className={quietButton}>Quick send</button>
-        <button type="button" onClick={() => setIsCampaignModalOpen(true)} className={primaryButton}><Plus className="h-4 w-4" /> New campaign</button>
-      </PageHeader>
+  const accountNotice = !isFolder(view) || view === 'drafts' || view === 'done' || view === 'starred' ? null : !data.senders.length ? (
+    <Notice words="Connect a mail account to send and receive mail here." action="Connect" onAction={() => { go({ view: 'settings' }); openSenderForm(); }} />
+  ) : box.checkErrors.length ? (
+    <Notice words={`${box.checkErrors[0].email} could not be read: ${box.checkErrors[0].error}`} action="Mail settings" onAction={() => go({ view: 'settings' })} />
+  ) : view === 'inbox' && !data.senders.some((s) => s.imapEnabled) ? (
+    <Notice words="Replies do not come in here yet: reading mail (IMAP) is off for your account." action="Mail settings" onAction={() => go({ view: 'settings' })} />
+  ) : null;
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <Tabs
-            label="Outreach"
-            value={activeTab}
-            onChange={setActiveTab}
-            items={[
-              { id: 'overview', label: 'Overview' },
-              { id: 'campaigns', label: 'Campaigns', count: data.campaigns.length },
-              { id: 'templates', label: 'Templates', count: data.templates.length },
-              { id: 'senders', label: 'Senders', count: data.senders.length },
-              { id: 'deliverability', label: 'Deliverability' },
-              { id: 'suppression', label: 'Do not contact', count: data.suppressionCount ?? 0 },
-              { id: 'activity', label: 'Activity' },
-            ]}
+  return (
+    <div className={`mx-auto flex w-full max-w-[1600px] flex-col gap-3 text-primary ${isDock ? 'lg:h-[calc(100dvh-184px)]' : 'lg:-mb-20 lg:h-[calc(100dvh-104px)]'}`}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+        <h1 className="text-lg font-extrabold leading-tight sm:text-xl">Outreach</h1>
+        <label className="relative order-last w-full sm:order-none sm:mx-auto sm:w-auto sm:max-w-[460px] sm:flex-1">
+          <Search aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-secondary" />
+          <input
+            type="search"
+            value={box.search}
+            onChange={(e) => {
+              box.setSearch(e.target.value);
+              if (!isFolder(view)) go({ view: 'inbox' });
+              else if (openId) go({});
+            }}
+            placeholder="Search people, companies, mail"
+            aria-label="Search mail"
+            autoComplete="off"
+            className="control pl-10"
           />
-        </div>
-        <button type="button" onClick={reloadData} disabled={refreshing} aria-label="Refresh" title="Refresh" className={`${quietButton} px-3`}>
-          <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-        </button>
+        </label>
+        <ViewPicker view={view} counts={box.counts} onPick={(v) => { box.setSearch(''); go({ view: v }); }} />
+        {canWrite && (
+          <button type="button" onClick={() => setWriting({})} className={`${primaryButton} ml-auto sm:ml-0`}><Pencil /> New mail</button>
+        )}
       </div>
+
+      <div className="-mx-3 min-h-0 flex-1 border-y border-line bg-surface sm:mx-0 sm:overflow-hidden sm:rounded-2xl sm:border-x lg:grid lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[208px_minmax(0,1fr)]">
+        <SideMenu view={view} counts={box.counts} senders={activeSenders} onPick={(v) => { box.setSearch(''); go({ view: v }); }} />
+        {isFolder(view) ? (
+          <div className="min-h-0 lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+            <MailList box={box} folder={view} openId={openId} onPick={pickRow} notice={accountNotice} />
+            <Reader
+              box={box}
+              openId={openId}
+              queued={queued?.kind === 'queued' ? queued : undefined}
+              templates={data.templates}
+              canWrite={canWrite}
+              onClose={() => go({})}
+              onSettings={() => go({ view: 'settings' })}
+            />
+          </div>
+        ) : (
+          <div className="min-h-0 space-y-5 bg-background/40 p-3 sm:p-5 lg:overflow-y-auto lg:pb-24">
+            <PageHeader title={{ campaigns: 'Campaigns', templates: 'Templates', results: 'Results', settings: 'Mail settings' }[view]}>
+              {view === 'campaigns' && (
+                <>
+                  <button type="button" onClick={() => handleRunQueue()} disabled={runningQueue} className={quietButton}>
+                    {runningQueue ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send queued emails
+                  </button>
+                  <button type="button" onClick={() => setIsCampaignModalOpen(true)} className={primaryButton}><Plus className="h-4 w-4" /> New campaign</button>
+                </>
+              )}
+              <button type="button" onClick={reloadData} disabled={refreshing} aria-label="Refresh" title="Refresh" className={`${quietButton} px-3`}>
+                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+              </button>
+            </PageHeader>
+            {panels.length > 1 && (
+              <Tabs
+                label={view === 'results' ? 'Results' : 'Mail settings'}
+                value={activeTab!}
+                onChange={setActiveTab}
+                items={([
+                  { id: 'overview', label: 'Numbers' },
+                  { id: 'activity', label: 'Activity' },
+                  { id: 'senders', label: 'Accounts', count: data.senders.length },
+                  { id: 'deliverability', label: 'Deliverability' },
+                  { id: 'suppression', label: 'Do not contact', count: data.suppressionCount ?? 0 },
+                ] as { id: OutreachTab; label: string; count?: number }[]).filter((t) => panels.includes(t.id))}
+              />
+            )}
 
       {/* ================================================================= */}
       {/* TAB 1: OVERVIEW & ANALYTICS                                       */}
@@ -380,9 +477,9 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
             ]}
           />
 
-          {/* 14-Day Chart + Quick Start */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div className="self-start lg:col-span-2 p-5 rounded-2xl bg-surface border border-line">
+          {/* 14-Day Chart */}
+          <div>
+            <div className="p-5 rounded-2xl bg-surface border border-line">
               <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1">
                 <h2 className="mr-auto text-sm font-extrabold text-primary">Last 14 days</h2>
                 {[['Sent', '#0E8A8F'], ['Opened', '#3B7DD8'], ['Replied', '#D2642B']].map(([label, color]) => (
@@ -416,38 +513,6 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     <Area type="monotone" name="Replied" dataKey="replied" stroke="#D2642B" fill="none" strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* Hostinger Business Cron & Quick Start */}
-            <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
-              <h2 className="text-sm font-heading font-bold">Setup</h2>
-              <div className="space-y-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-surface-raised border border-line">
-                  <div className="font-bold text-primary">1. Connect a sender</div>
-                  <p className="text-secondary mt-0.5">
-                    Add Hostinger/Gmail SMTP (with IMAP) for Cold Outreach, or Resend/Brevo/SendGrid API for Client Updates.
-                  </p>
-                </div>
-                <div className="p-3 rounded-xl bg-surface-raised border border-line">
-                  <div className="font-bold text-primary">2. Check your domain</div>
-                  <p className="text-secondary mt-0.5">
-                    Verify SPF, DKIM, and DMARC in the Deliverability tab before launching cold campaigns.
-                  </p>
-                </div>
-                <div className="p-3 rounded-xl bg-brand/5 border border-brand/20">
-                  <div className="font-bold text-brand-ink">3. Schedule sending</div>
-                  <p className="text-[13px] text-secondary mt-1">
-                    Set <code className="font-mono">CRON_SECRET</code> in env, then schedule every 5 min with the header{' '}
-                    <code className="font-mono">Authorization: Bearer &lt;CRON_SECRET&gt;</code>:
-                  </p>
-                  <code className="block mt-1.5 p-2 rounded-lg bg-surface-raised text-[13px] break-all">
-                    POST /api/outreach/cron/send
-                  </code>
-                  <code className="block mt-1 p-2 rounded-lg bg-surface-raised text-[13px] break-all">
-                    POST /api/outreach/cron/sync-replies
-                  </code>
-                </div>
               </div>
             </div>
           </div>
@@ -683,43 +748,17 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-heading font-bold">Connected Senders & Inbox Rotation</h2>
+              <h2 className="text-sm font-heading font-bold">Mail accounts</h2>
               <p className="text-xs text-secondary">
-                Credentials are encrypted at rest (AES-256-CBC). Mix SMTP & API senders freely.
+                Passwords are kept encrypted. Campaigns take turns between the accounts you choose.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => {
-                setSenderForm({
-                  _id: undefined,
-                  name: '',
-                  email: '',
-                  fromName: '',
-                  replyTo: '',
-                  providerType: 'smtp',
-                  usageMode: 'both',
-                  smtpHost: 'smtp.hostinger.com',
-                  smtpPort: 465,
-                  smtpSecure: true,
-                  smtpUser: '',
-                  smtpPass: '',
-                  imapEnabled: true,
-                  imapHost: 'imap.hostinger.com',
-                  imapPort: 993,
-                  imapSecure: true,
-                  imapUser: '',
-                  imapPass: '',
-                  apiKey: '',
-                  dailyLimit: 50,
-                  minDelaySeconds: 120,
-                  status: 'active',
-                });
-                setIsSenderModalOpen(true);
-              }}
+              onClick={openSenderForm}
               className="btn btn-primary"
             >
-              <Plus size={14} /> Add Sender
+              <Plus size={14} /> Add account
             </button>
           </div>
 
@@ -830,10 +869,37 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
             })}
             {data.senders.length === 0 && (
               <div className="col-span-full p-10 rounded-2xl border border-dashed border-line text-center text-xs text-secondary">
-                No senders connected yet. Click &ldquo;Add Sender&rdquo; to connect Hostinger SMTP, Gmail SMTP, Resend, Brevo, or SendGrid.
+                No mail account is connected yet. Press &ldquo;Add account&rdquo; to connect Hostinger, Gmail, Resend, Brevo or SendGrid.
               </div>
             )}
           </div>
+            {/* Setup */}
+            <div className="p-5 rounded-2xl bg-surface border border-line space-y-4">
+              <h2 className="text-sm font-heading font-bold">Setup</h2>
+              <div className="grid gap-2.5 text-xs lg:grid-cols-3">
+                <div className="p-3 rounded-xl bg-surface-raised border border-line">
+                  <div className="font-bold text-primary">1. Connect a mail account</div>
+                  <p className="text-secondary mt-0.5">
+                    SMTP sends your mail, IMAP brings replies into the inbox. Hostinger and Gmail have both. Resend, Brevo and SendGrid only send.
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-surface-raised border border-line">
+                  <div className="font-bold text-primary">2. Check your domain</div>
+                  <p className="text-secondary mt-0.5">
+                    Look at SPF, DKIM and DMARC under Deliverability before the first campaign.
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-surface-raised border border-line">
+                  <div className="font-bold text-primary">3. Keep it running</div>
+                  <p className="text-secondary mt-0.5">
+                    New mail is read while someone has Outreach open. For campaigns, and to read mail at other times, call these every 5 minutes with the header{' '}
+                    <code className="font-mono break-all">Authorization: Bearer &lt;CRON_SECRET&gt;</code>:
+                  </p>
+                  <code className="block mt-1.5 text-[13px] break-all">POST /api/outreach/cron/send</code>
+                  <code className="block text-[13px] break-all">POST /api/outreach/cron/sync-replies</code>
+                </div>
+              </div>
+            </div>
         </div>
       )}
 
@@ -1083,16 +1149,29 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
         </div>
       )}
 
-      {/* ================================================================= */}
-      {/* MODAL: CAMPAIGN WIZARD                                            */}
-      {/* ================================================================= */}
-      <QuickSendModal
-        isOpen={isQuickSendOpen}
-        onClose={() => setIsQuickSendOpen(false)}
-        senders={data.senders}
-        templates={data.templates}
-        onSent={reloadData}
-      />
+          </div>
+        )}
+      </div>
+
+      {writing && (
+        <Composer
+          key={writing.draft?.id || 'new'}
+          draft={writing.draft}
+          senders={data.senders}
+          templates={data.templates}
+          onClose={() => {
+            setWriting(null);
+            void box.updated();
+          }}
+          onSaved={() => void box.updated()}
+          onSent={() => {
+            setWriting(null);
+            void box.updated();
+            void reloadData();
+          }}
+          onSettings={() => go({ view: 'settings' })}
+        />
+      )}
 
       <CampaignWizardModal
         isOpen={isCampaignModalOpen}

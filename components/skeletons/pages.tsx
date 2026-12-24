@@ -574,25 +574,33 @@ export function Clients() {
   );
 }
 
+/** The mailbox: folders, the list, and the place where a conversation opens. */
 export function Outreach() {
   return (
-    <Page>
-      <Header title="w-28" note="w-56" buttons={['w-32', 'w-44', 'w-28', 'w-40']} />
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1"><Pills widths={['w-16', 'w-24', 'w-20', 'w-16', 'w-24', 'w-28', 'w-14']} /></div>
-        <Block className="h-11 w-11 shrink-0" />
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 lg:-mb-20 lg:h-[calc(100dvh-104px)]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+        <h1 className="text-lg leading-tight sm:text-xl"><Line w="w-28" /></h1>
+        <Block className="order-last h-11 w-full sm:order-none sm:mx-auto sm:w-auto sm:max-w-[460px] sm:flex-1" />
+        <Block className="order-last h-11 min-w-36 flex-1 sm:order-none sm:flex-none xl:hidden" />
+        <Block className="ml-auto h-11 w-32 sm:ml-0" />
       </div>
-      <div className="space-y-6">
-        <FigureRow notes="11012" />
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className={`self-start p-5 lg:col-span-2 ${card}`}><div className="mb-4 text-sm"><Line w="w-28" /></div><Chart className="h-72" /></div>
-          <div className={`space-y-4 p-5 ${card}`}>
-            <div className="text-sm"><Line w="w-16" /></div>
-            {times(3, (i) => <div key={i} className="rounded-xl border border-line p-3 text-xs">{times(3, (l) => <Line key={l} w={uneven(i + l)} />)}</div>)}
-          </div>
+      <div className="-mx-3 min-h-0 flex-1 overflow-hidden border-y border-line bg-surface sm:mx-0 sm:rounded-2xl sm:border-x lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] xl:grid-cols-[208px_minmax(300px,380px)_minmax(0,1fr)]">
+        <div className="hidden space-y-0.5 border-r border-line bg-surface-raised p-2.5 text-[15px] xl:block">
+          {times(6, (i) => <div key={i} className={`flex min-h-[42px] items-center rounded-xl px-3 ${i ? '' : 'bg-secondary/15'}`}><Line w="w-24" /></div>)}
+          <div className="px-3 pb-1 pt-3.5 text-[13px]"><Line w="w-14" /></div>
+          {times(4, (i) => <div key={i} className="flex min-h-[42px] items-center px-3"><Line w="w-28" /></div>)}
+        </div>
+        <div className="min-w-0 lg:border-r lg:border-line">
+          <div className="border-b border-line py-2 pl-2.5 pr-2 text-[14px]"><Pills widths={['w-5', 'w-14', 'w-20']} className="h-9 rounded-full px-3.5" /></div>
+          {times(8, (i) => (
+            <div key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 border-b border-line px-3.5 py-3 text-[15px]">
+              <Block className="row-span-3 h-10 w-10 rounded-full" />
+              <Line w={uneven(i)} /><Line w={uneven(i + 2)} /><div className="text-[14px]"><Line w="w-5/6" /></div>
+            </div>
+          ))}
         </div>
       </div>
-    </Page>
+    </div>
   );
 }
 
