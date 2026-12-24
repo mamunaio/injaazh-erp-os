@@ -39,13 +39,30 @@ export const canShareScreen = () =>
 
 let stream: MediaStream | null = null;
 let releaseLock: (() => void) | null = null;
+let lockAsked = false;
 const LOCK = 'injaazh-screen';
 
-/** Other tabs of this browser see who holds the lock. */
+/** Held while this tab shares, so the other tabs of this browser can see that one does. */
+function holdLock() {
+  if (lockAsked || !navigator.locks) return;
+  lockAsked = true;
+  navigator.locks
+    // It may only be granted after the sharing ended, then it must not stay.
+    .request(LOCK, () => (stream ? new Promise<void>((done) => (releaseLock = done)) : undefined))
+    .then(() => {
+      lockAsked = false;
+      releaseLock = null;
+      if (stream) holdLock();
+    })
+    .catch(() => (lockAsked = false));
+}
+
+/** A tab that is closed or reloaded says nothing reliable, so this is asked anew instead of remembered. */
 async function lookForOtherTab() {
   if (stream) return;
   const held = (await navigator.locks?.query().catch(() => null))?.held?.some((l) => l.name === LOCK) ?? false;
-  if (!stream) set({ sharing: held ? 'other' : 'off' });
+  const sharing = held ? 'other' : 'off';
+  if (!stream && state.sharing !== sharing) set({ sharing });
 }
 
 let channel: BroadcastChannel | null = null;
@@ -54,7 +71,6 @@ export function stopSharing() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   releaseLock?.();
-  releaseLock = null;
   set({ sharing: 'off', failing: false });
   channel?.postMessage('changed');
 }
@@ -81,7 +97,7 @@ export async function shareScreen(): Promise<string | null> {
   stream?.getTracks().forEach((t) => t.stop());
   stream = next;
   track.addEventListener('ended', () => stream === next && stopSharing());
-  if (!releaseLock) void navigator.locks?.request(LOCK, () => new Promise<void>((done) => (releaseLock = done))).catch(() => {});
+  holdLock();
   set({ sharing: 'here', failing: false });
   channel?.postMessage('changed');
   return null;
@@ -213,18 +229,17 @@ export interface StartFields {
   billable: boolean;
 }
 
-const withPicture = async (action: PictureAction, start?: object): Promise<ActionAnswer | 'no-picture'> => {
+const withPicture = async (action: PictureAction, start?: object, until = Date.now() + 40_000): Promise<ActionAnswer | 'no-picture'> => {
   const track = stream?.getVideoTracks()[0];
   if (!track) return 'no-picture';
-  let taken: Awaited<ReturnType<typeof pictureForm>>;
-  try {
-    taken = await pictureForm(track, currentTimer()?.sessionId ?? '');
-  } catch {
-    return 'no-picture';
-  }
+  const taken = await Promise.race([
+    pictureForm(track, currentTimer()?.sessionId ?? '').catch(() => null),
+    new Promise<null>((r) => setTimeout(() => r(null), until - Date.now())),
+  ]);
+  if (!taken) return 'no-picture';
   taken.form.set('action', action);
   if (start) taken.form.set('start', JSON.stringify(start));
-  const res: ActionAnswer = await act(taken.form);
+  const res: ActionAnswer = await act(taken.form, Math.max(0, until - Date.now()));
   if (res.success && res.picture) {
     announce(res.picture, taken.thumb);
     channel?.postMessage({ taken: res.picture });
@@ -248,9 +263,10 @@ async function busily(work: () => Promise<ActionAnswer>): Promise<ActionAnswer> 
 async function beginWork(action: 'start' | 'resume', start?: object): Promise<ActionAnswer> {
   const what = action === 'start' ? 'The timer has not started.' : 'The timer is still paused.';
   if (!canShareScreen()) return refused(`A screenshot is needed. Use Chrome or Edge on a computer. ${what}`);
-  if (action === 'resume' && !stream && state.sharing === 'other') {
+  if (action === 'resume' && !stream) {
     const res = await askOtherTab(action);
-    if (res) return res;
+    if (res === 'no-answer') return refused(`The other ERP tab did not answer. ${what}`);
+    if (res !== 'nobody') return res;
   }
   if (!stream) {
     const problem = await shareScreen();
@@ -275,7 +291,13 @@ export const resumeWork = (): Promise<ActionAnswer> => {
   return timer?.pictures && isPaused(timer) ? busily(() => beginWork('resume')) : act({ action: 'resume', sessionId: timer?.sessionId });
 };
 
-/** Takes the last picture first. Nobody loses time when that fails, but the owner sees that it is missing. */
+/** How long a press on Pause or Stop may wait for the last picture. */
+const LAST_PICTURE_MS = 8_000;
+
+/**
+ * Takes the last picture first when the screen is shared, and never asks for the screen itself: who
+ * stops wants to stop. Without the picture the time is saved all the same, and the owner sees why it is missing.
+ */
 export const endWork = (action: 'pause' | 'stop') => busily(() => takeLast(action));
 
 async function takeLast(action: 'pause' | 'stop'): Promise<ActionAnswer> {
@@ -285,31 +307,32 @@ async function takeLast(action: 'pause' | 'stop'): Promise<ActionAnswer> {
   // The question about time away comes first, the server would only ask the same.
   if (action === 'stop' && unanswered(timer).length) return { success: true, now: serverNow(), timer, result: { status: 'question', timer } };
   if (!canShareScreen()) return without('device');
-  if (!stream && state.sharing === 'other') {
-    const res = await askOtherTab(action);
-    if (res) return res;
-  }
   if (!stream) {
-    const problem = await shareScreen();
-    if (problem) return refused(`${problem} A last screenshot is needed, so the timer is still running.`);
-    await new Promise((r) => setTimeout(r, 700));
+    const res = await askOtherTab(action);
+    return res === 'nobody' ? without('not-shared') : res === 'no-answer' ? without('failed') : res;
   }
-  const res = await withPicture(action);
-  return res === 'no-picture' || (!res.success && res.notSaved) ? without('failed') : res;
+  const res = await withPicture(action, undefined, Date.now() + LAST_PICTURE_MS);
+  return res === 'no-picture' || (!res.success && (res.notSaved || res.noAnswer)) ? without('failed') : res;
 }
 
-/** The screen is shared in another ERP tab, so that one takes the picture and does the rest. */
-const waiting = new Map<string, (res: ActionAnswer) => void>();
-function askOtherTab(action: 'resume' | 'pause' | 'stop'): Promise<ActionAnswer | null> {
+/** The screen may be shared in another ERP tab. That one then says so at once, takes the picture and does the rest. */
+const waiting = new Map<string, (res: ActionAnswer | 'on-it') => void>();
+async function askOtherTab(action: 'resume' | 'pause' | 'stop'): Promise<ActionAnswer | 'nobody' | 'no-answer'> {
+  await lookForOtherTab();
+  if (state.sharing !== 'other') return 'nobody';
   const id = crypto.randomUUID();
   return new Promise((done) => {
-    const give = (res: ActionAnswer | null) => {
+    const give = (res: ActionAnswer | 'nobody' | 'no-answer') => {
       waiting.delete(id);
       clearTimeout(late);
       done(res);
     };
-    const late = setTimeout(() => give(null), 20_000);
-    waiting.set(id, give);
+    let late = setTimeout(() => give('nobody'), 1500);
+    waiting.set(id, (res) => {
+      if (res !== 'on-it') return give(res);
+      clearTimeout(late);
+      late = setTimeout(() => give('no-answer'), LAST_PICTURE_MS + 4000);
+    });
     channel?.postMessage({ act: action, id });
   });
 }
@@ -368,15 +391,25 @@ export function useScreenPictures() {
         set({ taken: data.taken });
         void loadTimer();
       } else if (data?.deleted) forget(data.deleted);
-      else if (data?.act && stream) void (data.act === 'resume' ? resumeWork() : endWork(data.act)).then((res) => channel?.postMessage({ acted: data.id, res }));
+      else if (data?.act && stream) {
+        channel?.postMessage({ onIt: data.id });
+        void (data.act === 'resume' ? resumeWork() : endWork(data.act)).then((res) => channel?.postMessage({ acted: data.id, res }));
+      } else if (data?.onIt) waiting.get(data.onIt)?.('on-it');
       else if (data?.acted) {
         void loadTimer();
         waiting.get(data.acted)?.(data.res);
       }
       else if (data === 'changed') setTimeout(() => void lookForOtherTab(), 300);
     };
-    void lookForOtherTab();
+    const look = () => void lookForOtherTab();
+    // The other tabs then ask for the screen at once.
+    const leaving = () => stream && channel?.postMessage('changed');
+    look();
+    window.addEventListener('focus', look);
+    window.addEventListener('pagehide', leaving);
     return () => {
+      window.removeEventListener('focus', look);
+      window.removeEventListener('pagehide', leaving);
       channel?.close();
       channel = null;
     };
@@ -384,7 +417,10 @@ export function useScreenPictures() {
 
   useEffect(() => {
     if (!active) return;
-    const id = setInterval(() => void takeIfDue(), 10_000);
+    const id = setInterval(() => {
+      void lookForOtherTab();
+      void takeIfDue();
+    }, 10_000);
     return () => {
       clearInterval(id);
       // Stopped or discarded, here or in another tab.

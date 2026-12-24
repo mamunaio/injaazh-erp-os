@@ -160,26 +160,61 @@ test.describe('Screenshots (member again)', () => {
     await expect(page.getByRole('status', { name: 'Screenshot taken' })).toContainText('work ends');
   });
 
-  test('the last screenshot is needed to stop, but nobody loses time to a broken storage', async ({ page }) => {
-    await openWithScreen(page, '/tasks');
+  /** Starts from the corner, and makes it look as if it had run for ten minutes. */
+  async function startAgain(page: Page) {
     await page.getByRole('button', { name: 'Start work timer' }).click();
-    await page.getByRole('button', { name: /^Header design/ }).click();
+    await page.getByRole('button', { name: /^Header design/ }).first().click();
     await expect(page.getByRole('button', { name: 'Timer details' })).toContainText('Header design');
     await collection('worktimers').updateOne({}, { $set: { segments: [{ start: ago(10), end: null }], lastSeenAt: new Date() } });
+  }
+  const lastEntry = async () => (await collection('timelogs').findOne({}, { sort: { createdAt: -1 } }))!;
+  const asked = (page: Page) => page.evaluate(() => (window as any).asked);
 
-    // The sharing is gone after a reload, and the person does not give it again.
+  test('after a reload, stop and pause end at once and never ask for the screen', async ({ page }) => {
+    await openWithScreen(page, '/tasks');
+    await startAgain(page);
     await page.reload();
-    await pick(page, null);
-    const stop = page.getByRole('button', { name: 'Stop work timer' });
-    await stop.click();
-    await expect(page.getByText('A last screenshot is needed, so the timer is still running.')).toBeVisible();
-    expect(await collection('worktimers').countDocuments()).toBe(1);
+    await expect(page.getByText('Your screen is not shared any more')).toBeVisible();
+    await page.getByRole('button', { name: 'Pause timer' }).click();
+    await expect(page.getByRole('button', { name: 'Resume timer' })).toBeVisible({ timeout: 3000 });
+    await collection('worktimers').updateOne({}, { $set: { segments: [{ start: ago(10), end: null }] }, $unset: { missingPicture: 1 } });
+    await page.reload();
+    await page.getByRole('button', { name: 'Stop work timer' }).click();
+    await expect(page.getByText('10m saved to Timesheets, without a last screenshot')).toBeVisible({ timeout: 3000 });
+    expect(await asked(page)).toBe(0);
+    expect((await lastEntry()).missingPicture).toBe('not-shared');
+  });
 
-    await page.route('**/api/work-timer/pictures', (r) => r.fulfill({ status: 502, json: { success: false, notSaved: true, error: 'down' } }));
-    await pick(page, 'monitor');
-    await stop.click();
-    await expect(page.getByText('10m saved to Timesheets')).toBeVisible();
-    expect((await collection('timelogs').findOne({}, { sort: { createdAt: -1 } }))!.missingPicture).toBe('failed');
+  test('a tab that is gone is not waited for, one that shares takes the last screenshot', async ({ page, context }) => {
+    await openWithScreen(page, '/tasks');
+    await startAgain(page);
+    const second = await context.newPage();
+    await openWithScreen(second, '/tasks');
+    await expect(second.getByRole('button', { name: 'Timer details' })).toBeVisible();
+    await second.getByRole('button', { name: 'Pause timer' }).click();
+    await second.getByRole('button', { name: 'Resume timer' }).click();
+    await expect(second.getByRole('button', { name: 'Pause timer' })).toBeVisible();
+    expect([await asked(page), await asked(second)]).toEqual([1, 0]);
+    expect((await collection('worktimers').findOne({}))!.missingPicture).toBeUndefined();
+
+    await page.close();
+    await expect(second.getByText('Your screen is not shared any more')).toBeVisible({ timeout: 15_000 });
+    await second.getByRole('button', { name: 'Stop work timer' }).click();
+    await expect(second.getByText('saved to Timesheets, without a last screenshot')).toBeVisible({ timeout: 3000 });
+    expect(await asked(second)).toBe(0);
+  });
+
+  test('a slow or broken storage does not hold up a stop', async ({ page }) => {
+    await openWithScreen(page, '/tasks');
+    for (const how of ['silent', 'down'] as const) {
+      await startAgain(page);
+      await page.route('**/api/work-timer/pictures', (r) => (how === 'silent' ? undefined : r.fulfill({ status: 502, json: { success: false, notSaved: true, error: 'down' } })));
+      await page.getByRole('button', { name: 'Stop work timer' }).click();
+      await expect(page.getByText('10m saved to Timesheets, without a last screenshot')).toBeVisible({ timeout: 12_000 });
+      expect((await lastEntry()).missingPicture).toBe('failed');
+      await page.unroute('**/api/work-timer/pictures');
+      await expect(page.getByText('10m saved to Timesheets, without a last screenshot')).toHaveCount(0, { timeout: 15_000 });
+    }
   });
 
   test('without a screen to share the timer does not start', async ({ page }) => {

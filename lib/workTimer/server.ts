@@ -153,8 +153,10 @@ export async function discardTimer(userId: string, sessionId: string): Promise<v
 /** The same session and day always give the same id, so saving twice cannot count the time twice. */
 const entryId = (sessionId: string, day: string) => crypto.createHash('sha256').update(`${sessionId}:${day}`).digest('hex').slice(0, 24);
 
-/** device: it cannot share its screen. failed: the picture could not be taken or saved. */
-export type MissingReason = 'device' | 'failed';
+/** device: it cannot share its screen. not-shared: the sharing had ended. failed: the picture could not be taken or saved. */
+const MISSING_REASONS = ['device', 'not-shared', 'failed'] as const;
+export type MissingReason = (typeof MISSING_REASONS)[number];
+export const isMissingReason = (v: unknown): v is MissingReason => MISSING_REASONS.includes(v as MissingReason);
 
 export type StopResult =
   | { status: 'saved'; logs: any[] }

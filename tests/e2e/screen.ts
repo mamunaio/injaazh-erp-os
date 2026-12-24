@@ -7,7 +7,9 @@ import type { Page } from '@playwright/test';
 export const withScreen = (page: Page) =>
   page.addInitScript(() => {
     (window as any).pickedSurface = 'monitor';
+    (window as any).asked = 0;
     navigator.mediaDevices.getDisplayMedia = async () => {
+      (window as any).asked++;
       const surface = (window as any).pickedSurface;
       if (!surface) throw new DOMException('cancelled', 'NotAllowedError');
       const canvas = document.createElement('canvas');
