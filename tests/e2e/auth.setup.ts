@@ -11,7 +11,7 @@ for (const role of ['editor', 'owner', 'viewer'] as const) {
     await page.goto('/login');
     await page.getByPlaceholder('name@company.com').fill(user.email);
     await page.locator('input[name="password"]').fill(password);
-    await page.getByRole('button', { name: /Sign In to Workspace/i }).click();
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 });
     await page.context().storageState({ path: STORAGE[role] });
   });

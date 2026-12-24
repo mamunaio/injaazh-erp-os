@@ -191,7 +191,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       <button
         onClick={() => editor.chain().focus().undo().run()}
         disabled={!editor.can().chain().focus().undo().run()}
-        className="p-2 flex items-center justify-center rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+        className="icon-btn"
         type="button"
         title="Undo"
       >
@@ -200,7 +200,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       <button
         onClick={() => editor.chain().focus().redo().run()}
         disabled={!editor.can().chain().focus().redo().run()}
-        className="p-2 flex items-center justify-center rounded-lg text-secondary hover:text-primary hover:bg-surface-raised disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+        className="icon-btn"
         type="button"
         title="Redo"
       >

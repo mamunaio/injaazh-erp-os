@@ -1,6 +1,7 @@
 'use client';
 
 import { Figures, PageHeader, primaryButton, quietButton } from '@/components/ui/page';
+import DatePicker from '@/components/ui/DatePicker';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -9,11 +10,8 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   BarChart, Bar, Cell 
 } from 'recharts';
-import { format } from 'date-fns';
 import { notify } from '@/lib/notify';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
 import toast from 'react-hot-toast';
 
 import { 
@@ -607,14 +605,14 @@ export default function FinanceClient({
                       <button
                         onClick={handleSaveExchangeRate}
                         disabled={isSavingFx}
-                        className="p-1 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
+                        className="icon-btn"
                         title="Save rate"
                       >
                         <Check size={12} />
                       </button>
                       <button
                         onClick={() => setIsEditingExchangeRate(false)}
-                        className="p-1 rounded-lg text-secondary hover:text-rose-500 transition-colors"
+                        className="icon-btn icon-btn-danger"
                         title="Cancel"
                       >
                         <X size={12} />
@@ -626,7 +624,7 @@ export default function FinanceClient({
                         setTempExchangeRateInput(exchangeRate.toString());
                         setIsEditingExchangeRate(true);
                       }}
-                      className="flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-surface-raised text-xs tabular-nums text-secondary hover:text-primary transition-all"
+                      className="btn btn-plain btn-sm tabular-nums"
                       title="Click to edit USD to BDT exchange rate"
                     >
                       <Coins size={13} className="text-amber-700 dark:text-amber-300" />
@@ -675,7 +673,7 @@ export default function FinanceClient({
               <div className="flex items-center gap-2.5 flex-wrap">
                 <Link
                   href="/timesheets"
-                  className="px-3 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary bg-surface-raised hover:bg-black/10 transition-colors flex items-center gap-1.5"
+                  className="btn btn-quiet"
                 >
                   <span>Open Timesheets</span>
                   <ExternalLink size={12} />
@@ -683,7 +681,7 @@ export default function FinanceClient({
                 <button
                   type="button"
                   onClick={() => setIsSyncModalOpen(!isSyncModalOpen)}
-                  className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-white bg-brand hover:brightness-110 transition-all flex items-center gap-1.5"
+                  className="btn btn-primary"
                 >
                   <span>Review projects ({timesheetRevenue.projects.filter(p => !p.isSynced).length})</span>
                   <ChevronDown size={13} className={`transition-transform ${isSyncModalOpen ? 'rotate-180' : ''}`} />
@@ -744,7 +742,7 @@ export default function FinanceClient({
                               type="button"
                               onClick={() => handleSyncProjectRevenue(projItem)}
                               disabled={isSyncingProject === projItem.project}
-                              className="inline-flex items-center gap-1 text-[13px] font-heading font-bold text-white bg-emerald-700 hover:brightness-110 px-3 py-1 rounded-xl shadow-xs transition-all disabled:opacity-50"
+                              className="btn btn-primary btn-sm"
                             >
                               {isSyncingProject === projItem.project ? (
                                 <Loader2 size={12} className="animate-spin" />
@@ -791,7 +789,7 @@ export default function FinanceClient({
 
                 <button 
                   onClick={handleRunAiDiagnostic}
-                  className="text-xs font-heading font-bold text-brand-ink hover:underline flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-raised transition-colors"
+                  className="btn btn-soft btn-sm"
                 >
                   <RefreshCw size={12} className={isLoadingAi ? 'animate-spin' : ''} /> Check again
                 </button>
@@ -911,7 +909,7 @@ export default function FinanceClient({
             <div className="flex-1 min-h-[260px] relative">
               {filteredTransactions.length === 0 ? (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <button onClick={openAddPanel} className="bg-white dark:bg-background border border-line px-4 py-2.5 rounded-2xl flex items-center gap-2.5 hover:border-brand transition-all shadow-sm">
+                  <button onClick={openAddPanel} className="btn btn-quiet">
                     <div className="w-7 h-7 rounded-xl bg-brand/10 flex items-center justify-center text-brand-ink">
                       <Plus size={14} />
                     </div>
@@ -1013,7 +1011,9 @@ export default function FinanceClient({
                       tickFormatter={v => currency === 'BDT' ? `৳${v >= 1000 ? (v/1000).toFixed(0) + 'k' : v}` : `$${v >= 1000 ? (v/1000).toFixed(0) + 'k' : v}`} 
                     />
                     <Tooltip 
-                      contentStyle={{ backgroundColor: '#0a0a0d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', color: '#fff' }}
+                      contentStyle={{ backgroundColor: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', fontSize: '14px', fontWeight: 700, boxShadow: 'var(--shadow-menu)' }}
+                      itemStyle={{ color: 'var(--text-primary)' }}
+                      labelStyle={{ color: 'var(--text-secondary)' }}
                       formatter={(val: any, name: any, item: any) => [
                         formatMoney(item.payload.Profit, true),
                         `Profit (${item.payload.Margin}%)`
@@ -1043,7 +1043,7 @@ export default function FinanceClient({
                   placeholder="Search description, category, platform..." 
                   value={searchQuery} 
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-9 pr-8 py-2 focus:outline-none focus:border-brand transition-all placeholder:text-secondary" 
+                  className="control pl-9 pr-8" 
                 />
                 {searchQuery && (
                   <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-white">
@@ -1057,7 +1057,7 @@ export default function FinanceClient({
               <select 
                 value={typeFilter} 
                 onChange={e => setTypeFilter(e.target.value as any)}
-                className="bg-white dark:bg-background border border-line text-primary text-xs font-heading font-bold rounded-xl px-3 py-2 appearance-none focus:outline-none focus:border-brand cursor-pointer"
+                className="control w-auto"
               >
                 <option value="All">All Types</option>
                 <option value="Income">+ Income</option>
@@ -1067,7 +1067,7 @@ export default function FinanceClient({
               <select 
                 value={platformFilter} 
                 onChange={e => setPlatformFilter(e.target.value)}
-                className="bg-white dark:bg-background border border-line text-primary text-xs font-heading font-bold rounded-xl px-3 py-2 appearance-none focus:outline-none focus:border-brand cursor-pointer"
+                className="control w-auto"
               >
                 <option value="All">All Platforms</option>
                 <option value="Direct">Direct</option>
@@ -1079,7 +1079,7 @@ export default function FinanceClient({
               <select 
                 value={dateFilter} 
                 onChange={e => setDateFilter(e.target.value as any)}
-                className="bg-white dark:bg-background border border-line text-primary text-xs font-heading font-bold rounded-xl px-3 py-2 appearance-none focus:outline-none focus:border-brand cursor-pointer"
+                className="control w-auto"
               >
                 <option value="All">All Time</option>
                 <option value="ThisMonth">This Month</option>
@@ -1115,7 +1115,7 @@ export default function FinanceClient({
                       placeholder="Quick record description (e.g. Next.js SaaS Milestone)..." 
                       value={formData.description} 
                       onChange={e => setFormData({...formData, description: e.target.value})}
-                      className="w-full bg-white dark:bg-background border border-line text-primary text-xs font-heading font-bold rounded-xl px-3 py-1.5 focus:outline-none focus:border-brand placeholder:text-secondary" 
+                      className="control control-sm" 
                     />
                   </td>
                   <td className="px-4 py-2.5">
@@ -1124,7 +1124,7 @@ export default function FinanceClient({
                         form="inline-form" 
                         value={formData.type} 
                         onChange={e => setFormData({...formData, type: e.target.value as 'Income' | 'Expense'})}
-                        className="bg-white dark:bg-background border border-line text-primary text-xs font-bold rounded-xl px-1.5 py-1.5 focus:outline-none w-10 cursor-pointer appearance-none text-center"
+                        aria-label="Income or expense" className="control control-sm w-16"
                       >
                         <option value="Income">+</option>
                         <option value="Expense">-</option>
@@ -1139,7 +1139,7 @@ export default function FinanceClient({
                           placeholder={currency === 'BDT' ? '৳ 0' : '$ 0.00'} 
                           value={formData.amount} 
                           onChange={e => setFormData({...formData, amount: e.target.value})}
-                          className="w-24 bg-white dark:bg-background border border-line text-primary text-xs tabular-nums font-bold rounded-xl px-2.5 py-1.5 focus:outline-none" 
+                          className="control control-sm w-24 tabular-nums" 
                         />
                       </div>
                     </div>
@@ -1150,7 +1150,7 @@ export default function FinanceClient({
                       required 
                       value={formData.category} 
                       onChange={e => setFormData({...formData, category: e.target.value})}
-                      className="w-28 bg-white dark:bg-background border border-line text-primary text-[13px] font-heading font-bold rounded-xl px-2.5 py-1.5 focus:outline-none cursor-pointer"
+                      className="control control-sm w-28"
                     >
                       <option value="Sales">Sales</option>
                       <option value="Services">Services</option>
@@ -1163,13 +1163,13 @@ export default function FinanceClient({
                     </select>
                   </td>
                   <td className="px-4 py-2.5">
-                    <input 
-                      form="inline-form" 
-                      required 
-                      type="date" 
-                      value={formData.date} 
-                      onChange={e => setFormData({...formData, date: e.target.value})}
-                      className="w-[120px] bg-white dark:bg-background border border-line text-primary text-[13px] rounded-xl px-2.5 py-1.5 focus:outline-none" 
+                    <DatePicker
+                      aria-label="Date"
+                      required
+                      value={formData.date}
+                      onChange={(date) => setFormData({ ...formData, date })}
+                      className="w-36"
+                      fieldClassName="control-sm"
                     />
                   </td>
                   <td className="px-4 py-2.5">
@@ -1178,7 +1178,7 @@ export default function FinanceClient({
                       required 
                       value={formData.platform} 
                       onChange={e => setFormData({...formData, platform: e.target.value as any})}
-                      className="w-24 bg-white dark:bg-background border border-line text-primary text-[13px] font-heading font-bold rounded-xl px-2.5 py-1.5 focus:outline-none cursor-pointer"
+                      className="control control-sm w-24"
                     >
                       <option value="Direct">Direct</option>
                       <option value="Upwork">Upwork</option>
@@ -1191,7 +1191,7 @@ export default function FinanceClient({
                       form="inline-form" 
                       type="submit" 
                       disabled={isSubmitting || !formData.amount}
-                      className="px-3 py-1.5 bg-brand hover:brightness-110 text-white rounded-xl font-heading font-bold text-[13px] disabled:opacity-50 shadow-xs"
+                      className="btn btn-primary btn-sm"
                     >
                       {isSubmitting ? <Loader2 size={12} className="animate-spin" /> : 'Save'}
                     </button>
@@ -1263,7 +1263,7 @@ export default function FinanceClient({
                         <td className="pr-5 pl-4 py-3 text-right">
                           <button 
                             onClick={(e) => { e.stopPropagation(); handleDelete(t._id); }} 
-                            className="p-1.5 opacity-0 group-hover:opacity-100 hover:text-rose-500 text-secondary transition-all"
+                            className="icon-btn icon-btn-danger opacity-0 group-hover:opacity-100"
                             title="Delete transaction"
                           >
                             <Trash2 size={13} />
@@ -1306,7 +1306,7 @@ export default function FinanceClient({
                     <button 
                       type="button" 
                       onClick={() => setIsSlidePanelOpen(false)} 
-                      className="p-1.5 rounded-xl text-secondary hover:text-primary bg-surface-raised border border-line transition-all"
+                      className="icon-btn icon-btn-boxed"
                     >
                       <X size={14} />
                     </button>
@@ -1359,7 +1359,7 @@ export default function FinanceClient({
                       <select
                         value={formData.selectedProjectId}
                         onChange={(e) => handleSelectProjectInForm(e.target.value)}
-                        className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-xs font-heading font-semibold focus:border-brand focus:outline-none appearance-none cursor-pointer"
+                        className="control"
                       >
                         <option value="">No project</option>
                         {projectsList.map(p => (
@@ -1406,7 +1406,7 @@ export default function FinanceClient({
                         min="0" 
                         value={formData.amount} 
                         onChange={e => setFormData({...formData, amount: e.target.value})}
-                        className="w-full bg-surface-raised border border-line text-primary rounded-xl pl-8 pr-3.5 py-2.5 text-base tabular-nums font-bold focus:border-brand focus:outline-none" 
+                        className="control pl-8 tabular-nums" 
                         placeholder="0.00" 
                       />
                     </div>
@@ -1431,7 +1431,7 @@ export default function FinanceClient({
                       type="text" 
                       value={formData.description} 
                       onChange={e => setFormData({...formData, description: e.target.value})}
-                      className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-xs focus:border-brand focus:outline-none placeholder:text-secondary" 
+                      className="control" 
                       placeholder="e.g. Next.js SaaS Milestone 1" 
                     />
                   </div>
@@ -1441,14 +1441,10 @@ export default function FinanceClient({
                       <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Date
                       </label>
-                      <DatePicker 
-                        selected={new Date(formData.date + 'T00:00:00')} 
-                        onChange={(date: Date | null) => setFormData({...formData, date: date ? format(date, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd')})}
-                        className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-xs focus:border-brand focus:outline-none" 
-                        dateFormat="MMMM d, yyyy"
+                      <DatePicker
+                        value={formData.date}
+                        onChange={(date) => setFormData({ ...formData, date })}
                         required
-                        popperPlacement="bottom-start"
-                        popperClassName="z-[60]"
                       />
                     </div>
                     <div>
@@ -1459,7 +1455,7 @@ export default function FinanceClient({
                         required 
                         value={formData.category} 
                         onChange={e => setFormData({...formData, category: e.target.value})}
-                        className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-xs font-heading font-bold focus:border-brand focus:outline-none appearance-none cursor-pointer"
+                        className="control"
                       >
                         <option value="Sales">Sales</option>
                         <option value="Services">Services</option>
@@ -1481,7 +1477,7 @@ export default function FinanceClient({
                       required 
                       value={formData.platform} 
                       onChange={e => setFormData({...formData, platform: e.target.value as any})}
-                      className="w-full bg-surface-raised border border-line text-primary rounded-xl px-3.5 py-2.5 text-xs font-heading font-bold focus:border-brand focus:outline-none appearance-none cursor-pointer"
+                      className="control"
                     >
                       <option value="Direct">Direct (Bank / Stripe)</option>
                       <option value="Upwork">Upwork</option>
@@ -1494,7 +1490,7 @@ export default function FinanceClient({
                     <button 
                       type="submit" 
                       disabled={isSubmitting || !formData.amount || !formData.description}
-                      className="w-full py-2.5 bg-brand hover:brightness-110 text-white font-heading font-bold text-xs rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                      className="btn btn-primary w-full"
                     >
                       {isSubmitting ? <><Loader2 size={14} className="animate-spin" /> Saving...</> : 'Save Transaction'}
                     </button>

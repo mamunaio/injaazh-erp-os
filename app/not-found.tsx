@@ -15,7 +15,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/dashboard"
-          className="mt-6 inline-flex items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:brightness-110 transition-all"
+          className="btn btn-primary mt-6"
         >
           <LayoutDashboard size={16} /> Back to dashboard
         </Link>

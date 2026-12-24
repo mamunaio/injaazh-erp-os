@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { Mail, Send, PlusCircle, Calendar, Edit2, Trash2, X, AlertTriangle, RotateCcw, Search, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Sparkles, ArrowUpDown, ArrowUp, ArrowDown, Table as TableIcon, LayoutGrid, Flame, TrendingUp, Video } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { FilterSelect, PageSizeDropdown } from '@/components/ui/CustomSelect';
+import { Mail, Send, PlusCircle, Calendar, Edit2, Trash2, X, AlertTriangle, RotateCcw, Search, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Sparkles, ArrowUpDown, ArrowUp, ArrowDown, Table as TableIcon, LayoutGrid, Flame, TrendingUp, Video } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DailyLog, SystemSettings } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -79,295 +79,6 @@ const getRelativeDate = (dateStr?: string | null) => {
   if (diffDays > 1 && diffDays <= 7) return { label: `${diffDays}d ago`, isRecent: false };
   return null;
 };
-
-// Universal Dropdown Portal to escape table clipping, overflow-hidden and row boundaries
-interface DropdownPortalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  triggerRef: React.RefObject<HTMLElement | null>;
-  children: React.ReactNode;
-  minWidth?: number;
-  className?: string;
-}
-
-function DropdownPortal({
-  isOpen,
-  onClose,
-  triggerRef,
-  children,
-  minWidth = 190,
-  className = '',
-}: DropdownPortalProps) {
-  const [mounted, setMounted] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    placement: 'top' | 'bottom';
-  }>({
-    left: 0,
-    width: minWidth,
-    placement: 'bottom',
-  });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const dropdownHeight = 240;
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceAbove = rect.top;
-
-    let placement: 'top' | 'bottom' = 'bottom';
-    if (spaceBelow < dropdownHeight && spaceAbove > spaceBelow) {
-      placement = 'top';
-    }
-
-    const targetWidth = Math.max(minWidth, rect.width);
-    let left = rect.left;
-    if (left + targetWidth > viewportWidth - 12) {
-      left = rect.right - targetWidth;
-    }
-    left = Math.max(12, Math.min(left, viewportWidth - targetWidth - 12));
-
-    if (placement === 'top') {
-      setCoords({
-        bottom: viewportHeight - rect.top + 6,
-        left,
-        width: targetWidth,
-        placement: 'top',
-      });
-    } else {
-      setCoords({
-        top: rect.bottom + 6,
-        left,
-        width: targetWidth,
-        placement: 'bottom',
-      });
-    }
-  }, [minWidth, triggerRef]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    updatePosition();
-    const handleScrollOrResize = () => updatePosition();
-    window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current && triggerRef.current.contains(target)) return;
-      if (menuRef.current && menuRef.current.contains(target)) return;
-      onClose();
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose, updatePosition, triggerRef]);
-
-  if (!mounted || !isOpen) return null;
-
-  return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          ref={menuRef}
-          initial={{
-            opacity: 0,
-            y: coords.placement === 'top' ? 6 : -6,
-            scale: 0.96,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-            scale: 1,
-          }}
-          exit={{
-            opacity: 0,
-            y: coords.placement === 'top' ? 6 : -6,
-            scale: 0.96,
-          }}
-          transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          style={{
-            position: 'fixed',
-            top: coords.top !== undefined ? `${coords.top}px` : 'auto',
-            bottom: coords.bottom !== undefined ? `${coords.bottom}px` : 'auto',
-            left: `${coords.left}px`,
-            width: `${coords.width}px`,
-            zIndex: 99999,
-          }}
-          className={className}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {children}
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body
-  );
-}
-
-// Reusable Filter Dropdown Component
-interface FilterSelectProps {
-  label: string;
-  value: string;
-  onChange: (val: string) => void;
-  options: { value: string; label: string; color?: string }[];
-}
-
-function FilterSelect({ label, value, onChange, options }: FilterSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const currentOption = options.find((o) => o.value === value) || options[0];
-  const isFiltered = value !== 'ALL';
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-heading font-bold transition-all shadow-sm ${
-          isFiltered
-            ? 'border-brand dark:border-brand-ink bg-brand/10 dark:bg-brand-ink/10 text-brand-ink '
-            : 'border-line bg-surface-raised text-primary hover:border-black/20 dark:hover:border-white/20'
-        } ${isOpen ? 'ring-2 ring-brand/25' : ''}`}
-      >
-        {currentOption.color && (
-          <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{
-              backgroundColor: currentOption.color,
-            }}
-          />
-        )}
-        <span className="truncate max-w-[140px]">{currentOption.label}</span>
-        <ChevronDown
-          size={13}
-          className={`shrink-0 transition-transform duration-200 opacity-60 ${isOpen ? 'rotate-180 opacity-100' : ''}`}
-        />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={190}
-        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl max-h-72 overflow-y-auto no-scrollbar"
-      >
-        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
-          Filter by {label}
-        </div>
-        {options.map((opt) => {
-          const isSelected = opt.value === value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => {
-                onChange(opt.value);
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-heading font-medium transition-colors ${
-                isSelected
-                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                  : 'text-primary hover:bg-surface-raised'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                {opt.color && (
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{
-                      backgroundColor: opt.color,
-                    }}
-                  />
-                )}
-                <span className="truncate">{opt.label}</span>
-              </div>
-              {isSelected && <Check size={13} className="shrink-0 text-brand-ink" />}
-            </button>
-          );
-        })}
-      </DropdownPortal>
-    </>
-  );
-}
-
-// Custom Page Size Dropdown
-interface PageSizeDropdownProps {
-  pageSize: number;
-  onSelect: (size: number) => void;
-}
-
-function PageSizeDropdown({ pageSize, onSelect }: PageSizeDropdownProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const sizes = [10, 25, 50, 100];
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised px-2.5 py-1 text-xs font-bold text-primary hover:border-brand/40 transition shadow-sm"
-      >
-        <span>{pageSize}</span>
-        <ChevronDown size={11} className={`opacity-60 transition-transform ${isOpen ? 'rotate-180 opacity-100' : ''}`} />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={85}
-        className="rounded-xl border border-line bg-white dark:bg-surface-raised p-1 shadow-2xl"
-      >
-        {sizes.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => {
-              onSelect(s);
-              setIsOpen(false);
-            }}
-            className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs tabular-nums font-bold transition-colors ${
-              pageSize === s
-                ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink'
-                : 'text-primary hover:bg-surface-raised'
-            }`}
-          >
-            <span>{s}</span>
-            {pageSize === s && <Check size={11} />}
-          </button>
-        ))}
-      </DropdownPortal>
-    </>
-  );
-}
 
 const autoLabel = (log: DailyLog) => `${log.channel === 'linkedin' ? 'LinkedIn' : 'Email'}, from Prospects`;
 
@@ -687,7 +398,7 @@ export default function DailyLogView({
             placeholder="Search outreach records by date, notes, campaigns..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-2xl border border-line bg-surface-raised py-2.5 pl-10 pr-9 text-sm text-primary placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition-all"
+            className="control pl-10 pr-9"
           />
           {searchTerm && (
             <button
@@ -715,7 +426,7 @@ export default function DailyLogView({
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center space-x-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition"
+              className="btn btn-danger-quiet"
               title="Reset all filters"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -771,7 +482,7 @@ export default function DailyLogView({
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-brand hover:opacity-95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition active:scale-95"
+            className="btn btn-primary"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Log Today’s Outreach</span>
@@ -986,7 +697,7 @@ export default function DailyLogView({
                           {hasActiveFilters && (
                             <button
                               onClick={handleResetFilters}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand shadow-md hover:opacity-95 transition"
+                              className="btn btn-primary"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               <span>Reset Filters</span>
@@ -1106,7 +817,7 @@ export default function DailyLogView({
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold ${
                                 log.auditsSent > 0
-                                  ? 'bg-purple-500/10 text-brand-ink border border-brand/20'
+                                  ? 'bg-brand/10 text-brand-ink border border-brand/20'
                                   : 'text-secondary'
                               }`}
                             >
@@ -1145,7 +856,7 @@ export default function DailyLogView({
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(log)}
-                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-brand-ink bg-brand/10 dark:bg-brand-ink/10 hover:bg-brand/20 dark:hover:bg-brand-ink/20 border border-brand/20 dark:border-brand-ink/20 transition active:scale-95"
+                                className="btn btn-soft btn-sm"
                                 title="Edit Record"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
@@ -1154,7 +865,7 @@ export default function DailyLogView({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteWithConfirm(log)}
-                                className="inline-flex items-center space-x-1 rounded-xl px-2.5 py-1 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition active:scale-95"
+                                className="btn btn-danger-quiet btn-sm"
                                 title="Delete Record"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1209,7 +920,7 @@ export default function DailyLogView({
                   type="button"
                   onClick={() => setCurrentPage(1)}
                   disabled={safePage <= 1}
-                  className="p-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed transition text-primary"
+                  className="icon-btn icon-btn-boxed"
                   title="First Page"
                 >
                   <ChevronsLeft className="h-4 w-4" />
@@ -1219,7 +930,7 @@ export default function DailyLogView({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safePage <= 1}
-                  className="p-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed transition text-primary"
+                  className="icon-btn icon-btn-boxed"
                   title="Previous Page"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -1260,7 +971,7 @@ export default function DailyLogView({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safePage >= totalPages}
-                  className="p-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed transition text-primary"
+                  className="icon-btn icon-btn-boxed"
                   title="Next Page"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -1270,7 +981,7 @@ export default function DailyLogView({
                   type="button"
                   onClick={() => setCurrentPage(totalPages)}
                   disabled={safePage >= totalPages}
-                  className="p-1.5 rounded-lg border border-line bg-white dark:bg-surface-raised hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed transition text-primary"
+                  className="icon-btn icon-btn-boxed"
                   title="Last Page"
                 >
                   <ChevronsRight className="h-4 w-4" />
@@ -1327,7 +1038,7 @@ export default function DailyLogView({
                         <button
                           type="button"
                           onClick={() => handleStartEdit(log)}
-                          className="p-1.5 rounded-xl text-secondary hover:text-brand-ink hover:bg-surface-raised transition"
+                          className="icon-btn"
                           title="Edit Log"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
@@ -1335,7 +1046,7 @@ export default function DailyLogView({
                         <button
                           type="button"
                           onClick={() => handleDeleteWithConfirm(log)}
-                          className="p-1.5 rounded-xl text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition"
+                          className="icon-btn icon-btn-danger"
                           title="Delete Log"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -1392,7 +1103,7 @@ export default function DailyLogView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseModal}
-              className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md"
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             />
 
             {/* Modal Dialog Card */}
@@ -1423,7 +1134,7 @@ export default function DailyLogView({
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-secondary hover:text-slate-700 dark:hover:text-white hover:bg-surface-raised transition"
+                  className="icon-btn"
                   title="Close modal"
                 >
                   <X size={16} />
@@ -1455,7 +1166,6 @@ export default function DailyLogView({
                         value={formData.date}
                         onChange={(val) => setFormData({ ...formData, date: val })}
                         placeholder="Select Log Date"
-                        color="#0E8A8F"
                       />
                     </div>
 
@@ -1471,7 +1181,7 @@ export default function DailyLogView({
                           required
                           value={formData.emailsSent}
                           onChange={(e) => setFormData({ ...formData, emailsSent: Number(e.target.value) })}
-                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl pl-9 pr-4 py-2.5 text-xs text-primary tabular-nums outline-none transition-colors"
+                          className="control pl-9 tabular-nums"
                         />
                       </div>
                     </div>
@@ -1513,7 +1223,7 @@ export default function DailyLogView({
                         required
                         value={formData.bounced}
                         onChange={(e) => setFormData({ ...formData, bounced: Number(e.target.value) })}
-                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-primary tabular-nums outline-none transition-colors"
+                        className="control tabular-nums"
                       />
                     </div>
 
@@ -1527,7 +1237,7 @@ export default function DailyLogView({
                         required
                         value={formData.replies}
                         onChange={(e) => setFormData({ ...formData, replies: Number(e.target.value) })}
-                        className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-primary tabular-nums outline-none transition-colors"
+                        className="control tabular-nums"
                       />
                     </div>
 
@@ -1568,7 +1278,7 @@ export default function DailyLogView({
                           min="0"
                           value={formData.auditsSent}
                           onChange={(e) => setFormData({ ...formData, auditsSent: Number(e.target.value) })}
-                          className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl pl-9 pr-4 py-2.5 text-xs text-primary tabular-nums outline-none transition-colors"
+                          className="control pl-9 tabular-nums"
                         />
                       </div>
                     </div>
@@ -1601,7 +1311,7 @@ export default function DailyLogView({
                     placeholder="e.g. Subject 'Quick question for [Company]' got 3 positive replies; deliverability healthy on Instantly pool..."
                     value={formData.note}
                     onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-                    className="w-full bg-white dark:bg-background border border-line focus:border-brand rounded-xl p-3 text-xs text-primary outline-none transition-colors resize-none leading-relaxed"
+                    className="control resize-none leading-relaxed"
                   />
                 </div>
 
@@ -1612,7 +1322,7 @@ export default function DailyLogView({
                       <button
                         type="button"
                         onClick={() => handleDeleteWithConfirm(editingLog)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1.5"
+                        className="btn btn-danger-quiet"
                       >
                         <Trash2 size={13} />
                         <span>Delete Record</span>
@@ -1624,14 +1334,14 @@ export default function DailyLogView({
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised border border-line transition"
+                      className="btn btn-quiet"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2 rounded-xl text-xs font-heading font-bold text-white bg-brand hover:opacity-95 shadow-md transition disabled:opacity-50 active:scale-95"
+                      className="btn btn-primary"
                     >
                       {submitting ? 'Saving...' : editingLog ? 'Update Record' : 'Save Record'}
                     </button>

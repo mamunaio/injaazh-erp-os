@@ -38,8 +38,7 @@ const emptyModule = (): DocModule => ({ name: '', description: '', features: [{ 
 
 const areaClass = `${fieldClass} resize-y py-2.5 leading-relaxed`;
 const labelClass = 'mb-1.5 block text-xs font-semibold text-primary';
-const iconButton =
-  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-secondary transition-colors hover:bg-surface-elevated hover:text-primary disabled:opacity-35';
+const iconButton = 'icon-btn h-11 w-11';
 const addChip =
   'inline-flex min-h-10 items-center gap-1.5 rounded-full border border-dashed border-line bg-surface px-3.5 text-xs font-medium text-secondary transition-colors hover:border-brand-ink hover:text-primary';
 
@@ -393,7 +392,7 @@ export default function RequirementBuilderClient({ initialData }: { initialData?
                               type="button"
                               onClick={() => setModule(i, { features: removeAt(m.features, j) })}
                               aria-label={`Delete feature ${j + 1} in module ${i + 1}`}
-                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-secondary hover:text-rose-700 dark:hover:text-rose-300"
+                              className="btn btn-plain"
                             >
                               <Trash2 className="h-4 w-4" /> Delete
                             </button>
@@ -496,7 +495,7 @@ export default function RequirementBuilderClient({ initialData }: { initialData?
                 {form.techStack.map((t) => (
                   <span key={t} className="inline-flex min-h-10 items-center gap-1 rounded-full bg-surface-raised pl-3.5 pr-1 text-xs font-medium">
                     {t}
-                    <button type="button" onClick={() => set('techStack', form.techStack.filter((x) => x !== t))} aria-label={`Remove ${t}`} className="inline-flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-surface-elevated hover:text-primary">
+                    <button type="button" onClick={() => set('techStack', form.techStack.filter((x) => x !== t))} aria-label={`Remove ${t}`} className="icon-btn">
                       <X className="h-4 w-4" />
                     </button>
                   </span>

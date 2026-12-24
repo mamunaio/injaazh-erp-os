@@ -6,14 +6,10 @@ import { Bot, ChevronRight } from 'lucide-react';
 
 /** Shared building blocks of the Focus design, so every page starts and reads the same way. */
 
-export const primaryButton =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
-
-export const quietButton =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-primary transition-colors hover:border-brand-ink disabled:cursor-not-allowed disabled:opacity-50';
-
-export const fieldClass =
-  'min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-xs text-primary placeholder:text-muted';
+/* The looks themselves are in app/controls.css. */
+export const primaryButton = 'btn btn-primary';
+export const quietButton = 'btn btn-quiet';
+export const fieldClass = 'control';
 
 /** Page title on the left, what you can do on the right. One line on a laptop. */
 export function PageHeader({ title, note, children }: { title: React.ReactNode; note?: React.ReactNode; children?: React.ReactNode }) {

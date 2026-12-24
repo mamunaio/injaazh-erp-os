@@ -1,9 +1,9 @@
 'use client';
 
 import { AskCopilot, Figures, PageHeader, primaryButton, quietButton, Tabs } from '@/components/ui/page';
-import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Sparkles, Plus, Trash2, Check, Search, Calendar, Clock, Download, CheckCircle2, X, Tag, ChevronDown, RotateCcw } from 'lucide-react';
+import CustomSelect, { BadgeSelect } from '@/components/ui/CustomSelect';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Sparkles, Plus, Trash2, Check, Search, Calendar, Clock, Download, CheckCircle2, X, Tag, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { useScrollLock } from '@/lib/useScrollLock';
@@ -50,7 +50,6 @@ interface PortalSelectOption {
   value: string;
   label: string;
   color?: string;
-  icon?: string;
 }
 
 const CATEGORY_OPTIONS: PortalSelectOption[] = [
@@ -74,6 +73,9 @@ const PRIORITY_OPTIONS: PortalSelectOption[] = [
   { value: 'Low', label: 'Low Priority', color: '#1A9A6C' },
 ];
 
+/** On a task the colour already says what it is about. */
+const PRIORITY_BADGE_OPTIONS: PortalSelectOption[] = PRIORITY_OPTIONS.map(({ value }) => ({ value, label: value }));
+
 const PRIORITY_FILTER_OPTIONS: PortalSelectOption[] = [
   { value: 'All', label: 'All Priorities' },
   { value: 'High', label: 'High Priority 🔴', color: '#D94545' },
@@ -87,329 +89,28 @@ const STATUS_FILTER_OPTIONS: PortalSelectOption[] = [
   { value: 'pending', label: 'Open only', color: '#BF7A10' },
 ];
 
-// ==========================================
-// Universal React Portal Dropdown (Never Clipped)
-// ==========================================
-interface DropdownPortalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  triggerRef: React.RefObject<HTMLElement | null>;
-  children: React.ReactNode;
-  minWidth?: number;
-  className?: string;
-}
+const PRIORITY_TONES: Record<string, string> = {
+  High: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
+  Medium: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  Low: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+};
 
-function DropdownPortal({
-  isOpen,
-  onClose,
-  triggerRef,
-  children,
-  minWidth = 180,
-  className = '',
-}: DropdownPortalProps) {
-  const [mounted, setMounted] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    placement: 'top' | 'bottom';
-  }>({
-    left: 0,
-    width: minWidth,
-    placement: 'bottom',
-  });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const dropdownHeight = 260;
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceAbove = rect.top;
-
-    let placement: 'top' | 'bottom' = 'bottom';
-    if (spaceBelow < dropdownHeight && spaceAbove > spaceBelow) {
-      placement = 'top';
-    }
-
-    const targetWidth = Math.max(minWidth, rect.width);
-    let left = rect.left;
-    if (left + targetWidth > viewportWidth - 12) {
-      left = rect.right - targetWidth;
-    }
-    left = Math.max(12, Math.min(left, viewportWidth - targetWidth - 12));
-
-    if (placement === 'top') {
-      setCoords({
-        bottom: viewportHeight - rect.top + 6,
-        left,
-        width: targetWidth,
-        placement: 'top',
-      });
-    } else {
-      setCoords({
-        top: rect.bottom + 6,
-        left,
-        width: targetWidth,
-        placement: 'bottom',
-      });
-    }
-  }, [minWidth, triggerRef]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    updatePosition();
-    const handleScrollOrResize = () => updatePosition();
-    window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current && triggerRef.current.contains(target)) return;
-      if (menuRef.current && menuRef.current.contains(target)) return;
-      onClose();
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose, updatePosition, triggerRef]);
-
-  if (!mounted || !isOpen) return null;
-
-  return createPortal(
-    <div
-      ref={menuRef}
-      style={{
-        position: 'fixed',
-        top: coords.top !== undefined ? `${coords.top}px` : 'auto',
-        bottom: coords.bottom !== undefined ? `${coords.bottom}px` : 'auto',
-        left: `${coords.left}px`,
-        width: `${coords.width}px`,
-        zIndex: 999999,
-      }}
-      className={`animate-in fade-in-0 zoom-in-95 duration-150 ${className}`}
-    >
-      {children}
-    </div>,
-    document.body
-  );
-}
-
-// Portal Select Component
-interface PortalSelectProps {
-  value: string;
-  onChange: (val: string) => void;
-  options: PortalSelectOption[];
-  labelPrefix?: string;
-  minWidth?: number;
-  className?: string;
-  size?: 'sm' | 'md';
-}
-
-function PortalSelect({
-  value,
-  onChange,
-  options,
-  labelPrefix,
-  minWidth = 160,
-  className = '',
-  size = 'md',
-}: PortalSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const selectedOpt = options.find((o) => o.value === value) || options[0];
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-raised hover:border-brand/60 dark:hover:border-white/25 transition-all outline-none select-none ${
-          size === 'sm' ? 'px-3 py-2 text-xs' : 'px-3.5 py-2 text-xs'
-        } ${className}`}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          {selectedOpt?.color && (
-            <span
-              className="w-2 h-2 rounded-full shrink-0 shadow-sm"
-              style={{
-                backgroundColor: selectedOpt.color,
-              }}
-            />
-          )}
-          {labelPrefix && <span className="text-secondary font-normal shrink-0">{labelPrefix}:</span>}
-          <span className="font-heading font-semibold text-primary truncate">
-            {selectedOpt?.label || value}
-          </span>
-        </div>
-        <ChevronDown
-          size={13}
-          className={`text-secondary shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brand-ink' : ''}`}
-        />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={minWidth}
-        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
-      >
-        {labelPrefix && (
-          <div className="px-2.5 py-1 text-[13px] text-secondary border-b border-line mb-1">
-            Select {labelPrefix}
-          </div>
-        )}
-        <div className="max-h-60 overflow-y-auto custom-scrollbar space-y-0.5">
-          {options.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-heading font-medium transition-colors text-left ${
-                  isSelected
-                    ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                    : 'text-primary hover:bg-surface-raised'
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  {opt.color ? (
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: opt.color,
-                      }}
-                    />
-                  ) : null}
-                  <span className="truncate">{opt.label}</span>
-                </div>
-                {isSelected && (
-                  <Check size={13} className="shrink-0 text-brand-ink" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </DropdownPortal>
-    </>
-  );
-}
-
-// Inline Priority Toggle Dropdown for Task Cards
-interface InlinePriorityDropdownProps {
+function InlinePriorityDropdown({ currentPriority = 'Medium', onSelect }: {
   currentPriority?: 'High' | 'Medium' | 'Low';
   onSelect: (priority: 'High' | 'Medium' | 'Low') => void;
-  disabled?: boolean;
-}
-
-function InlinePriorityDropdown({
-  currentPriority = 'Medium',
-  onSelect,
-  disabled = false,
-}: InlinePriorityDropdownProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const getPriorityStyle = (p: string) => {
-    switch (p) {
-      case 'High':
-        return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30 hover:border-rose-500/60 ';
-      case 'Medium':
-        return 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 hover:border-amber-500/60 ';
-      case 'Low':
-      default:
-        return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:border-emerald-500/60 ';
-    }
-  };
-
+}) {
   return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        disabled={disabled}
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsOpen(!isOpen);
-        }}
-        className={`text-[13px] font-bold px-2 py-0.5 rounded-lg border shrink-0 transition-all flex items-center gap-1 cursor-pointer select-none ${getPriorityStyle(
-          currentPriority
-        )}`}
-        title="Click to toggle priority"
-      >
-        <span>{currentPriority}</span>
-        <ChevronDown size={10} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={135}
-        className="rounded-xl border border-line bg-surface p-1 shadow-xl "
-      >
-        <div className="px-2 py-1 text-[13px] text-secondary border-b border-line mb-1">
-          Set Priority
-        </div>
-        {PRIORITY_OPTIONS.map((opt) => {
-          const isSelected = opt.value === currentPriority;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect(opt.value as any);
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs tabular-nums font-semibold transition-colors text-left ${
-                isSelected
-                  ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink'
-                  : 'text-primary hover:bg-surface-raised'
-              }`}
-            >
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: opt.color }}
-                />
-                <span>{opt.label}</span>
-              </div>
-              {isSelected && <Check size={11} className="text-brand-ink" />}
-            </button>
-          );
-        })}
-      </DropdownPortal>
-    </>
+    <BadgeSelect
+      label="Priority"
+      value={currentPriority}
+      onChange={(v) => onSelect(v as 'High' | 'Medium' | 'Low')}
+      options={PRIORITY_BADGE_OPTIONS}
+      tone={PRIORITY_TONES[currentPriority]}
+      minWidth={140}
+      className="shrink-0"
+    />
   );
 }
-
 
 export default function TasksClient({
   initialTodayTasks,
@@ -619,9 +320,9 @@ export default function TasksClient({
     });
 
     if (nextCompleted) {
-      toast.success('Task completed! Logged in work history.', { icon: '✨' });
+      toast.success('Task completed! Logged in work history.');
     } else {
-      toast('Task opened again', { icon: '↩️' });
+      toast('Task opened again', { icon: 'undo' });
     }
 
     try {
@@ -825,32 +526,30 @@ export default function TasksClient({
                   value={quickTitle}
                   onChange={(e) => setQuickTitle(e.target.value)}
                   placeholder="What do you need to do today?"
-                  className="flex-1 w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                  className="control flex-1"
                 />
 
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                  <PortalSelect
+                  <CustomSelect
                     value={quickCategory}
                     onChange={(val) => setQuickCategory(val)}
                     options={CATEGORY_OPTIONS}
                     labelPrefix="Cat"
                     minWidth={165}
-                    size="sm"
                   />
 
-                  <PortalSelect
+                  <CustomSelect
                     value={quickPriority}
                     onChange={(val) => setQuickPriority(val as any)}
                     options={PRIORITY_OPTIONS}
                     labelPrefix="Pri"
                     minWidth={145}
-                    size="sm"
                   />
 
                   <button
                     type="submit"
                     disabled={!quickTitle.trim() || isSubmittingQuick}
-                    className="px-4 py-2 rounded-xl bg-brand hover:brightness-110 disabled:opacity-40 text-white text-xs font-heading font-bold transition-all shrink-0 flex items-center gap-1.5"
+                    className="btn btn-primary shrink-0"
                   >
                     <Plus size={14} />
                     <span>Add Task</span>
@@ -928,7 +627,7 @@ export default function TasksClient({
                           <button
                             type="button"
                             onClick={(e) => handleDelete(taskId, e)}
-                            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-rose-500/10 text-secondary hover:text-rose-500 dark:hover:text-rose-400 transition-all shrink-0"
+                            className="icon-btn icon-btn-danger opacity-0 group-hover:opacity-100 shrink-0"
                             title="Delete Task"
                           >
                             <Trash2 size={13} />
@@ -1003,7 +702,7 @@ export default function TasksClient({
                             <button
                               type="button"
                               onClick={() => handleToggle(task)}
-                              className="p-1.5 rounded-lg hover:bg-surface-raised text-secondary hover:text-primary transition-colors"
+                              className="icon-btn"
                               title="Re-open task"
                             >
                               <RotateCcw size={12} />
@@ -1011,7 +710,7 @@ export default function TasksClient({
                             <button
                               type="button"
                               onClick={(e) => handleDelete(taskId, e)}
-                              className="p-1.5 rounded-lg hover:bg-rose-500/10 text-secondary hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
+                              className="icon-btn icon-btn-danger"
                               title="Delete task"
                             >
                               <Trash2 size={12} />
@@ -1057,7 +756,7 @@ export default function TasksClient({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search work history by title, description or tag..."
-                  className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-9 pr-4 py-2 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                  className="control pl-9"
                 />
                 {searchQuery && (
                   <button
@@ -1072,33 +771,30 @@ export default function TasksClient({
               {/* Portal Dropdown Filters */}
               <div className="flex flex-wrap items-center gap-2">
                 {/* Category Portal Filter */}
-                <PortalSelect
+                <CustomSelect
                   value={selectedCategory}
                   onChange={(val) => setSelectedCategory(val)}
                   options={CATEGORY_FILTER_OPTIONS}
                   labelPrefix="Category"
                   minWidth={175}
-                  size="sm"
                 />
 
                 {/* Priority Portal Filter */}
-                <PortalSelect
+                <CustomSelect
                   value={priorityFilter}
                   onChange={(val) => setPriorityFilter(val)}
                   options={PRIORITY_FILTER_OPTIONS}
                   labelPrefix="Priority"
                   minWidth={160}
-                  size="sm"
                 />
 
                 {/* Status Portal Filter */}
-                <PortalSelect
+                <CustomSelect
                   value={statusFilter}
                   onChange={(val) => setStatusFilter(val as any)}
                   options={STATUS_FILTER_OPTIONS}
                   labelPrefix="Status"
                   minWidth={160}
-                  size="sm"
                 />
 
                 {/* Reset Filters Button */}
@@ -1110,7 +806,7 @@ export default function TasksClient({
                       setPriorityFilter('All');
                       setStatusFilter('all');
                     }}
-                    className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-heading font-semibold transition-colors flex items-center gap-1.5"
+                    className="btn btn-danger-quiet"
                     title="Reset all filters"
                   >
                     <RotateCcw size={12} />
@@ -1205,7 +901,7 @@ export default function TasksClient({
                                 <button
                                   type="button"
                                   onClick={(e) => handleDelete(taskId, e)}
-                                  className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-rose-500/10 text-secondary hover:text-rose-500 dark:hover:text-rose-400 transition-all"
+                                  className="icon-btn icon-btn-danger opacity-0 group-hover:opacity-100"
                                   title="Delete Record"
                                 >
                                   <Trash2 size={12} />
@@ -1259,7 +955,7 @@ export default function TasksClient({
                         setSelectedCategory('All');
                         setStatusFilter('all');
                       }}
-                      className="mt-4 px-4 py-2 rounded-xl bg-surface-raised hover:bg-surface-raised text-xs font-heading font-bold text-primary transition-all"
+                      className="btn btn-quiet mt-4"
                     >
                       Clear All Filters
                     </button>
@@ -1303,7 +999,7 @@ export default function TasksClient({
                   </div>
                   <button
                     onClick={() => setIsModalOpen(false)}
-                    className="p-1.5 rounded-lg bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
+                    className="icon-btn icon-btn-danger"
                   >
                     <X size={16} />
                   </button>
@@ -1321,7 +1017,7 @@ export default function TasksClient({
                       value={modalForm.title}
                       onChange={(e) => setModalForm({ ...modalForm, title: e.target.value })}
                       placeholder="e.g. Deliver Upwork Milestone 2 API backend or UI audit..."
-                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-primary outline-none transition-colors"
+                      className="control"
                     />
                   </div>
 
@@ -1330,7 +1026,7 @@ export default function TasksClient({
                       <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Category
                       </label>
-                      <PortalSelect
+                      <CustomSelect
                         value={modalForm.category}
                         onChange={(val) => setModalForm({ ...modalForm, category: val })}
                         options={CATEGORY_OPTIONS}
@@ -1343,7 +1039,7 @@ export default function TasksClient({
                       <label className="block text-[13px] font-heading font-bold text-secondary mb-1.5">
                         Priority Level
                       </label>
-                      <PortalSelect
+                      <CustomSelect
                         value={modalForm.priority}
                         onChange={(val) => setModalForm({ ...modalForm, priority: val as any })}
                         options={PRIORITY_OPTIONS}
@@ -1362,7 +1058,7 @@ export default function TasksClient({
                       value={modalForm.description}
                       onChange={(e) => setModalForm({ ...modalForm, description: e.target.value })}
                       placeholder="Optional notes, requirements or references..."
-                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-3.5 py-2.5 text-xs text-primary outline-none resize-none"
+                      className="control resize-none"
                     />
                   </div>
 
@@ -1371,14 +1067,14 @@ export default function TasksClient({
                     <button
                       type="button"
                       onClick={() => setIsModalOpen(false)}
-                      className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
+                      className="btn btn-plain"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={!modalForm.title.trim() || isSubmittingModal}
-                      className="px-5 py-2 rounded-xl bg-brand hover:brightness-110 disabled:opacity-50 text-xs font-heading font-bold text-white transition-all flex items-center gap-1.5"
+                      className="btn btn-primary"
                     >
                       <Plus size={14} />
                       <span>{isSubmittingModal ? 'Saving...' : 'Create Task'}</span>

@@ -43,7 +43,7 @@ export default function ScreenshotPopup({ small }: { small?: boolean }) {
           <p className="text-xs font-bold leading-snug text-primary">{taken.kind === 'start' ? 'Screenshot taken, work begins' : taken.kind === 'stop' ? 'Screenshot taken, work ends' : 'Screenshot taken'}</p>
           <p className="truncate text-[13px] leading-snug text-secondary">{time}, {taken.task}</p>
         </div>
-        <button type="button" aria-label="Close the screenshot popup" onClick={closeTaken} className="-mr-1 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-secondary hover:bg-surface-raised hover:text-primary">
+        <button type="button" aria-label="Close the screenshot popup" onClick={closeTaken} className="icon-btn -mr-1 -mt-1 shrink-0">
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -56,7 +56,7 @@ export default function ScreenshotPopup({ small }: { small?: boolean }) {
             setAsking(true);
             void remove(taken).finally(() => setAsking(false));
           }}
-          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-300"
+          className="btn btn-danger-quiet shrink-0"
         >
           <Trash2 className="h-4 w-4" /> Delete
         </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
+import DatePicker from '@/components/ui/DatePicker';
 import { ExternalLink, Trash2, X } from 'lucide-react';
 import { Prospect, ProspectChannel, ProspectStatus, ReplyTag } from '@/types/leadGen';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
@@ -98,8 +99,7 @@ function toForm(p?: Prospect | null): FormState {
   };
 }
 
-const input =
-  'mt-1 h-11 w-full rounded-xl border border-line bg-surface px-3 text-xs font-normal text-primary placeholder:text-muted';
+const input = 'control mt-1';
 const label = 'block text-xs font-semibold text-primary';
 const legend = 'mb-3 text-sm font-bold text-primary';
 
@@ -381,16 +381,16 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
               </label>
               <label className={label}>
                 Next follow-up
-                <input type="date" className={input} {...text('nextFollowUp')} />
+                <DatePicker value={form.nextFollowUp} onChange={(date) => set('nextFollowUp', date)} className="mt-1" />
               </label>
               <label className={label}>
                 Last contacted
-                <input type="date" className={input} {...text('lastContact')} />
+                <DatePicker value={form.lastContact} onChange={(date) => set('lastContact', date)} className="mt-1" />
               </label>
               {linkedin && (
                 <label className={label}>
                   Invited on
-                  <input type="date" className={input} {...text('invitedOn')} />
+                  <DatePicker value={form.invitedOn} onChange={(date) => set('invitedOn', date)} className="mt-1" />
                 </label>
               )}
             </div>
@@ -461,7 +461,7 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
                 type="button"
                 onClick={handleDelete}
                 disabled={saving}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-rose-700 hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-300"
+                className="btn btn-danger-quiet"
               >
                 <Trash2 className="h-4 w-4" /> Delete
               </button>
@@ -470,7 +470,7 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
               type="button"
               onClick={requestClose}
               disabled={saving}
-              className="ml-auto min-h-11 rounded-xl border border-line px-4 text-xs font-semibold text-primary hover:border-brand-ink disabled:opacity-50"
+              className="btn btn-quiet ml-auto"
             >
               Cancel
             </button>
@@ -478,7 +478,7 @@ function LeadForm({ onClose, onSave, onDelete, initialData }: Omit<LeadModalProp
               type="submit"
               form="lead-modal-form"
               disabled={saving}
-              className="min-h-11 rounded-xl bg-brand px-5 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-60"
+              className="btn btn-primary"
             >
               {saving ? 'Saving' : initialData ? 'Save changes' : 'Add prospect'}
             </button>

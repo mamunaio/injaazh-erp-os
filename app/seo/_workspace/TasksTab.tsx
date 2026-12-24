@@ -70,7 +70,7 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                 placeholder="Search tasks by ID, action, platform, why it matters..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-surface-raised border border-line rounded-xl text-xs text-primary placeholder:text-slate-400 focus:outline-hidden focus:border-brand transition-colors"
+                className="control pl-9"
               />
             </div>
 
@@ -84,7 +84,6 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                   ...TASK_STATUS_OPTIONS
                 ]}
                 labelPrefix="Status"
-                size="sm"
                 minWidth={140}
               />
 
@@ -93,7 +92,6 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                 onChange={(val) => setWorkTypeFilter(val)}
                 options={TASK_WORK_TYPE_FILTER_OPTIONS}
                 labelPrefix="Work Type"
-                size="sm"
                 minWidth={160}
               />
             </div>
@@ -165,7 +163,7 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                           <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-raised border border-line tabular-nums text-secondary">
                             <Globe size={10} className="text-brand-ink" /> {t.pageOrPlatform}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-purple-500/10 text-brand-ink border border-brand/20 font-semibold text-[13px]">
+                          <span className="px-2 py-0.5 rounded-md bg-brand/10 text-brand-ink border border-brand/20 font-semibold text-[13px]">
                             {t.workType}
                           </span>
                         </div>
@@ -191,14 +189,13 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                             value={t.status}
                             onChange={(newVal) => handleQuickStatusChange(t, newVal)}
                             options={TASK_STATUS_OPTIONS}
-                            size="sm"
                             minWidth={130}
                           />
                         </div>
 
                         <div className="flex items-center gap-1.5">
                           <div
-                            className="w-6 h-6 rounded-full bg-purple-500/15 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold shadow-xs"
+                            className="w-6 h-6 rounded-full bg-brand/10 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold shadow-xs"
                             title={`Owner: ${t.owner || 'Mamun'}`}
                           >
                             {(t.owner || 'M').substring(0, 2).toUpperCase()}
@@ -209,7 +206,7 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                               e.stopPropagation();
                               handleOpenEditTask(t);
                             }}
-                            className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
+                            className="icon-btn"
                             title="Edit Task"
                           >
                             <Edit size={13} />
@@ -220,7 +217,7 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                               e.stopPropagation();
                               handleDeleteTask(t.taskId || t._id);
                             }}
-                            className="p-1.5 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                            className="icon-btn icon-btn-danger"
                             title="Delete Task"
                           >
                             <Trash2 size={13} />
@@ -291,7 +288,6 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                                 value={t.status}
                                 onChange={(newVal) => handleQuickStatusChange(t, newVal)}
                                 options={TASK_STATUS_OPTIONS}
-                                size="sm"
                                 minWidth={140}
                               />
                             </td>
@@ -349,7 +345,7 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditTask(t)}
-                                  className="p-1.5 rounded-lg text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
+                                  className="icon-btn"
                                   title="Edit task details"
                                 >
                                   <Edit size={14} />
@@ -357,7 +353,7 @@ export default function TasksTab({ ws }: { ws: SeoWorkspace }) {
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteTask(t.taskId || t._id)}
-                                  className="p-1.5 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                                  className="icon-btn icon-btn-danger"
                                   title="Delete task"
                                 >
                                   <Trash2 size={14} />

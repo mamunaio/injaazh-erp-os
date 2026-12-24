@@ -49,7 +49,7 @@ export default function NoDatePanel({
         onClick={() => set('all', rows)}
         disabled={readOnly || busy !== null}
         title={readOnly ? 'Read-only account' : undefined}
-        className="mb-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-heading font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+        className="btn btn-primary mb-3"
       >
         {busy === 'all' ? <Loader2 size={14} className="animate-spin" /> : <CalendarPlus size={14} />}
         {rows.length === 1 ? 'Set the date' : `Set all ${rows.length} dates`}
@@ -66,7 +66,7 @@ export default function NoDatePanel({
               onClick={() => set(row.p.id, [row])}
               disabled={readOnly || busy !== null}
               aria-label={`Set follow-up for ${prospectTitle(row.p)} to ${row.date}`}
-              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-[13px] font-heading font-bold tabular-nums text-primary transition hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn btn-quiet shrink-0 tabular-nums"
             >
               {busy === row.p.id && <Loader2 size={12} className="animate-spin" />}
               {dueLabel(row.date, today)}

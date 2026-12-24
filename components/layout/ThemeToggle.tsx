@@ -4,6 +4,13 @@ import * as React from 'react';
 import { useTheme } from 'next-themes';
 import { Monitor, Moon, Sun } from 'lucide-react';
 
+const CHOICES = [
+  { id: 'light', label: 'Light', icon: Sun },
+  { id: 'system', label: 'Same as this device', icon: Monitor },
+  { id: 'dark', label: 'Dark', icon: Moon },
+];
+
+/** Light, device or dark, for the pages without the menu. */
 export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
@@ -12,47 +19,25 @@ export default function ThemeToggle() {
     setMounted(true);
   }, []);
 
-  if (!mounted) {
-    return <div className="w-[104px] h-9 bg-surface-raised border border-line rounded-full animate-pulse" />;
-  }
-
   return (
-    <div className="flex items-center gap-1 p-1 bg-surface border border-line rounded-full shadow-sm">
-      <button
-        onClick={() => setTheme('light')}
-        className={`p-1.5 rounded-full transition-all duration-200 ${
-          theme === 'light' 
-            ? 'bg-brand/15 text-brand-ink shadow-xs' 
-            : 'text-secondary hover:text-primary'
-        }`}
-        title="Light Mode"
-      >
-        <Sun className="w-3.5 h-3.5" />
-      </button>
-      
-      <button
-        onClick={() => setTheme('system')}
-        className={`p-1.5 rounded-full transition-all duration-200 ${
-          theme === 'system' 
-            ? 'bg-brand/15 text-brand-ink shadow-xs' 
-            : 'text-secondary hover:text-primary'
-        }`}
-        title="System Preference"
-      >
-        <Monitor className="w-3.5 h-3.5" />
-      </button>
-
-      <button
-        onClick={() => setTheme('dark')}
-        className={`p-1.5 rounded-full transition-all duration-200 ${
-          theme === 'dark' 
-            ? 'bg-brand/25 text-brand-ink ' 
-            : 'text-secondary hover:text-primary'
-        }`}
-        title="Dark Mode"
-      >
-        <Moon className="w-3.5 h-3.5" />
-      </button>
+    <div role="group" aria-label="Colours" className="flex rounded-xl border border-line bg-surface p-1">
+      {CHOICES.map(({ id, label, icon: Icon }) => {
+        // The saved choice is only known in the browser.
+        const active = mounted && theme === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTheme(id)}
+            aria-label={label}
+            aria-pressed={active}
+            title={label}
+            className={`grid h-9 w-9 place-items-center rounded-lg ${active ? 'bg-brand text-white' : 'text-secondary hover:text-primary'}`}
+          >
+            <Icon className="h-4 w-4" />
+          </button>
+        );
+      })}
     </div>
   );
 }

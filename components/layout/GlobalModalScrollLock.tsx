@@ -31,6 +31,8 @@ export default function GlobalModalScrollLock() {
         // Skip non-modal elements (titlebar, ambient glow, dock, widgets)
         if (
           el.id === 'electron-titlebar' ||
+          // A calendar next to its field: the page stays where it is and can still be scrolled.
+          el.classList.contains('menu') ||
           el.classList.contains('pointer-events-none') ||
           el.getAttribute('aria-hidden') === 'true'
         ) {

@@ -12,6 +12,7 @@ import { ConfirmDialogProvider } from '@/components/layout/ConfirmDialogProvider
 import { getCurrentUser, logoutUser } from '@/app/actions/authActions';
 import GlobalModalScrollLock from '@/components/layout/GlobalModalScrollLock';
 
+import { isSignInPage } from '@/components/auth/signInPages';
 import { SCREEN_WINDOW } from '@/lib/workTimer/screen';
 import { motion } from 'framer-motion';
 
@@ -35,11 +36,20 @@ export default function AppLayoutWrapper({ children, initialUser }: { children: 
     });
   }, [isAuthPage, initialUser, router]);
 
+  // Before sign-in the ERP already looks like itself, only without the menu.
+  if (isSignInPage(pathname)) {
+    return (
+      <UserProvider initialUser={initialUser}>
+        <main>{children}</main>
+      </UserProvider>
+    );
+  }
+
   if (isAuthPage) {
     return (
       <UserProvider initialUser={initialUser}>
         <GlobalModalScrollLock />
-        {/* Ambient light behind sign-in and client-facing pages */}
+        {/* Ambient light behind client-facing pages */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           <div className="absolute left-1/2 top-[-15%] h-[55vw] max-w-[1200px] w-[90vw] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#6324FC]/15 via-[#8B5CF6]/5 to-transparent blur-[160px]" />
           <div className="absolute right-[-5%] top-[-5%] h-[40vw] max-w-[600px] w-[45vw] rounded-full bg-[#00E5FF]/[0.035] blur-[140px]" />

@@ -250,7 +250,7 @@ export default function CampaignWizardModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-line">
@@ -265,7 +265,7 @@ export default function CampaignWizardModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised"
+            className="icon-btn"
           >
             <X size={18} />
           </button>
@@ -315,7 +315,7 @@ export default function CampaignWizardModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. NJ HVAC Cold Outreach — Batch 1"
-                    className="w-full h-10 px-3.5 rounded-xl bg-surface-raised border border-line text-sm focus:outline-none focus:border-brand"
+                    className="control"
                   />
                 </div>
                 <div>
@@ -384,7 +384,7 @@ export default function CampaignWizardModal({
                       <select
                         value={prospectFilter}
                         onChange={(e) => setProspectFilter(e.target.value)}
-                        className="h-8 px-2.5 rounded-lg bg-white dark:bg-surface-raised border border-line text-xs"
+                        className="control control-sm w-auto"
                       >
                         <option value="All">All Statuses</option>
                         <option value="New">New</option>
@@ -394,7 +394,7 @@ export default function CampaignWizardModal({
                       <button
                         type="button"
                         onClick={() => selectAllVisible(filteredProspects)}
-                        className="h-8 px-2.5 rounded-lg bg-brand text-white text-xs font-semibold cursor-pointer"
+                        className="btn btn-primary btn-sm"
                       >
                         Select Visible ({filteredProspects.length})
                       </button>
@@ -404,7 +404,7 @@ export default function CampaignWizardModal({
                     <button
                       type="button"
                       onClick={() => selectAllVisible(clients)}
-                      className="h-8 px-2.5 rounded-lg bg-brand text-white text-xs font-semibold cursor-pointer"
+                      className="btn btn-primary btn-sm"
                     >
                       Select All ({clients.length})
                     </button>
@@ -429,7 +429,7 @@ export default function CampaignWizardModal({
                         value={csvText}
                         onChange={(e) => setCsvText(e.target.value)}
                         placeholder={'email,name,company,city,website\njohn@acmehvac.com,John Doe,"Acme HVAC, Inc.",Newark,acmehvac.com\nsarah@brightdental.com,Sarah,Bright Dental,Jersey City,'}
-                        className="w-full p-3 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-none focus:border-brand"
+                        className="control tabular-nums"
                       />
                       {csvText.trim() && (
                         <div className="mt-2 space-y-1 text-[13px]">
@@ -544,7 +544,7 @@ export default function CampaignWizardModal({
                 <button
                   type="button"
                   onClick={() => setShowPreview((p) => !p)}
-                  className="h-8 px-3 rounded-lg border border-line text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="btn btn-quiet btn-sm"
                 >
                   <Eye size={13} /> {showPreview ? 'Edit Mode' : 'Live Preview'}
                 </button>
@@ -575,7 +575,7 @@ export default function CampaignWizardModal({
                                 )
                               )
                             }
-                            className="w-14 h-7 px-2 rounded-lg bg-surface border border-line text-xs text-center"
+                            className="control control-sm w-14 text-center"
                           />
                           days if no reply
                         </div>
@@ -588,7 +588,7 @@ export default function CampaignWizardModal({
                           onChange={(e) => {
                             if (e.target.value) applyTemplateToStep(idx, e.target.value);
                           }}
-                          className="h-8 px-2.5 rounded-lg bg-white dark:bg-surface-raised border border-line text-xs"
+                          className="control control-sm w-auto"
                         >
                           <option value="">Load Template...</option>
                           {templates.map((t) => (
@@ -602,7 +602,7 @@ export default function CampaignWizardModal({
                         <button
                           type="button"
                           onClick={() => setSteps((prev) => prev.filter((_, i) => i !== idx))}
-                          className="p-1.5 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+                          className="icon-btn icon-btn-danger"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -634,7 +634,7 @@ export default function CampaignWizardModal({
                           )
                         }
                         placeholder="Email subject..."
-                        className="w-full h-9 px-3 rounded-xl bg-surface border border-line text-xs focus:outline-none focus:border-brand"
+                        className="control"
                       />
                       <textarea
                         rows={5}
@@ -645,7 +645,7 @@ export default function CampaignWizardModal({
                           )
                         }
                         placeholder="Write HTML or plain message using {{name}}, {{company}}..."
-                        className="w-full p-3 rounded-xl bg-surface border border-line text-xs tabular-nums focus:outline-none focus:border-brand"
+                        className="control tabular-nums"
                       />
                     </>
                   )}
@@ -655,7 +655,7 @@ export default function CampaignWizardModal({
               <button
                 type="button"
                 onClick={addFollowUpStep}
-                className="w-full h-10 rounded-xl border border-dashed border-brand/50 text-brand-ink text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-brand/5 cursor-pointer"
+                className="btn btn-soft w-full"
               >
                 <Plus size={14} /> Add Follow-Up Step (Auto-stops on Reply)
               </button>
@@ -712,7 +712,7 @@ export default function CampaignWizardModal({
                     max={23}
                     value={startHour}
                     onChange={(e) => setStartHour(Number(e.target.value))}
-                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs"
+                    className="control"
                   />
                 </div>
                 <div>
@@ -723,7 +723,7 @@ export default function CampaignWizardModal({
                     max={23}
                     value={endHour}
                     onChange={(e) => setEndHour(Number(e.target.value))}
-                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs"
+                    className="control"
                   />
                 </div>
                 <div>
@@ -731,7 +731,7 @@ export default function CampaignWizardModal({
                   <select
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs"
+                    className="control"
                   >
                     <option value="UTC">UTC</option>
                     <option value="America/New_York">America/New_York (EST)</option>
@@ -773,7 +773,7 @@ export default function CampaignWizardModal({
           <button
             type="button"
             onClick={() => (step > 1 ? setStep((step - 1) as 1 | 2) : onClose())}
-            className="h-9 px-4 rounded-xl border border-line text-xs font-semibold cursor-pointer"
+            className="btn btn-quiet"
           >
             {step > 1 ? 'Back' : 'Cancel'}
           </button>
@@ -783,7 +783,7 @@ export default function CampaignWizardModal({
               <button
                 type="button"
                 onClick={() => setStep((step + 1) as 2 | 3)}
-                className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold cursor-pointer"
+                className="btn btn-primary"
               >
                 Continue
               </button>
@@ -793,7 +793,7 @@ export default function CampaignWizardModal({
                   type="button"
                   disabled={submitting}
                   onClick={() => handleSubmit(false)}
-                  className="h-9 px-4 rounded-xl border border-line text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  className="btn btn-quiet"
                 >
                   Save as Draft
                 </button>
@@ -801,7 +801,7 @@ export default function CampaignWizardModal({
                   type="button"
                   disabled={submitting}
                   onClick={() => handleSubmit(true)}
-                  className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {submitting ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                   Launch Campaign

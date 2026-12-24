@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import { Ban, Loader2, Plus, Search, ShieldOff, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { addSuppressionEntries, getSuppressionList, removeSuppressionEntry } from '@/app/actions/outreachActions';
@@ -18,6 +19,7 @@ export default function SuppressionPanel({ onChanged }: { onChanged: () => void 
   const canWrite = user?.role !== 'viewer';
   const canRemove = user?.role === 'admin' || user?.role === 'owner';
 
+  const { confirm } = useConfirm();
   const [rows, setRows] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -60,7 +62,7 @@ export default function SuppressionPanel({ onChanged }: { onChanged: () => void 
   };
 
   const handleRemove = async (email: string) => {
-    if (!window.confirm(`Allow emails to ${email} again?`)) return;
+    if (!(await confirm({ title: 'Allow emails again?', message: `${email} can get emails from your campaigns again.`, confirmText: 'Allow' }))) return;
     setRemoving(email);
     const res: any = await removeSuppressionEntry(email);
     setRemoving(null);
@@ -91,7 +93,7 @@ export default function SuppressionPanel({ onChanged }: { onChanged: () => void 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search email"
-              className="h-9 pl-8 pr-3 w-56 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand"
+              className="control pl-8 w-56"
             />
           </div>
         </div>
@@ -138,7 +140,7 @@ export default function SuppressionPanel({ onChanged }: { onChanged: () => void 
                             type="button"
                             onClick={() => handleRemove(r.email)}
                             disabled={removing === r.email}
-                            className="p-1.5 rounded-lg text-secondary hover:text-rose-500 hover:bg-rose-500/10"
+                            className="icon-btn icon-btn-danger"
                             title="Remove from list"
                             aria-label={`Remove ${r.email}`}
                           >
@@ -168,20 +170,20 @@ export default function SuppressionPanel({ onChanged }: { onChanged: () => void 
           rows={6}
           disabled={!canWrite}
           placeholder={'someone@company.com\nother@domain.com'}
-          className="w-full p-3 rounded-xl bg-surface-raised border border-line text-xs font-mono focus:outline-none focus:border-brand"
+          className="control font-mono"
         />
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
           disabled={!canWrite}
           placeholder="Note (optional), e.g. asked by phone"
-          className="mt-2 w-full h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs focus:outline-none focus:border-brand"
+          className="control mt-2"
         />
         <button
           type="button"
           onClick={handleAdd}
           disabled={!canWrite || saving || !input.trim()}
-          className="mt-3 w-full h-9 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40"
+          className="btn btn-danger mt-3 w-full"
         >
           {saving ? <Loader2 size={13} className="animate-spin" /> : <Ban size={13} />}
           Suppress

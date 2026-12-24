@@ -259,14 +259,14 @@ export default function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('daily-log')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand hover:brightness-110 px-3.5 py-2 text-xs font-heading font-bold text-white transition shadow"
+                className="btn btn-primary"
               >
                 <NotebookPen size={14} /> Log today’s stats
               </button>
               <button
                 type="button"
                 onClick={onNewProspect}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface hover:bg-surface-raised px-3.5 py-2 text-xs font-heading font-bold text-primary transition"
+                className="btn btn-quiet"
               >
                 <PlusCircle size={14} /> New prospect
               </button>
@@ -297,7 +297,7 @@ export default function DashboardView({
           <button
             type="button"
             onClick={() => onNavigateTab('daily-log')}
-            className="rounded-xl bg-rose-600 hover:bg-rose-500 px-4 py-2 text-xs font-heading font-bold text-white transition shrink-0"
+            className="btn btn-danger shrink-0"
           >
             Review Daily Log
           </button>

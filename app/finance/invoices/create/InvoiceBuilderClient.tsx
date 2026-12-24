@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
+import DatePicker from '@/components/ui/DatePicker';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createInvoice, updateInvoice } from '@/app/actions/invoiceActions';
@@ -140,16 +141,16 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
     }
   };
 
-  const inputClass = "w-full bg-surface-raised border border-[#E2E8F0] dark:border-surface-raised text-primary rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-brand/50 focus:ring-1 focus:ring-brand/50 transition-all placeholder:text-slate-400";
+  const inputClass = "control";
   const labelClass = "block text-xs font-bold text-secondary mb-1.5";
 
   return (
     <div className="min-h-screen bg-surface-raised pb-24">
       {/* Header Navbar */}
       <div className="sticky top-0 z-40 bg-surface backdrop-blur-md border-b border-[#E2E8F0] dark:border-surface-raised">
-        <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-8 min-h-20 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
-            <Link href="/finance/invoices" className="w-10 h-10 rounded-xl bg-surface-raised border border-[#E2E8F0] dark:border-surface-raised flex items-center justify-center text-secondary hover:text-primary transition-all shadow-[0_2px_10px_-2px_rgba(0,0,0,0.02)] dark:shadow-none">
+            <Link href="/finance/invoices" className="icon-btn icon-btn-boxed">
               <ArrowLeft size={18} />
             </Link>
             <div>
@@ -158,11 +159,11 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
             </div>
           </div>
           
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button 
               onClick={downloadPDF}
               disabled={isGeneratingPDF}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-surface border border-[#E2E8F0] dark:border-surface-raised text-primary hover:text-primary transition-all shadow-[0_2px_10px_-2px_rgba(0,0,0,0.02)] dark:shadow-none disabled:opacity-50"
+              className="btn btn-quiet"
             >
               {isGeneratingPDF ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
               {isGeneratingPDF ? 'Generating...' : 'Download PDF'}
@@ -170,7 +171,7 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
             <button 
               onClick={handleSave}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm bg-brand hover:bg-brand text-white transition-all disabled:opacity-50"
+              className="btn btn-primary"
             >
               {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               Save Invoice
@@ -197,11 +198,11 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
                   </div>
                   <div>
                     <label className={labelClass}>Issue Date</label>
-                    <input type="date" className={inputClass} value={formData.issueDate} onChange={e => setFormData({...formData, issueDate: e.target.value})} />
+                    <DatePicker value={formData.issueDate} onChange={(date) => setFormData({...formData, issueDate: date})} />
                   </div>
                   <div>
                     <label className={labelClass}>Due Date</label>
-                    <input type="date" className={inputClass} value={formData.dueDate} onChange={e => setFormData({...formData, dueDate: e.target.value})} />
+                    <DatePicker value={formData.dueDate} onChange={(date) => setFormData({...formData, dueDate: date})} />
                   </div>
                   <div className="col-span-2">
                     <label className={labelClass}>Status</label>
@@ -298,7 +299,7 @@ export default function InvoiceBuilderClient({ initialData }: { initialData?: an
                       </div>
                     </div>
                   ))}
-                  <button onClick={addItem} className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border-2 border-dashed border-[#E2E8F0] dark:border-surface-raised text-secondary hover:text-brand-ink hover:border-brand transition-colors text-sm font-bold">
+                  <button onClick={addItem} className="btn btn-plain w-full">
                     <Plus size={16} /> Add Another Item
                   </button>
                 </div>

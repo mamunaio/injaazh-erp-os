@@ -17,7 +17,7 @@ const sans = Hanken_Grotesk({
   display: "swap",
 });
 
-// Sign-in and client-facing pages, see .public-page in globals.css
+// Client-facing pages, see .public-page in globals.css
 const publicSans = Geist({
   variable: "--font-public",
   subsets: ["latin"],

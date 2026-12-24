@@ -45,7 +45,7 @@ export default function ReportsTab({ ws }: { ws: SeoWorkspace }) {
               <Link
                 href={`/seo/${project.slug || project._id}`}
                 target="_blank"
-                className="px-3.5 py-2 rounded-xl bg-surface-raised border border-line text-primary text-xs font-heading font-bold hover:border-brand/50 transition-all flex items-center gap-1.5 shadow-xs"
+                className="btn btn-quiet"
               >
                 <Eye size={14} className="text-brand-ink" />
                 <span>Open client page</span>
@@ -64,7 +64,7 @@ export default function ReportsTab({ ws }: { ws: SeoWorkspace }) {
                 placeholder="Search reports"
                 value={reportSearchQuery}
                 onChange={(e) => setReportSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-surface-raised border border-line rounded-xl text-xs text-primary placeholder:text-slate-400 focus:outline-hidden focus:border-brand transition-colors"
+                className="control pl-9"
               />
             </div>
 
@@ -73,7 +73,6 @@ export default function ReportsTab({ ws }: { ws: SeoWorkspace }) {
                 value={reportStatusFilter}
                 onChange={(val) => setReportStatusFilter(val)}
                 options={[{ value: 'All', label: 'All Report Statuses' }, ...REPORT_STATUS_OPTIONS]}
-                size="sm"
                 minWidth={150}
               />
             </div>
@@ -91,7 +90,7 @@ export default function ReportsTab({ ws }: { ws: SeoWorkspace }) {
               </p>
               <button
                 onClick={handleOpenAddReport}
-                className="mt-4 px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold shadow-xs hover:brightness-110 transition-all"
+                className="btn btn-primary mt-4"
               >
                 Generate First Weekly Report
               </button>
@@ -132,14 +131,14 @@ export default function ReportsTab({ ws }: { ws: SeoWorkspace }) {
                       <Link
                         href={`/seo/${project.slug || project._id}`}
                         target="_blank"
-                        className="px-3 py-1.5 rounded-xl bg-surface-raised text-xs font-bold hover:bg-surface-raised transition-colors flex items-center gap-1.5"
+                        className="btn btn-quiet btn-sm"
                       >
                         <Eye size={13} /> Open
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleOpenEditReport(report)}
-                        className="p-2 rounded-xl text-secondary hover:text-brand-ink hover:bg-brand/10 transition-colors"
+                        className="icon-btn"
                         title="Edit Report"
                       >
                         <Edit size={14} />
@@ -147,7 +146,7 @@ export default function ReportsTab({ ws }: { ws: SeoWorkspace }) {
                       <button
                         type="button"
                         onClick={() => handleDeleteReport(report)}
-                        className="p-2 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                        className="icon-btn icon-btn-danger"
                         title="Delete Report"
                       >
                         <Trash2 size={14} />

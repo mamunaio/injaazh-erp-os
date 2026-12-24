@@ -78,7 +78,7 @@ export default function WarmupConfigModal({ isOpen, onClose, onSave, account }: 
             </div>
             <button
               onClick={onClose}
-              className="p-2 text-secondary hover:text-rose-500 dark:hover:text-rose-400 bg-surface-raised rounded-xl border border-line transition-colors"
+              className="icon-btn icon-btn-danger icon-btn-boxed"
             >
               <X size={15} />
             </button>
@@ -95,7 +95,7 @@ export default function WarmupConfigModal({ isOpen, onClose, onSave, account }: 
                 max="50"
                 value={limit}
                 onChange={(e) => setLimit(parseInt(e.target.value) || 5)}
-                className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs tabular-nums font-bold transition-all placeholder:text-secondary" 
+                className="control tabular-nums" 
               />
               <p className="text-[13px] text-secondary mt-1.5 leading-relaxed">
                 Automated warmup emails sent/received daily. Start low (5-10) for fresh domains.
@@ -121,7 +121,7 @@ export default function WarmupConfigModal({ isOpen, onClose, onSave, account }: 
                       placeholder="imap.hostinger.com"
                       value={imapHost}
                       onChange={(e) => setImapHost(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs transition-all placeholder:text-secondary" 
+                      className="control" 
                     />
                   </div>
 
@@ -134,7 +134,7 @@ export default function WarmupConfigModal({ isOpen, onClose, onSave, account }: 
                         type="number"
                         value={imapPort}
                         onChange={(e) => setImapPort(parseInt(e.target.value) || 993)}
-                        className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary text-xs tabular-nums transition-all" 
+                        className="control tabular-nums" 
                       />
                     </div>
                     <div>
@@ -159,14 +159,14 @@ export default function WarmupConfigModal({ isOpen, onClose, onSave, account }: 
           <div className="p-4 border-t border-line bg-surface-raised flex items-center justify-end gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
+              className="btn btn-plain"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={isSaving || (account.accountType === 'smtp' && !imapHost)}
-              className="flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl font-heading font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white transition-all disabled:opacity-50"
+              className="btn btn-primary"
             >
               {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Activity size={13} />}
               Enable Warmup

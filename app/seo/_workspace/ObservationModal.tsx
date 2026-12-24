@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, Loader2, X } from 'lucide-react';
+import DatePicker from '@/components/ui/DatePicker';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { OBSERVATION_CATEGORY_OPTIONS, OBSERVATION_DEVICE_OPTIONS, OBSERVATION_SOURCE_OPTIONS } from './options';
 import type { SeoWorkspace } from './useSeoWorkspace';
@@ -22,7 +23,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
       {/* MODAL: ADD / EDIT BASELINE OBSERVATION (Requirement B) */}
       {/* ========================================================================= */}
       {isObservationModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-3xl border border-line shadow-2xl max-w-xl w-full overflow-hidden text-primary animate-in fade-in zoom-in-95 duration-150">
             <div className="p-6 border-b border-line flex items-center justify-between">
               <div>
@@ -39,7 +40,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
               <button
                 type="button"
                 onClick={() => setIsObservationModalOpen(false)}
-                className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors cursor-pointer"
+                className="icon-btn"
               >
                 <X size={18} />
               </button>
@@ -56,7 +57,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Mobile LCP (Largest Contentful Paint)"
                   value={observationForm.metricName}
                   onChange={(e) => setObservationForm({ ...observationForm, metricName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs font-bold focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -99,7 +100,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. 5.5 or 374 or 18.2%"
                     value={observationForm.metricValue}
                     onChange={(e) => setObservationForm({ ...observationForm, metricValue: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums font-bold focus:outline-hidden focus:border-brand"
+                    className="control tabular-nums"
                   />
                 </div>
 
@@ -112,7 +113,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. s, ms, clicks, impressions, %"
                     value={observationForm.unit}
                     onChange={(e) => setObservationForm({ ...observationForm, unit: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                    className="control tabular-nums"
                   />
                 </div>
               </div>
@@ -122,12 +123,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                   <label className="block text-[13px] font-bold text-secondary mb-1">
                     Observation Date
                   </label>
-                  <input
-                    type="date"
-                    value={observationForm.observationDate}
-                    onChange={(e) => setObservationForm({ ...observationForm, observationDate: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
-                  />
+                  <DatePicker value={observationForm.observationDate} onChange={(date) => setObservationForm({ ...observationForm, observationDate: date })} />
                 </div>
 
                 <div>
@@ -139,7 +135,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. Oct 2026 or Last 28 Days"
                     value={observationForm.period}
                     onChange={(e) => setObservationForm({ ...observationForm, period: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                    className="control"
                   />
                 </div>
               </div>
@@ -154,7 +150,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                     placeholder="e.g. / or /videos-gallery"
                     value={observationForm.targetUrl}
                     onChange={(e) => setObservationForm({ ...observationForm, targetUrl: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                    className="control tabular-nums"
                   />
                 </div>
 
@@ -181,7 +177,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. Passaic, NJ or United States"
                   value={observationForm.location}
                   onChange={(e) => setObservationForm({ ...observationForm, location: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -194,7 +190,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="Document findings, baseline conditions, or context..."
                   value={observationForm.notes}
                   onChange={(e) => setObservationForm({ ...observationForm, notes: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -207,7 +203,7 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder="e.g. GSC Performance Screenshot, PageSpeed test URL"
                   value={observationForm.evidence}
                   onChange={(e) => setObservationForm({ ...observationForm, evidence: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs focus:outline-hidden focus:border-brand"
+                  className="control"
                 />
               </div>
 
@@ -215,14 +211,14 @@ export default function ObservationModal({ ws }: { ws: SeoWorkspace }) {
                 <button
                   type="button"
                   onClick={() => setIsObservationModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-secondary hover:text-black dark:hover:text-white transition-colors"
+                  className="btn btn-plain"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingObservation}
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {isSubmittingObservation ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   <span>{editingObservation ? 'Update Observation' : 'Save Observation'}</span>

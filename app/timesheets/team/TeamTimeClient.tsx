@@ -154,7 +154,7 @@ export default function TeamTimeClient() {
                       </td>
                     ))}
                     <td className="pr-3 align-top">
-                      <button type="button" aria-expanded={open === m.id} aria-label={`Entries of ${m.name}`} className="grid h-10 w-10 place-items-center rounded-xl text-secondary" onClick={(e) => { e.stopPropagation(); setOpen(open === m.id ? null : m.id); }}>
+                      <button type="button" aria-expanded={open === m.id} aria-label={`Entries of ${m.name}`} className="icon-btn" onClick={(e) => { e.stopPropagation(); setOpen(open === m.id ? null : m.id); }}>
                         <ChevronDown className={`h-4 w-4 transition-transform ${open === m.id ? 'rotate-180' : ''}`} />
                       </button>
                     </td>

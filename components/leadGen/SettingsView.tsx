@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { MonthPicker } from '@/components/ui/DatePicker';
 import { Database, Download, RotateCcw, BookOpen, CheckCircle2, Server, ShieldCheck, TrendingUp, DollarSign, Clock, Building2, AlertTriangle, Sparkles, Layers, Copy, Check, FileSpreadsheet, Target, Square } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SystemSettings, DatabaseState } from '@/types/leadGen';
@@ -313,7 +314,7 @@ export default function SettingsView({
           <button
             type="button"
             onClick={onExportExcel}
-            className="flex items-center space-x-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition shadow-sm active:scale-95"
+            className="btn btn-soft"
             title="Download full workbook backup with all sheets"
           >
             <FileSpreadsheet className="h-4 w-4" />
@@ -325,7 +326,7 @@ export default function SettingsView({
             type="button"
             onClick={handleReset}
             disabled={resetting}
-            className="flex items-center space-x-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 transition shadow-sm active:scale-95 disabled:opacity-50"
+            className="btn btn-danger-quiet"
             title="Restore seed data template"
           >
             <RotateCcw className={`h-4 w-4 ${resetting ? 'animate-spin' : ''}`} />
@@ -362,7 +363,7 @@ export default function SettingsView({
                     type="text"
                     value={agencyName}
                     onChange={(e) => setAgencyName(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-surface-raised px-3.5 py-2.5 text-sm text-primary focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner font-medium"
+                    className="control"
                     placeholder="e.g. Injaazh US HVAC Growth"
                     required
                   />
@@ -378,7 +379,7 @@ export default function SettingsView({
                     type="text"
                     value={niche}
                     onChange={(e) => setNiche(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-surface-raised px-3.5 py-2.5 text-sm text-primary focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner font-medium"
+                    className="control"
                     placeholder="e.g. US HVAC Contractors & Services"
                     required
                   />
@@ -389,14 +390,7 @@ export default function SettingsView({
                 <label className="block text-xs font-semibold text-primary mb-1.5">
                   Active Financial Reporting Month
                 </label>
-                <div className="relative">
-                  <input
-                    type="month"
-                    value={reportMonth}
-                    onChange={(e) => setReportMonth(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-surface-raised px-3.5 py-2.5 text-sm text-primary focus:bg-white dark:focus:bg-black/60 focus:border-brand focus:outline-none transition shadow-inner tabular-nums font-medium"
-                  />
-                </div>
+                <MonthPicker value={reportMonth} onChange={setReportMonth} />
               </div>
             </div>
 
@@ -429,7 +423,7 @@ export default function SettingsView({
                   max="100"
                   value={maxBounceRate}
                   onChange={(e) => setMaxBounceRate(Number(e.target.value))}
-                  className="w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
+                  className="control tabular-nums"
                 />
                 <div className="flex items-center space-x-1.5 pt-1">
                   <span className="text-[13px] text-secondary">Presets:</span>
@@ -467,7 +461,7 @@ export default function SettingsView({
                   max="100"
                   value={minPositiveReplyRate}
                   onChange={(e) => setMinPositiveReplyRate(Number(e.target.value))}
-                  className="w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
+                  className="control tabular-nums"
                 />
                 <div className="flex items-center space-x-1.5 pt-1">
                   <span className="text-[13px] text-secondary">Presets:</span>
@@ -507,7 +501,7 @@ export default function SettingsView({
                     placeholder="e.g. 3.5, 10, 25"
                     value={hourlyFloorRate}
                     onChange={(e) => setHourlyFloorRate(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-surface pl-9 pr-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
+                    className="control pl-9 tabular-nums"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1 overflow-x-auto pb-1">
@@ -554,7 +548,7 @@ export default function SettingsView({
                       type="number"
                       value={target30DaysLow}
                       onChange={(e) => setTarget30DaysLow(Number(e.target.value))}
-                      className="w-full rounded-xl border border-line bg-surface px-3 py-1.5 text-xs tabular-nums font-bold text-primary focus:border-brand focus:outline-none"
+                      className="control control-sm tabular-nums"
                     />
                   </div>
                   <div>
@@ -563,7 +557,7 @@ export default function SettingsView({
                       type="number"
                       value={target30DaysHigh}
                       onChange={(e) => setTarget30DaysHigh(Number(e.target.value))}
-                      className="w-full rounded-xl border border-line bg-surface px-3 py-1.5 text-xs tabular-nums font-bold text-primary focus:border-brand focus:outline-none"
+                      className="control control-sm tabular-nums"
                     />
                   </div>
                 </div>
@@ -581,7 +575,7 @@ export default function SettingsView({
                     step="250"
                     value={targetMrrMonth6}
                     onChange={(e) => setTargetMrrMonth6(Number(e.target.value))}
-                    className="w-full rounded-xl border border-line bg-surface pl-9 pr-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
+                    className="control pl-9 tabular-nums"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1">
@@ -615,7 +609,7 @@ export default function SettingsView({
                     step="500"
                     value={targetMrrMonth12}
                     onChange={(e) => setTargetMrrMonth12(Number(e.target.value))}
-                    className="w-full rounded-xl border border-line bg-surface pl-9 pr-3.5 py-2 text-sm text-primary tabular-nums font-bold focus:border-brand focus:outline-none transition"
+                    className="control pl-9 tabular-nums"
                   />
                 </div>
                 <div className="flex items-center space-x-1.5 pt-1">
@@ -659,7 +653,7 @@ export default function SettingsView({
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center justify-center space-x-2 rounded-xl bg-brand hover:opacity-95 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg transition active:scale-95 disabled:opacity-50"
+                className="btn btn-primary"
               >
                 <Sparkles size={16} />
                 <span>{saving ? 'Saving Changes...' : 'Save Settings & Benchmarks'}</span>
@@ -711,7 +705,7 @@ export default function SettingsView({
               <button
                 type="button"
                 onClick={onExportExcel}
-                className="flex items-center space-x-2 rounded-xl bg-emerald-700 hover:opacity-95 px-4 py-2 text-xs font-bold text-white shadow-md transition active:scale-95"
+                className="btn btn-primary"
               >
                 <Download size={15} />
                 <span>Export Complete Excel Backup</span>
@@ -787,7 +781,7 @@ export default function SettingsView({
                 <button
                   type="button"
                   onClick={copyMongoSnippet}
-                  className="flex items-center space-x-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border border-line bg-surface hover:bg-surface-raised transition"
+                  className="btn btn-quiet btn-sm"
                 >
                   {copiedSnippet ? (
                     <>
@@ -833,7 +827,7 @@ export default function SettingsView({
                   type="button"
                   onClick={handleReset}
                   disabled={resetting}
-                  className="flex items-center space-x-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-bold transition shadow-sm active:scale-95 disabled:opacity-50"
+                  className="btn btn-danger"
                 >
                   <RotateCcw className={`h-4 w-4 ${resetting ? 'animate-spin' : ''}`} />
                   <span>{resetting ? 'Resetting Database...' : 'Confirm Reset to Template Seed'}</span>

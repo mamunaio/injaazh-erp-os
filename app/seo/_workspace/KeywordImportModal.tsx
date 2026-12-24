@@ -19,7 +19,7 @@ export default function KeywordImportModal({ ws }: { ws: SeoWorkspace }) {
       {/* MODAL: BULK CSV KEYWORD IMPORT (Requirement A6) */}
       {/* ========================================================================= */}
       {isImportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-3xl border border-line shadow-2xl max-w-xl w-full overflow-hidden text-primary animate-in fade-in zoom-in-95 duration-150">
             <div className="p-6 border-b border-line flex items-center justify-between">
               <div>
@@ -36,7 +36,7 @@ export default function KeywordImportModal({ ws }: { ws: SeoWorkspace }) {
               <button
                 type="button"
                 onClick={() => setIsImportModalOpen(false)}
-                className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-surface-raised transition-colors cursor-pointer"
+                className="icon-btn"
               >
                 <X size={18} />
               </button>
@@ -58,7 +58,7 @@ export default function KeywordImportModal({ ws }: { ws: SeoWorkspace }) {
                   placeholder={"Wedding photographer Passaic NJ, /, Primary, Commercial, 1200, 42, 18, 3, Core local ranking target, Optimize H1\nNorth Jersey wedding photographer, /, Secondary, Commercial, 850, 38, 24, 5, Regional variant, Anchor text"}
                   value={importRawText}
                   onChange={(e) => setImportRawText(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-line text-xs tabular-nums focus:outline-hidden focus:border-brand"
+                  className="control tabular-nums"
                 />
               </div>
 
@@ -66,14 +66,14 @@ export default function KeywordImportModal({ ws }: { ws: SeoWorkspace }) {
                 <button
                   type="button"
                   onClick={() => setIsImportModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-secondary hover:text-black dark:hover:text-white transition-colors"
+                  className="btn btn-plain"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingImport}
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {isSubmittingImport ? <Loader2 size={14} className="animate-spin" /> : <UploadCloud size={14} />}
                   <span>Confirm Import</span>

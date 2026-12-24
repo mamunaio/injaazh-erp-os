@@ -168,7 +168,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
                       setShowMenu(false);
                       onEdit?.(project);
                     }}
-                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-heading font-bold text-primary hover:bg-surface-raised hover:text-brand-ink transition-colors"
+                    className="btn btn-plain w-full"
                   >
                     <Edit size={13} />
                     Edit Project
@@ -194,7 +194,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
                       setShowMenu(false);
                       setShowDeleteConfirm(true);
                     }}
-                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-heading font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors border-t border-line"
+                    className="btn btn-danger-quiet w-full"
                   >
                     <Trash2 size={13} />
                     Delete
@@ -228,7 +228,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
                     e.stopPropagation();
                     setShowDeleteConfirm(false);
                   }}
-                  className="px-3 py-1.5 text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
+                  className="btn btn-plain btn-sm"
                 >
                   Cancel
                 </button>
@@ -238,7 +238,7 @@ export default function KanbanCard({ project, onEdit, onDelete, onResetToLead }:
                     setShowDeleteConfirm(false);
                     onDelete?.(project._id);
                   }}
-                  className="px-4 py-1.5 text-xs font-heading font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-all shadow-md"
+                  className="btn btn-danger btn-sm"
                 >
                   Delete Project
                 </button>

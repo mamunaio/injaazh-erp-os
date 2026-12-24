@@ -359,7 +359,7 @@ function SortableProjectCard({ project }: { project: Project }) {
             e.stopPropagation();
             window.dispatchEvent(new CustomEvent('start-project-timer', { detail: { projectName: project.title } }));
           }}
-          className="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[13px] font-heading font-bold flex items-center gap-1 transition-colors border border-emerald-500/20"
+          className="btn btn-soft btn-sm"
         >
           <Timer size={10} /> Timer
         </button>
@@ -369,7 +369,7 @@ function SortableProjectCard({ project }: { project: Project }) {
             {(project.assignees || []).slice(0, 3).map((a, i) => (
               <div
                 key={i}
-                className="w-5 h-5 rounded-full bg-purple-500/15 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold shadow-sm"
+                className="w-5 h-5 rounded-full bg-brand/10 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold shadow-sm"
                 title={a}
               >
                 {getInitials(a)}
@@ -662,7 +662,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
         setProjects(prev => prev.filter(p => p._id !== id));
         if (selectedProject?._id === id) setSelectedProject(null);
         if (res.warning) {
-          toast(res.warning, { icon: '⚠️' });
+          toast(res.warning, { icon: 'warning' });
         } else {
           toast.success('Project deleted');
         }
@@ -817,7 +817,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                     placeholder="Search projects or clients"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-9 py-2 text-xs text-primary placeholder:text-secondary outline-none transition-all shadow-inner"
+                    className="control pl-10 pr-9"
                   />
                   {searchQuery && (
                     <button
@@ -833,7 +833,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                 <select
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="bg-surface-raised border border-line rounded-xl px-3 py-2 text-xs font-heading font-bold text-slate-800 dark:text-secondary focus:text-slate-900 dark:focus:text-white outline-none cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-all"
+                  className="control w-auto"
                 >
                   <option value="All">All Priorities</option>
                   <option value="Urgent">Urgent Priority</option>
@@ -846,7 +846,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-surface-raised border border-line rounded-xl px-3 py-2 text-xs font-heading font-bold text-slate-800 dark:text-secondary focus:text-slate-900 dark:focus:text-white outline-none cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-all"
+                  className="control w-auto"
                 >
                   <option value="Active">Active Projects</option>
                   <option value="All">All Projects</option>
@@ -898,7 +898,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
             </p>
             <button
               onClick={openAdd}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white text-xs font-heading font-bold transition-all"
+              className="btn btn-primary"
             >
               <Plus size={14} /> Create Project
             </button>
@@ -1033,7 +1033,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                               e.stopPropagation();
                               window.dispatchEvent(new CustomEvent('start-project-timer', { detail: { projectName: p.title } }));
                             }}
-                            className="px-2.5 py-1.5 rounded-lg bg-surface-raised hover:bg-emerald-500/20 text-secondary hover:text-emerald-600 dark:hover:text-emerald-400 text-[13px] font-heading font-bold flex items-center gap-1 transition-all border border-line hover:border-emerald-500/30"
+                            className="btn btn-quiet btn-sm"
                           >
                             <Timer size={11} /> Start Timer
                           </button>
@@ -1043,7 +1043,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                               {(p.assignees || []).slice(0, 3).map((a, j) => (
                                 <div
                                   key={j}
-                                  className="w-6 h-6 rounded-full bg-purple-500/15 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold shadow-sm"
+                                  className="w-6 h-6 rounded-full bg-brand/10 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold shadow-sm"
                                   title={a}
                                 >
                                   {getInitials(a)}
@@ -1170,7 +1170,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                 {(p.assignees || []).length > 0 && (
                                   <div className="flex -space-x-1.5">
                                     {(p.assignees || []).slice(0, 2).map((a, j) => (
-                                      <div key={j} className="w-6 h-6 rounded-full bg-purple-500/15 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold">
+                                      <div key={j} className="w-6 h-6 rounded-full bg-brand/10 dark:bg-brand/20 text-brand-ink border border-line flex items-center justify-center text-[12px] font-bold">
                                         {getInitials(a)}
                                       </div>
                                     ))}
@@ -1179,7 +1179,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                 <button
                                   type="button"
                                   onClick={() => openPanel(p)}
-                                  className="p-1.5 rounded-lg bg-surface-raised hover:bg-surface-raised text-secondary hover:text-primary transition-colors"
+                                  className="icon-btn"
                                   title="Edit Project"
                                 >
                                   <Edit2 size={12} />
@@ -1188,7 +1188,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                   <button
                                     type="button"
                                     onClick={(e) => handleDelete(p._id, e)}
-                                    className="p-1.5 rounded-lg bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
+                                    className="icon-btn icon-btn-danger"
                                     title="Delete Project"
                                   >
                                     <Trash2 size={12} />
@@ -1361,7 +1361,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                       <button
                         type="button"
                         onClick={(e) => handleDelete(selectedProject._id, e)}
-                        className="p-2 rounded-xl text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-all"
+                        className="icon-btn icon-btn-danger icon-btn-boxed"
                         title="Delete Project"
                       >
                         <Trash2 size={16} />
@@ -1369,7 +1369,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                     )}
                     <button
                       onClick={() => { setIsAddOpen(false); setSelectedProject(null); }}
-                      className="p-2 rounded-xl bg-surface-raised hover:bg-rose-500/20 text-secondary hover:text-rose-500 dark:hover:text-rose-400 border border-line hover:border-rose-500/30 transition-colors"
+                      className="icon-btn icon-btn-danger icon-btn-boxed"
                     >
                       <X size={16} />
                     </button>
@@ -1395,7 +1395,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                             onClick={() => setFormData({ ...formData, platform: plat.id })}
                             className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-heading font-bold transition-all border ${
                               isSelected
-                                ? 'bg-brand/10 text-brand-ink dark:text-white dark:bg-white/10 border-purple-500/40 shadow-sm'
+                                ? 'bg-brand/10 text-brand-ink dark:text-white dark:bg-white/10 border-brand-ink shadow-sm'
                                 : 'bg-surface-raised text-secondary hover:text-primary border-line hover:border-black/20 dark:hover:border-white/15'
                             }`}
                             style={{
@@ -1424,7 +1424,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         value={formData.title || ''}
                         onChange={e => setFormData({ ...formData, title: e.target.value })}
                         placeholder="e.g. Next.js ERP Platform & Payment Gateway Integration..."
-                        className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                        className="control pl-10"
                       />
                     </div>
                   </div>
@@ -1446,7 +1446,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         }}
                         onFocus={() => setShowClientDropdown(true)}
                         placeholder="Search existing client or type new client name..."
-                        className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-10 pr-8 py-2.5 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                        className="control pl-10 pr-8"
                       />
                       <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none opacity-60" />
 
@@ -1480,7 +1480,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                                   type="button"
                                   onClick={handleCreateClientOnTheFly}
                                   disabled={isCreatingClient}
-                                  className="flex items-center justify-center gap-1.5 w-full px-3 py-2 bg-brand hover:brightness-110 text-white font-heading font-bold rounded-lg text-xs transition-all shadow-md"
+                                  className="btn btn-primary w-full"
                                 >
                                   <Plus size={13} /> {isCreatingClient ? 'Creating...' : `Create "${clientSearch}"`}
                                 </button>
@@ -1574,7 +1574,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                           value={formData.budget || ''}
                           onChange={e => setFormData({ ...formData, budget: e.target.value })}
                           placeholder="2500"
-                          className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-primary tabular-nums placeholder:text-secondary outline-none transition-colors"
+                          className="control pl-9 tabular-nums"
                         />
                       </div>
                     </div>
@@ -1588,7 +1588,6 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         onChange={val => setFormData({ ...formData, startDate: val })}
                         placeholder="Select start date"
                         icon="calendar"
-                        color={currentPlatformObj.color}
                         align="left"
                         direction="auto"
                       />
@@ -1603,7 +1602,6 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         onChange={val => setFormData({ ...formData, deadline: val })}
                         placeholder="Select deadline"
                         icon="clock"
-                        color={currentPlatformObj.color}
                         align="right"
                         direction="auto"
                       />
@@ -1633,7 +1631,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         max="100"
                         value={formData.progress || 0}
                         onChange={e => setFormData({ ...formData, progress: Number(e.target.value) })}
-                        className="w-16 bg-surface-raised border border-line rounded-lg px-2 py-1 text-xs tabular-nums text-center text-primary"
+                        className="control control-sm w-16 tabular-nums text-center"
                       />
                     </div>
                   </div>
@@ -1678,7 +1676,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                       onChange={e => setCustomTechInput(e.target.value)}
                       onKeyDown={handleCustomTechAdd}
                       placeholder="Type custom tech and press Enter (e.g. TailwindCSS, GraphQL, Redis)..."
-                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                      className="control"
                     />
 
                     {/* Selected Tech Stack Badges */}
@@ -1707,7 +1705,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-[13px] font-heading font-bold text-secondary flex items-center gap-1.5">
-                        <Users size={13} className="text-purple-600 dark:text-brand-ink" /> Team Assignees & Roles
+                        <Users size={13} className="text-brand-ink" /> Team Assignees & Roles
                       </label>
                       <span className="text-[13px] text-secondary">Assign team members</span>
                     </div>
@@ -1725,7 +1723,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                             onClick={() => toggleAssignee(name)}
                             className={`px-2.5 py-1 rounded-lg text-[13px] font-heading font-bold transition-all border flex items-center gap-1 ${
                               isSelected
-                                ? 'bg-purple-500/15 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 border-brand/25 shadow-sm'
+                                ? 'bg-brand/10 text-brand-ink border-brand/25 shadow-sm'
                                 : 'bg-surface-raised text-secondary hover:text-primary border-line hover:border-black/20 dark:hover:border-white/15'
                             }`}
                           >
@@ -1741,7 +1739,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                       value={Array.isArray(formData.assignees) ? formData.assignees.join(', ') : (formData.assignees || '')}
                       onChange={e => setFormData({ ...formData, assignees: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
                       placeholder="Comma separated names or roles..."
-                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl px-3.5 py-2 text-xs text-primary placeholder:text-secondary outline-none transition-colors"
+                      className="control"
                     />
                   </div>
 
@@ -1755,7 +1753,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                       value={formData.description || ''}
                       onChange={e => setFormData({ ...formData, description: e.target.value })}
                       placeholder="Overview of requirements, milestones, client specifications or contract terms..."
-                      className="w-full bg-surface-raised border border-line focus:border-brand rounded-xl p-3 text-xs text-primary placeholder:text-secondary outline-none transition-colors resize-none leading-relaxed"
+                      className="control resize-none leading-relaxed"
                     />
                   </div>
 
@@ -1763,7 +1761,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                   <div className="p-4 rounded-2xl bg-brand/10 border border-brand/25 space-y-3 shadow-sm">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-purple-500/15 dark:bg-brand/25 border border-brand/25 text-brand-ink flex items-center justify-center shadow-sm">
+                        <div className="w-8 h-8 rounded-xl bg-brand/10 dark:bg-brand/25 border border-brand/25 text-brand-ink flex items-center justify-center shadow-sm">
                           <Sparkles size={16} />
                         </div>
                         <div>
@@ -1775,7 +1773,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                         type="button"
                         onClick={handleGenerateAiTasks}
                         disabled={isGeneratingAiTasks || !formData.title?.trim()}
-                        className="px-3.5 py-2 rounded-xl bg-brand hover:brightness-110 text-white font-heading font-bold text-xs transition-all flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="btn btn-primary"
                       >
                         {isGeneratingAiTasks ? <Loader2 size={13} className="animate-spin" /> : <Zap size={13} />}
                         <span>{aiTasks.length > 0 ? 'Regenerate Tasks' : 'Write tasks'}</span>
@@ -1848,7 +1846,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                   <button
                     type="button"
                     onClick={() => { setIsAddOpen(false); setSelectedProject(null); }}
-                    className="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-secondary hover:text-primary transition-colors"
+                    className="btn btn-plain"
                   >
                     Cancel
                   </button>
@@ -1856,7 +1854,7 @@ export default function ProjectsClient({ initialProjects = [], initialClients = 
                     type="submit"
                     form="project-edit-form"
                     disabled={isSubmitting || !formData.title?.trim()}
-                    className="px-6 py-2.5 rounded-xl bg-brand hover:brightness-110 disabled:opacity-50 text-xs font-heading font-bold text-white transition-all flex items-center gap-2"
+                    className="btn btn-primary"
                   >
                     {isSubmitting ? (
                       <>

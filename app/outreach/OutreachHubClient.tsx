@@ -1,6 +1,7 @@
 'use client';
 
 import { Figures, PageHeader, primaryButton, quietButton, Tabs } from '@/components/ui/page';
+import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import React, { useMemo, useState } from 'react';
 import { Send, ShieldCheck, Plus, Play, Pause, Trash2, RefreshCw, CheckCircle2, XCircle, Loader2, Edit3, X, Zap, Globe, Search } from 'lucide-react';
 import {
@@ -61,6 +62,7 @@ type OutreachTab =
   | 'activity';
 
 export default function OutreachHubClient({ initialData }: { initialData: OutreachHubData }) {
+  const { confirm } = useConfirm();
   const [data, setData] = useState<OutreachHubData>(initialData);
   const [activeTab, setActiveTab] = useState<OutreachTab>('overview');
   const [refreshing, setRefreshing] = useState(false);
@@ -467,7 +469,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               <button
                 type="button"
                 onClick={() => setIsCampaignModalOpen(true)}
-                className="h-9 px-4 rounded-xl bg-brand text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="btn btn-primary"
               >
                 <Plus size={14} /> Create First Campaign
               </button>
@@ -521,7 +523,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     <button
                       type="button"
                       onClick={() => handleInspectCampaign(c)}
-                      className="h-8 px-3 rounded-lg border border-line text-xs font-semibold hover:border-brand cursor-pointer"
+                      className="btn btn-quiet btn-sm"
                     >
                       Recipients
                     </button>
@@ -535,7 +537,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                             await reloadData();
                           }
                         }}
-                        className="h-8 px-3 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                        className="btn btn-soft btn-sm"
                       >
                         <Play size={12} /> Start
                       </button>
@@ -545,7 +547,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                           type="button"
                           onClick={() => handleRunQueue(c._id)}
                           disabled={runningQueue}
-                          className="h-8 px-3 rounded-lg bg-brand/15 text-brand-ink text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                          className="btn btn-soft btn-sm"
                         >
                           <Zap size={12} /> Send Batch
                         </button>
@@ -558,7 +560,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                               await reloadData();
                             }
                           }}
-                          className="h-8 px-3 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                          className="btn btn-quiet btn-sm"
                         >
                           <Pause size={12} /> Pause
                         </button>
@@ -567,14 +569,14 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     <button
                       type="button"
                       onClick={async () => {
-                        if (!confirm(`Delete campaign "${c.name}"?`)) return;
+                        if (!(await confirm({ title: 'Delete this campaign?', message: `"${c.name}" will be deleted. This cannot be undone.`, danger: true }))) return;
                         const res = await deleteOutreachCampaign(c._id);
                         if (res.success) {
                           toast.success('Campaign deleted');
                           await reloadData();
                         }
                       }}
-                      className="h-8 w-8 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -605,7 +607,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 });
                 setIsTemplateModalOpen(true);
               }}
-              className="h-9 px-3.5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="btn btn-primary"
             >
               <Plus size={14} /> Add Template
             </button>
@@ -646,19 +648,19 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                       });
                       setIsTemplateModalOpen(true);
                     }}
-                    className="h-8 px-2.5 rounded-lg text-xs font-semibold hover:bg-surface-raised flex items-center gap-1 cursor-pointer"
+                    className="btn btn-plain btn-sm"
                   >
                     <Edit3 size={12} /> Edit
                   </button>
                   <button
                     type="button"
                     onClick={async () => {
-                      if (!confirm(`Delete template "${t.name}"?`)) return;
+                      if (!(await confirm({ title: 'Delete this template?', message: `"${t.name}" will be deleted. This cannot be undone.`, danger: true }))) return;
                       await deleteOutreachTemplate(t._id);
                       toast.success('Template deleted');
                       await reloadData();
                     }}
-                    className="h-8 px-2.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+                    className="btn btn-danger-quiet btn-sm"
                   >
                     Delete
                   </button>
@@ -715,7 +717,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 });
                 setIsSenderModalOpen(true);
               }}
-              className="h-9 px-3.5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="btn btn-primary"
             >
               <Plus size={14} /> Add Sender
             </button>
@@ -787,7 +789,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                         setActiveTab('deliverability');
                         handleCheckDomain(s.email, s._id);
                       }}
-                      className="h-8 px-2.5 rounded-lg border border-line text-xs font-semibold cursor-pointer"
+                      className="btn btn-quiet btn-sm"
                     >
                       Check DNS
                     </button>
@@ -795,7 +797,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                       type="button"
                       disabled={testingSenderId === s._id}
                       onClick={() => handleTestSender(s._id)}
-                      className="h-8 px-2.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="btn btn-soft btn-sm"
                     >
                       {testingSenderId === s._id ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle2 size={12} />}
                       Test & Send
@@ -806,19 +808,19 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                         setSenderForm({ ...s });
                         setIsSenderModalOpen(true);
                       }}
-                      className="h-8 px-2.5 rounded-lg hover:bg-surface-raised text-xs font-semibold cursor-pointer"
+                      className="btn btn-plain btn-sm"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={async () => {
-                        if (!confirm(`Delete sender "${s.name}"?`)) return;
+                        if (!(await confirm({ title: 'Delete this sender?', message: `"${s.name}" will be deleted. This cannot be undone.`, danger: true }))) return;
                         await deleteOutreachSender(s._id);
                         toast.success('Sender deleted');
                         await reloadData();
                       }}
-                      className="h-8 px-2.5 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 text-xs font-semibold cursor-pointer"
+                      className="btn btn-danger-quiet btn-sm"
                     >
                       Delete
                     </button>
@@ -856,13 +858,13 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value)}
                 placeholder="e.g. taiomei.com or hello@yourdomain.com"
-                className="flex-1 h-9 px-3 rounded-xl bg-surface-raised border border-line text-xs"
+                className="control flex-1"
               />
               <button
                 type="button"
                 disabled={checkingDomain}
                 onClick={() => handleCheckDomain()}
-                className="h-9 px-4 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {checkingDomain ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
                 Scan DNS
@@ -955,13 +957,13 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               value={verifyInput}
               onChange={(e) => setVerifyInput(e.target.value)}
               placeholder={'info@example.com\nhello@invalid-domain-xyz123.com'}
-              className="w-full p-3 rounded-xl bg-surface-raised border border-line text-xs tabular-nums"
+              className="control tabular-nums"
             />
             <button
               type="button"
               disabled={verifyingEmails}
               onClick={handleVerifyEmails}
-              className="h-9 px-4 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="btn btn-primary"
             >
               {verifyingEmails ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
               Verify Emails
@@ -1004,7 +1006,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 value={eventSearch}
                 onChange={(e) => setEventSearch(e.target.value)}
                 placeholder="Search recipient or sender email..."
-                className="w-full h-9 pl-9 pr-3 rounded-xl bg-surface-raised border border-line text-xs"
+                className="control pl-9"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -1104,7 +1106,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {/* MODAL: ADD / EDIT SENDER                                          */}
       {/* ================================================================= */}
       {isSenderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <form
             onSubmit={handleSaveSender}
             className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden"
@@ -1113,7 +1115,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               <h2 className="text-base font-heading font-bold">
                 {senderForm._id ? 'Edit Sender' : 'Connect Email Sender (SMTP / API)'}
               </h2>
-              <button type="button" onClick={() => setIsSenderModalOpen(false)} className="p-1.5 rounded-lg hover:bg-surface-raised">
+              <button type="button" onClick={() => setIsSenderModalOpen(false)} className="icon-btn">
                 <X size={16} />
               </button>
             </div>
@@ -1133,7 +1135,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     key={p.id}
                     type="button"
                     onClick={() => applySenderPreset(p.id as any)}
-                    className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand-ink font-semibold cursor-pointer hover:bg-brand/20"
+                    className="chip"
                   >
                     {p.label}
                   </button>
@@ -1148,7 +1150,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     value={senderForm.name}
                     onChange={(e) => setSenderForm({ ...senderForm, name: e.target.value })}
                     placeholder="e.g. Outreach Inbox #1"
-                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
+                    className="control"
                   />
                 </div>
                 <div>
@@ -1158,7 +1160,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     value={senderForm.fromName}
                     onChange={(e) => setSenderForm({ ...senderForm, fromName: e.target.value })}
                     placeholder="e.g. Mamun from Injaazh"
-                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
+                    className="control"
                   />
                 </div>
                 <div>
@@ -1169,7 +1171,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     value={senderForm.email}
                     onChange={(e) => setSenderForm({ ...senderForm, email: e.target.value })}
                     placeholder="outreach@yourdomain.com"
-                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
+                    className="control"
                   />
                 </div>
                 <div>
@@ -1178,7 +1180,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     <select
                       value={senderForm.providerType}
                       onChange={(e) => setSenderForm({ ...senderForm, providerType: e.target.value })}
-                      className="h-9 px-2 rounded-xl bg-surface-raised border border-line"
+                      className="control w-auto"
                     >
                       <option value="smtp">SMTP</option>
                       <option value="resend">Resend API</option>
@@ -1188,7 +1190,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     <select
                       value={senderForm.usageMode}
                       onChange={(e) => setSenderForm({ ...senderForm, usageMode: e.target.value })}
-                      className="h-9 px-2 rounded-xl bg-surface-raised border border-line"
+                      className="control w-auto"
                     >
                       <option value="both">Cold + Client</option>
                       <option value="cold">Cold Only</option>
@@ -1206,7 +1208,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                       value={senderForm.smtpHost}
                       onChange={(e) => setSenderForm({ ...senderForm, smtpHost: e.target.value })}
                       placeholder="SMTP Host (smtp.hostinger.com)"
-                      className="md:col-span-2 h-9 px-3 rounded-xl bg-surface border border-line"
+                      className="control md:col-span-2"
                     />
                     <input
                       type="number"
@@ -1219,20 +1221,20 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                         })
                       }
                       placeholder="Port (465/587)"
-                      className="h-9 px-3 rounded-xl bg-surface border border-line"
+                      className="control"
                     />
                     <input
                       value={senderForm.smtpUser}
                       onChange={(e) => setSenderForm({ ...senderForm, smtpUser: e.target.value })}
                       placeholder="SMTP Username (defaults to email)"
-                      className="md:col-span-1 h-9 px-3 rounded-xl bg-surface border border-line"
+                      className="control md:col-span-1"
                     />
                     <input
                       type="password"
                       value={senderForm.smtpPass}
                       onChange={(e) => setSenderForm({ ...senderForm, smtpPass: e.target.value })}
                       placeholder="SMTP Password / App Password"
-                      className="md:col-span-2 h-9 px-3 rounded-xl bg-surface border border-line"
+                      className="control md:col-span-2"
                     />
                   </div>
 
@@ -1252,14 +1254,14 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                         value={senderForm.imapHost}
                         onChange={(e) => setSenderForm({ ...senderForm, imapHost: e.target.value })}
                         placeholder="IMAP Host (imap.hostinger.com)"
-                        className="md:col-span-2 h-9 px-3 rounded-xl bg-surface border border-line"
+                        className="control md:col-span-2"
                       />
                       <input
                         type="number"
                         value={senderForm.imapPort}
                         onChange={(e) => setSenderForm({ ...senderForm, imapPort: Number(e.target.value) })}
                         placeholder="Port (993)"
-                        className="h-9 px-3 rounded-xl bg-surface border border-line"
+                        className="control"
                       />
                     </div>
                   )}
@@ -1274,7 +1276,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     value={senderForm.apiKey}
                     onChange={(e) => setSenderForm({ ...senderForm, apiKey: e.target.value })}
                     placeholder="Paste API key (stored encrypted)"
-                    className="w-full h-9 px-3 rounded-xl bg-surface border border-line tabular-nums"
+                    className="control tabular-nums"
                   />
                 </div>
               )}
@@ -1287,7 +1289,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     min={1}
                     value={senderForm.dailyLimit}
                     onChange={(e) => setSenderForm({ ...senderForm, dailyLimit: Number(e.target.value) })}
-                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
+                    className="control"
                   />
                 </div>
                 <div>
@@ -1297,7 +1299,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                     min={5}
                     value={senderForm.minDelaySeconds}
                     onChange={(e) => setSenderForm({ ...senderForm, minDelaySeconds: Number(e.target.value) })}
-                    className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
+                    className="control"
                   />
                 </div>
               </div>
@@ -1307,14 +1309,14 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               <button
                 type="button"
                 onClick={() => setIsSenderModalOpen(false)}
-                className="h-9 px-4 rounded-xl border border-line text-xs font-semibold cursor-pointer"
+                className="btn btn-quiet"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingSender}
-                className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {savingSender && <Loader2 size={13} className="animate-spin" />}
                 Save Sender
@@ -1328,7 +1330,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {/* MODAL: ADD / EDIT TEMPLATE                                        */}
       {/* ================================================================= */}
       {isTemplateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <form
             onSubmit={handleSaveTemplate}
             className="w-full max-w-2xl rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden"
@@ -1337,7 +1339,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
               <h2 className="text-base font-heading font-bold">
                 {templateForm._id ? 'Edit Template' : 'New Email Template'}
               </h2>
-              <button type="button" onClick={() => setIsTemplateModalOpen(false)} className="p-1.5 rounded-lg hover:bg-surface-raised">
+              <button type="button" onClick={() => setIsTemplateModalOpen(false)} className="icon-btn">
                 <X size={16} />
               </button>
             </div>
@@ -1348,12 +1350,12 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                   value={templateForm.name}
                   onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })}
                   placeholder="Template Name *"
-                  className="h-9 px-3 rounded-xl bg-surface-raised border border-line"
+                  className="control"
                 />
                 <select
                   value={templateForm.category}
                   onChange={(e) => setTemplateForm({ ...templateForm, category: e.target.value })}
-                  className="h-9 px-3 rounded-xl bg-surface-raised border border-line"
+                  className="control w-auto"
                 >
                   <option value="cold">Cold Outreach</option>
                   <option value="followup">Follow-up</option>
@@ -1367,7 +1369,7 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 value={templateForm.subject}
                 onChange={(e) => setTemplateForm({ ...templateForm, subject: e.target.value })}
                 placeholder="Subject line (supports {{company}}, {{name}}, {{city}}...)"
-                className="w-full h-9 px-3 rounded-xl bg-surface-raised border border-line"
+                className="control"
               />
               <textarea
                 required
@@ -1375,21 +1377,21 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
                 value={templateForm.bodyHtml}
                 onChange={(e) => setTemplateForm({ ...templateForm, bodyHtml: e.target.value })}
                 placeholder="<p>Hi {{name|there}},</p>..."
-                className="w-full p-3 rounded-xl bg-surface-raised border border-line tabular-nums"
+                className="control tabular-nums"
               />
             </div>
             <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-line">
               <button
                 type="button"
                 onClick={() => setIsTemplateModalOpen(false)}
-                className="h-9 px-4 rounded-xl border border-line text-xs font-semibold cursor-pointer"
+                className="btn btn-quiet"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingTemplate}
-                className="h-9 px-5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {savingTemplate && <Loader2 size={13} className="animate-spin" />}
                 Save Template
@@ -1403,14 +1405,14 @@ export default function OutreachHubClient({ initialData }: { initialData: Outrea
       {/* MODAL: CAMPAIGN RECIPIENTS INSPECTOR                              */}
       {/* ================================================================= */}
       {viewingCampaign && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <div>
                 <h2 className="text-base font-heading font-bold">{viewingCampaign.name}</h2>
                 <p className="text-xs text-secondary">People and delivery status</p>
               </div>
-              <button type="button" onClick={() => setViewingCampaign(null)} className="p-1.5 rounded-lg hover:bg-surface-raised">
+              <button type="button" onClick={() => setViewingCampaign(null)} className="icon-btn">
                 <X size={16} />
               </button>
             </div>

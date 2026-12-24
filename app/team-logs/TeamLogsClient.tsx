@@ -161,7 +161,7 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
                       <td className="py-3 px-3 text-right">
                         <button 
                           onClick={() => openEditModal(log)}
-                          className="p-1.5 text-secondary hover:text-brand-ink hover:bg-surface-raised rounded-lg transition-colors"
+                          className="icon-btn"
                           title="Edit Time"
                         >
                           <Edit2 size={15} />
@@ -178,11 +178,11 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
 
       {/* Edit Modal (Owner Only) */}
       {isEditModalOpen && editingSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-surface rounded-3xl p-6 w-full max-w-md shadow-2xl border border-line">
             <div className="flex justify-between items-center mb-2">
               <h3 className="text-base font-heading font-extrabold text-primary">Edit Work Log</h3>
-              <button onClick={() => setIsEditModalOpen(false)} className="p-1 text-secondary hover:text-rose-500">
+              <button onClick={() => setIsEditModalOpen(false)} className="icon-btn icon-btn-danger">
                 <X size={16} />
               </button>
             </div>
@@ -196,7 +196,7 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
                   min="0"
                   value={editHours}
                   onChange={(e) => setEditHours(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary tabular-nums text-sm"
+                  className="control tabular-nums"
                 />
               </div>
               <div>
@@ -207,7 +207,7 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
                   max="59"
                   value={editMinutes}
                   onChange={(e) => setEditMinutes(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-surface-raised border border-line rounded-xl focus:outline-none focus:border-brand text-primary tabular-nums text-sm"
+                  className="control tabular-nums"
                 />
               </div>
             </div>
@@ -215,14 +215,14 @@ export default function TeamLogsClient({ currentUser }: { currentUser?: any }) {
             <div className="flex gap-2 justify-end">
               <button 
                 onClick={() => setIsEditModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-heading font-bold text-secondary hover:bg-surface-raised transition-colors"
+                className="btn btn-plain"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleSaveEdit}
                 disabled={isSaving}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-heading font-bold bg-brand text-white hover:brightness-110 transition-all disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {isSaving ? <Activity size={14} className="animate-spin" /> : <Check size={14} />}
                 Save Changes

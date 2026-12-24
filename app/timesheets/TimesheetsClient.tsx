@@ -1,20 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import DatePicker, { TimeField } from '@/components/ui/DatePicker';
+import CustomSelect from '@/components/ui/CustomSelect';
 import { AskCopilot, Figures, PageHeader, primaryButton, quietButton } from '@/components/ui/page';
 import MyScreenshots from '@/components/timer/Screenshots';
 import TimerCard from '@/components/timer/TimerCard';
 import { TIME_SAVED_EVENT } from '@/components/timer/useTimerActions';
 import { PICTURE_DELETED_EVENT } from '@/lib/workTimer/screen';
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X, Loader2, ChevronLeft, ChevronRight, Download, Sparkles, RotateCcw, Check, Users, Zap } from 'lucide-react';
+import { Clock, Plus, Calendar, DollarSign, Activity, Edit3, Trash2, Search, X, Loader2, Download, Sparkles, RotateCcw, Check, Users, Zap } from 'lucide-react';
 import { createTimeLog, deleteTimeLog, getTimeLogs, updateTimeLog, updateTimeLogRate, getTimesheetKPIs, saveProjectHourlyRate, saveUserDefaultRate } from '@/app/actions/timesheetActions';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import { useScrollLock } from '@/lib/useScrollLock';
 
@@ -52,223 +51,10 @@ interface TimesheetsClientProps {
   };
 }
 
-// ─── DropdownPortal Component (Zero Clipping) ─────────────────────────────────
-interface DropdownPortalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  triggerRef: React.RefObject<HTMLElement | null>;
-  children: React.ReactNode;
-  minWidth?: number;
-  className?: string;
-}
-
-function DropdownPortal({
-  isOpen,
-  onClose,
-  triggerRef,
-  children,
-  minWidth = 180,
-  className = '',
-}: DropdownPortalProps) {
-  const [mounted, setMounted] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    placement: 'top' | 'bottom';
-  }>({
-    left: 0,
-    width: minWidth,
-    placement: 'bottom',
-  });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const dropdownHeight = 240;
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceAbove = rect.top;
-
-    let placement: 'top' | 'bottom' = 'bottom';
-    if (spaceBelow < dropdownHeight && spaceAbove > spaceBelow) {
-      placement = 'top';
-    }
-
-    const targetWidth = Math.max(minWidth, rect.width);
-    let left = rect.left;
-    if (left + targetWidth > viewportWidth - 12) {
-      left = rect.right - targetWidth;
-    }
-    left = Math.max(12, Math.min(left, viewportWidth - targetWidth - 12));
-
-    if (placement === 'top') {
-      setCoords({
-        bottom: viewportHeight - rect.top + 6,
-        left,
-        width: targetWidth,
-        placement: 'top',
-      });
-    } else {
-      setCoords({
-        top: rect.bottom + 6,
-        left,
-        width: targetWidth,
-        placement: 'bottom',
-      });
-    }
-  }, [minWidth, triggerRef]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    updatePosition();
-    const handleScrollOrResize = () => updatePosition();
-    window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current && triggerRef.current.contains(target)) return;
-      if (menuRef.current && menuRef.current.contains(target)) return;
-      onClose();
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose, updatePosition, triggerRef]);
-
-  if (!mounted || !isOpen) return null;
-
-  return createPortal(
-    <div
-      ref={menuRef}
-      style={{
-        position: 'fixed',
-        top: coords.top !== undefined ? `${coords.top}px` : 'auto',
-        bottom: coords.bottom !== undefined ? `${coords.bottom}px` : 'auto',
-        left: `${coords.left}px`,
-        width: `${coords.width}px`,
-        zIndex: 999999,
-      }}
-      className={`animate-in fade-in-0 zoom-in-95 duration-150 ${className}`}
-    >
-      {children}
-    </div>,
-    document.body
-  );
-}
-
 // ─── PortalSelect Component ───────────────────────────────────────────────────
 interface PortalSelectOption {
   value: string;
   label: string;
-}
-
-interface PortalSelectProps {
-  value: string;
-  onChange: (val: string) => void;
-  options: PortalSelectOption[];
-  labelPrefix?: string;
-  minWidth?: number;
-  className?: string;
-  size?: 'sm' | 'md';
-}
-
-function PortalSelect({
-  value,
-  onChange,
-  options,
-  labelPrefix,
-  minWidth = 160,
-  className = '',
-  size = 'md',
-}: PortalSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const selectedOpt = options.find((o) => o.value === value) || options[0];
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center justify-between gap-2 rounded-xl border border-line bg-white dark:bg-background hover:border-brand/60 dark:hover:border-white/25 transition-all outline-none select-none ${
-          size === 'sm' ? 'px-3 py-2 text-xs' : 'px-3.5 py-2.5 text-xs'
-        } ${className}`}
-      >
-        <div className="flex items-center gap-1.5 min-w-0">
-          {labelPrefix && <span className="text-secondary font-normal shrink-0">{labelPrefix}:</span>}
-          <span className="font-heading font-semibold text-primary truncate">
-            {selectedOpt?.label || value}
-          </span>
-        </div>
-        <ChevronRight
-          size={13}
-          className={`text-secondary shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90 text-brand-ink' : ''}`}
-        />
-      </button>
-
-      <DropdownPortal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        triggerRef={triggerRef}
-        minWidth={minWidth}
-        className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl "
-      >
-        {labelPrefix && (
-          <div className="px-2.5 py-1 text-[13px] text-secondary border-b border-line mb-1">
-            Select {labelPrefix}
-          </div>
-        )}
-        <div className="max-h-60 overflow-y-auto custom-scrollbar space-y-0.5">
-          {options.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-heading font-medium transition-colors text-left ${
-                  isSelected
-                    ? 'bg-brand/10 dark:bg-brand-ink/10 text-brand-ink font-bold'
-                    : 'text-primary hover:bg-surface-raised'
-                }`}
-              >
-                <span className="truncate">{opt.label}</span>
-                {isSelected && (
-                  <Check size={13} className="shrink-0 text-brand-ink" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </DropdownPortal>
-    </>
-  );
 }
 
 // ─── Main Timesheets Client ───────────────────────────────────────────────────
@@ -893,7 +679,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
               <button
                 type="button"
                 onClick={() => setIsProjectRatesModalOpen(true)}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-brand-ink hover:bg-surface-raised"
+                className="btn btn-plain text-brand-ink"
               >
                 <Zap className="h-4 w-4" /> Rates
               </button>
@@ -1013,7 +799,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                     placeholder="Search task or project..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full bg-surface-raised border border-line text-primary text-xs rounded-xl pl-8 pr-7 py-2 focus:outline-none focus:border-brand transition-colors placeholder:text-secondary"
+                    className="control pl-8 pr-7"
                   />
                   {searchQuery && (
                     <button
@@ -1026,23 +812,21 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                 </div>
 
                 {/* Month Portal Filter */}
-                <PortalSelect
+                <CustomSelect
                   value={selectedMonth}
                   onChange={val => setSelectedMonth(val)}
                   options={monthFilterOptions}
                   labelPrefix="Month"
                   minWidth={175}
-                  size="sm"
                 />
 
                 {/* Project Portal Filter */}
-                <PortalSelect
+                <CustomSelect
                   value={selectedProjectFilter}
                   onChange={val => setSelectedProjectFilter(val)}
                   options={projectFilterOptions}
                   labelPrefix="Project"
                   minWidth={165}
-                  size="sm"
                 />
 
                 {/* Default Hourly Rate Setter in Toolbar */}
@@ -1078,7 +862,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                       <button
                         type="button"
                         onClick={() => setIsEditingDefaultRate(false)}
-                        className="p-1 rounded text-secondary hover:text-rose-500 transition-colors"
+                        className="icon-btn icon-btn-danger"
                       >
                         <X size={11} />
                       </button>
@@ -1090,7 +874,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                         setTempDefaultRateInput(defaultRate.toString());
                         setIsEditingDefaultRate(true);
                       }}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line bg-surface-raised hover:border-brand/60 text-xs font-heading font-semibold text-secondary hover:text-primary transition-all shadow-xs"
+                      className="btn btn-quiet"
                       title="Click to set your default hourly billing rate"
                     >
                       <DollarSign size={12} className="text-amber-700 dark:text-amber-300" />
@@ -1104,7 +888,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                 <button
                   type="button"
                   onClick={() => setIsProjectRatesModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line bg-surface-raised hover:border-brand/60 text-xs font-heading font-semibold text-secondary hover:text-primary transition-all shadow-xs"
+                  className="btn btn-quiet"
                   title="Configure pre-set hourly rates per project"
                 >
                   <Zap size={13} className="text-amber-700 dark:text-amber-300" />
@@ -1121,7 +905,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                       setSearchQuery('');
                       setSelectedProjectFilter('All');
                     }}
-                    className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-heading font-semibold transition-colors flex items-center gap-1"
+                    className="btn btn-danger-quiet"
                     title="Clear search and filters"
                   >
                     <RotateCcw size={11} />
@@ -1218,7 +1002,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                                 <button
                                   type="button"
                                   onClick={() => setEditingRateLogId(null)}
-                                  className="p-1 rounded text-secondary hover:text-rose-500 transition-colors"
+                                  className="icon-btn icon-btn-danger"
                                   title="Cancel"
                                 >
                                   <X size={10} />
@@ -1231,7 +1015,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                                   setEditingRateLogId(log._id);
                                   setTempInlineRate(rate.toString());
                                 }}
-                                className="inline-flex items-center gap-1.5 text-xs tabular-nums font-semibold px-2 py-0.5 rounded-md bg-surface-raised border border-line hover:border-brand/50 text-secondary hover:text-brand-ink transition-all group/rate"
+                                className="btn btn-quiet btn-sm tabular-nums"
                                 title="Click to edit rate directly"
                               >
                                 <span>${rate.toFixed(2)}/hr</span>
@@ -1258,14 +1042,14 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                             <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                               <button
                                 onClick={() => openModalForEdit(log)}
-                                className="p-1.5 text-secondary hover:text-brand-ink rounded-lg transition-colors hover:bg-surface-raised"
+                                className="icon-btn"
                                 title="Edit log & rate"
                               >
                                 <Edit3 size={13} />
                               </button>
                               <button
                                 onClick={() => handleDelete(log._id)}
-                                className="p-1.5 text-secondary hover:text-rose-500 rounded-lg transition-colors hover:bg-rose-500/10"
+                                className="icon-btn icon-btn-danger"
                                 title="Delete log"
                               >
                                 <Trash2 size={13} />
@@ -1334,7 +1118,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
               {!searchQuery && (
                 <button
                   onClick={openModalForNew}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-heading font-bold text-xs bg-brand text-white hover:brightness-110 transition-all"
+                  className="btn btn-primary"
                 >
                   <Plus size={14} /> Log Time Manually
                 </button>
@@ -1382,7 +1166,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="p-1.5 text-secondary hover:text-primary bg-surface-raised rounded-xl border border-line transition-colors"
+                  className="icon-btn icon-btn-boxed"
                 >
                   <X size={15} />
                 </button>
@@ -1407,7 +1191,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                       type="text"
                       value={formData.project}
                       onChange={e => handleSelectModalProject(e.target.value)}
-                      className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary font-medium"
+                      className="control"
                       placeholder="e.g. Upwork Milestone 2 or Acme Corp Redesign"
                       list="manual-modal-projects-datalist"
                       required
@@ -1450,7 +1234,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                     type="text"
                     value={formData.task}
                     onChange={e => setFormData({...formData, task: e.target.value})}
-                    className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors placeholder:text-secondary"
+                    className="control"
                     placeholder="e.g. Implemented responsive UI & Backend API auth"
                     required
                   />
@@ -1462,20 +1246,9 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                     Date *
                   </label>
                   <DatePicker
-                    selected={new Date(formData.date + 'T00:00:00')}
-                    onChange={(date: Date | null) => setFormData({...formData, date: date ? format(date, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd')})}
-                    className="w-full bg-surface-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-brand transition-colors"
-                    dateFormat="MMMM d, yyyy"
+                    value={formData.date}
+                    onChange={(date) => setFormData({ ...formData, date })}
                     required
-                    popperPlacement="bottom-start"
-                    popperClassName="z-[70]"
-                    renderCustomHeader={({ date, decreaseMonth, increaseMonth, prevMonthButtonDisabled, nextMonthButtonDisabled }) => (
-                      <div className="flex justify-between items-center mb-3 px-2">
-                        <button type="button" onClick={decreaseMonth} disabled={prevMonthButtonDisabled} className="text-secondary hover:bg-surface-raised p-1 rounded-md transition-colors"><ChevronLeft size={14} /></button>
-                        <div className="text-primary font-heading font-bold text-xs">{format(date, 'MMMM yyyy')}</div>
-                        <button type="button" onClick={increaseMonth} disabled={nextMonthButtonDisabled} className="text-secondary hover:bg-surface-raised p-1 rounded-md transition-colors"><ChevronRight size={14} /></button>
-                      </div>
-                    )}
                   />
                 </div>
 
@@ -1533,7 +1306,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                                 const h = Math.max(0, parseInt(e.target.value) || 0);
                                 updateFromDuration(h, formData.durationMinutes);
                               }}
-                              className="w-full bg-surface border border-line rounded-xl pl-3.5 pr-12 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors"
+                              className="control pr-12 tabular-nums"
                               placeholder="1"
                             />
                             <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] text-secondary">
@@ -1559,7 +1332,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                                 const m = Math.max(0, parseInt(e.target.value) || 0);
                                 updateFromDuration(formData.durationHours, m);
                               }}
-                              className="w-full bg-surface border border-line rounded-xl pl-3.5 pr-14 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors"
+                              className="control pr-14 tabular-nums"
                               placeholder="30"
                             />
                             <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] text-secondary">
@@ -1611,32 +1384,18 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                   ) : (
                     /* Time Range Mode (Any minute selectable) */
                     <div className="space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 items-end gap-3">
                         <div>
                           <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                             Start Time (যেকোনো মিনিট) *
                           </label>
-                          <input
-                            type="time"
-                            step="60"
-                            value={formData.startTime}
-                            onChange={(e) => updateFromTimeRange(e.target.value, formData.endTime)}
-                            className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors"
-                            required
-                          />
+                          <TimeField aria-label="Start time" value={formData.startTime} onChange={(time) => updateFromTimeRange(time, formData.endTime)} required />
                         </div>
                         <div>
                           <label className="block text-[13px] font-heading font-bold text-secondary mb-1">
                             End Time (যেকোনো মিনিট) *
                           </label>
-                          <input
-                            type="time"
-                            step="60"
-                            value={formData.endTime}
-                            onChange={(e) => updateFromTimeRange(formData.startTime, e.target.value)}
-                            className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand transition-colors"
-                            required
-                          />
+                          <TimeField aria-label="End time" value={formData.endTime} onChange={(time) => updateFromTimeRange(formData.startTime, time)} required />
                         </div>
                       </div>
 
@@ -1687,7 +1446,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                         }}
                         disabled={!formData.billable}
                         placeholder="35.00"
-                        className="w-full bg-surface border border-line rounded-xl pl-8 pr-14 py-2.5 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand disabled:opacity-40 transition-colors"
+                        className="control pl-8 pr-14 tabular-nums"
                       />
                       <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] text-secondary">
                         / hr
@@ -1775,14 +1534,14 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-surface-raised text-secondary hover:text-primary transition-all"
+                    className="btn btn-quiet"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex items-center gap-1.5 px-5 py-2 rounded-xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white disabled:opacity-50 transition-all"
+                    className="btn btn-primary"
                   >
                     {isSubmitting && <Loader2 size={13} className="animate-spin" />}
                     <span>{editingLogId ? 'Save Changes' : 'Record Time Entry'}</span>
@@ -1806,7 +1565,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsProjectRatesModalOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-md"
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             />
 
             <motion.div
@@ -1833,7 +1592,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                 <button
                   type="button"
                   onClick={() => setIsProjectRatesModalOpen(false)}
-                  className="p-1.5 text-secondary hover:text-primary bg-surface-raised rounded-xl border border-line transition-colors"
+                  className="icon-btn icon-btn-boxed"
                 >
                   <X size={15} />
                 </button>
@@ -1852,7 +1611,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                       placeholder="Project name (e.g. Acme Corp Mobile App)"
                       value={newProjectRateName}
                       onChange={e => setNewProjectRateName(e.target.value)}
-                      className="flex-1 bg-surface border border-line rounded-xl px-3 py-2 text-xs text-primary focus:outline-none focus:border-brand"
+                      className="control flex-1"
                     />
                     <div className="relative w-28 shrink-0">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs tabular-nums font-bold text-secondary">$</span>
@@ -1863,7 +1622,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                         placeholder="35"
                         value={newProjectRateVal}
                         onChange={e => setNewProjectRateVal(e.target.value)}
-                        className="w-full bg-surface border border-line rounded-xl pl-7 pr-3 py-2 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand"
+                        className="control pl-7 tabular-nums"
                       />
                     </div>
                     <button
@@ -1878,7 +1637,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                         setNewProjectRateName('');
                       }}
                       disabled={isSavingProjectRate}
-                      className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-brand hover:brightness-110 text-white transition-all shrink-0 shadow-sm"
+                      className="btn btn-primary shrink-0"
                     >
                       Save Rate
                     </button>
@@ -1893,7 +1652,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                     placeholder="Filter configured projects..."
                     value={searchProjectRateQuery}
                     onChange={e => setSearchProjectRateQuery(e.target.value)}
-                    className="w-full bg-surface-raised border border-line text-xs rounded-xl pl-8 pr-3 py-2 text-primary focus:outline-none focus:border-brand"
+                    className="control pl-8"
                   />
                 </div>
 
@@ -1953,14 +1712,14 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                                     const v = parseFloat(e.target.value) || 0;
                                     setProjectRates(prev => ({ ...prev, [p.name]: v }));
                                   }}
-                                  className="w-full bg-surface-raised border border-line rounded-lg pl-6 pr-2 py-1 text-xs tabular-nums font-bold text-primary focus:outline-none focus:border-brand"
+                                  className="control control-sm pl-6 tabular-nums"
                                 />
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleSaveProjectRate(p.name, currentRate, p.id)}
                                 disabled={isSavingProjectRate}
-                                className="px-2.5 py-1 rounded-lg text-xs font-heading font-bold bg-brand hover:brightness-110 text-white transition-colors"
+                                className="btn btn-primary btn-sm"
                               >
                                 Save
                               </button>
@@ -1977,7 +1736,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
                 <button
                   type="button"
                   onClick={() => setIsProjectRatesModalOpen(false)}
-                  className="px-4 py-2 rounded-xl font-heading font-bold text-xs bg-surface-raised hover:bg-surface-raised text-primary transition-colors"
+                  className="btn btn-quiet"
                 >
                   Done
                 </button>
