@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { test, expect, type Page } from '@playwright/test';
 import { E2E_PROJECT, STORAGE, assertLocalDatabase } from './fixtures';
+import { withScreen } from './screen';
 
 /**
  * The server keeps the time, so the tests cannot wait for it. They move the start of the running
@@ -19,8 +20,7 @@ test.beforeAll(async () => {
   await mongoose.connection.db!.collection('timelogs').deleteMany({});
 });
 test.afterAll(() => mongoose.disconnect());
-// Like a phone, which cannot share its screen. Screenshots have their own tests in screenshots.spec.ts.
-test.beforeEach(({ page }) => page.addInitScript(() => delete (MediaDevices.prototype as any).getDisplayMedia));
+test.beforeEach(({ page }) => withScreen(page));
 
 async function start(page: Page, task: string) {
   await page.getByRole('button', { name: 'Start work timer' }).click();

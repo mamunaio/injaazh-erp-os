@@ -5,7 +5,7 @@ import { Camera, CameraOff, MonitorUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { primaryButton } from '@/components/ui/page';
 import { askIdlePermission, idlePermission, useWorkTimer } from '@/lib/workTimer/client';
-import { canShareScreen, shareScreen, useScreen } from '@/lib/workTimer/screen';
+import { askPopupPermission, canShareScreen, popupPermission, shareScreen, useScreen } from '@/lib/workTimer/screen';
 import { PICTURE_KEEP_DAYS, isPaused } from '@/lib/workTimer/time';
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -16,7 +16,7 @@ export function ScreenshotRules({ possible }: { possible: boolean }) {
     return (
       <p className="flex gap-2 rounded-xl bg-surface-raised p-3 text-xs text-secondary">
         <CameraOff className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>No screenshots on this device, the owner sees that. For screenshots use Chrome or Edge on a computer.</span>
+        <span>The timer cannot start on this device, because it needs screenshots. Use Chrome or Edge on a computer.</span>
       </p>
     );
   }
@@ -26,12 +26,12 @@ export function ScreenshotRules({ possible }: { possible: boolean }) {
       <div className="min-w-0">
         <p>
           <span className="font-semibold text-primary">When you start, share your &quot;Entire screen&quot;.</span>{' '}
-          A screenshot of everything on it is taken every 4 to 6 minutes. Only you and the owner can see them.
+          Screenshots of everything on it are taken when you start, when you stop, and every 4 to 6 minutes in between. Only you and the owner can see them.
         </p>
         <details>
           <summary className="min-h-7 cursor-pointer pt-1 font-semibold text-brand-ink">What exactly is recorded?</summary>
           <p>
-            Screenshots are taken only while the timer runs, not while it is paused. No video, sound or typing is recorded. They are deleted after {PICTURE_KEEP_DAYS} days.
+            Pausing counts as stopping and resuming as starting, so both take a screenshot. During a pause none are taken. No video, sound or typing is recorded. They are deleted after {PICTURE_KEEP_DAYS} days.
             You can delete one yourself, its minutes then go off your time and the owner sees that one was deleted.
           </p>
         </details>
@@ -71,8 +71,23 @@ export default function ScreenNotice() {
       <Camera className="h-4 w-4 shrink-0" />
       {isPaused(timer) ? 'Paused, no screenshots are taken' : failing ? `Screenshots cannot be saved right now, ${last}` : `Screenshots are on, ${last}`}
     </p>
+    <PopupQuestion />
     <IdleQuestion />
     </>
+  );
+}
+
+/** Without this the popup is only seen while the ERP is in front. */
+function PopupQuestion() {
+  const [permission, setPermission] = useState<string>('unsupported');
+  const check = () => setPermission(popupPermission());
+  useEffect(check, []);
+  if (permission === 'denied') return <p className="text-xs text-secondary">Notifications are blocked for this site, so the screenshot popup only shows inside the ERP.</p>;
+  if (permission !== 'default') return null;
+  return (
+    <button type="button" onClick={() => void askPopupPermission().then(check)} className="block min-h-8 text-left text-xs font-semibold text-brand-ink hover:underline">
+      Show the screenshot popup over other apps too
+    </button>
   );
 }
 

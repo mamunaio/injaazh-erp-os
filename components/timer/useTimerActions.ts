@@ -2,7 +2,8 @@
 
 import toast from 'react-hot-toast';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
-import { answerAway, discardTimer, pauseTimer, resumeTimer, stopTimer } from '@/lib/workTimer/client';
+import { answerAway, discardTimer } from '@/lib/workTimer/client';
+import { endWork, resumeWork } from '@/lib/workTimer/screen';
 import { hoursMinutes } from '@/lib/workTimer/time';
 
 /** Other parts of the app listen to this to show a new entry without a reload. */
@@ -12,9 +13,10 @@ export function useTimerActions() {
   const { confirm } = useConfirm();
 
   const stop = async () => {
-    const res = await stopTimer();
+    const res = await endWork('stop');
     if (!res.success) return void toast.error(res.error);
     const { result } = res;
+    if (!result) return;
     if (result.status === 'saved') {
       const seconds = result.logs.reduce((n: number, l: any) => n + l.durationSeconds, 0);
       toast.success(`${hoursMinutes(seconds)} saved to Timesheets`);
@@ -27,7 +29,7 @@ export function useTimerActions() {
   };
 
   const toggle = async (paused: boolean) => {
-    const res = await (paused ? resumeTimer() : pauseTimer());
+    const res = await (paused ? resumeWork() : endWork('pause'));
     if (!res.success) toast.error(res.error);
   };
 

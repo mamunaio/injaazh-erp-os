@@ -1,7 +1,7 @@
 # Work timer screenshots
 
 While the work timer runs, the browser takes a picture of the shared screen at a random moment
-every 4 to 6 minutes. MongoDB only holds the facts about a picture (whose, when, which stretch of
+every 4 to 6 minutes, and one each time work begins (start, resume) and ends (pause, stop). MongoDB only holds the facts about a picture (whose, when, which stretch of
 work). The picture itself goes to a separate S3-compatible storage. Without storage settings the
 timer works as before and takes no pictures.
 
@@ -11,8 +11,12 @@ timer works as before and takes no pictures.
   lifecycle rule below as a second net.
 - **Deleting one:** people can delete their own. The minutes it stands for go off their time, and
   the owner sees that a picture was deleted.
-- **Browser:** Chrome or Edge on a computer, "Entire screen" only. Other browsers and phones run
-  the timer without pictures, and the owner sees that.
+- **Start and stop:** the timer starts or resumes only once a picture is saved, so only in Chrome or
+  Edge on a computer with "Entire screen" shared. Pause and stop save one first. When the storage
+  does not answer, or on a phone, they work without it, and the owner sees that the last picture is
+  missing. Nobody loses time to an outage.
+- **Popup:** each picture shows a small popup with a delete button, over other apps as a notification
+  of the system when the person allowed that.
 
 ## Setting up Backblaze B2
 

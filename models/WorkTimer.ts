@@ -20,6 +20,8 @@ const workTimerSchema = new mongoose.Schema(
     idleSince: { type: Date, default: null },
     lastSeenAt: { type: Date, required: true },
     pictures: { type: Boolean, default: false },
+    /** Why the last pause has no picture */
+    missingPicture: String,
     lastPictureAt: { type: Date, default: null },
     endedAt: { type: Date, default: null },
     /** Goes up with every change, so two open tabs cannot overwrite each other. */

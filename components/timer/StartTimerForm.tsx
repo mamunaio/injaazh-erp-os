@@ -4,8 +4,8 @@ import React, { useEffect, useId, useState } from 'react';
 import { Loader2, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { fieldClass, primaryButton } from '@/components/ui/page';
-import { askIdlePermission, idlePermission, loadChoices, startTimer, useWorkTimer } from '@/lib/workTimer/client';
-import { canShareScreen, shareScreen, stopSharing } from '@/lib/workTimer/screen';
+import { askIdlePermission, idlePermission, loadChoices, useWorkTimer } from '@/lib/workTimer/client';
+import { canShareScreen, startWork } from '@/lib/workTimer/screen';
 import type { TimerChoices } from '@/lib/workTimer/server';
 import { NO_PROJECT } from '@/lib/workTimer/time';
 import { ScreenshotRules } from './ScreenNotice';
@@ -21,6 +21,9 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
   const [billable, setBillable] = useState(true);
   const [canAskIdle, setCanAskIdle] = useState(false);
   const [askIdle, setAskIdle] = useState(true);
+  /** Switched on for the company: no start without one. */
+  const screenshots = !!choices?.pictures;
+  const impossible = screenshots && !canShareScreen();
 
   useEffect(() => {
     void loadChoices().then((c) => (c ? setChoices(c) : setFailed(true)));
@@ -30,19 +33,10 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
   const start = async (input: { project: string; projectId?: string; task: string; billable: boolean }) => {
     // Until this is known the timer would start without screenshots by accident.
     if (!choices && !failed) return void toast('One moment, still loading.');
-    // The browser only shows its questions right after a press, so ask before anything else.
-    const pictures = !!choices?.pictures && canShareScreen();
-    if (pictures) {
-      const problem = await shareScreen();
-      if (problem) return void toast.error(`${problem} The timer has not started.`);
-    } else if (canAskIdle && askIdle) {
-      await askIdlePermission();
-    }
-    const res = await startTimer({ ...input, pictures });
-    if (!res.success) {
-      if (pictures) stopSharing();
-      return void toast.error(res.error);
-    }
+    // The browser only shows its question right after a press, so ask before anything else.
+    if (!screenshots && canAskIdle && askIdle) await askIdlePermission();
+    const res = await startWork(input, screenshots);
+    if (!res.success) return void toast.error(res.error);
     toast.success(`Timer started: ${input.task}`);
     onStarted?.();
   };
@@ -59,7 +53,7 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      {choices?.pictures && <ScreenshotRules possible={canShareScreen()} />}
+      {screenshots && <ScreenshotRules possible={!impossible} />}
 
       {!!choices?.recent.length && !preset && (
         <div>
@@ -69,7 +63,7 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
               <button
                 key={`${r.project}|${r.task}`}
                 type="button"
-                disabled={busy}
+                disabled={busy || impossible}
                 onClick={() => void start({ ...r, billable: r.project !== NO_PROJECT })}
                 className={`flex min-h-11 items-center gap-2.5 rounded-xl border border-line px-3 py-1.5 text-left transition-colors hover:border-brand-ink disabled:opacity-50 ${wide ? 'max-w-full sm:max-w-[320px]' : 'w-full'}`}
               >
@@ -109,7 +103,7 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
           />
           <datalist id={`${id}-tasks`}>{choices?.tasks.map((t) => <option key={t} value={t} />)}</datalist>
         </div>
-        <button type="submit" disabled={busy} className={`${primaryButton} ${wide ? '' : 'w-full'}`}>
+        <button type="submit" disabled={busy || impossible} className={`${primaryButton} ${wide ? '' : 'w-full'}`}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4 fill-current" />} Start timer
         </button>
       </div>
@@ -119,7 +113,7 @@ export default function StartTimerForm({ project: preset, wide, onStarted }: { p
           <input type="checkbox" className="h-4 w-4 accent-[var(--brand)]" checked={billable && project !== NO_PROJECT} disabled={project === NO_PROJECT} onChange={(e) => setBillable(e.target.checked)} />
           Billable
         </label>
-        {canAskIdle && !(choices?.pictures && canShareScreen()) && (
+        {canAskIdle && !screenshots && (
           <label className="flex min-h-8 items-center gap-2">
             <input type="checkbox" className="h-4 w-4 accent-[var(--brand)]" checked={askIdle} onChange={(e) => setAskIdle(e.target.checked)} />
             Ask me about time away from the computer

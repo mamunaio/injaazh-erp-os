@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireApiAuth, requireApiWriteAuth } from '@/lib/auth';
-import { deleteSessionPictures } from '@/lib/workTimer/pictures';
-import { TimerError, discardTimer, getTimer, renameTask, startTimer, stopTimer, timerChoices, timerEvent } from '@/lib/workTimer/server';
+import { actWithoutPicture, deleteSessionPictures, isPictureAction } from '@/lib/workTimer/pictures';
+import { TimerError, discardTimer, getTimer, renameTask, timerChoices, timerEvent } from '@/lib/workTimer/server';
 
 /**
  * The signed-in person's own work timer. The person always comes from the session, never from the request.
@@ -39,7 +39,8 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object') return NextResponse.json({ success: false, error: 'Invalid request.' }, { status: 400 });
 
-    if (body.action === 'start') return reply({ timer: await startTimer(userId, body) });
+    // Where screenshots are on these come with a picture, to /api/work-timer/pictures.
+    if (isPictureAction(body.action)) return reply(await actWithoutPicture(userId, body.action, body));
 
     const sessionId = typeof body.sessionId === 'string' ? body.sessionId : '';
     switch (body.action) {
@@ -48,9 +49,6 @@ export async function POST(req: Request) {
         const idleSince = idle === null ? null : typeof idle === 'number' && Number.isFinite(idle) ? idle : undefined;
         return reply({ timer: await timerEvent(userId, sessionId, { type: 'touch', idleSince }) });
       }
-      case 'pause':
-      case 'resume':
-        return reply({ timer: await timerEvent(userId, sessionId, { type: body.action }) });
       case 'answer':
         return reply({ timer: await timerEvent(userId, sessionId, { type: 'answer', from: Number(body.from), keep: body.keep === true }) });
       case 'task':
@@ -59,10 +57,6 @@ export async function POST(req: Request) {
         await discardTimer(userId, sessionId);
         await deleteSessionPictures(userId, sessionId);
         return reply({ timer: null });
-      case 'stop': {
-        const result = await stopTimer(userId, sessionId);
-        return reply({ result, timer: result.status === 'question' ? result.timer : result.status === 'none' ? await getTimer(userId) : null });
-      }
       default:
         return NextResponse.json({ success: false, error: 'Invalid request.' }, { status: 400 });
     }

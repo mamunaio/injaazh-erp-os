@@ -5,6 +5,7 @@ import { AskCopilot, Figures, PageHeader, primaryButton, quietButton } from '@/c
 import MyScreenshots from '@/components/timer/Screenshots';
 import TimerCard from '@/components/timer/TimerCard';
 import { TIME_SAVED_EVENT } from '@/components/timer/useTimerActions';
+import { PICTURE_DELETED_EVENT } from '@/lib/workTimer/screen';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -291,8 +292,14 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
       const entries: TimeLogItem[] = (e as CustomEvent).detail || [];
       setLogs((prev) => [...entries.filter((n) => !prev.some((l) => l._id === n._id)).reverse(), ...prev]);
     };
+    // A deleted screenshot takes its minutes out of a saved entry.
+    const shorter = () => void getTimeLogs().then((res) => res.success && setLogs(res.data));
     window.addEventListener(TIME_SAVED_EVENT, saved);
-    return () => window.removeEventListener(TIME_SAVED_EVENT, saved);
+    window.addEventListener(PICTURE_DELETED_EVENT, shorter);
+    return () => {
+      window.removeEventListener(TIME_SAVED_EVENT, saved);
+      window.removeEventListener(PICTURE_DELETED_EVENT, shorter);
+    };
   }, []);
 
   // Rates Master Map & Projects List
@@ -895,9 +902,7 @@ export default function TimesheetsClient({ screenshots, user, initialLogs, initi
         )}
 
         {canTrack && screenshots && (
-          <MyScreenshots
-            onDeleted={() => void getTimeLogs().then((res) => res.success && setLogs(res.data))}
-          />
+          <MyScreenshots />
         )}
 
         {/* ========================================================================= */}

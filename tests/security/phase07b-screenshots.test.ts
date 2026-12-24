@@ -22,7 +22,7 @@ import WorkTimer from '../../models/WorkTimer';
 import { GET, POST } from '../../app/api/work-timer/pictures/route';
 import { DELETE, GET as OPEN } from '../../app/api/work-timer/pictures/[id]/route';
 import { generateAuthToken } from '../../lib/auth';
-import { cleanUp, deletePicture, deleteSessionPictures, listPictures, savePicture } from '../../lib/workTimer/pictures';
+import { actWithPicture, actWithoutPicture, cleanUp, deletePicture, deleteSessionPictures, listPictures, savePicture } from '../../lib/workTimer/pictures';
 import { pictureStore, regionOf, signRequest, type PictureStore, type StoredFile } from '../../lib/workTimer/pictureStore';
 import { getTimer, startTimer, stopTimer, teamTime, timerEvent } from '../../lib/workTimer/server';
 import { countedSeconds, newTimerState, nextPictureIn, pictureStretch } from '../../lib/workTimer/time';
@@ -149,7 +149,9 @@ test('uploads: signed in, not read-only, a real picture, saved without its type 
   eq((await call(ANIKA, 'POST', '', POST, '', upload(id, Buffer.from('<script>alert(1)</script>')))).status, 409, 'not a picture');
   eq((await call(ANIKA, 'POST', '', POST, '', upload(id, Buffer.concat([webp(), Buffer.alloc(2 * 1024 * 1024)])))).status, 409, 'too large');
   eq(files.size, 0);
-  eq((await call(ANIKA, 'POST', '', POST, '', upload(id, webp()))).status, 201, 'fine');
+  const res = await call(ANIKA, 'POST', '', POST, '', upload(id, webp()));
+  const body = await res.json();
+  eq([res.status, body.id, body.task, body.seconds >= 299 && body.seconds <= 301], [201, String(pictures[0]._id), 'Menu page', true], 'what the popup shows');
   eq([...files.keys()].every((k) => k.startsWith(`pictures/${ANIKA}/`) && k.endsWith('.webp')), true);
   ok((await getTimer(ANIKA))!.lastPictureAt! > Date.now() - 5000, 'the timer knows about it');
 });
@@ -252,6 +254,87 @@ test('a discarded session leaves no pictures', async () => {
   eq([pictures.length, files.size], [0, 0]);
 });
 
+const both = (text = 'x') => ({ full: webp(text), thumb: webp('small') });
+const startFields = { project: 'Bakery', task: 'Menu page', timeZone: DHAKA };
+const saves = (r: any) => (r.result?.status === 'saved' ? r.result.logs.reduce((n: number, l: any) => n + l.durationSeconds, 0) : r.result?.status);
+
+test('the timer starts only once the first picture is saved', async () => {
+  reset();
+  const now = Date.now();
+  await fails(actWithoutPicture(ANIKA, 'start', startFields, now), /screenshot is needed/);
+  storeDown = true;
+  await fails(actWithPicture(ANIKA, 'start', startFields, both(), now), /storage down/);
+  storeDown = false;
+  await fails(actWithPicture(ANIKA, 'start', { ...startFields, task: '' }, both(), now), /what you are working on/);
+  await fails(actWithPicture(ANIKA, 'start', startFields, { full: Buffer.from('no'), thumb: webp() }, now), /not a usable/);
+  eq([timers.length, pictures.length, files.size], [0, 0, 0], 'nothing is left of the tries');
+  const res = await actWithPicture(ANIKA, 'start', startFields, both(), now);
+  eq([res.picture!.kind, res.timer!.pictures, res.timer!.lastPictureAt === now, files.size], ['start', true, true, 2]);
+  await fails(actWithPicture(ANIKA, 'start', startFields, both(), now), /already running/);
+  eq([pictures.length, files.size], [1, 2], 'a second start leaves nothing');
+});
+
+test('pause and stop end with a picture, resume begins with one, a stop from a pause needs none', async () => {
+  reset();
+  const t0 = Date.now() - 60 * MIN;
+  const { timer } = await actWithPicture(ANIKA, 'start', startFields, both(), t0);
+  const s = { sessionId: timer!.sessionId };
+  await fails(actWithoutPicture(ANIKA, 'pause', s, t0 + 5 * MIN), /needed first/);
+  await fails(actWithoutPicture(ANIKA, 'stop', s, t0 + 5 * MIN), /needed first/);
+  const paused = await actWithPicture(ANIKA, 'pause', s, both(), t0 + 5 * MIN);
+  eq([paused.picture!.kind, paused.picture!.seconds], ['stop', 300]);
+  await fails(actWithoutPicture(ANIKA, 'resume', s, t0 + 30 * MIN), /needed to go on/);
+  eq((await actWithPicture(ANIKA, 'resume', s, both(), t0 + 30 * MIN)).picture!.kind, 'start');
+  await actWithPicture(ANIKA, 'pause', s, both(), t0 + 34 * MIN);
+  const done = await actWithoutPicture(ANIKA, 'stop', s, t0 + 40 * MIN);
+  eq([saves(done), timers.length, pictures.length, logs[0].missingPicture], [9 * 60, 0, 4, undefined]);
+});
+
+test('a stop without a picture keeps the time, and the owner sees that it is missing', async () => {
+  reset();
+  const now = Date.now();
+  const { timer } = await actWithPicture(ANIKA, 'start', startFields, both(), now - 9 * MIN);
+  const s = { sessionId: timer!.sessionId };
+  storeDown = true;
+  await fails(actWithPicture(ANIKA, 'stop', s, both(), now), /storage down/);
+  eq([timers.length, timers[0].endedAt], [1, null], 'still running after the failed try');
+  eq(saves(await actWithoutPicture(ANIKA, 'stop', { ...s, missing: 'failed' }, now)), 9 * 60);
+  storeDown = false;
+  const entry = (await teamTime({ timeZone: DHAKA }, now)).members.find((m) => m.id === ANIKA)!.entries[0];
+  eq(entry.missingPicture, 'failed');
+  await fails(actWithoutPicture(ANIKA, 'stop', { ...s, missing: 'whatever' }, now).then((r) => { if (r.result?.status === 'none') throw new Error('gone'); }), /gone/);
+});
+
+test('a long silence is asked about before the last picture', async () => {
+  reset();
+  const now = Date.now();
+  const { timer } = await actWithPicture(ANIKA, 'start', startFields, both(), now - 60 * MIN);
+  const res = await actWithPicture(ANIKA, 'stop', { sessionId: timer!.sessionId }, both(), now);
+  eq([res.result!.status, pictures.length, timers.length], ['question', 1, 1]);
+});
+
+test('the pictures of start and stop can be deleted, and take their time along', async () => {
+  reset();
+  const t0 = Date.now() - 20 * MIN;
+  const { timer, picture } = await actWithPicture(ANIKA, 'start', startFields, both(), t0);
+  await savePicture(ANIKA, timer!.sessionId, webp(), webp(), t0 + 5 * MIN);
+  await timerEvent(ANIKA, timer!.sessionId, { type: 'touch' }, t0 + 6 * MIN);
+  const done = await actWithPicture(ANIKA, 'stop', { sessionId: timer!.sessionId }, both(), t0 + 9 * MIN);
+  eq(saves(done), 540);
+  eq((await listPictures(ANIKA, pictures[0].day)).slice(0, 1).map((x) => [x.kind, x.seconds]), [['start', 300]], 'says what it would cost');
+  eq(await deletePicture(picture!.id, ANIKA), { removedSeconds: 300 }, 'start: until the next one');
+  eq(await deletePicture(done.picture!.id, ANIKA), { removedSeconds: 240 }, 'stop: since the one before');
+  eq(logs.length, 0, 'nothing is left to save');
+});
+
+test('under a minute nothing is saved, pictures neither', async () => {
+  reset();
+  const now = Date.now();
+  const { timer } = await actWithPicture(ANIKA, 'start', startFields, both(), now - 30_000);
+  const done = await actWithPicture(ANIKA, 'stop', { sessionId: timer!.sessionId }, both(), now);
+  eq([done.result!.status, done.picture, logs.length, pictures.length, files.size], ['too-short', undefined, 0, 0, 0]);
+});
+
 test('the owner sees per day how many there are and how many were deleted', async () => {
   reset();
   const now = Date.now();
@@ -273,6 +356,8 @@ test('without storage the timer works and takes nothing', async () => {
   await fails(savePicture(ANIKA, t.sessionId, webp(), webp()), /not set up/);
   eq((await call(BOSS, 'GET', '', OPEN, 'aaaaaaaaaaaaaaaaaaaaaa99')).status, 404);
   eq((await teamTime({ timeZone: DHAKA })).pictures, false);
+  for (const action of ['pause', 'resume', 'stop'] as const) await actWithoutPicture(ANIKA, action, { sessionId: t.sessionId });
+  eq((await actWithoutPicture(ANIKA, 'start', startFields)).timer!.pictures, false, 'start, pause, resume and stop as before');
 });
 
 test('storage requests: signature as in the AWS documentation, region from the address', () => {

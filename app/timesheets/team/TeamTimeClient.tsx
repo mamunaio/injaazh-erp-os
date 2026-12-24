@@ -250,6 +250,7 @@ function Entries({ member, today }: { member: TeamMember; today: string }) {
               const notes = [
                 e.manual && 'typed in by hand',
                 e.edited && 'length changed afterwards',
+                e.missingPicture && (e.missingPicture === 'device' ? 'no last screenshot, stopped on a device that cannot take one' : 'no last screenshot, it could not be saved'),
                 e.keptAwaySeconds && `${hoursMinutes(e.keptAwaySeconds)} of it away from the computer`,
               ].filter(Boolean);
               return (

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireApiAuth, requireApiWriteAuth } from '@/lib/auth';
-import { MAX_PICTURE_BYTES, listPictures, savePicture } from '@/lib/workTimer/pictures';
+import { MAX_PICTURE_BYTES, actWithPicture, isPictureAction, listPictures, UnusablePicture, savePicture } from '@/lib/workTimer/pictures';
 import { TimerError, isOwner } from '@/lib/workTimer/server';
 import { isDayKey } from '@/lib/workTimer/time';
 
@@ -26,7 +26,10 @@ export async function GET(req: Request) {
   }
 }
 
-/** A new picture of the signed-in person's running session. */
+/**
+ * A new picture of the signed-in person's running session. With `action` it comes with a start, a
+ * resume, a pause or a stop, and that only happens once the picture is saved.
+ */
 export async function POST(req: Request) {
   try {
     const auth = await requireApiWriteAuth(req);
@@ -40,11 +43,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: 'Invalid request.' }, { status: 400 });
     }
     const bytes = async (b: Blob) => Buffer.from(await b.arrayBuffer());
-    const saved = await savePicture(auth.user!.id, sessionId, await bytes(full), await bytes(thumb));
+    const files = { full: await bytes(full), thumb: await bytes(thumb) };
+    const action = form?.get('action');
+    if (isPictureAction(action)) {
+      const start = JSON.parse(String(form?.get('start') || '{}'));
+      const done = await actWithPicture(auth.user!.id, action, { ...start, sessionId }, files);
+      return NextResponse.json({ success: true, now: Date.now(), ...done }, { status: 201 });
+    }
+    const saved = await savePicture(auth.user!.id, sessionId, files.full, files.thumb);
     return NextResponse.json({ success: true, ...saved }, { status: 201 });
   } catch (error) {
-    if (error instanceof TimerError) return NextResponse.json({ success: false, error: error.message }, { status: 409 });
+    if (error instanceof TimerError) return NextResponse.json({ success: false, error: error.message, notSaved: error instanceof UnusablePicture }, { status: 409 });
     console.error('Work pictures error:', error);
-    return NextResponse.json({ success: false, error: 'The picture could not be saved.' }, { status: 502 });
+    return NextResponse.json({ success: false, notSaved: true, error: 'The screenshot could not be saved. Please try again.' }, { status: 502 });
   }
 }
