@@ -3,11 +3,12 @@
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Download, Loader2, RefreshCw, Upload } from 'lucide-react';
+import { Download, RefreshCw, Upload } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { LeadGenProvider, useLeadGen } from './LeadGenContext';
 import LeadModal from '@/components/leadGen/LeadModal';
 import ImportModal from '@/components/leadGen/ImportModal';
+import { LeadGenSkeleton } from '@/components/skeletons/PageSkeleton';
 
 const toolButton =
   'inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 xl:px-3.5 text-xs font-semibold text-primary transition-colors hover:border-brand-ink disabled:opacity-60';
@@ -99,9 +100,7 @@ function LeadGenShell({ children }: { children: React.ReactNode }) {
       {/* Page */}
       <div className="min-w-0">
         {loading && !data ? (
-          <div className="flex h-64 items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-brand-ink" />
-          </div>
+          <LeadGenSkeleton />
         ) : (
           <motion.div
             key={pathname}

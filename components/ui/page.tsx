@@ -72,10 +72,14 @@ export interface Figure {
   tone?: 'good' | 'bad';
 }
 
+/** Shared with the skeleton of this panel, so both keep the same size. */
+export const figuresGrid = 'grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] overflow-hidden rounded-2xl border border-line bg-surface';
+export const figureCell = 'px-4 py-3.5 shadow-[0_0_0_0.5px_var(--line)]';
+
 /** The page's key numbers in one panel. Columns never get narrower than a five-digit amount. */
 export function Figures({ items, className = '' }: { items: Figure[]; className?: string }) {
   return (
-    <dl className={`grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] overflow-hidden rounded-2xl border border-line bg-surface ${className}`}>
+    <dl className={`${figuresGrid} ${className}`}>
       {items.map((f) => {
         const body = (
           <>
@@ -91,11 +95,11 @@ export function Figures({ items, className = '' }: { items: Figure[]; className?
           </>
         );
         return f.href ? (
-          <Link key={f.label} href={f.href} className="block px-4 py-3.5 shadow-[0_0_0_0.5px_var(--line)] transition-colors hover:bg-surface-raised">
+          <Link key={f.label} href={f.href} className={`block transition-colors hover:bg-surface-raised ${figureCell}`}>
             {body}
           </Link>
         ) : (
-          <div key={f.label} className={`relative px-4 py-3.5 shadow-[0_0_0_0.5px_var(--line)] ${f.onClick ? 'transition-colors hover:bg-surface-raised' : ''}`}>
+          <div key={f.label} className={`relative ${figureCell} ${f.onClick ? 'transition-colors hover:bg-surface-raised' : ''}`}>
             {body}
             {f.active && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-brand-ink" />}
             {f.onClick && (

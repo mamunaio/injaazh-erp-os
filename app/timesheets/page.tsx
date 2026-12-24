@@ -15,9 +15,11 @@ export default async function TimesheetsPage() {
     redirect('/login');
   }
 
-  const logsRes = await getTimeLogs();
-  const kpisRes = await getTimesheetKPIs();
-  const projectRatesRes = await getProjectRatesAndList();
+  const [logsRes, kpisRes, projectRatesRes] = await Promise.all([
+    getTimeLogs(),
+    getTimesheetKPIs(),
+    getProjectRatesAndList(),
+  ]);
 
   return (
     <TimesheetsClient 

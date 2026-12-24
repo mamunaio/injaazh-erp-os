@@ -11,7 +11,7 @@ import { dueLabel } from '@/lib/leadGen/focusQueue';
 import { sentPatch, undoPatch } from '@/lib/leadGen/steps';
 import { undoToast } from '@/components/leadGen/undoToast';
 import type { Prospect } from '@/types/leadGen';
-import { Loader2 } from 'lucide-react';
+import { LeadGenSkeleton } from '@/components/skeletons/PageSkeleton';
 
 const ROUTES: Record<string, string> = {
   dashboard: '/lead-gen/dashboard',
@@ -47,11 +47,7 @@ export default function DashboardSubPage() {
   );
 
   if (!data) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-ink" />
-      </div>
-    );
+    return <LeadGenSkeleton />;
   }
 
   /** Saves a change to one prospect, says what comes next, and offers to take it back. */
