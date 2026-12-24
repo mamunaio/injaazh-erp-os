@@ -84,7 +84,6 @@ export default function Sidebar() {
         <Link
           key={item.href}
           href={item.href}
-         
           onClick={close}
           aria-current={active ? 'page' : undefined}
           className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-xs font-semibold ${
@@ -131,7 +130,6 @@ export default function Sidebar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                   
                     aria-current={active ? 'page' : undefined}
                     className={`flex min-h-10 items-center gap-3 rounded-xl px-3 text-xs font-semibold ${
                       active ? 'bg-white text-[#0c3b40]' : 'text-[#d9eeec] hover:bg-white/10'
