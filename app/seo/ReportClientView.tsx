@@ -11,8 +11,8 @@ import { SHEET_WIDTH, saveRequirementPdf } from '@/lib/requirements/pdf';
 import { ANSWER_MAX, clientPath, type ClientReportPage, type ReportQuestion } from '@/lib/seo/report';
 import ReportDocument from './ReportDocument';
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6324FC] dark:focus-visible:outline-violet-300';
-const plainButton = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-[14px] font-semibold text-slate-800 transition-colors hover:border-slate-500 disabled:opacity-60 dark:border-white/20 dark:bg-white/5 dark:text-slate-100 dark:hover:border-white/50 ${focusRing}`;
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink';
+const plainButton = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-[14px] font-semibold text-primary transition-colors hover:border-brand-ink disabled:opacity-60 ${focusRing}`;
 
 /** The sheet stays white in dark mode, so everything in here keeps its light colours. */
 function AnswerBox({ question, send, preview }: { question: ReportQuestion; send: (answer: string) => Promise<string | null>; preview: boolean }) {
@@ -27,8 +27,8 @@ function AnswerBox({ question, send, preview }: { question: ReportQuestion; send
     return (
       <div className="mt-2 border-l-2 border-emerald-600 pl-3">
         <p className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-800"><Check size={14} strokeWidth={2.75} aria-hidden="true" /> Your answer is with us</p>
-        <p className="whitespace-pre-line text-[15px] leading-relaxed text-slate-800 [overflow-wrap:anywhere]">{saved}</p>
-        {!preview && <button type="button" onClick={() => setWriting(true)} className={`min-h-9 text-[14px] font-semibold text-[#5a1fe0] underline underline-offset-4 print:hidden ${focusRing}`}>Change my answer</button>}
+        <p className="whitespace-pre-line text-[15px] leading-relaxed text-primary [overflow-wrap:anywhere]">{saved}</p>
+        {!preview && <button type="button" onClick={() => setWriting(true)} className={`min-h-9 text-[14px] font-semibold text-brand-ink underline underline-offset-4 print:hidden ${focusRing}`}>Change my answer</button>}
       </div>
     );
   }
@@ -46,7 +46,7 @@ function AnswerBox({ question, send, preview }: { question: ReportQuestion; send
         setWriting(false);
       }}
     >
-      <label htmlFor={id} className="mb-1 block text-[14px] font-medium text-slate-700">Your answer</label>
+      <label htmlFor={id} className="mb-1 block text-[14px] font-medium text-primary">Your answer</label>
       <textarea
         id={id}
         rows={2}
@@ -55,10 +55,10 @@ function AnswerBox({ question, send, preview }: { question: ReportQuestion; send
         disabled={preview}
         onChange={(e) => setWords(e.target.value)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 focus:border-[#6324FC] focus:outline-none disabled:border-slate-200 disabled:bg-slate-50"
+        className="w-full rounded-lg border border-muted bg-surface px-3.5 py-2.5 text-[16px] text-primary focus:border-brand-ink focus:outline-none disabled:border-line disabled:bg-surface-raised"
       />
       {error && <p id={`${id}-error`} role="alert" className="mt-1 text-[14px] text-rose-700">{error}</p>}
-      <button type="submit" disabled={busy || preview || !words.trim()} className={`mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#6324FC] px-4 text-[14px] font-semibold text-white hover:bg-[#521bd9] disabled:bg-slate-200 disabled:text-slate-600 ${focusRing}`}>
+      <button type="submit" disabled={busy || preview || !words.trim()} className={`mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 text-[14px] font-semibold text-white hover:brightness-110 disabled:bg-surface-elevated disabled:text-secondary disabled:hover:brightness-100 ${focusRing}`}>
         {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />} Send answer
       </button>
     </form>
@@ -117,7 +117,7 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
   }, [makingPdf, report, page.clientName]);
 
   return (
-    <div className="relative min-h-screen bg-[#f1f2f6] pb-16 text-slate-900 dark:bg-[#0b0c12] dark:text-slate-100 print:bg-white print:p-0">
+    <div className="relative min-h-screen bg-canvas pb-16 text-primary print:bg-white print:p-0">
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -131,7 +131,7 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
         }}
       />
 
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white print:hidden dark:border-white/10 dark:bg-[#12141d]">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface print:hidden">
         {preview && (
           <p role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-100 px-4 py-2 text-center text-[14px] font-medium text-amber-950">
             <span className="inline-flex items-center gap-1.5"><Eye size={16} aria-hidden="true" /> {preview.isOut ? 'Preview. This report is on the client page.' : 'Preview. The client cannot see this draft.'}</span>
@@ -141,7 +141,7 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
         <div className="mx-auto flex min-h-16 max-w-[880px] items-center gap-3 px-4 py-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={INJAAZH_EMBLEM_BASE64} alt="" className="h-9 w-9 shrink-0" />
-          <p className="mr-auto min-w-0 truncate text-[14px] font-semibold text-slate-900 dark:text-white">{COMPANY.name}</p>
+          <p className="mr-auto min-w-0 truncate text-[14px] font-semibold text-primary">{COMPANY.name}</p>
           <button type="button" onClick={() => window.print()} aria-label="Print" title="Print" className={`${plainButton} max-md:hidden`}><Printer size={16} aria-hidden="true" /> Print</button>
           <button type="button" onClick={() => setMakingPdf(true)} disabled={makingPdf} aria-label="Download PDF" className={plainButton}>
             {makingPdf ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />} {makingPdf ? 'Making PDF' : 'PDF'}
@@ -153,7 +153,7 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
         {page.reports.length > 1 && (
           <nav aria-label="Reports" className="flex gap-2 overflow-x-auto px-4 py-3 sm:px-0 sm:pt-0 print:hidden">
             {page.reports.map((r) => (
-              <Link key={r.id} href={clientPath(page.slug, shareKey, r.reportId)} aria-current={r.id === report.id ? 'page' : undefined} className={`${plainButton} shrink-0 aria-[current=page]:border-[#6324FC] aria-[current=page]:text-[#5a1fe0] dark:aria-[current=page]:border-violet-300 dark:aria-[current=page]:text-violet-200`}>
+              <Link key={r.id} href={clientPath(page.slug, shareKey, r.reportId)} aria-current={r.id === report.id ? 'page' : undefined} className={`${plainButton} shrink-0 aria-[current=page]:border-brand-ink aria-[current=page]:text-brand-ink`}>
                 {new Date(`${r.date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </Link>
             ))}
