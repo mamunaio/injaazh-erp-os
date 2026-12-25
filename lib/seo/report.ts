@@ -2,6 +2,7 @@
  * What a client reads in an SEO report, and the rules around it. No database and no React in here,
  * so the page, the editor, the server and the tests all use the same code.
  */
+import type { Paper } from './paper';
 
 export interface ReportNumber {
   label: string;
@@ -64,6 +65,8 @@ export interface ClientReportPage {
   clientName: string;
   clientCompany: string;
   url: string;
+  /** The paper size that is usual where the client is. */
+  paper: Paper;
   reports: ClientReport[];
 }
 

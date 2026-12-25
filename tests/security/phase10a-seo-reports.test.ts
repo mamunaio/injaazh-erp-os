@@ -7,6 +7,7 @@
  * 3. What a client answers stays, and nothing but web addresses becomes a link.
  * 4. Changing, publishing and sending need a signed-in person who may write; a wrong link gives nothing.
  * 5. No page puts words or a signature in the client's name, and the old open actions are gone.
+ * 6. The paper copy has the size that is usual where the client is.
  *
  * The way through the pages, with a database and a mail account, is in tests/e2e/seo-reports.spec.ts.
  *
@@ -27,6 +28,7 @@ import { generateAuthToken } from '../../lib/auth';
 import { NothingFound, readMarkdown, readTracker, sheetDay } from '../../lib/seo/readReport';
 import { NotASpreadsheet, readXlsx } from '../../lib/seo/xlsxCells';
 import { changeOf, cleanContent, clientPath, contentFromTasks, emailDraft, emptyNumber, keepAnswers, numberGroups, publishProblems, whatsappDraft } from '../../lib/seo/report';
+import { paperFor, printCss } from '../../lib/seo/paper';
 import { getClientReports } from '../../lib/seo/clientReport';
 import * as actions from '../../app/actions/seoReportActions';
 import * as projectActions from '../../app/actions/seoActions';
@@ -229,6 +231,16 @@ runner.test('5.1: no SEO page carries a made-up sign-off or one client by name',
     const found = source.match(/Sprint Accepted|Client Sign-off|Client Acknowledg|Authorizing Signature/i) || (!internal && source.match(/Hector|Squarespace/i));
     if (found) throw new Error(`${file} has "${found[0]}"`);
   }
+});
+
+// --- 6. On paper ---
+runner.test('6.1: the paper is the size the client has, and page numbers stand in its margin', () => {
+  for (const place of ['New Jersey, US', 'Austin, USA', 'Boston, U.S.', 'United States', 'Toronto, Canada']) equal(paperFor(place), 'letter', place);
+  for (const place of ['', 'Dhaka, Bangladesh', 'Sydney, Australia', 'Moscow, Russia', 'London, UK']) equal(paperFor(place), 'a4', place || 'not said');
+  const css = printCss('letter', 'REP-2026-01');
+  ok(css.includes('size: letter portrait') && css.includes('counter(pages)') && css.includes('"REP-2026-01"'), 'page rule');
+  ok(printCss('a4', 'x').includes('size: A4 portrait'), 'A4');
+  ok(!printCss('a4', '"; } </style><script>').includes('<script'), 'the number of a report cannot leave its quotes');
 });
 
 runner.run().then(() => process.exit(0));

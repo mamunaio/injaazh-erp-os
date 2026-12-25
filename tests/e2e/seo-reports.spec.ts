@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { E2E_MAIL, E2E_SEO, STORAGE } from './fixtures';
 import { SAMPLE_TRACKER } from './xlsx-file';
@@ -112,6 +112,25 @@ test.describe('SEO reports (editor)', () => {
     const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PDF' }).click()]);
     expect(pdf.suggestedFilename()).toMatch(/^Ana_Sample_REP-\d{4}-\d{2}\.pdf$/);
     if (process.env.PICTURES) await pdf.saveAs(`${process.env.PICTURES}/client-page.pdf`);
+    // Real text on US Letter pages, with addresses to press, broken into the same pages as Print.
+    const saved = readFileSync(await pdf.path()).toString('latin1');
+    expect(saved).toContain('/URI (https://bakery.example.test/)');
+    expect(saved).toMatch(/\/MediaBox \[0 0 612\.? 792\.?\]/);
+    expect(saved.length).toBeLessThan(300_000);
+    const pagesIn = (file: string) => file.match(/\/Type\s*\/Page\b/g)?.length;
+    expect(pagesIn((await page.pdf({ preferCSSPageSize: true })).toString('latin1'))).toBe(pagesIn(saved));
+
+    // On paper nothing can be pressed: the address is written out, and the open question says how to answer.
+    await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+    await expect(page.locator('article').first()).toBeHidden();
+    const paper = page.locator('article:visible');
+    await expect(paper).toHaveCount(1);
+    await expect(paper.getByRole('link', { name: 'bakery.example.test' })).toBeVisible();
+    await expect(paper).toContainText('To answer, reply to the message this report came with.');
+    await expect(paper).toContainText('Yes, from 9 to 2.');
+    await expect(paper.getByRole('button')).toHaveCount(0);
+    await expect(paper).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await page.emulateMedia({ media: 'screen', colorScheme: 'light' });
 
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
@@ -133,7 +152,7 @@ test.describe('SEO reports (editor)', () => {
     await expect(page.getByText("Saved. The client's page shows it now.")).toBeVisible();
     await page.goto(new URL(clientLink).pathname);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('December report for the bakery');
-    await expect(page.getByText('Yes, from 9 to 2.')).toBeVisible();
+    await expect(page.locator('article').first().getByText('Yes, from 9 to 2.')).toBeVisible();
   });
 
   test('WhatsApp gets a ready message with the same link, and the ERP notes it only when told', async ({ page }) => {

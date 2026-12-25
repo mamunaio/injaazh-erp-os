@@ -36,6 +36,20 @@ The key is random (`shareKey`) and made with the first publishing. "New link" re
 - A report from before December 2026 has no `content`. A client does not see it, whatever its status says. Opening it
   in the editor makes a draft from what it had.
 
+## PDF and Print
+
+Both use one paper copy of the sheet (`ReportDocument` with `paper`), so they look the same and break into the same pages:
+
+- `lib/seo/paper.ts` holds the page: US Letter for a target location in the US or Canada, A4 elsewhere, the margins, and
+  the size of the text. Print gets it as CSS, the PDF as measures.
+- Nothing can be pressed on paper, so page addresses are written out and open questions say how to answer.
+- `data-block` and `data-keep` (PDF) stand beside the `break-` styles (Print). Change them together. Short tables stay
+  whole, and a heading or the end of the report never stands alone.
+- `lib/seo/pdf.ts` draws what the browser laid out as real text with Geist (`reportFont.ts`), so it is sharp, small and
+  searchable, and links can be pressed. Bangla words are placed as pictures. It knows text, top and left borders, images
+  and lucide icons made of straight lines: anything else added to the paper copy needs a line there.
+- The requirements PDF (`lib/requirements/pdf.ts`) is separate; only the page splitting (`paginate`) is shared.
+
 ## Reading files
 
 `lib/seo/xlsxCells.ts` reads values and links from the `.xlsx` itself, with a limit on size. `lib/seo/readReport.ts`

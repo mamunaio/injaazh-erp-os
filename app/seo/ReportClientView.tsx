@@ -7,7 +7,8 @@ import toast from 'react-hot-toast';
 import { answerReportQuestion, noteReportOpened } from '@/app/actions/seoReportActions';
 import { INJAAZH_EMBLEM_BASE64 } from '@/lib/brandLogo';
 import { COMPANY } from '@/lib/companyInfo';
-import { SHEET_WIDTH, saveRequirementPdf } from '@/lib/requirements/pdf';
+import { PAPER_SCALE, paperPage, printCss } from '@/lib/seo/paper';
+import { saveReportPdf } from '@/lib/seo/pdf';
 import { ANSWER_MAX, clientPath, type ClientReportPage, type ReportQuestion } from '@/lib/seo/report';
 import ReportDocument from './ReportDocument';
 
@@ -16,7 +17,6 @@ const plainButton = `inline-flex min-h-11 items-center justify-center gap-2 roun
 
 /** The sheet stays white in dark mode, so everything in here keeps its light colours. */
 function AnswerBox({ question, send, preview }: { question: ReportQuestion; send: (answer: string) => Promise<string | null>; preview: boolean }) {
-  const [saved, setSaved] = useState(question.answer);
   const [words, setWords] = useState(question.answer);
   const [writing, setWriting] = useState(!question.answer);
   const [busy, setBusy] = useState(false);
@@ -27,14 +27,14 @@ function AnswerBox({ question, send, preview }: { question: ReportQuestion; send
     return (
       <div className="mt-2 border-l-2 border-emerald-600 pl-3">
         <p className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-800"><Check size={14} strokeWidth={2.75} aria-hidden="true" /> Your answer is with us</p>
-        <p className="whitespace-pre-line text-[15px] leading-relaxed text-primary [overflow-wrap:anywhere]">{saved}</p>
-        {!preview && <button type="button" onClick={() => setWriting(true)} className={`min-h-9 text-[14px] font-semibold text-brand-ink underline underline-offset-4 print:hidden ${focusRing}`}>Change my answer</button>}
+        <p className="whitespace-pre-line text-[15px] leading-relaxed text-primary [overflow-wrap:anywhere]">{question.answer}</p>
+        {!preview && <button type="button" onClick={() => setWriting(true)} className={`min-h-9 text-[14px] font-semibold text-brand-ink underline underline-offset-4 ${focusRing}`}>Change my answer</button>}
       </div>
     );
   }
   return (
     <form
-      className="mt-3 max-w-[34rem] print:hidden"
+      className="mt-3 max-w-[34rem]"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -42,7 +42,6 @@ function AnswerBox({ question, send, preview }: { question: ReportQuestion; send
         const problem = await send(words);
         setBusy(false);
         if (problem) return setError(problem);
-        setSaved(words.trim());
         setWriting(false);
       }}
     >
@@ -74,12 +73,18 @@ export interface ReportClientViewProps {
 }
 
 export default function ReportClientView({ page, selected, shareKey = '', preview }: ReportClientViewProps) {
-  const report = page.reports.find((r) => r.id === selected) || page.reports[0];
+  const stored = page.reports.find((r) => r.id === selected) || page.reports[0];
+  // Answers sent from this page, so that the paper copy has them too.
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const report = {
+    ...stored,
+    content: { ...stored.content, questions: stored.content.questions.map((q) => ({ ...q, answer: answers[`${stored.id}-${q.id}`] ?? q.answer })) },
+  };
   const [makingPdf, setMakingPdf] = useState(false);
-  const pdfSheetRef = useRef<HTMLDivElement>(null);
+  const paperRef = useRef<HTMLDivElement>(null);
   const ref = { slug: page.slug, key: shareKey, report: report.id };
-  const { slug } = page;
-  const { id } = report;
+  const { slug, paper, clientName } = page;
+  const { id, reportId, title } = report;
 
   // One visit per report and browser tab. Reading it again after a reload is not a new visit.
   useEffect(() => {
@@ -94,16 +99,16 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
     void noteReportOpened({ slug, key: shareKey, report: id });
   }, [slug, shareKey, id]);
 
-  // The PDF is made from a copy of the sheet at A4 width, so it is the same from a phone and a laptop.
+  // The PDF is made from the paper copy at the width of the paper, so it is the same from a phone and a laptop.
   useEffect(() => {
     if (!makingPdf) return;
     let cancelled = false;
     (async () => {
       try {
-        const sheet = pdfSheetRef.current;
+        const sheet = paperRef.current;
         if (!sheet) throw new Error('The report is not ready');
         await Promise.all(Array.from(sheet.querySelectorAll('img')).map((img) => img.decode().catch(() => undefined)));
-        await saveRequirementPdf(sheet, { docNumber: report.reportId, title: report.title, fileName: `${page.clientName} ${report.reportId}`.replace(/[^\w-]+/g, '_') });
+        await saveReportPdf(sheet, paper, { reportId, title, author: COMPANY.name, fileName: `${clientName} ${reportId}`.replace(/[^\w-]+/g, '_') });
       } catch (err) {
         console.error('PDF error:', err);
         toast.error('The PDF could not be made. Use Print and choose "Save as PDF" instead.');
@@ -114,22 +119,11 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
     return () => {
       cancelled = true;
     };
-  }, [makingPdf, report, page.clientName]);
+  }, [makingPdf, paper, reportId, title, clientName]);
 
   return (
     <div className="relative min-h-screen bg-canvas pb-16 text-primary print:bg-white print:p-0">
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-            @page { size: A4; margin: 15mm 15mm 18mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9pt sans-serif; color: #475569; } }
-            @media print {
-              html, body, .public-page { background: #fff !important; min-height: 0 !important; }
-              .fixed, .sticky { display: none !important; }
-              * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-            }
-          `,
-        }}
-      />
+      <style dangerouslySetInnerHTML={{ __html: printCss(paper, reportId) }} />
 
       <header className="sticky top-0 z-40 border-b border-line bg-surface print:hidden">
         {preview && (
@@ -149,9 +143,9 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
         </div>
       </header>
 
-      <main className="mx-auto max-w-[842px] sm:px-6 sm:pt-8 print:m-0 print:max-w-none print:p-0">
+      <div className="mx-auto max-w-[842px] sm:px-6 sm:pt-8 print:hidden">
         {page.reports.length > 1 && (
-          <nav aria-label="Reports" className="flex gap-2 overflow-x-auto px-4 py-3 sm:px-0 sm:pt-0 print:hidden">
+          <nav aria-label="Reports" className="flex gap-2 overflow-x-auto px-4 py-3 sm:px-0 sm:pt-0">
             {page.reports.map((r) => (
               <Link key={r.id} href={clientPath(page.slug, shareKey, r.reportId)} aria-current={r.id === report.id ? 'page' : undefined} className={`${plainButton} shrink-0 aria-[current=page]:border-brand-ink aria-[current=page]:text-brand-ink`}>
                 {new Date(`${r.date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -159,7 +153,7 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
             ))}
           </nav>
         )}
-        <div className="shadow-[0_1px_3px_rgba(15,23,42,0.12)] print:shadow-none">
+        <div className="shadow-[0_1px_3px_rgba(15,23,42,0.12)]">
           <ReportDocument
             report={report}
             client={page}
@@ -170,19 +164,19 @@ export default function ReportClientView({ page, selected, shareKey = '', previe
                 preview={!!preview}
                 send={async (answer) => {
                   const res = await answerReportQuestion(ref, q.id, answer).catch(() => null);
+                  if (res?.success) setAnswers((all) => ({ ...all, [`${report.id}-${q.id}`]: answer.trim() }));
                   return res?.success ? null : res?.error || 'Your answer was not saved. Please check your connection and try again.';
                 }}
               />
             )}
           />
         </div>
-      </main>
+      </div>
 
-      {makingPdf && (
-        <div aria-hidden="true" className="pointer-events-none fixed left-0 top-0 -z-10 opacity-0">
-          <div ref={pdfSheetRef} style={{ width: SHEET_WIDTH }}><ReportDocument report={report} client={page} /></div>
-        </div>
-      )}
+      {/* The paper copy: what Print prints, and for a moment out of sight what the PDF is made from. */}
+      <div aria-hidden={makingPdf || undefined} className={makingPdf ? 'pointer-events-none fixed left-0 top-0 -z-10 opacity-0' : 'hidden print:block'} style={makingPdf ? undefined : { zoom: PAPER_SCALE }}>
+        <div ref={paperRef} style={makingPdf ? { width: paperPage(paper).contentWidth } : undefined}><ReportDocument report={report} client={page} paper /></div>
+      </div>
     </div>
   );
 }
