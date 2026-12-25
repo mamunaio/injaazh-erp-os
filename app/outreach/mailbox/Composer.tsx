@@ -5,6 +5,7 @@ import { AlertTriangle, Ban, Code2, Eye, Loader2, PencilLine, Send, SlidersHoriz
 import toast from 'react-hot-toast';
 import { getAvailableAudienceSources, sendOutreachQuickEmail } from '@/app/actions/outreachActions';
 import type { MailDraft } from '@/lib/outreach/mailboxTypes';
+import { renderBody, wordsFor } from '@/lib/outreach/personalize';
 import { htmlToPlainText, isPlainHtml, renderTemplateString, textToHtml } from '@/lib/outreach/text';
 import { undoToast } from '@/components/leadGen/undoToast';
 import { mailApi } from './api';
@@ -89,8 +90,7 @@ export default function Composer({
 
   const sender = active.find((s) => s._id === senderId);
   const left = sender ? Math.max(0, (sender.dailyLimit || 0) - (sender.sentToday || 0)) : 0;
-  const name = toName.trim() || contact?.name || contact?.company || '';
-  const vars: Record<string, string> = { email, name, firstName: name.split(' ')[0] || '', company: contact?.company || '', ...(contact?.variables || {}) };
+  const vars = wordsFor({ email, name: toName.trim() || contact?.name, company: contact?.company, variables: contact?.variables });
   const missing = [
     ...new Set(
       [...`${subject} ${body}`.matchAll(/\{\{\s*([a-zA-Z0-9_]+)\s*(\|[^}]*)?\}\}/g)].filter((m) => !m[2] && !String(vars[m[1]] || '').trim()).map((m) => m[1])
@@ -306,7 +306,7 @@ export default function Composer({
         {preview ? (
           <div className="min-h-[220px] flex-1">
             <p className="mb-2 text-[14px] font-bold">{renderTemplateString(subject, vars) || 'No subject'}</p>
-            <MailFrame html={renderTemplateString(html ? body : textToHtml(body), vars)} pictures className="h-[260px]" />
+            <MailFrame html={renderBody(html ? body : textToHtml(body), vars)} pictures className="h-[260px]" />
           </div>
         ) : (
           <textarea

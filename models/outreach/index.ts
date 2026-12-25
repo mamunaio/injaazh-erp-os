@@ -282,6 +282,8 @@ export interface IOutreachRecipient extends Document {
   attempts: number;
   /** Claim lock so two queue runs never send the same step twice. */
   lockedUntil?: Date | null;
+  /** The step that is being handed to the mail server right now. Left standing, nobody knows if it went out. */
+  sendingStep?: number;
   trackingToken: string;
   createdAt: Date;
   updatedAt: Date;
@@ -318,6 +320,7 @@ const OutreachRecipientSchema = new Schema<IOutreachRecipient>(
     lastError: { type: String, default: '' },
     attempts: { type: Number, default: 0, min: 0 },
     lockedUntil: { type: Date, default: null },
+    sendingStep: { type: Number, default: 0 },
     trackingToken: { type: String, required: true, unique: true },
   },
   { timestamps: true }
@@ -401,6 +404,25 @@ const OutreachSuppressionSchema = new Schema<IOutreachSuppression>(
   { timestamps: true }
 );
 OutreachSuppressionSchema.index({ createdAt: -1 });
+
+// ============================================================================
+// 7. SENDING JOB (when mail last went out by itself)
+// ============================================================================
+export interface IOutreachJob {
+  key: 'send';
+  lastRunAt: Date;
+  /** What stopped the last run, or ''. */
+  error: string;
+}
+const OutreachJobSchema = new Schema<IOutreachJob>({
+  key: { type: String, required: true, unique: true },
+  lastRunAt: { type: Date, required: true },
+  error: { type: String, default: '' },
+});
+
+export const OutreachJob: Model<IOutreachJob> =
+  mongoose.models.OutreachJob || mongoose.model<IOutreachJob>('OutreachJob', OutreachJobSchema, 'outreach_jobs');
+
 export const OutreachSender: Model<IOutreachSender> =
   mongoose.models.OutreachSender ||
   mongoose.model<IOutreachSender>('OutreachSender', OutreachSenderSchema, 'outreach_senders');

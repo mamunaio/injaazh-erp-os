@@ -115,6 +115,13 @@ async function mailsForTheErp(connection: ImapSimple, since: Date, who: (mail: P
   return { checked: headers.length, mails, more: forUs.length > MAX_MAILS };
 }
 
+/** "Still trying to deliver" looks like a failed delivery, but the mail may well arrive. */
+export function isDelayNotice(mail: Pick<ParsedMail, 'subject' | 'text' | 'attachments'>): boolean {
+  const report = (mail.attachments || []).find((a) => a.contentType === 'message/delivery-status')?.content?.toString('utf8') || '';
+  const action = `${report}\n${mail.text || ''}`.match(/^Action:\s*(\w+)/im)?.[1]?.toLowerCase();
+  return action ? action === 'delayed' : /\(delay(?:ed)?\)|delivery (?:is )?delayed|delayed mail|still being retried/i.test(mail.subject || '');
+}
+
 const isBounceMail = (mail: ParsedMail) => BOUNCE_SENDER_REGEX.test(fromOf(mail)) || BOUNCE_SUBJECT_REGEX.test(mail.subject || '');
 
 /**
@@ -195,6 +202,7 @@ export async function syncSenderImapReplies(sender: IOutreachSender): Promise<Im
       if (!fromAddress || fromAddress === ownAddress) continue;
 
       const isBounce = isBounceMail(parsed);
+      if (isBounce && isDelayNotice(parsed)) continue;
 
       // 1. Try matching by Message-ID thread first
       let recipient =
@@ -271,12 +279,15 @@ export async function syncSenderImapReplies(sender: IOutreachSender): Promise<Im
         result.bouncesDetected += 1;
       } else {
         const campaign = await OutreachCampaign.findById(recipient.campaignId);
-        recipient.status = 'replied';
+        // Counted once, also when the campaign goes on after an answer and more of them come in.
+        const isFirst = !recipient.repliedAt;
         recipient.repliedAt = new Date();
-        if (!campaign || campaign.stopOnReply) {
+        if (!campaign || campaign.stopOnReply || !recipient.nextSendAt) {
+          recipient.status = 'replied';
           recipient.nextSendAt = undefined;
         }
         await recipient.save();
+        if (!isFirst) continue;
 
         await OutreachCampaign.updateOne(
           { _id: recipient.campaignId },

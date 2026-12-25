@@ -37,6 +37,7 @@ import {
   triggerManualQueueRun,
   updateCampaignStatus,
 } from '@/app/actions/outreachActions';
+import { mayUseSender, sendsByItself } from '@/lib/outreach/campaignRules';
 import CampaignWizardModal from './CampaignWizardModal';
 import SuppressionPanel from './SuppressionPanel';
 
@@ -58,7 +59,18 @@ interface OutreachHubData {
   };
   suppressionCount?: number;
   quickSendStats?: { sent: number; total: number } | null;
+  /** The job that sends campaigns by itself. Null when it never ran. */
+  sendingJob?: { lastRunAt: string; error: string } | null;
 }
+
+const USE_WORDS: Record<string, string> = { cold: 'Cold only', client: 'Clients only', both: 'Cold and clients' };
+
+const agoWords = (at: string): string => {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(at).getTime()) / 60_000));
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  return minutes < 48 * 60 ? `${Math.round(minutes / 60)} h ago` : `${Math.round(minutes / 1440)} days ago`;
+};
 
 const NEW_SENDER = {
   _id: undefined,
@@ -123,6 +135,8 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
 
   // Modals
   const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
+  /** Counts up after each campaign, so the next one starts empty and not with the same people. */
+  const [campaignsMade, setCampaignsMade] = useState(0);
   /** A new mail is being written, or one from Drafts is gone on with. */
   const [writing, setWriting] = useState<{ draft?: MailDraft } | null>(null);
   const [isSenderModalOpen, setIsSenderModalOpen] = useState(false);
@@ -205,6 +219,22 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
   const setActiveTab = (tab: OutreachTab) => go({ view: (Object.keys(PANELS) as (keyof typeof PANELS)[]).find((v) => PANELS[v].includes(tab)), tab });
 
   const activeSenders = data.senders.filter((s) => s.status === 'active');
+  const automatic = sendsByItself(data.sendingJob?.lastRunAt) && !data.sendingJob?.error;
+  const jobWords = automatic
+    ? `Campaigns go out by themselves. Last run ${agoWords(data.sendingJob!.lastRunAt)}.`
+    : data.sendingJob?.error
+      ? `Campaigns are not going out: the last run ${agoWords(data.sendingJob.lastRunAt)} failed (${data.sendingJob.error}).`
+      : data.sendingJob
+        ? `Campaigns are not going out by themselves: the sending job last ran ${agoWords(data.sendingJob.lastRunAt)}.`
+        : 'Campaigns do not go out by themselves yet: the sending job was never started.';
+  /** Why a running campaign stands still, or ''. */
+  const standsStill = (c: any): string => {
+    if (c.status !== 'running') return '';
+    const own = data.senders.filter((s) => c.senderIds?.includes(s._id));
+    if (!own.some((s) => mayUseSender(c.mode, s.usageMode))) return 'None of its mail accounts may send this kind of mail. Look at Mail settings.';
+    if (!own.some((s) => s.status === 'active' && mayUseSender(c.mode, s.usageMode))) return `Its mail account is not active${own.find((s) => s.lastError)?.lastError ? `: ${own.find((s) => s.lastError).lastError}` : ''}. Test it under Mail settings.`;
+    return automatic ? '' : 'It waits for the sending job, or for “Send batch”.';
+  };
   const box = useMailbox({
     first: firstMail,
     folder: isFolder(view) ? view : null,
@@ -525,6 +555,15 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
       {/* ================================================================= */}
       {activeTab === 'campaigns' && (
         <div className="space-y-4">
+          <p
+            role="status"
+            className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 text-[14px] leading-snug ${
+              automatic ? 'border-line bg-surface text-secondary' : 'border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+            }`}
+          >
+            <span className="min-w-40 flex-1 [overflow-wrap:anywhere]">{jobWords}</span>
+            {!automatic && <button type="button" onClick={() => go({ view: 'settings' })} className="btn btn-quiet btn-sm">How to turn it on</button>}
+          </p>
           {data.campaigns.length === 0 ? (
             <div className="p-12 rounded-2xl bg-surface border border-dashed border-line text-center space-y-3">
               <Send size={28} className="mx-auto text-brand-ink" />
@@ -582,7 +621,10 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
                       <span>Opened: <strong className="text-cyan-700 dark:text-cyan-300">{c.stats?.opened || 0}</strong></span>
                       <span>Replied: <strong className="text-emerald-700 dark:text-emerald-300">{c.stats?.replied || 0}</strong></span>
                       <span>Bounced: <strong className="text-rose-700 dark:text-rose-300">{c.stats?.bounced || 0}</strong></span>
+                      {c.stats?.unsubscribed > 0 && <span>Unsubscribed: <strong className="text-primary">{c.stats.unsubscribed}</strong></span>}
+                      {c.stats?.failed > 0 && <span>Failed: <strong className="text-rose-700 dark:text-rose-300">{c.stats.failed}</strong></span>}
                     </div>
+                    {standsStill(c) && <p className="text-[14px] text-amber-900 dark:text-amber-200 [overflow-wrap:anywhere]">{standsStill(c)}</p>}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -599,9 +641,9 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
                         onClick={async () => {
                           const res = await updateCampaignStatus(c._id, 'running');
                           if (res.success) {
-                            toast.success('Campaign started');
+                            toast.success(res.message || 'Campaign started');
                             await reloadData();
-                          }
+                          } else toast.error(res.error || 'The campaign could not be started');
                         }}
                         className="btn btn-soft btn-sm"
                       >
@@ -613,6 +655,7 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
                           type="button"
                           onClick={() => handleRunQueue(c._id)}
                           disabled={runningQueue}
+                          title="Sends now, also outside the sending hours"
                           className="btn btn-soft btn-sm"
                         >
                           <Zap size={12} /> Send Batch
@@ -635,12 +678,12 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
                     <button
                       type="button"
                       onClick={async () => {
-                        if (!(await confirm({ title: 'Delete this campaign?', message: `"${c.name}" will be deleted. This cannot be undone.`, danger: true }))) return;
+                        if (!(await confirm({ title: 'Delete this campaign?', message: `"${c.name}" will be deleted, and nothing more is sent. This cannot be undone.`, danger: true }))) return;
                         const res = await deleteOutreachCampaign(c._id);
                         if (res.success) {
                           toast.success('Campaign deleted');
                           await reloadData();
-                        }
+                        } else toast.error(res.error || 'The campaign could not be deleted');
                       }}
                       className="icon-btn icon-btn-danger"
                     >
@@ -778,7 +821,7 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
                           {s.providerType}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-surface-raised text-[13px] font-semibold">
-                          {s.usageMode}
+                          {USE_WORDS[s.usageMode] || s.usageMode}
                         </span>
                         {s.imapEnabled && (
                           <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[13px] font-semibold">
@@ -891,13 +934,12 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-surface-raised border border-line">
-                  <div className="font-bold text-primary">3. Keep it running</div>
+                  <div className="font-bold text-primary">3. Let campaigns go out by themselves</div>
                   <p className="text-secondary mt-0.5">
-                    New mail is read while someone has Outreach open. For campaigns, and to read mail at other times, call these every 5 minutes with the header{' '}
-                    <code className="font-mono break-all">Authorization: Bearer &lt;CRON_SECRET&gt;</code>:
+                    Add a job to the ERP’s hosting that runs this command every 5 minutes. It also reads new mail while nobody has Outreach open.
                   </p>
-                  <code className="block mt-1.5 text-[13px] break-all">POST /api/outreach/cron/send</code>
-                  <code className="block text-[13px] break-all">POST /api/outreach/cron/sync-replies</code>
+                  <code className="block mt-1.5 text-[13px] break-all">npm run outreach:send</code>
+                  <p className={`mt-1.5 font-semibold ${automatic ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}`}>{jobWords}</p>
                 </div>
               </div>
             </div>
@@ -1175,11 +1217,17 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
       )}
 
       <CampaignWizardModal
+        key={campaignsMade}
+        automatic={automatic}
         isOpen={isCampaignModalOpen}
         onClose={() => setIsCampaignModalOpen(false)}
         senders={data.senders}
         templates={data.templates}
-        onCreated={reloadData}
+        onCreated={() => {
+          setIsCampaignModalOpen(false);
+          setCampaignsMade((n) => n + 1);
+          void reloadData();
+        }}
       />
 
       {/* ================================================================= */}
@@ -1272,9 +1320,9 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
                       onChange={(e) => setSenderForm({ ...senderForm, usageMode: e.target.value })}
                       className="control w-auto"
                     >
-                      <option value="both">Cold + Client</option>
-                      <option value="cold">Cold Only</option>
-                      <option value="client">Client Only</option>
+                      <option value="both">Cold and clients</option>
+                      <option value="cold">Cold only</option>
+                      <option value="client">Clients only</option>
                     </select>
                   </div>
                 </div>
