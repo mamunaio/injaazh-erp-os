@@ -75,17 +75,6 @@ export const KEYWORD_STATUS_FILTER_OPTIONS: CustomSelectOption[] = [
   ...KEYWORD_STATUS_OPTIONS,
 ];
 
-export const REPORT_CADENCE_OPTIONS: CustomSelectOption[] = [
-  { value: 'Weekly Sprint', label: 'Weekly Sprint' },
-  { value: 'Bi-weekly Sprint', label: 'Bi-weekly Sprint' },
-  { value: 'Monthly Retainer', label: 'Monthly Retainer' },
-];
-
-export const REPORT_STATUS_OPTIONS: CustomSelectOption[] = [
-  { value: 'Published', label: 'Published (Visible in Portal)', color: '#10B981' },
-  { value: 'Draft', label: 'Draft (Internal Preview)', color: '#F59E0B' },
-];
-
 export const KEYWORD_ROLE_OPTIONS: CustomSelectOption[] = [
   { value: 'Primary', label: 'Primary Strategic Role', color: '#0E8A8F' },
   { value: 'Secondary', label: 'Secondary / Supporting Role', color: '#3B7DD8' },

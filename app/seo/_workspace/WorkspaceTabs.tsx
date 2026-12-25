@@ -97,7 +97,7 @@ export default function WorkspaceTabs({ ws }: { ws: SeoWorkspace }) {
           </span>
         </button>
 
-        {/* Tab 5: Weekly Reports */}
+        {/* Tab 5: Reports */}
         <button
           type="button"
           onClick={() => setActiveMainTab('reports')}
@@ -108,7 +108,7 @@ export default function WorkspaceTabs({ ws }: { ws: SeoWorkspace }) {
           }`}
         >
           <FileText size={14} />
-          <span>Weekly Reports</span>
+          <span>Reports</span>
           <span className={`text-[13px] px-1.5 py-0.2 rounded-full ${
             activeMainTab === 'reports' ? 'bg-white/20 text-white' : 'bg-surface-raised text-secondary'
           }`}>

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function SeoProjectManagePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function SeoProjectManagePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string | string[] }> }) {
   const authUser = await getAuthUser();
   if (!authUser) {
     redirect('/login?redirect=/seo');
@@ -41,6 +41,6 @@ export default async function SeoProjectManagePage({ params }: { params: Promise
     redirect(`/seo/${res.data.slug}/manage`);
   }
 
-  return <SeoProjectWorkspaceClient initialProject={res.data} userRole={authUser.role} />;
+  return <SeoProjectWorkspaceClient initialProject={res.data} userRole={authUser.role} openReports={(await searchParams).tab === 'reports'} />;
 }
 

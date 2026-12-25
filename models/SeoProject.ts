@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, models } from 'mongoose';
+import type { Delivery, ReportContent } from '@/lib/seo/report';
 
 export interface ISeoTask {
   taskId: string;                      // e.g. SEO-001
@@ -98,6 +99,12 @@ export interface ISeoReport {
   vitalsSnapshot?: any;
   lighthouseSnapshot?: any;
   aeoSnapshot?: any;
+  /** What the client reads. Reports from before Dec 2026 have none and are not shown to clients. */
+  content?: ReportContent | null;
+  /** Set when it was published with this content. A client sees it only while the status is Published too. */
+  publishedAt?: Date | null;
+  deliveries?: Delivery[];
+  opens?: { count: number; firstAt?: Date | null; lastAt?: Date | null };
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -191,6 +198,8 @@ export interface ISeoProject extends Document {
   weeklyNotes?: string;
   viewCount: number;
   lastViewedAt?: Date;
+  /** The secret part of the client's link. Made when the first report is published. */
+  shareKey?: string;
 
   createdAt: Date;
   updatedAt: Date;
@@ -232,12 +241,20 @@ const SeoReportSchema = new Schema<ISeoReport>(
     executiveSummary: { type: String, default: '' },
     highlights: { type: [String], default: [] },
     nextSprintFocus: { type: String, default: '' },
-    status: { type: String, enum: ['Published', 'Draft'], default: 'Published' },
+    status: { type: String, enum: ['Published', 'Draft'], default: 'Draft' },
     tasksSnapshot: { type: [SeoTaskSchema], default: [] },
     baselineSnapshot: { type: Schema.Types.Mixed, default: {} },
     vitalsSnapshot: { type: Schema.Types.Mixed, default: {} },
     lighthouseSnapshot: { type: Schema.Types.Mixed, default: {} },
     aeoSnapshot: { type: Schema.Types.Mixed, default: {} },
+    // Always written through cleanContent (lib/seo/report.ts), which decides its shape.
+    content: { type: Schema.Types.Mixed, default: null },
+    publishedAt: { type: Date, default: null },
+    deliveries: {
+      type: [new Schema({ channel: { type: String, enum: ['email', 'whatsapp'] }, to: String, at: String, by: String }, { _id: false })],
+      default: [],
+    },
+    opens: { count: { type: Number, default: 0 }, firstAt: { type: Date, default: null }, lastAt: { type: Date, default: null } },
   },
   { timestamps: true }
 );
@@ -418,6 +435,7 @@ const SeoProjectSchema = new Schema<ISeoProject>(
     weeklyNotes: { type: String, default: '' },
     viewCount: { type: Number, default: 0 },
     lastViewedAt: { type: Date },
+    shareKey: { type: String, default: '' },
   },
   { timestamps: true }
 );

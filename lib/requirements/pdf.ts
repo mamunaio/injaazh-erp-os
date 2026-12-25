@@ -1,7 +1,7 @@
 import { paginate, type PageBlock } from './document';
 
 /**
- * Turns a rendered requirements document into an A4 PDF.
+ * Turns a rendered document (requirements, SEO report) into an A4 PDF.
  *
  * Each page is a picture of the sheet, so Bangla and every other script looks exactly as it does
  * on screen. Over the picture lies an invisible layer of the same words, so they can be searched
@@ -69,13 +69,18 @@ function readBlocks(sheet: HTMLElement): PageBlock[] {
 }
 
 /** `sheet` must be laid out at SHEET_WIDTH. Returns the number of pages saved. */
-export async function saveRequirementPdf(sheet: HTMLElement, doc: { docNumber?: string; version?: string; title?: string }) {
+export async function saveRequirementPdf(sheet: HTMLElement, doc: { docNumber?: string; version?: string; title?: string; fileName?: string }) {
   const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas-pro')]);
   await document.fonts?.ready;
 
   const lines = readTextLines(sheet);
   const lineBreaks = lines.map((l) => l.top + l.height + 1);
   const pages = paginate(readBlocks(sheet), SHEET_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM, lineBreaks);
+  const origin = sheet.getBoundingClientRect();
+  // A long link can run over two lines, and each line is a place to press.
+  const links = Array.from(sheet.querySelectorAll<HTMLAnchorElement>('a[href^="http"]')).flatMap((a) =>
+    Array.from(a.getClientRects(), (r) => ({ url: a.href, x: r.left - origin.left, top: r.top - origin.top, width: r.width, height: r.height }))
+  );
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
   const label = [doc.docNumber, doc.version].filter(Boolean).join(', ');
 
@@ -108,6 +113,12 @@ export async function saveRequirementPdf(sheet: HTMLElement, doc: { docNumber?: 
       });
     }
 
+    for (const l of links) {
+      const middle = l.top + l.height / 2;
+      if (middle < page.start || middle >= page.end) continue;
+      pdf.link(l.x * MM, (MARGIN_TOP + l.top - page.start) * MM, l.width * MM, l.height * MM, { url: l.url });
+    }
+
     pdf.setDrawColor(203, 213, 225);
     pdf.setLineWidth(0.2);
     pdf.line(56 * MM, 284, 210 - 56 * MM, 284);
@@ -118,6 +129,6 @@ export async function saveRequirementPdf(sheet: HTMLElement, doc: { docNumber?: 
   }
 
   if (doc.title) pdf.setProperties({ title: doc.title });
-  pdf.save(`Requirements_${(doc.docNumber || 'draft').replace(/[^\w-]+/g, '_')}.pdf`);
+  pdf.save(`${doc.fileName || `Requirements_${(doc.docNumber || 'draft').replace(/[^\w-]+/g, '_')}`}.pdf`);
   return pages.length;
 }

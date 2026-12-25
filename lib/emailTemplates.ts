@@ -403,3 +403,27 @@ export function testEmail(data: { recipientEmail: string }) {
 
   return baseTemplate(content, 'SMTP Test Email - Configuration Successful');
 }
+
+const escapeText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * A client gets this one as a letter from a person, so it carries no ERP banner:
+ * the words as they were typed, one button, and who it is from.
+ */
+export function seoReportEmail(data: { message: string; viewUrl: string; companyLine: string }) {
+  const paragraphs = data.message.split(/\n\s*\n/).map((p) => `<p style="margin:0 0 16px">${escapeText(p.trim()).replace(/\n/g, '<br>')}</p>`);
+  const url = escapeText(data.viewUrl);
+  const button = `<p style="margin:0 0 16px"><a href="${url}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#6324FC;color:#ffffff;font-weight:600;text-decoration:none">Open the report</a></p>`;
+  // The button stands before the last paragraph, which is the name of the sender.
+  if (paragraphs.length > 1) paragraphs.splice(-1, 0, button);
+  else paragraphs.push(button);
+  return `<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#ffffff;color:#1e293b;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">
+<div style="max-width:560px">
+${paragraphs.join('\n')}
+<p style="margin:24px 0 0;padding-top:12px;border-top:1px solid #e2e8f0;font-size:13px;color:#64748b">${escapeText(data.companyLine)}<br>If the button does not open, copy this address: <a href="${url}" style="color:#64748b">${url}</a></p>
+</div>
+</body>
+</html>`;
+}
