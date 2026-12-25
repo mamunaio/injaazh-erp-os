@@ -1,3 +1,4 @@
+import { POSTAL_LINE } from '@/lib/companyInfo';
 import connectToDatabase from '@/lib/mongodb';
 import {
   IOutreachRecipient,
@@ -316,6 +317,7 @@ export async function processOutreachQueue(options?: {
           trackOpens: campaign.trackOpens,
           trackClicks: campaign.trackClicks,
           includeUnsubscribe: campaign.includeUnsubscribe,
+          postalLine: campaign.mode === 'cold_outreach' ? POSTAL_LINE : undefined,
         });
 
         // Some providers answer with a number of their own, which means nothing to a mail program.

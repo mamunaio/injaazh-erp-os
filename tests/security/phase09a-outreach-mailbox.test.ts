@@ -16,6 +16,7 @@
 import './test-env';
 
 import { simpleParser } from 'mailparser';
+import { POSTAL_LINE } from '../../lib/companyInfo';
 import { canSee } from '../../lib/access';
 import { encrypt } from '../../lib/encryption';
 import { LeadGenProspectModel } from '../../models/leadGen';
@@ -247,6 +248,11 @@ runner.test('5.2: someone who never wrote back keeps the unsubscribe link', asyn
   await keepSentMail({ sender, to: 'pat@x.test', subject: 'Hello', html: '<p>Hi</p>', messageId: '<o@i.test>', recipientId: 'r1' });
   await sendReply({ conversationId: conversations[0]._id, to: 'pat@x.test', text: 'One more thing' }, me);
   if (!sent[0].html.includes('/unsubscribe/tok') || !sent[0].headers['List-Unsubscribe']) throw new Error('no way out in the mail');
+  eq(sent[0].html.includes(POSTAL_LINE), false, 'no address line on a single mail');
+  // In a cold campaign the address stays under every mail as well.
+  await (OutreachCampaign as any).create({ _id: 'c', name: 'C', mode: 'cold_outreach', status: 'running', senderIds: [], steps: [] });
+  await sendReply({ conversationId: conversations[0]._id, to: 'pat@x.test', text: 'And another' }, me);
+  eq(sent[1].html.includes(POSTAL_LINE), true, 'address under a cold mail');
 });
 
 runner.test('5.3: no reply to an address outside the conversation, a suppressed one, or over the limit', async () => {

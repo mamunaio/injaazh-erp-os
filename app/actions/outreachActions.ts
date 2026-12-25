@@ -551,8 +551,8 @@ export async function createOutreachCampaign(input: CampaignInput) {
       senderIds: senders.ids,
       steps: normalizedSteps,
       schedule,
-      trackOpens: input.trackOpens !== false,
-      trackClicks: input.trackClicks !== false,
+      trackOpens: input.trackOpens === true,
+      trackClicks: input.trackClicks === true,
       stopOnReply: input.stopOnReply !== false,
       includeUnsubscribe: input.includeUnsubscribe !== false,
       stats: {

@@ -28,6 +28,7 @@ nextCache.revalidatePath = () => {};
 import { createOutreachCampaign, deleteOutreachCampaign, previewCampaignAudience, updateCampaignStatus } from '../../app/actions/outreachActions';
 import { POST as unsubscribePost } from '../../app/api/outreach/unsubscribe/[token]/route';
 import { generateAuthToken } from '../../lib/auth';
+import { POSTAL_LINE } from '../../lib/companyInfo';
 import { encrypt } from '../../lib/encryption';
 import { hourWords, isSendingTime, mayUseSender, scheduleProblem, sendsByItself } from '../../lib/outreach/campaignRules';
 import { isDelayNotice } from '../../lib/outreach/imapSync';
@@ -51,13 +52,13 @@ memModel(LeadGenDailyLogModel, 'log');
 const stores = [senders, campaigns, recipients, events, suppressions, conversations, messages, leads];
 
 /** Stand-in for the Resend API. The key names the account, so the test sees who sent. */
-let sent: { from: string; to: string; subject: string; html: string; headers: Record<string, string> }[] = [];
+let sent: { from: string; to: string; subject: string; html: string; text: string; headers: Record<string, string> }[] = [];
 let answer = { status: 200, message: '' };
 (globalThis as any).fetch = async (url: string, init: any) => {
   if (!String(url).includes('api.resend.com')) throw new Error(`Unexpected fetch ${url}`);
   if (answer.status !== 200) return { ok: false, status: answer.status, json: async () => ({ message: answer.message }) } as any;
   const body = JSON.parse(init.body);
-  sent.push({ from: body.from.match(/<(.*)>/)[1], to: body.to[0], subject: body.subject, html: body.html, headers: body.headers });
+  sent.push({ from: body.from.match(/<(.*)>/)[1], to: body.to[0], subject: body.subject, html: body.html, text: body.text, headers: body.headers });
   return { ok: true, status: 200, json: async () => ({ id: `api-${sent.length}` }) } as any;
 };
 
@@ -147,6 +148,22 @@ runner.test('1.4: spaces in a placeholder are fine, a slip in one is found', () 
   eq(slips('<style>p{color:red}</style>Hi {{name|there}}, {{gap}}'), [], 'nothing wrong');
   eq(slips('Hi {{gap your online visibility}}'), ['{{gap your online visibility}}'], 'no bar');
   eq([slips('Hi {name},'), slips('Hi {{name},'), slips('Hi {name}},'), slips('Hi {{first name|there}},')], [['{name}'], ['{{name}'], ['{name}}'], ['{{first name|there}}']], 'braces and spaces');
+});
+
+runner.test('1.5: a cold mail says who writes and from where, and carries no tracking unless ticked', async () => {
+  const account = await newSender('main', { usageMode: 'both' });
+  await launch([account._id], [person('a@x.test')]);
+  await launch([account._id], [person('b@x.test')], { mode: 'client_update' });
+  await launch([account._id], [person('c@x.test')], { includeUnsubscribe: false, trackOpens: true, trackClicks: true });
+  await run();
+  const mail = (email: string) => sent.find((m) => m.to === email)!;
+  has(mail('a@x.test').html, POSTAL_LINE, 'under the mail');
+  has(mail('a@x.test').text, POSTAL_LINE, 'in the plain text');
+  has(mail('a@x.test').html, '/unsubscribe/', 'next to the way out');
+  eq(/\/track\//.test(mail('a@x.test').html), false, 'no tracking');
+  eq(mail('b@x.test').html.includes(POSTAL_LINE), false, 'clients know who writes');
+  has(mail('c@x.test').html, POSTAL_LINE, 'also without the unsubscribe link');
+  has(mail('c@x.test').html, '/track/open/', 'tracking when ticked');
 });
 
 // ---------- 2. Accounts ----------

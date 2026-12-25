@@ -101,7 +101,9 @@ test.describe('Outreach campaigns (editor)', () => {
     await w.getByRole('button', { name: /Add a follow-up/ }).click();
     await w.getByRole('button', { name: 'Live Preview' }).click();
     await expect(w.getByText(`Subject: A question about ${LEAD.company}`, { exact: true })).toBeVisible();
+    await expect(w.frameLocator('iframe').first().getByText('Injaazh Global, Hazi Akbar Ali Super Market')).toBeVisible();
     await w.getByRole('button', { name: 'Continue' }).click();
+    for (const name of ['Track Opens', 'Track Clicks']) await expect(w.getByRole('checkbox', { name })).not.toBeChecked();
 
     // The lead has no name of a person, so the mail would begin with "Hi ,".
     const check = w.getByRole('region', { name: 'Before you launch' });
@@ -139,6 +141,8 @@ test.describe('Outreach campaigns (editor)', () => {
     expect(words(lead.raw)).toContain('Cedar &amp; Sons');
     expect(words(lead.raw)).toMatch(/Painting\.<br>Shall I send/);
     expect(header(lead.raw, 'To')).toBe(LEAD.businessEmail);
+    expect(words(lead.raw)).toContain('Injaazh Global, Hazi Akbar Ali Super Market, 3rd Floor, Pabna Sadar, Pabna 6600, Bangladesh');
+    expect(words(lead.raw)).not.toContain('/api/outreach/track/');
     expect(header(lead.raw, 'List-Unsubscribe-Post')).toBe('List-Unsubscribe=One-Click');
     expect(words((await to('dana@e2e-oak.test'))[0].raw)).toContain('Hi Dana Oak,');
 

@@ -27,7 +27,8 @@ import type { History } from '@/lib/outreach/audience';
 import { DEFAULT_SCHEDULE, TIME_ZONES, hourWords, mayUseSender } from '@/lib/outreach/campaignRules';
 import { parseRecipientCsv } from '@/lib/outreach/csvRecipients';
 import { renderStep } from '@/lib/outreach/personalize';
-import { htmlToPlainText, isPlainHtml } from '@/lib/outreach/text';
+import { POSTAL_LINE } from '@/lib/companyInfo';
+import { htmlToPlainText, isPlainHtml, mailFooter } from '@/lib/outreach/text';
 import { MailFrame } from './mailbox/parts';
 
 interface CampaignWizardModalProps {
@@ -117,8 +118,9 @@ export default function CampaignWizardModal({
   ]);
 
   // Options
-  const [trackOpens, setTrackOpens] = useState(true);
-  const [trackClicks, setTrackClicks] = useState(true);
+  // Off: both can move a mail to Promotions.
+  const [trackOpens, setTrackOpens] = useState(false);
+  const [trackClicks, setTrackClicks] = useState(false);
   const [stopOnReply, setStopOnReply] = useState(true);
   const [includeUnsubscribe, setIncludeUnsubscribe] = useState(true);
   const [startHour, setStartHour] = useState(DEFAULT_SCHEDULE.startHour);
@@ -694,7 +696,7 @@ export default function CampaignWizardModal({
                       <div className="text-sm font-bold text-primary">
                         Subject: {renderStep(s, sampleRecipient).subject}
                       </div>
-                      <MailFrame html={renderStep(s, sampleRecipient).html} pictures className="h-48" />
+                      <MailFrame html={renderStep(s, sampleRecipient).html + mailFooter({ postalLine: isCold ? POSTAL_LINE : undefined, unsubscribeUrl: includeUnsubscribe ? '#' : undefined })} pictures className="h-48" />
                     </div>
                   ) : (
                     <>
@@ -838,6 +840,9 @@ export default function CampaignWizardModal({
                   </label>
                 ))}
               </div>
+              {(trackOpens || trackClicks) && (
+                <p className="text-[13px] text-amber-900 dark:text-amber-200">Tracking can move a mail to Promotions or spam.</p>
+              )}
 
               <div className="space-y-2 rounded-xl border border-line bg-surface-raised p-4 text-[14px] leading-snug" aria-live="polite" role="region" aria-label="Before you launch">
                 {!totalSelectedRecipients.length ? (

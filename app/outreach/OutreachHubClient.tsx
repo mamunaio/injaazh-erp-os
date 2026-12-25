@@ -501,7 +501,7 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
           <Figures
             items={[
               { label: 'Emails sent', value: data.totals.sent, note: `${data.totals.totalRecipients} people in total` },
-              { label: 'Opened', value: `${openRate}%`, note: `${data.totals.opened} people, ${data.totals.watched} mails tracked` },
+              { label: 'Opened', value: data.totals.watched > 0 ? `${openRate}%` : '-', note: data.totals.watched > 0 ? `${data.totals.opened} people, ${data.totals.watched} mails tracked` : 'Not tracked' },
               { label: 'Link clicks', value: data.totals.clicked },
               { label: 'Replied', value: `${replyRate}%`, note: `${data.totals.replied} people` },
               { label: 'Bounced', value: `${bounceRate}%`, note: `${data.totals.bounced} bounced, ${data.totals.unsubscribed} unsubscribed`, tone: bounceRate > 2 ? 'bad' : undefined },
@@ -618,7 +618,7 @@ export default function OutreachHubClient({ initialData, firstMail }: { initialD
                     <div className="flex flex-wrap items-center gap-4 text-xs text-secondary">
                       <span>Total: <strong className="text-primary">{c.stats?.total || 0}</strong></span>
                       <span>Sent: <strong className="text-brand-ink">{c.stats?.sent || 0}</strong></span>
-                      <span>Opened: <strong className="text-cyan-700 dark:text-cyan-300">{c.stats?.opened || 0}</strong></span>
+                      {c.trackOpens && <span>Opened: <strong className="text-cyan-700 dark:text-cyan-300">{c.stats?.opened || 0}</strong></span>}
                       <span>Replied: <strong className="text-emerald-700 dark:text-emerald-300">{c.stats?.replied || 0}</strong></span>
                       <span>Bounced: <strong className="text-rose-700 dark:text-rose-300">{c.stats?.bounced || 0}</strong></span>
                       {c.stats?.unsubscribed > 0 && <span>Unsubscribed: <strong className="text-primary">{c.stats.unsubscribed}</strong></span>}

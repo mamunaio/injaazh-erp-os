@@ -34,6 +34,17 @@ export function htmlToPlainText(html: string): string {
 
 export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** The small print under a mail: who writes and from where, and the way out. '' when there is nothing to say. */
+export function mailFooter({ postalLine, unsubscribeUrl }: { postalLine?: string; unsubscribeUrl?: string }): string {
+  const lines = [
+    postalLine && escapeHtml(postalLine),
+    unsubscribeUrl && `If you'd prefer not to receive further emails, you can <a href="${unsubscribeUrl}" style="color:#6b7280;text-decoration:underline;">unsubscribe here</a>.`,
+  ].filter(Boolean);
+  return lines.length
+    ? `<div style="margin-top:28px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:11px;color:#6b7280;font-family:Arial,sans-serif;">${lines.join('<br>')}</div>`
+    : '';
+}
+
 const URL_IN_TEXT = /https?:\/\/[^\s<>"'`]+/gi;
 
 /** Text cut into words and web addresses. A full stop or bracket after an address is not part of it. */
