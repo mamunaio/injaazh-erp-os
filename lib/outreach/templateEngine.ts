@@ -1,5 +1,5 @@
 import { isSafeUrl } from '@/lib/emailService';
-import { htmlToPlainText, renderTemplateString } from './text';
+import { htmlToPlainText, mailFooter, renderTemplateString } from './text';
 
 export { htmlToPlainText, renderTemplateString };
 
@@ -18,7 +18,7 @@ export function extractTemplateVariables(text: string): string[] {
 
 /**
  * Builds the final email HTML with optional click tracking, open tracking pixel,
- * and unsubscribe footer.
+ * and the small print (postal address, unsubscribe link).
  */
 export function prepareTrackedEmail(options: {
   html: string;
@@ -28,6 +28,8 @@ export function prepareTrackedEmail(options: {
   trackOpens: boolean;
   trackClicks: boolean;
   includeUnsubscribe: boolean;
+  /** Who writes and from where, for cold mail. */
+  postalLine?: string;
 }): { html: string; text: string; unsubscribeUrl: string } {
   const cleanBase = options.baseUrl.replace(/\/+$/, '');
   const unsubscribeUrl = `${cleanBase}/api/outreach/unsubscribe/${encodeURIComponent(options.trackingToken)}`;
@@ -49,10 +51,8 @@ export function prepareTrackedEmail(options: {
     );
   }
 
-  // 2. Append subtle unsubscribe footer if enabled
-  if (options.includeUnsubscribe && cleanBase) {
-    finalHtml += `<div style="margin-top:28px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:11px;color:#6b7280;font-family:Arial,sans-serif;">If you'd prefer not to receive further emails, you can <a href="${unsubscribeUrl}" style="color:#6b7280;text-decoration:underline;">unsubscribe here</a>.</div>`;
-  }
+  // 2. Add the small print
+  finalHtml += mailFooter({ postalLine: options.postalLine, unsubscribeUrl: options.includeUnsubscribe && cleanBase ? unsubscribeUrl : undefined });
 
   // 3. Inject 1x1 open tracking pixel
   if (options.trackOpens && cleanBase) {
@@ -62,8 +62,8 @@ export function prepareTrackedEmail(options: {
     finalHtml += `<img src="${pixelUrl}" width="1" height="1" alt="" style="display:none;width:1px;height:1px;border:0;" />`;
   }
 
-  const text = htmlToPlainText(options.html) +
-    (options.includeUnsubscribe ? `\n\n---\nUnsubscribe: ${unsubscribeUrl}` : '');
+  const smallPrint = [options.postalLine, options.includeUnsubscribe && `Unsubscribe: ${unsubscribeUrl}`].filter(Boolean);
+  const text = htmlToPlainText(options.html) + (smallPrint.length ? `\n\n---\n${smallPrint.join('\n')}` : '');
 
   return { html: finalHtml, text, unsubscribeUrl };
 }

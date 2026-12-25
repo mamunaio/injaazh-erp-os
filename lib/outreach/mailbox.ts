@@ -1,3 +1,4 @@
+import { POSTAL_LINE } from '@/lib/companyInfo';
 import { LeadGenProspectModel } from '@/models/leadGen';
 import { OutreachCampaign, OutreachEvent, OutreachRecipient, OutreachSender, type IOutreachSender } from '@/models/outreach';
 import {
@@ -390,6 +391,7 @@ export async function sendReply(
   const html = textToHtml(words);
   // Someone who never wrote back still gets a way out in every mail, as in the first one.
   const recipient = !c.lastInAt && c.unsubscribe && c.recipientId ? await OutreachRecipient.findOne({ _id: c.recipientId }).lean() : null;
+  const cold = recipient ? (await OutreachCampaign.findOne({ _id: recipient.campaignId }).lean())?.mode === 'cold_outreach' : false;
   const mail = prepareTrackedEmail({
     html,
     baseUrl: ctx.baseUrl,
@@ -398,6 +400,7 @@ export async function sendReply(
     trackOpens: false,
     trackClicks: false,
     includeUnsubscribe: Boolean(recipient),
+    postalLine: cold ? POSTAL_LINE : undefined,
   });
   const res = await dispatchOutreachEmail(sender, {
     to,

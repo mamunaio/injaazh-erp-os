@@ -48,8 +48,6 @@ Client updates only leave out "Do not contact".
 - Opening an unsubscribe link only shows a button. Mail filters open every link. The one-click POST of mail programs works.
 - Deleting a campaign keeps the rows of people who were mailed, so their unsubscribe links and answers still work.
 - An ERP on a PC does not send campaigns with links, since those would point to `localhost`.
-
-## Not decided yet
-
-- US law asks for a postal address in commercial mail. Nothing adds or checks one.
-- Open tracking and click counting start on in campaigns. Both can move a mail to Promotions.
+- Every cold mail ends with the name and postal address in `lib/companyInfo.ts` (`POSTAL_LINE`), which US law asks for in
+  commercial mail. It cannot be switched off. Client updates and single mails do not get it.
+- Open tracking and click counting start off, since both can move a mail to Promotions. They can be ticked per campaign.
