@@ -111,3 +111,22 @@ test('Outreach asks in the ERP before it deletes', async ({ page }) => {
   await expect(page.getByText(name)).toHaveCount(0);
   expect(browserBox).toBe(false);
 });
+
+test('notifications stay inside the screen, on a phone and on a computer', async ({ page }) => {
+  await page.goto('/dashboard');
+  const bell = page.getByRole('button', { name: /^Notifications/ });
+  const panel = page.locator('header div.absolute', { has: page.getByRole('heading', { name: 'Notifications' }) });
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await bell.click();
+    await expect(panel).toBeVisible();
+    // It grows a little while it opens, so wait for its final size.
+    await expect.poll(async () => (await panel.boundingBox())?.width).toBe(width < 640 ? width - 32 : 384);
+    const box = (await panel.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    await bell.click();
+    await expect(panel).toBeHidden();
+  }
+});

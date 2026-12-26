@@ -238,9 +238,9 @@ export default function Topbar() {
           <Sparkles className="h-4 w-4 text-brand-ink" /> AI Copilot
         </button>
 
-        {/* Notifications */}
+        {/* Notifications. On a phone the panel hangs from the header, not the bell, so it stays inside the screen. */}
         <div 
-          className="relative" 
+          className="sm:relative" 
           ref={notifRef}
         >
           <button 
@@ -268,7 +268,7 @@ export default function Topbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-3 w-[calc(100vw-32px)] sm:w-96 bg-surface border border-line rounded-2xl shadow-[var(--shadow-menu)] overflow-hidden z-50"
+                className="absolute inset-x-4 top-full mt-2 sm:left-auto sm:right-0 sm:mt-3 sm:w-96 bg-surface border border-line rounded-2xl shadow-[var(--shadow-menu)] overflow-hidden z-50"
               >
                 <div className="px-5 py-3.5 border-b border-line flex justify-between items-center bg-surface-raised">
                   <div className="flex items-center gap-2">
@@ -285,7 +285,7 @@ export default function Topbar() {
                     </button>
                   )}
                 </div>
-                <div className="max-h-[380px] overflow-y-auto divide-y divide-black/5 dark:divide-white/5 custom-scrollbar">
+                <div className="max-h-[clamp(120px,calc(100dvh-335px),380px)] overflow-y-auto divide-y divide-black/5 dark:divide-white/5 custom-scrollbar">
                   {notifications.length === 0 ? (
                     <div className="p-8 text-center text-secondary">
                       <Bell className="mx-auto mb-2 opacity-30 text-secondary" size={24} />
@@ -306,7 +306,7 @@ export default function Topbar() {
                           {notif.type === 'payment' ? <DollarSign size={14} /> : notif.type === 'lead' ? <Users size={14} /> : <CheckCircle2 size={14} />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className={`text-xs leading-snug ${!notif.isRead ? 'font-bold text-primary' : 'font-medium text-secondary'}`}>
+                          <p className={`text-xs leading-snug [overflow-wrap:anywhere] ${!notif.isRead ? 'font-bold text-primary' : 'font-medium text-secondary'}`}>
                             {notif.message}
                           </p>
                           <div className="flex items-center gap-2 mt-1.5">
