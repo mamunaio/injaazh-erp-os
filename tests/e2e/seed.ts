@@ -1,6 +1,6 @@
 /**
- * Seeds the throwaway E2E database: test users, one project, one Lead Gen prospect, a few LinkedIn leads
- * and a mail account that only exists in mail-mock.mjs.
+ * Seeds the throwaway E2E database: test users, one project, one Lead Gen prospect, a few LinkedIn leads,
+ * a few daily expenses and a mail account that only exists in mail-mock.mjs.
  *
  * Refuses to run against anything but a local MongoDB, so it can never touch
  * the real (Atlas) database.
@@ -11,7 +11,7 @@ import crypto from 'crypto';
 import { mkdirSync, writeFileSync } from 'fs';
 import { dirname } from 'path';
 import mongoose from 'mongoose';
-import { CREDENTIALS_FILE, E2E_LEADS, E2E_MAIL, E2E_PROJECT, E2E_PROSPECT, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
+import { CREDENTIALS_FILE, E2E_EXPENSES, E2E_LEADS, E2E_MAIL, E2E_PROJECT, E2E_PROSPECT, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
 
 async function main() {
   assertLocalDatabase(process.env.MONGODB_URI);
@@ -20,6 +20,7 @@ async function main() {
   const User = (await import('../../models/User')).default;
   const { LeadGenProspectModel } = await import('../../models/leadGen');
   const { Project } = await import('../../models/Project');
+  const { DailyExpense } = await import('../../models/DailyExpense');
   const { OutreachSender, OutreachTemplate } = await import('../../models/outreach');
   const { encrypt } = await import('../../lib/encryption');
   const { getLeadGenFullState } = await import('../../lib/leadGenStore');
@@ -37,6 +38,10 @@ async function main() {
   writeFileSync(CREDENTIALS_FILE, JSON.stringify(passwords), { mode: 0o600 });
 
   await Project.create({ title: E2E_PROJECT, status: 'In Progress', hourlyRate: 40 });
+
+  for (const { daysAgo, ...expense } of E2E_EXPENSES) {
+    await DailyExpense.create({ ...expense, date: new Date(Date.now() - daysAgo * 86_400_000) });
+  }
 
   // Initialise Lead Gen defaults, then add a known prospect.
   await getLeadGenFullState();

@@ -18,6 +18,7 @@ import { createDailyExpense, updateDailyExpense, deleteDailyExpense } from '@/ap
 import BorrowLendTab from '@/components/expenses/BorrowLendTab';
 import ArchiveExpensesTab from '@/components/expenses/ArchiveExpensesTab';
 import { useScrollLock } from '@/lib/useScrollLock';
+import { EXPENSE_RANGES, expenseDay, expenseToday, rangeDays, rangeFilter, type ExpenseRange, type ExpenseView } from '@/lib/dailyExpenses';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface Expense {
@@ -34,6 +35,8 @@ interface ExpensesClientProps {
   initialLoans: any[];
   defaultTab?: 'expenses' | 'archive' | 'loans';
 }
+
+type TabId = ExpenseView | 'archive' | 'loans';
 
 // ─── Configs ──────────────────────────────────────────────────────────────────
 const CATEGORY_COLORS: Record<string, string> = {
@@ -58,28 +61,6 @@ const formatCurrency = (amount: number) =>
 const formatDate = (date: string | Date) => 
   new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-// ─── 7-Day Window Cutoff Logic ───────────────────────────────────────────────
-const getSevenDaysCutoff = () => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - 6); // Today + previous 6 days = 7 days
-  return d;
-};
-
-const isWithinSevenDays = (dateInput: string | Date): boolean => {
-  if (!dateInput) return false;
-  const dateStr = typeof dateInput === 'string' ? dateInput.split('T')[0] : '';
-  let itemDate: Date;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-    itemDate = new Date(`${dateStr}T00:00:00`);
-  } else {
-    itemDate = new Date(dateInput);
-  }
-  if (isNaN(itemDate.getTime())) return false;
-  itemDate.setHours(0, 0, 0, 0);
-  return itemDate.getTime() >= getSevenDaysCutoff().getTime();
-};
-
 export default function DailyExpensesClient({ initialExpenses, initialLoans, defaultTab = 'expenses' }: ExpensesClientProps) {
   const { confirm } = useConfirm();
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
@@ -87,7 +68,10 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
   
   // UI States
   const [searchQuery, setSearchQuery] = useState('');
-  const [liveDateFilter, setLiveDateFilter] = useState<'All7Days' | 'Today' | 'Yesterday' | 'Last3Days'>('All7Days');
+  /** 7 or 30 days. The figures, charts and list all follow it. */
+  const [view, setView] = useState<ExpenseView>('7');
+  /** What the list shows: the whole view, or a few days picked out of it. */
+  const [range, setRange] = useState<ExpenseRange>('7');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   
   const [isSlidePanelOpen, setIsSlidePanelOpen] = useState(false);
@@ -102,7 +86,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
     amount: '',
     category: 'Miscellaneous',
     description: '',
-    date: new Date().toISOString().split('T')[0],
+    date: expenseToday(),
     paymentMethod: 'Credit Card'
   });
 
@@ -117,65 +101,61 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
         setActiveTab('archive');
       } else if (searchParams.get('tab') === 'loans') {
         setActiveTab('loans');
+      } else if (searchParams.get('days') === '30') {
+        setView('30');
+        setRange('30');
       }
     }
   }, []);
 
-  const handleTabChange = (tab: 'expenses' | 'archive' | 'loans') => {
-    setActiveTab(tab);
+  const handleTabChange = (tab: TabId) => {
+    if (tab === '7' || tab === '30') {
+      setActiveTab('expenses');
+      setView(tab);
+      setRange(tab);
+    } else {
+      setActiveTab(tab);
+    }
     if (typeof window !== 'undefined') {
       if (tab === 'archive') {
         window.history.pushState(null, '', '/daily-expenses/archive');
       } else if (tab === 'loans') {
         window.history.pushState(null, '', '/daily-expenses?tab=loans');
+      } else if (tab === '30') {
+        window.history.pushState(null, '', '/daily-expenses?days=30');
       } else {
         window.history.pushState(null, '', '/daily-expenses');
       }
     }
   };
 
-  // ── 7-Day Partitioning ──────────────────────────────────────────────────────
-  const liveExpensesList = useMemo(() => {
-    return expenses.filter(e => isWithinSevenDays(e.date));
-  }, [expenses]);
+  // ── The two views and the archive ───────────────────────────────────────────
+  const today = expenseToday();
+  const lastSevenDays = useMemo(() => expenses.filter(rangeFilter('7', today)), [expenses, today]);
+  const lastThirtyDays = useMemo(() => expenses.filter(rangeFilter('30', today)), [expenses, today]);
+  const liveExpensesList = view === '30' ? lastThirtyDays : lastSevenDays;
 
+  // The archive starts after 7 days in both views, so the 30-day view repeats its newest part.
   const archivedExpensesList = useMemo(() => {
-    return expenses.filter(e => !isWithinSevenDays(e.date));
-  }, [expenses]);
+    const recent = rangeFilter('7', today);
+    return expenses.filter(e => !recent(e));
+  }, [expenses, today]);
+
+  /** What the current view leaves out. */
+  const olderExpenses = useMemo(() => {
+    const shown = rangeFilter(view, today);
+    const list = expenses.filter(e => !shown(e));
+    return { count: list.length, total: list.reduce((sum, e) => sum + e.amount, 0) };
+  }, [expenses, view, today]);
 
   const liveTotal = useMemo(() => 
-    liveExpensesList.reduce((sum, e) => sum + e.amount, 0),
-    [liveExpensesList]
+    lastSevenDays.reduce((sum, e) => sum + e.amount, 0),
+    [lastSevenDays]
   );
 
-  const archivedTotal = useMemo(() => 
-    archivedExpensesList.reduce((sum, e) => sum + e.amount, 0),
-    [archivedExpensesList]
-  );
-
-  // ── Computed for 7-Day Live Expenses ────────────────────────────────────────
+  // ── Computed for the chosen days ────────────────────────────────────────────
   const filteredExpenses = useMemo(() => {
-    let result = [...liveExpensesList];
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
-
-    if (liveDateFilter === 'Today') {
-      result = result.filter(e => new Date(e.date) >= startOfToday);
-    } else if (liveDateFilter === 'Yesterday') {
-      const startOfYesterday = new Date(startOfToday);
-      startOfYesterday.setDate(startOfYesterday.getDate() - 1);
-      result = result.filter(e => {
-        const d = new Date(e.date);
-        return d >= startOfYesterday && d < startOfToday;
-      });
-    } else if (liveDateFilter === 'Last3Days') {
-      const startOf3Days = new Date(startOfToday);
-      startOf3Days.setDate(startOf3Days.getDate() - 2);
-      result = result.filter(e => {
-        const d = new Date(e.date);
-        return d >= startOf3Days;
-      });
-    }
+    let result = liveExpensesList.filter(rangeFilter(range, today));
 
     // Category Filter
     if (categoryFilter !== 'All') {
@@ -194,9 +174,9 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
     }
 
     return result.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [liveExpensesList, liveDateFilter, categoryFilter, searchQuery]);
+  }, [liveExpensesList, range, today, categoryFilter, searchQuery]);
 
-  // Metrics for 7-Day View
+  // Metrics for the chosen days
   const totalExpenses = useMemo(() => filteredExpenses.reduce((sum, e) => sum + e.amount, 0), [filteredExpenses]);
   const maxExpense = useMemo(() => filteredExpenses.length ? Math.max(...filteredExpenses.map(e => e.amount)) : 0, [filteredExpenses]);
 
@@ -210,30 +190,17 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
   }, [filteredExpenses]);
 
   const trendData = useMemo(() => {
-    const days: { dateStr: string; key: string; Amount: number }[] = [];
-    const now = new Date();
-    
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - i);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      days.push({ dateStr, key, Amount: 0 });
-    }
-
+    const totals = new Map<string, number>();
     filteredExpenses.forEach(e => {
-      const expDate = new Date(e.date);
-      if (!isNaN(expDate.getTime())) {
-        const key = `${expDate.getFullYear()}-${String(expDate.getMonth() + 1).padStart(2, '0')}-${String(expDate.getDate()).padStart(2, '0')}`;
-        const dayItem = days.find(d => d.key === key);
-        if (dayItem) {
-          dayItem.Amount += e.amount;
-        }
-      }
+      const key = expenseDay(e.date);
+      totals.set(key, (totals.get(key) || 0) + e.amount);
     });
-
-    return days;
-  }, [filteredExpenses]);
+    return rangeDays(range, today).map(key => ({
+      key,
+      dateStr: new Date(`${key}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+      Amount: totals.get(key) || 0,
+    }));
+  }, [filteredExpenses, range, today]);
 
   // ── Handlers ────────────────────────────────────────────────────────────────
   const openAddPanel = () => {
@@ -242,7 +209,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
       amount: '',
       category: 'Miscellaneous',
       description: '',
-      date: new Date().toISOString().split('T')[0],
+      date: expenseToday(),
       paymentMethod: 'Credit Card'
     });
     setIsSlidePanelOpen(true);
@@ -254,7 +221,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
       amount: e.amount.toString(),
       category: e.category,
       description: e.description,
-      date: new Date(e.date).toISOString().split('T')[0],
+      date: expenseDay(e.date),
       paymentMethod: e.paymentMethod
     });
     setIsSlidePanelOpen(true);
@@ -282,7 +249,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
         notify.error(res.error || 'Failed to update');
       }
     } else {
-      const isLive = isWithinSevenDays(payload.date);
+      const isLive = rangeFilter('7')(payload);
       // 🚀 0ms ZERO-DELAY INSTANT FEEDBACK (Sound + Toast + Topbar Badge)
       notify.instant({
         type: 'system',
@@ -339,7 +306,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `daily-expenses-${new Date().toISOString().split('T')[0]}.csv`);
+      link.setAttribute('download', `daily-expenses-${expenseToday()}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -372,10 +339,11 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
         </PageHeader>
         <Tabs
           label="Expenses"
-          value={activeTab}
+          value={activeTab === 'expenses' ? view : activeTab}
           onChange={handleTabChange}
           items={[
-            { id: 'expenses', label: 'Last 7 days', count: liveExpensesList.length },
+            { id: '7', label: '7 days', count: lastSevenDays.length },
+            { id: '30', label: '30 days', count: lastThirtyDays.length },
             { id: 'archive', label: 'Archive', count: archivedExpensesList.length },
             { id: 'loans', label: 'Loans' },
           ]}
@@ -385,10 +353,10 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
           <>
           <Figures
             items={[
-              { label: 'Last 7 days', value: formatCurrency(totalExpenses), note: `${filteredExpenses.length} expenses` },
-              { label: 'Per day', value: formatCurrency(Math.round(totalExpenses / 7)), note: 'Average of the last 7 days' },
+              { label: EXPENSE_RANGES[range].label, value: formatCurrency(totalExpenses), note: `${filteredExpenses.length} expenses` },
+              { label: 'Per day', value: formatCurrency(Math.round(totalExpenses / EXPENSE_RANGES[range].days)), note: EXPENSE_RANGES[range].days > 1 ? `Average of the last ${EXPENSE_RANGES[range].days} days` : EXPENSE_RANGES[range].label },
               { label: 'Largest', value: formatCurrency(maxExpense), note: 'Single expense' },
-              { label: 'Archive', value: formatCurrency(archivedTotal), note: `${archivedExpensesList.length} older expenses`, onClick: () => handleTabChange('archive') },
+              { label: view === '7' ? 'Archive' : 'Older than 30 days', value: formatCurrency(olderExpenses.total), note: view === '7' ? `${olderExpenses.count} older expenses` : `${olderExpenses.count} expenses, in the archive`, onClick: () => handleTabChange('archive') },
             ]}
           />
 
@@ -401,7 +369,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                 {trendData.length <= 2 ? (
                   <BarChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-black/5 dark:text-white/5" vertical={false} />
-                    <XAxis dataKey="dateStr" stroke="currentColor" className="text-secondary" fontSize={13} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="dateStr" stroke="currentColor" className="text-secondary" fontSize={13} tickLine={false} axisLine={false} minTickGap={16} />
                     <YAxis stroke="currentColor" className="text-secondary" fontSize={13} tickLine={false} axisLine={false} tickFormatter={v => `৳${v/1000}k`} />
                     <Tooltip 
                       cursor={{ fill: 'currentColor', opacity: 0.05 }}
@@ -431,7 +399,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-black/5 dark:text-white/5" vertical={false} />
-                    <XAxis dataKey="dateStr" stroke="currentColor" className="text-secondary" fontSize={13} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="dateStr" stroke="currentColor" className="text-secondary" fontSize={13} tickLine={false} axisLine={false} minTickGap={16} />
                     <YAxis stroke="currentColor" className="text-secondary" fontSize={13} tickLine={false} axisLine={false} tickFormatter={v => `৳${v/1000}k`} />
                     <Tooltip 
                       contentStyle={{ backgroundColor: 'transparent', border: 'none' }}
@@ -488,7 +456,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
           </motion.div>
         </motion.div>
 
-        {/* ── 7-Day Window Active Notice Banner ─────────────────────────────── */}
+        {/* ── What this view shows, and where the rest is ────────────────────── */}
         <motion.div variants={itemVariants} className="p-4 sm:p-5 rounded-3xl bg-brand/10 border border-brand/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-brand/20 border border-brand/30 flex items-center justify-center text-brand-ink shrink-0 shadow-sm">
@@ -497,14 +465,16 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
             <div>
               <div className="flex items-center gap-2">
                 <h4 className="text-xs sm:text-sm font-heading font-extrabold text-primary">
-                  Last 7 days
+                  {EXPENSE_RANGES[view].label}
                 </h4>
                 <span className="text-[13px] font-bold px-2 py-0.5 rounded-full bg-brand/15 text-brand-ink border border-brand/30">
                   Updates daily
                 </span>
               </div>
               <p className="text-[13px] text-secondary mt-0.5">
-                Showing expenditures from the last 7 days. Older items ({archivedExpensesList.length} records • {formatCurrency(archivedTotal)}) automatically move to the Archive vault.
+                {view === '7'
+                  ? <>Showing expenses from the last 7 days. Older ones ({archivedExpensesList.length} records • {formatCurrency(olderExpenses.total)}) are in the Archive.</>
+                  : <>Showing expenses from the last 30 days. The Archive keeps everything older than 7 days, so {archivedExpensesList.length - olderExpenses.count} of these are there too.</>}
               </p>
             </div>
           </div>
@@ -525,7 +495,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
             <div className="flex items-center gap-2.5 w-full md:w-auto">
               <div className="relative flex-1 md:w-64 group">
                 <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary group-focus-within:text-brand-ink transition-colors" />
-                <input type="text" placeholder="Search 7-day expenses..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+                <input type="text" placeholder={`Search the last ${view} days...`} value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
                   className="control pl-9" />
               </div>
             </div>
@@ -537,12 +507,14 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                 {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
               
-              <select value={liveDateFilter} onChange={e => setLiveDateFilter(e.target.value as any)}
+              <select aria-label="Days" value={range}
+                onChange={e => {
+                  const days = e.target.value as ExpenseRange;
+                  if (days === '7' || days === '30') handleTabChange(days);
+                  else setRange(days);
+                }}
                 className="control pr-8 md:w-auto">
-                <option value="All7Days">All (Last 7 Days)</option>
-                <option value="Today">Today</option>
-                <option value="Yesterday">Yesterday</option>
-                <option value="Last3Days">Last 3 Days</option>
+                {(['7', '30', 'today', 'yesterday', '3'] as const).map(id => <option key={id} value={id}>{EXPENSE_RANGES[id].label}</option>)}
               </select>
             </div>
           </div>
@@ -575,7 +547,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                   filteredExpenses.map((e, i) => {
                     const catColor = CATEGORY_COLORS[e.category] || '#64748B';
                     return (
-                      <motion.tr key={e._id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.01 }}
+                      <motion.tr key={e._id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 20) * 0.01 }}
                         className="hover:bg-surface-raised transition-colors group cursor-pointer"
                         onClick={() => openEditPanel(e)}>
                         <td className="pl-5 pr-4 py-3.5 w-[40%]">
@@ -714,11 +686,11 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
             <ArchiveExpensesTab
               archivedExpenses={archivedExpensesList}
-              liveCount={liveExpensesList.length}
+              liveCount={lastSevenDays.length}
               liveTotal={liveTotal}
               onEditExpense={openEditPanel}
               onDeleteExpense={handleDelete}
-              onBackToLive={() => handleTabChange('expenses')}
+              onBackToLive={() => handleTabChange('7')}
               categoryColors={CATEGORY_COLORS}
               formatCurrency={formatCurrency}
             />

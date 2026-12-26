@@ -98,7 +98,7 @@ export function Dashboard() {
 const expensesTop = (buttons: string[]) => (
   <>
     <Header title="w-28" note="w-72" buttons={buttons} />
-    <Pills widths={['w-20', 'w-16', 'w-10']} />
+    <Pills widths={['w-14', 'w-16', 'w-20', 'w-10']} />
   </>
 );
 
