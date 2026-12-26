@@ -1,0 +1,158 @@
+name: Database restore test
+
+# Restores the newest daily backup into a throwaway MongoDB inside the runner and compares it
+# with the live database, which is only read, through the read-only backup user.
+# Steps for a real restore: docs/operations/BACKUP.md
+#
+# The logs are public: print counts, sizes and pass or fail only, and upload nothing.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/backup-restore-test] # TEMPORARY
+
+concurrency:
+  group: db-restore-test
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  restore:
+    name: Download, decrypt, restore, compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Find the newest daily backup
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/db-backup.yml/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+            --jq '.artifacts[] | select(.name | startswith("injaazh-db-")) | "name=\(.name)"' >> "$GITHUB_OUTPUT"
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+
+      - name: Download it
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.newest.outputs.name }}
+          run-id: ${{ steps.newest.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: backup
+
+      - name: Check the checksum and decrypt
+        env:
+          NAME: ${{ steps.newest.outputs.name }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd backup
+          sha256sum -c "$NAME.sha256"
+          mkdir "$RUNNER_TEMP/plain"
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 \
+            --output "$RUNNER_TEMP/plain/injaazh-db.archive.gz" \
+            --decrypt "$NAME.archive.gz.gpg" 3<<<"$PASSPHRASE" 2>/dev/null
+          echo "Decrypted: $(stat -c %s "$RUNNER_TEMP/plain/injaazh-db.archive.gz") bytes"
+          # injaazh-db-YYYYMMDD-HHMMSS, in UTC
+          t=${NAME#injaazh-db-}
+          echo "DUMPED_AT=${t:0:4}-${t:4:2}-${t:6:2}T${t:9:2}:${t:11:2}:${t:13:2}Z" >> "$GITHUB_ENV"
+
+      - name: Start an empty MongoDB in this runner
+        run: |
+          # The TTL monitor would delete expired entries before they can be counted.
+          docker run -d --name restore --network host \
+            -v "$PWD/scripts:/scripts:ro" -v "$RUNNER_TEMP/plain:/plain" \
+            mongo:8.0 --bind_ip 127.0.0.1 --setParameter ttlMonitorEnabled=false > /dev/null 2>&1
+          for _ in $(seq 30); do
+            docker exec restore mongosh --quiet --eval 'db.version()' 2>/dev/null && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Restore, as in step 4 of the guide
+        run: |
+          set -uo pipefail
+          start=$(date +%s)
+          docker exec restore mongorestore --uri="mongodb://127.0.0.1:27017" \
+            --archive=/plain/injaazh-db.archive.gz --gzip \
+            --nsFrom='injaazh_os.*' --nsTo='injaazh_restore_test.*' > "$RUNNER_TEMP/restore.log" 2>&1
+          code=$?
+          # The full log can hold values of documents that failed, so only the totals are shown.
+          grep -oE '[0-9]+ document\(s\) (restored successfully|failed to restore)' "$RUNNER_TEMP/restore.log"
+          echo "mongorestore exit code $code, $(( $(date +%s) - start )) s"
+          docker exec restore mongosh --quiet --eval '
+            const names = db.adminCommand({ listDatabases: 1 }).databases.map((d) => d.name)
+              .filter((n) => !["admin", "config", "local"].includes(n));
+            print("Restored under the expected name only: " + (names.join() === "injaazh_restore_test"));
+            quit(names.join() === "injaazh_restore_test" ? 0 : 1)'
+          test $code -eq 0
+
+      - name: Compare with the live database (read only)
+        env:
+          LIVE_URI: ${{ secrets.BACKUP_MONGODB_URI }}
+        run: |
+          docker exec -e DUMPED_AT -e REFERENCE_URI="$LIVE_URI" \
+            -e RESTORED_URI="mongodb://127.0.0.1:27017/injaazh_restore_test" \
+            restore mongosh --quiet --nodb /scripts/db-restore-check.js 2>/dev/null
+
+      - name: Can the backup user write? (TEMPORARY)
+        if: always()
+        env:
+          LIVE_URI: ${{ secrets.BACKUP_MONGODB_URI }}
+        run: |
+          docker exec -e LIVE_URI restore mongosh --quiet --nodb --eval '
+            try {
+              const d = connect(process.env.LIVE_URI);
+              const p = d.runCommand({ connectionStatus: 1, showPrivileges: true }).authInfo.authenticatedUserPrivileges;
+              const w = ["insert", "update", "remove", "dropCollection", "dropDatabase", "createIndex"];
+              print("privileges listed: " + p.length + ", can write: " + p.some((x) => x.actions.some((a) => w.includes(a))));
+              print("server " + d.version());
+            } catch (e) { print("not checked: " + (e.codeName || e.name)); }' 2>/dev/null
+
+      - name: Fresh dump, restore and compare (TEMPORARY)
+        if: always()
+        env:
+          LIVE_URI: ${{ secrets.BACKUP_MONGODB_URI }}
+        run: |
+          set -uo pipefail
+          DUMPED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          docker exec -e LIVE_URI restore sh -c 'mongodump --uri="$LIVE_URI" --archive=/tmp/fresh.gz --gzip --quiet' > /dev/null 2>&1
+          echo "dump exit code $?"
+          docker exec restore mongorestore --archive=/tmp/fresh.gz --gzip --nsFrom='injaazh_os.*' --nsTo='fresh.*' 2>&1 \
+            | grep -oE '[0-9]+ document\(s\) (restored successfully|failed to restore)'
+          docker exec -e DUMPED_AT="$DUMPED_AT" -e REFERENCE_URI="$LIVE_URI" -e RESTORED_URI="mongodb://127.0.0.1:27017/fresh" \
+            restore mongosh --quiet --nodb /scripts/db-restore-check.js 2>/dev/null
+
+      - name: Replace a damaged database, as in step 5 of the guide (TEMPORARY)
+        if: always()
+        run: |
+          set -uo pipefail
+          A="--archive=/plain/injaazh-db.archive.gz --gzip"
+          docker exec restore mongorestore --uri=mongodb://127.0.0.1:27017 $A > /dev/null 2>&1
+          docker exec restore mongosh --quiet mongodb://127.0.0.1:27017/injaazh_os --eval '
+            for (const c of db.getCollectionNames().slice(0, 20)) {
+              db[c].deleteMany({ $expr: { $lt: [{ $rand: {} }, 0.5] } });
+              db[c].updateMany({}, { $set: { damaged: true } });
+            }' > /dev/null 2>&1
+          docker exec restore mongorestore --uri=mongodb://127.0.0.1:27017/injaazh_os $A --drop 2>&1 \
+            | grep -oE '[0-9]+ document\(s\) (restored successfully|failed to restore)'
+          docker exec -e STRICT=1 -e REFERENCE_URI="mongodb://127.0.0.1:27017/injaazh_restore_test" \
+            -e RESTORED_URI="mongodb://127.0.0.1:27017/injaazh_os" \
+            restore mongosh --quiet --nodb /scripts/db-restore-check.js 2>/dev/null
+
+      - name: Remove the plain copy
+        if: always()
+        run: |
+          docker rm -f restore > /dev/null 2>&1 || true
+          sudo rm -rf "$RUNNER_TEMP/plain" "$RUNNER_TEMP/restore.log"
