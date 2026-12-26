@@ -172,6 +172,7 @@ test('starting from the receipt: an expense from the archive gets it, and it goe
   await save(page);
   await expect(page.getByText('Expense and receipt saved')).toBeVisible();
 
+  // Straight on to the other lists, without a reload in between.
   await tab(page, /^30 days/).click();
   await expect(row(page, name).getByRole('link', { name: /^Open the receipt/ })).toBeVisible();
   await tab(page, /^Archive/).click();
