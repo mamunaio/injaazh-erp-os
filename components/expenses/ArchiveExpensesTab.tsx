@@ -8,6 +8,8 @@ import { format, differenceInDays } from 'date-fns';
 import toast from 'react-hot-toast';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import DatePicker from '@/components/ui/DatePicker';
+import { ReceiptButton } from '@/components/expenses/Receipt';
+import type { ExpenseReceipt } from '@/lib/receipts';
 
 export interface ExpenseItem {
   _id: string;
@@ -16,6 +18,7 @@ export interface ExpenseItem {
   description: string;
   date: string;
   paymentMethod: string;
+  receipt?: ExpenseReceipt;
 }
 
 interface ArchiveExpensesTabProps {
@@ -23,6 +26,7 @@ interface ArchiveExpensesTabProps {
   liveCount: number;
   liveTotal: number;
   onEditExpense: (expense: ExpenseItem) => void;
+  onOpenReceipt: (expense: ExpenseItem) => void;
   onDeleteExpense: (id: string) => Promise<void>;
   onBackToLive?: () => void;
   categoryColors: Record<string, string>;
@@ -36,6 +40,7 @@ export default function ArchiveExpensesTab({
   archivedExpenses,
   liveCount,
   onEditExpense,
+  onOpenReceipt,
   onDeleteExpense,
   onBackToLive,
   categoryColors,
@@ -233,7 +238,7 @@ export default function ArchiveExpensesTab({
   const handleDelete = async (e: ExpenseItem) => {
     const confirmed = await confirm({
       title: 'Delete Archived Expense?',
-      message: `Are you sure you want to permanently delete "${e.description}" (${formatCurrency(e.amount)}) from the archive?`,
+      message: `Are you sure you want to permanently delete "${e.description}" (${formatCurrency(e.amount)})${e.receipt ? ' and its receipt' : ''} from the archive?`,
       confirmText: 'Delete Permanently',
       variant: 'danger'
     });
@@ -509,8 +514,9 @@ export default function ArchiveExpensesTab({
                             <span className="block font-heading font-bold text-primary truncate group-hover:text-amber-500 transition-colors">
                               {e.description}
                             </span>
-                            <span className="text-[13px] text-secondary">
+                            <span className="flex items-center gap-2 text-[13px] text-secondary whitespace-nowrap">
                               ID: {e._id.slice(-6).toUpperCase()}
+                              <ReceiptButton expense={e} onOpen={() => onOpenReceipt(e)} />
                             </span>
                           </div>
                         </div>

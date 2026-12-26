@@ -284,6 +284,17 @@ export async function requireApiWriteAuth(req?: Request): Promise<
 }
 
 /**
+ * Enforces API authentication and the owner role, for the owner's private data.
+ */
+export async function requireApiOwnerAuth(req?: Request): Promise<
+  { user: UserJwtPayload; errorResponse?: never } | { user?: never; errorResponse: NextResponse }
+> {
+  const auth = await requireApiAuth(req);
+  if (auth.user && auth.user.role !== 'owner') return { errorResponse: apiForbiddenResponse() };
+  return auth;
+}
+
+/**
  * Backwards compatible helper for server actions and routes.
  */
 export const getAuthUser = async (req?: Request): Promise<UserJwtPayload | null> => {
