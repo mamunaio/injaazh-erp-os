@@ -92,7 +92,8 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
 
   useEffect(() => { setExpenses(initialExpenses); }, [initialExpenses]);
 
-  // Sync route on popstate or URL
+  // The layout starts the page anew when the address changes between Archive and the rest,
+  // so the address alone says which tab is open.
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname;
@@ -101,9 +102,12 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
         setActiveTab('archive');
       } else if (searchParams.get('tab') === 'loans') {
         setActiveTab('loans');
-      } else if (searchParams.get('days') === '30') {
-        setView('30');
-        setRange('30');
+      } else {
+        setActiveTab('expenses');
+        if (searchParams.get('days') === '30') {
+          setView('30');
+          setRange('30');
+        }
       }
     }
   }, []);

@@ -90,6 +90,17 @@ test('an archived expense can be added, edited, moved by its date and deleted', 
   await expect(row(page, name)).toHaveCount(0);
 });
 
+test('the first press on a tab works after opening the archive directly', async ({ page }) => {
+  for (const [name, shows] of [[/^30 days/, 'Average of the last 30 days'], [/^7 days/, 'Average of the last 7 days'], [/^Loans/, 'Net Balance']] as const) {
+    await page.goto('/daily-expenses/archive');
+    await expect(page.getByRole('heading', { name: 'Older expenses' })).toBeVisible();
+    await tab(page, name).click();
+    await expect(page.getByText(shows)).toBeVisible();
+    await expect(tab(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('heading', { name: 'Older expenses' })).toHaveCount(0);
+  }
+});
+
 test('every button of a loan opens its window', async ({ page }) => {
   const person = `E2E person ${Date.now()}`;
   await page.goto('/daily-expenses?tab=loans');
