@@ -88,11 +88,13 @@ Database Tools to `PATH` and open Git Bash again.
       ```
 
       To bring back a single collection and leave the rest alone, add for example
-      `--nsInclude='injaazh_os.dailyexpenses'`.
+      `--nsInclude='injaazh_os.dailyexpenses'` **and take the database name out of the URI**
+      (`...mongodb.net/`, not `...mongodb.net/injaazh_os`). With a name in the URI `--nsInclude` is
+      ignored and everything is replaced.
    4. The last line must say `0 document(s) failed to restore`. Start the app, sign in and look
       around.
-   5. Pause every campaign that sent mail after the backup, or take the people who already got it
-      out, and only then switch `outreach-send` on again.
+   5. Under Outreach, pause every campaign that sent mail after the backup, because the ERP no longer
+      knows who got it. Only then switch `outreach-send` on again.
 
 Delete the decrypted `injaazh-db.archive.gz` when you are done. It holds all ERP data in plain form.
 
