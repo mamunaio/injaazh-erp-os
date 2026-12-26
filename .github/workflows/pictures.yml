@@ -29,8 +29,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e:seed
-      - run: npx tsx tests/e2e/shots-seed.ts
-      - run: npx playwright test shots.spec.ts
+      - run: CI= npx playwright test daily-expenses.spec.ts
       - if: always()
         run: |
           mkdir -p shots && cp -r test-results shots/ 2>/dev/null || true
