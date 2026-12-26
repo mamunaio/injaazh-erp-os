@@ -269,7 +269,7 @@ export default function ArchiveExpensesTab({
               </span>
             </div>
             <p className="text-xs text-secondary mt-0.5">
-              The newest of these are also under 30 days
+              The 30 days tab shows the newest of these too
             </p>
           </div>
         </div>
