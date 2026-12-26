@@ -4,7 +4,7 @@
  * Verifies:
  * 1. A LinkedIn lead saves without an email; an email prospect, old records included, still needs one.
  * 2. Steps, names, links and dates of a LinkedIn lead.
- * 3. Spreadsheet import: LinkedIn rows, unchanged email rows, reasons for rows left out, no duplicates.
+ * 3. Spreadsheet import: LinkedIn rows, email rows, reasons for rows left out, no duplicates, no blocked addresses.
  * 4. The email engine never picks up a LinkedIn lead and email events never move one along.
  *
  * All people here are invented. Run via: npx tsx tests/security/phase06c-linkedin-leads.test.ts
@@ -154,6 +154,38 @@ runner.test('3.4: importing the same LinkedIn list twice adds nobody twice', () 
   eq(planProspectImport(rows, saved).toAdd.length, 0, 'same profile');
   eq(planProspectImport(rows, [{ ...saved[0], linkedinUrl: '' }]).toAdd.length, 0, 'same name and company');
   eq(planProspectImport(rows, [{ company: 'Oak Realty', contactName: 'Alex Moran', linkedinUrl: '' }]).toAdd.length, 1, 'an email prospect is not the same record');
+});
+
+const emailRow = { Company: 'Oak Lane Painting', 'Business Email': 'Dana@oaklane.test', Website: 'https://www.oaklane.test/', Status: 'New' };
+
+runner.test('3.5: a business that is already in Prospects is not added again', () => {
+  const rows = [{ row: 2, cells: emailRow }];
+  const saved = planProspectImport(rows, []).toAdd.map((a) => a.prospect);
+  eq(planProspectImport(rows, saved).skipped.map((s) => s.reason), ['Already in Prospects.'], 'same row');
+  const add = (cells: object) => planProspectImport([{ row: 2, cells: { ...emailRow, ...cells } }], saved).toAdd.length;
+  eq(add({ 'Business Email': 'info@oaklane.test' }), 0, 'other address, same website');
+  eq(add({ Website: '' }), 0, 'same address, no website');
+  eq(add({ 'Business Email': 'ann@fernhill.test', Website: 'http://fernhill.test' }), 1, 'another business');
+  eq(planProspectImport([...rows, { row: 3, cells: emailRow }], []).toAdd.length, 1, 'twice in one sheet');
+  const onLinkedIn = [{ company: 'Oak Lane', contactName: 'Dana Whitlock', linkedinUrl: '', channel: 'linkedin' as const, businessEmail: 'dana@oaklane.test' }];
+  eq(planProspectImport(rows, onLinkedIn).toAdd.length, 0, 'already followed on LinkedIn');
+});
+
+runner.test('3.6: a shared Facebook address does not make two businesses one', () => {
+  const page = { Website: 'https://www.facebook.com/somepage' };
+  const rows = [
+    { row: 2, cells: { ...emailRow, ...page } },
+    { row: 3, cells: { ...emailRow, ...page, Company: 'Fern Hill Painting', 'Business Email': 'ann@fernhill.test' } },
+  ];
+  eq(planProspectImport(rows, []).toAdd.length, 2, 'both added');
+});
+
+runner.test('3.7: nobody on the do-not-email list or already written to gets in as new', () => {
+  const blocked = new Map([['dana@oaklane.test', 'On the do-not-email list.']]);
+  const plan = (status: string) => planProspectImport([{ row: 2, cells: { ...emailRow, Status: status } }], [], blocked);
+  eq(plan('New').skipped.map((s) => s.reason), ['On the do-not-email list.'], 'new');
+  eq(plan('Verified').toAdd.length, 0, 'verified');
+  eq(plan('Follow-up 1').toAdd.length, 1, 'a record of what already happened');
 });
 
 const prospects = memModel(LeadGenProspectModel, 'prospect');

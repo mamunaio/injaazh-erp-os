@@ -80,7 +80,23 @@ export function readProspectRow(row: Record<string, unknown>): { prospect: NewPr
   };
 }
 
-type LeadIdentity = Pick<Prospect, 'channel' | 'company' | 'contactName' | 'linkedinUrl'>;
+type LeadIdentity = Pick<Prospect, 'channel' | 'company' | 'contactName' | 'linkedinUrl'> &
+  Partial<Pick<Prospect, 'businessEmail' | 'website'>>;
+
+/** Pages on these sites belong to many businesses, so a shared address there says nothing. */
+const SHARED_HOSTS = /(^|\.)(facebook|instagram|linkedin|yelp|google|linktr|nextdoor)\.[a-z.]+$/;
+
+/** The business's own website without "www", or '' when there is none. */
+function siteOf(website: string | undefined): string {
+  const text = (website || '').trim();
+  if (!text) return '';
+  try {
+    const host = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`).hostname.toLowerCase().replace(/^www\./, '');
+    return host.includes('.') && !SHARED_HOSTS.test(host) ? host : '';
+  } catch {
+    return '';
+  }
+}
 
 /** Every way one LinkedIn lead can be recognised: the profile address, and the name with the company. */
 function leadKeys(p: LeadIdentity): string[] {
@@ -89,15 +105,28 @@ function leadKeys(p: LeadIdentity): string[] {
   return [profile, person].filter(Boolean);
 }
 
+/** Every way a business we would mail can be recognised: its address and its website. */
+function mailKeys(p: LeadIdentity): string[] {
+  const email = (p.businessEmail || '').trim().toLowerCase();
+  const site = siteOf(p.website);
+  return [email && `mail:${email}`, site && `site:${site}`].filter(Boolean) as string[];
+}
+
 /**
- * Sorts a sheet into prospects to add and rows to report back. A LinkedIn lead that is already
- * saved, or listed twice, is left out, so importing the same list again is harmless.
+ * Sorts a sheet into prospects to add and rows to report back. A lead that is already saved, or
+ * listed twice, is left out, so importing the same list again is harmless. An email lead is also
+ * left out when the business is already followed on LinkedIn, so nobody hears from us twice.
+ *
+ * `blocked` says why an address must not get a first mail. It counts for rows nobody has written to
+ * yet; a row with a later status records what already happened.
  */
 export function planProspectImport(
   rows: { row: number; cells: Record<string, unknown> }[],
-  existing: LeadIdentity[]
+  existing: LeadIdentity[],
+  blocked: Map<string, string> = new Map()
 ): { toAdd: { row: number; prospect: NewProspect }[]; skipped: SkippedRow[] } {
-  const known = new Set(existing.filter(isLinkedIn).flatMap(leadKeys));
+  const knownLeads = new Set(existing.filter(isLinkedIn).flatMap(leadKeys));
+  const knownBusinesses = new Set(existing.flatMap(mailKeys));
   const toAdd: { row: number; prospect: NewProspect }[] = [];
   const skipped: SkippedRow[] = [];
 
@@ -108,14 +137,17 @@ export function planProspectImport(
       continue;
     }
     const { prospect } = read;
-    if (isLinkedIn(prospect)) {
-      const keys = leadKeys(prospect);
-      if (keys.some((k) => known.has(k))) {
-        skipped.push({ row, name: prospectTitle(prospect), reason: 'Already in Prospects.' });
-        continue;
-      }
-      keys.forEach((k) => known.add(k));
+    const linkedin = isLinkedIn(prospect);
+    const [known, keys] = linkedin ? [knownLeads, leadKeys(prospect)] : [knownBusinesses, mailKeys(prospect)];
+    const isNew = prospect.status === 'New' || prospect.status === 'Verified';
+    const reason = keys.some((k) => known.has(k))
+      ? 'Already in Prospects.'
+      : !linkedin && isNew && blocked.get(prospect.businessEmail.toLowerCase());
+    if (reason) {
+      skipped.push({ row, name: prospectTitle(prospect), reason });
+      continue;
     }
+    keys.forEach((k) => known.add(k));
     toAdd.push({ row, prospect });
   }
   return { toAdd, skipped };
