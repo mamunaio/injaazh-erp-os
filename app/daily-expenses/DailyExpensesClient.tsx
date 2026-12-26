@@ -3,13 +3,14 @@
 import { Figures, PageHeader, primaryButton, quietButton, Tabs } from '@/components/ui/page';
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Plus, FileText, Download, X, Loader2, CreditCard, Trash2, UploadCloud, CheckCircle2, Paperclip, Archive, Clock, ArrowRight } from 'lucide-react';
+import { Search, Plus, FileText, Download, X, Loader2, CreditCard, Trash2, UploadCloud, CheckCircle2, Archive, Clock, ArrowRight } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, Legend, BarChart, Bar
 } from 'recharts';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 import { notify } from '@/lib/notify';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import DatePicker from '@/components/ui/DatePicker';
@@ -17,6 +18,9 @@ import DatePicker from '@/components/ui/DatePicker';
 import { createDailyExpense, updateDailyExpense, deleteDailyExpense } from '@/app/actions/dailyExpenseActions';
 import BorrowLendTab from '@/components/expenses/BorrowLendTab';
 import ArchiveExpensesTab from '@/components/expenses/ArchiveExpensesTab';
+import { ReceiptButton, ReceiptField, ReceiptViewer, UploadReceiptDialog, type ReceiptChange } from '@/components/expenses/Receipt';
+import { removeReceipt, saveReceipt } from '@/lib/receiptFile';
+import type { ExpenseReceipt } from '@/lib/receipts';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { EXPENSE_RANGES, expenseDay, expenseToday, rangeDays, rangeFilter, type ExpenseRange, type ExpenseView } from '@/lib/dailyExpenses';
 
@@ -28,6 +32,7 @@ interface Expense {
   description: string;
   date: string;
   paymentMethod: string;
+  receipt?: ExpenseReceipt;
 }
 
 interface ExpensesClientProps {
@@ -63,6 +68,7 @@ const formatDate = (date: string | Date) =>
 
 export default function DailyExpensesClient({ initialExpenses, initialLoans, defaultTab = 'expenses' }: ExpensesClientProps) {
   const { confirm } = useConfirm();
+  const router = useRouter();
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
   const [activeTab, setActiveTab] = useState<'expenses' | 'archive' | 'loans'>(defaultTab);
   
@@ -75,8 +81,13 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   
   const [isSlidePanelOpen, setIsSlidePanelOpen] = useState(false);
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  useScrollLock(isSlidePanelOpen || isUploadModalOpen);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  useScrollLock(isSlidePanelOpen);
+  /** The expense whose receipt is on the screen. */
+  const [openReceipt, setOpenReceipt] = useState<Expense | null>(null);
+  /** What the open form will do with the receipt when it is saved. */
+  const [receiptChange, setReceiptChange] = useState<ReceiptChange>(null);
+  const [saveError, setSaveError] = useState('');
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -207,8 +218,10 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
   }, [filteredExpenses, range, today]);
 
   // ── Handlers ────────────────────────────────────────────────────────────────
-  const openAddPanel = () => {
+  const openAddPanel = (receipt: ReceiptChange = null) => {
     setEditingExpense(null);
+    setReceiptChange(receipt);
+    setSaveError('');
     setFormData({
       amount: '',
       category: 'Miscellaneous',
@@ -219,8 +232,10 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
     setIsSlidePanelOpen(true);
   };
 
-  const openEditPanel = (e: Expense) => {
+  const openEditPanel = (e: Expense, receipt: ReceiptChange = null) => {
     setEditingExpense(e);
+    setReceiptChange(receipt);
+    setSaveError('');
     setFormData({
       amount: e.amount.toString(),
       category: e.category,
@@ -231,9 +246,32 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
     setIsSlidePanelOpen(true);
   };
 
+  const closePanel = () => {
+    // While it is being saved the form stays, so that a failure is seen.
+    if (!isSubmitting) setIsSlidePanelOpen(false);
+  };
+
+  /** The second step of saving, once the expense itself is saved. The form stays open when it fails. */
+  const saveReceiptOf = async (expense: Expense, change: NonNullable<ReceiptChange>) => {
+    const res = change === 'remove' ? await removeReceipt(expense._id) : await saveReceipt(expense._id, change.file);
+    if (!res.success) {
+      setEditingExpense(expense);
+      setSaveError(`The expense is saved, but ${change === 'remove' ? 'its receipt was not removed' : 'the receipt was not'}. ${res.error} Press Save Expense to try again.`);
+      notify.error(change === 'remove' ? 'Receipt not removed' : 'Receipt not saved');
+      return false;
+    }
+    setExpenses(prev => prev.map(x => x._id === expense._id ? { ...x, receipt: res.receipt ?? undefined } : x));
+    // Saving the expense already sent the page its new list, but from before the receipt. Without
+    // a newer one that list would win, at once or when the Archive opens.
+    router.refresh();
+    setIsSlidePanelOpen(false);
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSaveError('');
 
     const payload = {
       amount: parseFloat(formData.amount),
@@ -243,48 +281,66 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
       paymentMethod: formData.paymentMethod
     };
 
-    if (editingExpense) {
-      notify.edit('Expense updated');
-      setIsSlidePanelOpen(false);
-      const res = await updateDailyExpense(editingExpense._id, payload);
-      if (res.success) {
-        setExpenses(prev => prev.map(x => x._id === editingExpense._id ? { ...x, ...payload } : x));
-        // A new date can move it to another tab, so say where it went.
-        const isRecent = rangeFilter('7');
-        if (isRecent(editingExpense) !== isRecent(payload)) {
-          toast(isRecent(payload) ? 'Moved out of the Archive, now under 7 days' : 'Moved to the Archive (> 7 days old)', { icon: '📦' });
+    try {
+      if (editingExpense) {
+        if (!receiptChange) {
+          notify.edit('Expense updated');
+          setIsSlidePanelOpen(false);
+        }
+        const res = await updateDailyExpense(editingExpense._id, payload);
+        if (res.success) {
+          setExpenses(prev => prev.map(x => x._id === editingExpense._id ? { ...x, ...payload } : x));
+          // A new date can move it to another tab, so say where it went.
+          const isRecent = rangeFilter('7');
+          if (isRecent(editingExpense) !== isRecent(payload)) {
+            toast(isRecent(payload) ? 'Moved out of the Archive, now under 7 days' : 'Moved to the Archive (> 7 days old)', { icon: '📦' });
+          }
+          if (receiptChange && (await saveReceiptOf({ ...editingExpense, ...payload }, receiptChange))) {
+            notify.edit(receiptChange === 'remove' ? 'Expense updated, receipt removed' : 'Expense and receipt saved');
+          }
+        } else {
+          if (receiptChange) setSaveError('Nothing was saved. Try again.');
+          notify.error(res.error || 'Failed to update');
         }
       } else {
-        notify.error(res.error || 'Failed to update');
-      }
-    } else {
-      const isLive = rangeFilter('7')(payload);
-      // 🚀 0ms ZERO-DELAY INSTANT FEEDBACK (Sound + Toast + Topbar Badge)
-      notify.instant({
-        type: 'system',
-        sound: 'expense',
-        message: `A new expense of ৳${payload.amount} has been added under ${payload.category}.`,
-        link: isLive ? '/daily-expenses' : '/daily-expenses/archive'
-      });
-      setIsSlidePanelOpen(false);
+        const isLive = rangeFilter('7')(payload);
+        // 🚀 0ms ZERO-DELAY INSTANT FEEDBACK (Sound + Toast + Topbar Badge)
+        const announce = () => notify.instant({
+          type: 'system',
+          sound: 'expense',
+          message: `A new expense of ৳${payload.amount} has been added under ${payload.category}.`,
+          link: isLive ? '/daily-expenses' : '/daily-expenses/archive'
+        });
+        if (!receiptChange) {
+          announce();
+          setIsSlidePanelOpen(false);
+        }
 
-      const res = await createDailyExpense(payload);
-      if (res.success && res.data) {
-        setExpenses(prev => [res.data, ...prev]);
-        if (!isLive) {
-          toast('Expense stored in Archive (> 7 days old)', { icon: '📦' });
+        const res = await createDailyExpense(payload);
+        if (res.success && res.data) {
+          if (receiptChange) announce();
+          setExpenses(prev => [res.data, ...prev]);
+          if (!isLive) {
+            toast('Expense stored in Archive (> 7 days old)', { icon: '📦' });
+          }
+          if (receiptChange && (await saveReceiptOf(res.data, receiptChange))) toast.success('Receipt saved');
+        } else {
+          if (receiptChange) setSaveError('Nothing was saved. Try again.');
+          notify.error(res.error || 'Failed to create');
         }
-      } else {
-        notify.error(res.error || 'Failed to create');
       }
+    } catch {
+      setSaveError('The server did not answer. Look in the list whether the expense is there, then try again.');
+      notify.error('No answer from the server');
+    } finally {
+      setIsSubmitting(false);
     }
-    setIsSubmitting(false);
   };
 
   const handleDelete = async (id: string) => {
     const isConfirmed = await confirm({
       title: 'Delete Expense',
-      message: 'Are you sure you want to delete this expense record? This action cannot be undone.',
+      message: `Are you sure you want to delete this expense record${expenses.find(e => e._id === id)?.receipt ? ' and its receipt' : ''}? This action cannot be undone.`,
       confirmText: 'Delete',
       variant: 'danger',
     });
@@ -336,14 +392,16 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
         
         {/* ── Page Header ──────────────────────────────────────────────────── */}
         <PageHeader title="Expenses" note="Daily costs, receipts, and money lent or borrowed">
-          <button type="button" onClick={() => setIsUploadModalOpen(true)} className={quietButton}><UploadCloud className="h-4 w-4" /> Upload receipt</button>
+          {activeTab !== 'loans' && (
+            <button type="button" onClick={() => setIsUploadOpen(true)} className={quietButton}><UploadCloud className="h-4 w-4" /> Upload receipt</button>
+          )}
           {activeTab === 'expenses' && (
             <button type="button" onClick={handleExport} disabled={isExporting} className={quietButton}>
               {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {isExporting ? 'Exporting' : 'Export'}
             </button>
           )}
           {activeTab !== 'loans' && (
-            <button type="button" onClick={openAddPanel} className={primaryButton}><Plus className="h-4 w-4" /> Add expense</button>
+            <button type="button" onClick={() => openAddPanel()} className={primaryButton}><Plus className="h-4 w-4" /> Add expense</button>
           )}
         </PageHeader>
         <Tabs
@@ -561,19 +619,12 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                         onClick={() => openEditPanel(e)}>
                         <td className="pl-5 pr-4 py-3.5 w-[40%]">
                           <div className="flex items-center gap-3">
-                            <div className="relative">
-                              <div className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border border-line bg-surface-raised text-secondary">
-                                <FileText size={13} />
-                              </div>
-                              {e.amount > 100 && (
-                                <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-brand text-white flex items-center justify-center border border-white dark:border-surface">
-                                  <Paperclip size={7} />
-                                </div>
-                              )}
+                            <div className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border border-line bg-surface-raised text-secondary">
+                              <FileText size={13} />
                             </div>
                             <div className="overflow-hidden pr-3">
                               <span className="block font-heading font-bold text-primary truncate group-hover:text-brand-ink transition-colors">{e.description}</span>
-                              <span className="text-[13px] text-secondary">{e.paymentMethod}</span>
+                              <span className="flex items-center gap-2 text-[13px] text-secondary whitespace-nowrap">{e.paymentMethod} <ReceiptButton expense={e} onOpen={() => setOpenReceipt(e)} /></span>
                             </div>
                           </div>
                         </td>
@@ -615,7 +666,8 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
               archivedExpenses={archivedExpensesList}
               liveCount={lastSevenDays.length}
               liveTotal={liveTotal}
-              onEditExpense={openEditPanel}
+              onEditExpense={e => openEditPanel(e)}
+              onOpenReceipt={setOpenReceipt}
               onDeleteExpense={handleDelete}
               onBackToLive={() => handleTabChange('7')}
               categoryColors={CATEGORY_COLORS}
@@ -633,7 +685,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
           {isSlidePanelOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-                onClick={() => setIsSlidePanelOpen(false)} className="absolute inset-0 bg-black/60 " />
+                onClick={closePanel} className="absolute inset-0 bg-black/60 " />
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
                 className="relative w-full max-w-lg bg-surface border border-line rounded-3xl z-50 flex flex-col shadow-2xl overflow-hidden max-h-[90vh]"
@@ -642,7 +694,7 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                 <div className="flex-shrink-0 p-5 border-b border-line bg-surface">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[13px] font-heading font-bold text-secondary">{editingExpense ? 'Edit Expense' : 'New Expense'}</span>
-                    <button type="button" onClick={() => setIsSlidePanelOpen(false)} className="icon-btn icon-btn-boxed">
+                    <button type="button" onClick={closePanel} disabled={isSubmitting} className="icon-btn icon-btn-boxed" aria-label="Close">
                       <X size={14} />
                     </button>
                   </div>
@@ -698,7 +750,17 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
                     </select>
                   </div>
 
-                  <div className="pt-4 border-t border-line">
+                  <ReceiptField
+                    receipt={editingExpense?.receipt}
+                    change={receiptChange}
+                    onChange={(change) => { setReceiptChange(change); setSaveError(''); }}
+                    expenseId={editingExpense?._id}
+                    onOpen={() => setOpenReceipt(editingExpense)}
+                    disabled={isSubmitting}
+                  />
+
+                  <div className="pt-4 border-t border-line space-y-3">
+                    {saveError && <p role="alert" className="text-[13px] font-medium text-[var(--danger)]">{saveError}</p>}
                     <button type="submit" disabled={isSubmitting || !formData.amount || !formData.description}
                       className="btn btn-primary w-full">
                       {isSubmitting ? <><Loader2 size={14} className="animate-spin" /> Saving...</> : 'Save Expense'}
@@ -710,60 +772,26 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
           )}
         </AnimatePresence>
 
-        {/* ── Receipt Modal ─────────────────────────────────────── */}
-        <AnimatePresence>
-          {isUploadModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-                onClick={() => setIsUploadModalOpen(false)} className="absolute inset-0 bg-black/60 " />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                className="relative w-full max-w-md bg-surface border border-line rounded-3xl z-50 flex flex-col shadow-2xl overflow-hidden"
-              >
-                {/* Header */}
-                <div className="p-5 border-b border-line bg-surface flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
-                      <UploadCloud size={16} />
-                    </div>
-                    <div>
-                      <h2 className="text-sm font-heading font-extrabold text-primary tracking-tight">Receipt</h2>
-                      <p className="text-[13px] text-secondary font-heading font-bold">AI Auto-Extraction</p>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => setIsUploadModalOpen(false)} className="icon-btn icon-btn-boxed">
-                    <X size={14} />
-                  </button>
-                </div>
-
-                {/* Body */}
-                <div className="p-5 space-y-4">
-                  <div className="w-full h-36 border-2 border-dashed border-line rounded-2xl flex flex-col items-center justify-center gap-2 hover:border-brand/50 hover:bg-brand/5 transition-colors cursor-pointer group">
-                    <div className="w-10 h-10 rounded-2xl bg-surface-raised group-hover:bg-brand/10 flex items-center justify-center text-secondary group-hover:text-brand-ink transition-colors">
-                      <UploadCloud size={18} />
-                    </div>
-                    <div className="text-center">
-                      <p className="text-xs font-heading font-bold text-primary mb-0.5">Click to upload or drag & drop</p>
-                      <p className="text-[13px] text-secondary">SVG, PNG, JPG or PDF (max. 5MB)</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4 border-t border-line bg-surface-raised flex gap-2.5 rounded-b-3xl">
-                  <button type="button" onClick={() => setIsUploadModalOpen(false)} className="btn btn-quiet flex-1">
-                    Cancel
-                  </button>
-                  <button type="button" onClick={() => {
-                    toast.success("Receipt uploaded successfully!");
-                    setIsUploadModalOpen(false);
-                  }} className="btn btn-primary flex-1">
-                    <CheckCircle2 size={14} /> Extract Data
-                  </button>
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+        {isUploadOpen && (
+          <UploadReceiptDialog
+            expenses={expenses}
+            formatCurrency={formatCurrency}
+            onClose={() => setIsUploadOpen(false)}
+            onPick={(file, expense) => {
+              setIsUploadOpen(false);
+              const saved = expense && expenses.find(e => e._id === expense._id);
+              if (saved) openEditPanel(saved, { file });
+              else openAddPanel({ file });
+            }}
+          />
+        )}
+        {openReceipt?.receipt && (
+          <ReceiptViewer
+            expense={openReceipt}
+            onClose={() => setOpenReceipt(null)}
+            onChange={isSlidePanelOpen ? undefined : () => { setOpenReceipt(null); openEditPanel(openReceipt); }}
+          />
+        )}
         
       </div>
     </div>

@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { createNotification } from '@/lib/notificationService';
 import { getAuthUser, requireOwnerAuth } from '@/lib/auth';
 import { z } from 'zod';
+import { deleteFile } from '@/lib/fileStorage';
 import { dateInput, numberInput, objectId, parseInput } from '@/lib/validation';
 
 // Allowed values (enums) and defaults for missing fields come from the Mongoose model.
@@ -94,6 +95,7 @@ export async function deleteDailyExpense(id: string) {
     if (!expense) {
       return { success: false, error: 'Expense not found' };
     }
+    if (expense.receipt?.fileId) await deleteFile(expense.receipt.fileId, 'receipts');
 
     try {
       revalidatePath('/daily-expenses');
