@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
+import type { ExpenseReceipt } from '@/lib/receipts';
 
 export interface IDailyExpense extends Document {
   amount: number;
@@ -6,6 +7,7 @@ export interface IDailyExpense extends Document {
   description: string;
   date: Date;
   paymentMethod: string;
+  receipt?: ExpenseReceipt;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -47,7 +49,15 @@ const DailyExpenseSchema: Schema = new Schema(
       required: true,
       enum: ['Cash', 'Credit Card', 'Debit Card', 'Mobile Banking', 'Bank Transfer'],
       default: 'Cash',
-    }
+    },
+    // Set only by app/api/expenses/[id]/receipt. The file itself is in the "receipts" bucket of lib/fileStorage.
+    receipt: {
+      type: new Schema(
+        { fileId: { type: String, required: true }, name: { type: String }, type: { type: String }, size: { type: Number } },
+        { _id: false }
+      ),
+      required: false,
+    },
   },
   {
     timestamps: true,

@@ -7,7 +7,8 @@ MongoDB database every day at 03:17 (Asia/Dhaka). You can also start it by hand 
 Each run makes one file, `injaazh-db-<date>.archive.gz.gpg`:
 
 - a `mongodump` gzip archive of every collection, with its indexes. Uploaded files are
-  included, because they live in GridFS (the `uploads.*` collections);
+  included, because they live in GridFS (the `uploads.*` collections, and
+  `receipts.*` for the receipts of daily expenses);
 - encrypted with AES-256 (gpg, symmetric) before it is written to disk.
 
 It is kept as a workflow artifact for **30 days**, together with a `.sha256` checksum.
