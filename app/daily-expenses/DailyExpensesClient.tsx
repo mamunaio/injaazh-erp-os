@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 import { notify } from '@/lib/notify';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 import DatePicker from '@/components/ui/DatePicker';
@@ -67,6 +68,7 @@ const formatDate = (date: string | Date) =>
 
 export default function DailyExpensesClient({ initialExpenses, initialLoans, defaultTab = 'expenses' }: ExpensesClientProps) {
   const { confirm } = useConfirm();
+  const router = useRouter();
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
   const [activeTab, setActiveTab] = useState<'expenses' | 'archive' | 'loans'>(defaultTab);
   
@@ -259,6 +261,9 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
       return false;
     }
     setExpenses(prev => prev.map(x => x._id === expense._id ? { ...x, receipt: res.receipt ?? undefined } : x));
+    // Saving the expense already sent the page its new list, but from before the receipt. Without
+    // a newer one that list would win, at once or when the Archive opens.
+    router.refresh();
     setIsSlidePanelOpen(false);
     return true;
   };
