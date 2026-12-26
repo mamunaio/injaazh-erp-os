@@ -19,6 +19,7 @@ The panel behind the button in the corner. Code: `components/copilot` (screen), 
 | Its limit is reached (429) | with Gemini and Groq the next model, otherwise the next key |
 | The model saved with a key does not exist | the usual models of that provider. Settings says so, and the model can be changed there |
 | The key is refused, or has no credit | the next key. This one pauses for one hour, or six. The ERP never switches a key off |
+| The provider does not serve the address of this server (Google: "User location is not supported") | the next key. This says nothing about the key: another server node or another provider helps |
 | No connection | one more try, then the next key |
 
 `lib/copilot/answer.ts` goes from key to key: saved ones that are on, then `GEMINI_API_KEY`. After 90 seconds no new try begins. If nothing helps, the chat says why. Owner and admin see every reason with its code, others only what passes by itself. **Try again** replaces the failed question.
