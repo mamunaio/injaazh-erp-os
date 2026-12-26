@@ -7,15 +7,18 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, BarChart3, CheckCircle2, CheckSquare, Clock, Cpu, FileText, Key, Layers, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { addOrUpdateAeoItem, addOrUpdateKeyword, addOrUpdateObservation, addOrUpdateTask, auditSeoProject, bulkImportKeywords, createSeoReport, deleteAeoItem, deleteKeyword, deleteObservation, deleteSeoReport, deleteTask, updateSeoReport } from '@/app/actions/seoActions';
+import { addOrUpdateAeoItem, addOrUpdateKeyword, addOrUpdateObservation, addOrUpdateTask, auditSeoProject, bulkImportKeywords, deleteAeoItem, deleteKeyword, deleteObservation, deleteTask } from '@/app/actions/seoActions';
+import { clientPath } from '@/lib/seo/report';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
 
-export function useSeoWorkspace(initialProject: any) {
+type MainTab = 'tasks' | 'keywords' | 'baseline' | 'aeo' | 'reports';
+
+export function useSeoWorkspace(initialProject: any, firstTab: MainTab = 'tasks') {
   const { confirm } = useConfirm();
   const [project, setProject] = useState(initialProject);
 
   // Tab Order Required: 1. tasks, 2. keywords, 3. baseline, 4. aeo, 5. reports
-  const [activeMainTab, setActiveMainTab] = useState<'tasks' | 'keywords' | 'baseline' | 'aeo' | 'reports'>('tasks');
+  const [activeMainTab, setActiveMainTab] = useState<MainTab>(firstTab);
 
   // Task Filters & Search
   const [statusFilter, setStatusFilter] = useState('All');
@@ -135,24 +138,9 @@ export function useSeoWorkspace(initialProject: any) {
   const [aeoPlatformFilter, setAeoPlatformFilter] = useState('All');
   const [aeoStatusFilter, setAeoStatusFilter] = useState('All');
 
-  // Reports Filter & Search State
-  const [reportSearchQuery, setReportSearchQuery] = useState('');
-  const [reportStatusFilter, setReportStatusFilter] = useState('All');
-
-  // Reports State
+  // Reports: the list, the editor and the dialogs keep their own state in ReportsTab.
   const reports = useMemo(() => Array.isArray(project.reports) ? project.reports : [], [project.reports]);
-  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [editingReport, setEditingReport] = useState<any | null>(null);
-  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
-  const [reportForm, setReportForm] = useState({
-    reportId: '',
-    sprintTitle: '',
-    reportingDate: new Date().toISOString().split('T')[0],
-    accountCadence: 'Weekly Sprint',
-    executiveSummary: '',
-    nextSprintFocus: '',
-    status: 'Published',
-  });
+  const [isNewReportOpen, setIsNewReportOpen] = useState(false);
 
   const tasks = useMemo(() => Array.isArray(project.tasks) ? project.tasks : [], [project.tasks]);
 
@@ -310,19 +298,6 @@ export function useSeoWorkspace(initialProject: any) {
       return matchSearch && matchPlatform && matchStatus;
     });
   }, [aeoItems, aeoSearchQuery, aeoPlatformFilter, aeoStatusFilter]);
-
-  // Filtered Weekly Reports (Requirement E)
-  const filteredReports = useMemo(() => {
-    return reports.filter((r: any) => {
-      const q = reportSearchQuery.toLowerCase();
-      const matchSearch =
-        (r.sprintTitle?.toLowerCase() || '').includes(q) ||
-        (r.reportId?.toLowerCase() || '').includes(q) ||
-        (r.executiveSummary?.toLowerCase() || '').includes(q);
-      const matchStatus = reportStatusFilter === 'All' || r.status === reportStatusFilter;
-      return matchSearch && matchStatus;
-    });
-  }, [reports, reportSearchQuery, reportStatusFilter]);
 
   // =========================================================================
   // TASK HANDLERS
@@ -812,105 +787,21 @@ export function useSeoWorkspace(initialProject: any) {
     }
   };
 
-  const handleCopyLink = () => {
-    if (typeof window !== 'undefined') {
-      const identifier = project.slug || project.docNumber || project._id;
-      const url = `${window.location.origin}/seo/${identifier}`;
-      navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      toast.success('Client weekly SEO report link copied!');
-      setTimeout(() => setCopiedLink(false), 2000);
-    }
-  };
+  /** The path the client opens, or empty while no report is published. */
+  const clientLink = project.shareKey && reports.some((r: any) => r.status === 'Published' && r.publishedAt) ? clientPath(project.slug, project.shareKey) : '';
 
-  // =========================================================================
-  // REPORT HANDLERS
-  // =========================================================================
-  const handleOpenAddReport = () => {
-    const year = new Date().getFullYear();
-    const count = reports.length + 1;
-    setEditingReport(null);
-    setReportForm({
-      reportId: `REP-${year}-W${String(count).padStart(2, '0')}`,
-      sprintTitle: `Sprint ${count}: Weekly SEO Performance & Technical Deliverables`,
-      reportingDate: new Date().toISOString().split('T')[0],
-      accountCadence: project.cadence ? `${project.cadence} Sprint` : 'Weekly Sprint',
-      executiveSummary: project.weeklyNotes || '',
-      nextSprintFocus: '',
-      status: 'Published',
-    });
-    setIsReportModalOpen(true);
-  };
-
-  const handleOpenEditReport = (r: any) => {
-    setEditingReport(r);
-    setReportForm({
-      reportId: r.reportId || '',
-      sprintTitle: r.sprintTitle || '',
-      reportingDate: r.reportingDate || new Date().toISOString().split('T')[0],
-      accountCadence: r.accountCadence || 'Weekly Sprint',
-      executiveSummary: r.executiveSummary || '',
-      nextSprintFocus: r.nextSprintFocus || '',
-      status: r.status || 'Published',
-    });
-    setIsReportModalOpen(true);
-  };
-
-  const handleSaveReport = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reportForm.sprintTitle.trim()) {
-      toast.error('Sprint title is required');
+  const handleCopyLink = async () => {
+    if (!clientLink) {
+      toast.error('Publish a report first. Then the client has something to open.');
       return;
     }
-
-    setIsSubmittingReport(true);
     try {
-      if (editingReport) {
-        const res = await updateSeoReport(project._id, editingReport._id || editingReport.reportId, reportForm);
-        if (res.success && res.data) {
-          toast.success(res.message || 'Report updated!');
-          setProject(res.data);
-          setIsReportModalOpen(false);
-        } else {
-          toast.error(res.error || 'Failed to update report');
-        }
-      } else {
-        const res = await createSeoReport(project._id, reportForm);
-        if (res.success && res.data) {
-          toast.success(res.message || 'Weekly report created!');
-          setProject(res.data);
-          setIsReportModalOpen(false);
-        } else {
-          toast.error(res.error || 'Failed to create report');
-        }
-      }
+      await navigator.clipboard.writeText(window.location.origin + clientLink);
+      setCopiedLink(true);
+      toast.success('Client link copied');
+      setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      toast.error('Failed to save report');
-    } finally {
-      setIsSubmittingReport(false);
-    }
-  };
-
-  const handleDeleteReport = async (report: any) => {
-    const isConfirmed = await confirm({
-      title: 'Delete Weekly SEO Report?',
-      message: `Delete report "${report.sprintTitle}" (${report.reportId})? This action cannot be undone.`,
-      danger: true,
-      confirmText: 'Delete Report',
-    });
-
-    if (!isConfirmed) return;
-
-    try {
-      const res = await deleteSeoReport(project._id, report._id || report.reportId);
-      if (res.success && res.data) {
-        toast.success(res.message || 'Report deleted');
-        setProject(res.data);
-      } else {
-        toast.error(res.error || 'Failed to delete report');
-      }
-    } catch {
-      toast.error('Failed to delete report');
+      toast.error('The link could not be copied. Open it and copy it from the address bar.');
     }
   };
 
@@ -937,8 +828,8 @@ export function useSeoWorkspace(initialProject: any) {
         };
       case 'reports':
         return {
-          label: 'Add weekly report',
-          onClick: handleOpenAddReport,
+          label: 'New report',
+          onClick: () => setIsNewReportOpen(true),
           icon: FileText,
         };
       case 'tasks':
@@ -1039,19 +930,10 @@ export function useSeoWorkspace(initialProject: any) {
     setAeoPlatformFilter,
     aeoStatusFilter,
     setAeoStatusFilter,
-    reportSearchQuery,
-    setReportSearchQuery,
-    reportStatusFilter,
-    setReportStatusFilter,
     reports,
-    isReportModalOpen,
-    setIsReportModalOpen,
-    editingReport,
-    setEditingReport,
-    isSubmittingReport,
-    setIsSubmittingReport,
-    reportForm,
-    setReportForm,
+    isNewReportOpen,
+    setIsNewReportOpen,
+    clientLink,
     tasks,
     metrics,
     workspaceTelemetry,
@@ -1060,7 +942,6 @@ export function useSeoWorkspace(initialProject: any) {
     filteredKeywords,
     filteredObservations,
     filteredAeoItems,
-    filteredReports,
     handleOpenAddTask,
     handleOpenEditTask,
     handleSaveTask,
@@ -1082,10 +963,6 @@ export function useSeoWorkspace(initialProject: any) {
     handleDeleteKeyword,
     handleAudit,
     handleCopyLink,
-    handleOpenAddReport,
-    handleOpenEditReport,
-    handleSaveReport,
-    handleDeleteReport,
     contextualPrimaryAction,
     ContextualActionIcon,
   };

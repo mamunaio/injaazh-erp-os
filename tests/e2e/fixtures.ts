@@ -55,6 +55,9 @@ export const E2E_LEADS = ['Alex Sample', 'Bo Sample', 'Casey Sample'].map((conta
   followUpMessage: `Hi ${contactName.split(' ')[0]}, thanks for connecting.`,
 }));
 
+/** An invented client for the SEO reports. */
+export const E2E_SEO = { slug: 'sample-bakery', clientName: 'Ana Sample', clientCompany: 'Sample Bakery', clientEmail: 'ana@e2e-bakery.test', url: 'https://bakery.example.test' };
+
 /**
  * E2E must never run against the real database: only a local MongoDB whose
  * database name contains "e2e" or "test" is accepted.

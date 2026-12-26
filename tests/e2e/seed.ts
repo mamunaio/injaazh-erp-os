@@ -11,7 +11,7 @@ import crypto from 'crypto';
 import { mkdirSync, writeFileSync } from 'fs';
 import { dirname } from 'path';
 import mongoose from 'mongoose';
-import { CREDENTIALS_FILE, E2E_EXPENSES, E2E_LEADS, E2E_MAIL, E2E_PROJECT, E2E_PROSPECT, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
+import { CREDENTIALS_FILE, E2E_EXPENSES, E2E_LEADS, E2E_MAIL, E2E_PROJECT, E2E_PROSPECT, E2E_SEO, E2E_USERS, assertLocalDatabase, type E2ERole } from './fixtures';
 
 async function main() {
   assertLocalDatabase(process.env.MONGODB_URI);
@@ -20,6 +20,8 @@ async function main() {
   const User = (await import('../../models/User')).default;
   const { LeadGenProspectModel } = await import('../../models/leadGen');
   const { Project } = await import('../../models/Project');
+  const SeoProject = (await import('../../models/SeoProject')).default;
+  const { SystemSettings } = await import('../../models/SystemSettings');
   const { DailyExpense } = await import('../../models/DailyExpense');
   const { OutreachSender, OutreachTemplate } = await import('../../models/outreach');
   const { encrypt } = await import('../../lib/encryption');
@@ -88,6 +90,16 @@ async function main() {
     subject: 'Prices',
     bodyHtml: '<p>Hi {{firstName|there}},</p><p>I will send the prices for {{company|you}} today.</p>',
   });
+
+  // One client for SEO, with a report from before Dec 2026: it says Published, but a client must not see it.
+  await SeoProject.create({
+    ...E2E_SEO,
+    docNumber: 'SEO-E2E-001',
+    tasks: [{ taskId: 'SEO-001', task: 'Internal task words', status: 'Verified', doneProposedAction: 'Internal details' }],
+    reports: [{ reportId: 'REP-OLD', sprintTitle: 'Sprint 01', executiveSummary: 'Old internal summary', status: 'Published' }],
+  });
+  // The ERP's own mail account, for letters to clients.
+  await SystemSettings.create({ key: 'smtp', value: { host: '127.0.0.1', port: E2E_MAIL.smtpPort, user: 'erp', pass: encrypt('e2e-password'), fromName: 'E2E Studio', fromEmail: 'reports@e2e-studio.test' } });
 
   console.log(`Seeded ${Object.keys(E2E_USERS).length} users, 1 project, 1 prospect and ${E2E_LEADS.length} LinkedIn leads.`);
   await mongoose.disconnect();
