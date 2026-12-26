@@ -363,6 +363,18 @@ runner.test('Each reason is given to whoever can do something about it, and only
   ok(/Gemini is overloaded/.test(await fail('editor')) && !/DeepSeek|503/.test(await fail('editor')), await fail('editor'));
 });
 
+runner.test('A provider that does not serve this server hands over to another one, and is not blamed on the key or the model', async () => {
+  const place = () => refuse(400, 'User location is not supported for the API use.');
+  reset('gemini', 'deepseek');
+  replies = [place(), stream({ choices: [{ delta: { content: 'Hello' } }] })];
+  eq([(await ask('Which one first?')).text, sent.length], ['Hello', 2], 'the other models of the same key are not asked');
+  reset('gemini');
+  replies = [place()];
+  const said = (await ask('Which one first?')).problem!;
+  ok(/does not answer servers at this address.*\(400\)/.test(said), said);
+  eq([keys[0].lastProblem, keys[0].pausedUntil], ['place', undefined], 'works at once from another server');
+});
+
 runner.test('A key without credit pauses, says so, and is never switched off by the ERP', async () => {
   reset('deepseek');
   replies = [refuse(402, 'Insufficient Balance')];

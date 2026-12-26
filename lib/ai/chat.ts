@@ -48,8 +48,8 @@ export interface ChatReply {
   ownModelGone?: boolean;
 }
 
-/** model: no longer there. busy: overloaded, says the provider. slow: no answer in time. offline: this server got no connection to it. */
-export type FailureKind = 'limit' | 'key' | 'credit' | 'model' | 'tools' | 'busy' | 'slow' | 'offline' | 'empty' | 'other';
+/** model: no longer there. busy: overloaded, says the provider. slow: no answer in time. offline: this server got no connection to it. place: it does not serve the address this server has. */
+export type FailureKind = 'place' | 'limit' | 'key' | 'credit' | 'model' | 'tools' | 'busy' | 'slow' | 'offline' | 'empty' | 'other';
 
 export class AiError extends Error {
   /** code: what the network says when there is no status, such as ENOTFOUND. */
@@ -74,7 +74,11 @@ export const WAITS = {
   pause: 1_500,
 };
 
+/** Google: "User location is not supported for the API use." OpenAI: "Country, region, or territory not supported". */
+const WRONG_PLACE = /(location|country|region|territory) (is )?not supported|unsupported_country/i;
+
 export function kindOf(status: number, message: string): FailureKind {
+  if (WRONG_PLACE.test(message)) return 'place';
   if (status === 429 || /quota|rate limit|resource_exhausted/i.test(message)) return 'limit';
   if (status === 402 || /insufficient (balance|credit)|more credits|credit balance/i.test(message)) return 'credit';
   if (status === 401 || status === 403 || /api key|api_key/i.test(message)) return 'key';
