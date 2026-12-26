@@ -11,6 +11,8 @@ export default function WorkspaceHeader({ ws }: { ws: SeoWorkspace }) {
     activeMainTab,
     isAuditing,
     copiedLink,
+    clientLink,
+    reports,
     handleOpenImportModal,
     handleAudit,
     handleCopyLink,
@@ -35,7 +37,7 @@ export default function WorkspaceHeader({ ws }: { ws: SeoWorkspace }) {
       <button type="button" onClick={handleCopyLink} title="Copy the client's report link" className={quietButton}>
         {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copiedLink ? 'Copied' : 'Copy client link'}
       </button>
-      <Link href={`/seo/${project.slug || project._id}`} target="_blank" className={quietButton}><Eye className="h-4 w-4" /> Client report</Link>
+      {reports.length > 0 && <Link href={clientLink || `/seo/${project.slug}`} target="_blank" className={quietButton}><Eye className="h-4 w-4" /> {clientLink ? 'Client page' : 'Preview report'}</Link>}
       <button type="button" onClick={handleAudit} disabled={isAuditing} className={quietButton}>
         <Gauge className={`h-4 w-4 ${isAuditing ? 'animate-spin' : ''}`} /> {isAuditing ? 'Checking speed' : 'Speed check'}
       </button>

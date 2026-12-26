@@ -8,6 +8,7 @@
 
 import { sendEmail } from '@/lib/email';
 import * as templates from '@/lib/emailTemplates';
+import { POSTAL_LINE } from '@/lib/companyInfo';
 
 /**
  * Validates email format
@@ -305,4 +306,18 @@ export async function sendProjectStatusEmail(data: {
       error: error?.message || 'Failed to send project status email',
     };
   }
+}
+
+/**
+ * Send a client the link to their SEO report, in the words of the person who sends it
+ */
+export async function sendSeoReportEmail(data: { to: string; subject: string; message: string; viewUrl: string }) {
+  if (!isValidEmail(data.to)) return { success: false, error: 'Invalid recipient email' };
+  if (!data.viewUrl || !isSafeUrl(data.viewUrl)) return { success: false, error: 'Unsafe report link' };
+  return sendEmail({
+    to: data.to.trim(),
+    subject: data.subject,
+    text: `${data.message}\n\nOpen the report: ${data.viewUrl}\n\n${POSTAL_LINE}`,
+    html: templates.seoReportEmail({ message: data.message, viewUrl: data.viewUrl, companyLine: POSTAL_LINE }),
+  });
 }

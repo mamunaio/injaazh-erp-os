@@ -52,7 +52,8 @@
 }
 
 @layer base {
-  :root {
+  :root,
+  .erp-paper {
     color-scheme: light;
     --brand: #0c6b6f;
     --brand-ink: #0c6b6f;
@@ -75,6 +76,20 @@
     --border-glow: rgba(12, 107, 111, 0.2);
     --bg-opacity-80: rgba(232, 240, 239, 0.92);
     --border-opacity-10: rgba(15, 23, 42, 0.08);
+  }
+
+  /* A sheet of paper for a client: the light colours of the ERP, also in dark mode.
+     The names above are worked out once for the whole page, so the sheet works them out again. */
+  .erp-paper {
+    --color-surface: var(--surface);
+    --color-surface-raised: var(--surface-raised);
+    --color-surface-elevated: var(--surface-elevated);
+    --color-primary: var(--text-primary);
+    --color-secondary: var(--text-secondary);
+    --color-muted: var(--text-muted);
+    --color-brand: var(--brand);
+    --color-brand-ink: var(--brand-ink);
+    --color-line: var(--line);
   }
 
   html {

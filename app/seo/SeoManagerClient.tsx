@@ -4,7 +4,7 @@ import { AskCopilot, Figures, PageHeader, primaryButton, quietButton } from '@/c
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TrendingUp, Plus, Search, Trash2, Edit2, ExternalLink, Copy, Check, AlertCircle, Globe, Gauge, CheckSquare, RefreshCw, Eye, Loader2, MapPin, X } from 'lucide-react';
+import { TrendingUp, Plus, Search, Trash2, Edit2, ExternalLink, Copy, Check, AlertCircle, Globe, Gauge, CheckSquare, RefreshCw, FileText, Loader2, MapPin, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { 
   createSeoProject, 
@@ -14,6 +14,7 @@ import {
   seedHectorRiveraProject 
 } from '@/app/actions/seoActions';
 import { useConfirm } from '@/components/layout/ConfirmDialogProvider';
+import { clientPath } from '@/lib/seo/report';
 import CustomSelect, { CustomSelectOption } from '@/components/ui/CustomSelect';
 
 const PROJECT_STATUS_OPTIONS: CustomSelectOption[] = [
@@ -125,7 +126,7 @@ export default function SeoManagerClient({
         pendingApprovalTasks += p.tasks.filter((t: any) => t.status === 'Needs Approval').length;
       }
       if (Array.isArray(p.reports)) {
-        totalReports += p.reports.length;
+        totalReports += p.reports.filter((r: any) => r.deliveries?.length > 0).length;
       }
     });
 
@@ -259,16 +260,23 @@ export default function SeoManagerClient({
     }
   };
 
-  // Copy Client Report Link
-  const handleCopyClientLink = (doc: any) => {
-    if (typeof window !== 'undefined') {
-      const identifier = doc.slug || doc.docNumber || doc._id;
-      const url = `${window.location.origin}/seo/${identifier}`;
-      navigator.clipboard.writeText(url);
+  // The client's own link, once a report is published
+  const clientLinkOf = (doc: any) => (doc.shareKey && doc.reports?.some((r: any) => r.status === 'Published' && r.publishedAt) ? clientPath(doc.slug, doc.shareKey) : '');
+
+  const handleCopyClientLink = async (doc: any) => {
+    setOpenActionMenuId(null);
+    const link = clientLinkOf(doc);
+    if (!link) {
+      toast.error('Publish a report first. Then the client has something to open.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.origin + link);
       setCopiedId(doc._id);
-      toast.success('Client weekly SEO report link copied!');
+      toast.success('Client link copied');
       setTimeout(() => setCopiedId(null), 2000);
-      setOpenActionMenuId(null);
+    } catch {
+      toast.error('The link could not be copied. Open it and copy it from the address bar.');
     }
   };
 
@@ -359,7 +367,7 @@ export default function SeoManagerClient({
             { label: 'Active projects', value: metrics.activeCount, note: `${metrics.totalProjects} in total` },
             { label: 'Verified tasks', value: metrics.verifiedTasks, note: `of ${metrics.totalTasks} logged` },
             { label: 'Waiting for client approval', value: metrics.pendingApprovalTasks },
-            { label: 'Reports delivered', value: metrics.totalReports },
+            { label: 'Reports sent', value: metrics.totalReports },
           ]}
         />
 
@@ -601,12 +609,11 @@ export default function SeoManagerClient({
 
                       {/* Secondary Client Report CTA */}
                       <Link
-                        href={`/seo/${project.slug || project._id}`}
-                        target="_blank"
+                        href={`/seo/${project.slug}/manage?tab=reports`}
                         className="btn btn-quiet flex-1 whitespace-nowrap sm:flex-none"
                       >
-                        <Eye size={14} className="text-brand-ink" />
-                        <span>Client Report</span>
+                        <FileText size={14} className="text-brand-ink" />
+                        <span>Reports</span>
                       </Link>
 
                       {/* Icon Buttons Row: Live Audit, Edit, Delete, Dropdown */}

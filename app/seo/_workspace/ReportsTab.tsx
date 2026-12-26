@@ -1,164 +1,178 @@
 'use client';
 
+import React, { useState } from 'react';
+import { Copy, Edit, Eye, EyeOff, FileText, Link2, Plus, Send, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { primaryButton } from '@/components/ui/page';
-import Link from 'next/link';
-import { Edit, Eye, FileText, Plus, Search, Trash2 } from 'lucide-react';
-import CustomSelect from '@/components/ui/CustomSelect';
-import { REPORT_STATUS_OPTIONS } from './options';
+import { deleteSeoReport, publishSeoReport, renewSeoReportLink } from '@/app/actions/seoReportActions';
+import NewReportDialog from './NewReportDialog';
+import ReportEditor from './ReportEditor';
+import SendReportDialog from './SendReportDialog';
 import type { SeoWorkspace } from './useSeoWorkspace';
 
-export default function ReportsTab({ ws }: { ws: SeoWorkspace }) {
-  const {
-    project,
-    activeMainTab,
-    reportSearchQuery,
-    setReportSearchQuery,
-    reportStatusFilter,
-    setReportStatusFilter,
-    filteredReports,
-    handleOpenAddReport,
-    handleOpenEditReport,
-    handleDeleteReport,
-  } = ws;
+const when = (value: string) => new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const isOut = (r: any) => r.status === 'Published' && !!r.publishedAt;
+
+/** What happened after it went out, in one line. */
+function history(r: any): string {
+  const last = r.deliveries?.[r.deliveries.length - 1];
+  const parts: string[] = [];
+  if (last) parts.push(last.channel === 'email' ? `Emailed to ${last.to}, ${when(last.at)}` : `Sent on WhatsApp, ${when(last.at)}`);
+  else if (isOut(r)) parts.push('Not sent yet');
+  if (r.opens?.count > 0) parts.push(`opened ${r.opens.count === 1 ? 'once' : `${r.opens.count} times`}, last ${when(r.opens.lastAt)}`);
+  else if (last) parts.push('not opened yet');
+  return parts.join('. ').replace(/\. opened/, '. Opened').replace(/\. not/, '. Not');
+}
+
+export default function ReportsTab({ ws, readOnly }: { ws: SeoWorkspace; readOnly: boolean }) {
+  const { project, setProject, activeMainTab, reports, confirm, clientLink, handleCopyLink, isNewReportOpen, setIsNewReportOpen } = ws;
+  const [editing, setEditing] = useState<{ id: string; notes: string[] } | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
+
+  const open = editing && reports.find((r: any) => r._id === editing.id);
+  const sendingReport = sending && reports.find((r: any) => r._id === sending);
+  const lastReportDate = reports.filter(isOut).map((r: any) => r.reportingDate).sort().pop() || '';
+
+  const run = async (work: () => Promise<any>) => {
+    const res = await work().catch(() => null);
+    if (!res?.success) return toast.error(res?.error || 'That did not work. Check your connection and try again.');
+    setProject(res.project);
+    toast.success(res.message);
+  };
+
+  const takeDown = async (r: any) => {
+    if (await confirm({ title: 'Take this report off the client page?', message: `"${r.sprintTitle}" becomes a draft again. Whoever opens the link no longer sees it.`, confirmText: 'Take it off' })) {
+      await run(() => publishSeoReport(project._id, r._id, false));
+    }
+  };
+  const remove = async (r: any) => {
+    const answers = r.content?.questions?.filter((q: any) => q.answer).length || 0;
+    const lost = [isOut(r) && 'The client can no longer open it.', answers > 0 && "The client's answers in it are deleted too."].filter(Boolean).join(' ');
+    if (await confirm({ title: 'Delete this report?', message: `"${r.sprintTitle}" (${r.reportId}) is deleted for good. ${lost}`.trim(), confirmText: 'Delete report', danger: true })) {
+      await run(() => deleteSeoReport(project._id, r._id));
+    }
+  };
+  const renew = async () => {
+    if (await confirm({ title: 'Make a new link for the client?', message: 'The link they have now stops working at once. You have to send them the new one.', confirmText: 'Make a new link', danger: true })) {
+      await run(() => renewSeoReportLink(project._id));
+    }
+  };
+
+  if (activeMainTab !== 'reports') return null;
 
   return (
     <>
-      {/* ========================================================================= */}
-      {/* TAB 5: WEEKLY SEO REPORTS MANAGEMENT */}
-      {/* ========================================================================= */}
-      {activeMainTab === 'reports' && (
+      {open ? (
+        <ReportEditor
+          key={open._id}
+          project={project}
+          report={open}
+          notes={editing.notes}
+          onProject={setProject}
+          onClose={() => setEditing(null)}
+          onPublished={(id) => {
+            setEditing(null);
+            setSending(id);
+          }}
+        />
+      ) : (
         <div className="space-y-4">
-
-          {/* Header & Create Report Action */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface p-5 rounded-2xl border border-line shadow-xs">
-            <div>
-              <h3 className="text-base font-heading font-extrabold text-primary flex items-center gap-2">
-                <FileText size={18} className="text-brand-ink" />
-                Weekly reports
-              </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                Write, send and follow weekly client reports
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+            <div className="mr-auto min-w-0">
+              <h3 className="flex items-center gap-2 text-base font-extrabold text-primary"><FileText size={18} className="text-brand-ink" /> Reports for the client</h3>
+              <p className="mt-0.5 text-xs text-secondary">
+                {clientLink ? 'The client reads published reports behind a private link.' : 'A draft stays here until you publish it.'}
               </p>
             </div>
-
-            <div className="flex items-center gap-2.5">
-              <Link
-                href={`/seo/${project.slug || project._id}`}
-                target="_blank"
-                className="btn btn-quiet"
-              >
-                <Eye size={14} className="text-brand-ink" />
-                <span>Open client page</span>
-              </Link>
-
-              <button type="button" onClick={handleOpenAddReport} className={primaryButton}><Plus className="h-4 w-4" /> New weekly report</button>
-            </div>
+            {clientLink && (
+              <>
+                <button type="button" onClick={handleCopyLink} className="btn btn-quiet"><Copy /> Copy client link</button>
+                {!readOnly && <button type="button" onClick={renew} className="btn btn-plain"><Link2 /> New link</button>}
+              </>
+            )}
+            {!readOnly && <button type="button" onClick={() => setIsNewReportOpen(true)} className={primaryButton}><Plus /> New report</button>}
           </div>
 
-          {/* Reports Search and Status Filter Bar */}
-          <div className="bg-surface border border-line rounded-2xl p-3.5 shadow-xs flex flex-wrap gap-2.5 justify-between items-center">
-            <div className="relative flex-1 min-w-[220px]">
-              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" />
-              <input
-                type="text"
-                placeholder="Search reports"
-                value={reportSearchQuery}
-                onChange={(e) => setReportSearchQuery(e.target.value)}
-                className="control pl-9"
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <CustomSelect
-                value={reportStatusFilter}
-                onChange={(val) => setReportStatusFilter(val)}
-                options={[{ value: 'All', label: 'All Report Statuses' }, ...REPORT_STATUS_OPTIONS]}
-                minWidth={150}
-              />
-            </div>
-          </div>
-
-          {/* Reports List */}
-          {filteredReports.length === 0 ? (
-            <div className="py-16 px-6 text-center bg-surface rounded-2xl border border-line">
-              <FileText size={32} className="mx-auto text-secondary mb-3 opacity-60" />
-              <h4 className="text-sm font-heading font-bold text-primary">
-                No Weekly Reports Published Yet
-              </h4>
-              <p className="text-xs text-secondary mt-1 max-w-sm mx-auto">
-                Snapshot current task implementations and performance metrics into a weekly deliverable for {project.clientName}.
-              </p>
-              <button
-                onClick={handleOpenAddReport}
-                className="btn btn-primary mt-4"
-              >
-                Generate First Weekly Report
-              </button>
+          {reports.length === 0 ? (
+            <div className="rounded-2xl border border-line bg-surface px-6 py-14 text-center">
+              <h4 className="text-sm font-bold text-primary">No reports yet</h4>
+              <p className="mx-auto mt-1 max-w-md text-xs text-secondary">Bring in your tracker or a finished report. You read it, publish it and send {project.clientName} the link.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3">
-              {filteredReports.map((report: any) => {
+            <ul className="grid gap-3">
+              {reports.map((r: any) => {
+                const out = isOut(r);
+                const questions = r.content?.questions || [];
+                const answered = questions.filter((q: any) => q.answer);
                 return (
-                  <div
-                    key={report._id || report.reportId}
-                    className="group glass-card rounded-2xl p-5 bg-surface border border-line hover:border-black/20 dark:hover:border-white/25 shadow-sm dark:shadow-md transition-all duration-300 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-                  >
-                    {/* Top Accent Neon Line */}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="tabular-nums font-bold text-xs text-brand-ink">
-                          {report.reportId}
-                        </span>
-                        <span className="text-slate-300 dark:text-slate-700">•</span>
-                        <span className="text-xs font-medium text-secondary">
-                          {report.reportingDate}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[13px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                          {report.status}
-                        </span>
-                      </div>
-                      <h4 className="font-heading font-bold text-base text-primary">
-                        {report.sprintTitle}
-                      </h4>
-                      {report.executiveSummary && (
-                        <p className="text-xs text-secondary max-w-2xl line-clamp-2">
-                          {report.executiveSummary}
+                  <li key={r._id} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+                    <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+                      <div className="mr-auto min-w-0 max-w-3xl space-y-1">
+                        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-secondary">
+                          <span className={`rounded-full px-2.5 py-0.5 font-bold ${out ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' : 'bg-amber-500/10 text-amber-800 dark:text-amber-300'}`}>
+                            {out ? 'On the client page' : r.content ? 'Draft' : 'Old report, not shown to the client'}
+                          </span>
+                          <span className="tabular-nums">{r.reportId}</span>
+                          <span>{r.reportingDate}</span>
                         </p>
-                      )}
+                        <h4 className="text-base font-bold text-primary [overflow-wrap:anywhere]">{r.sprintTitle}</h4>
+                        {history(r) && <p className="text-xs text-secondary">{history(r)}</p>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {!readOnly && out && <button type="button" onClick={() => setSending(r._id)} className="btn btn-primary btn-sm"><Send /> {r.deliveries?.length > 0 ? 'Send again' : 'Send'}</button>}
+                        {!readOnly && <button type="button" onClick={() => setEditing({ id: r._id, notes: [] })} className={`btn btn-sm ${out ? 'btn-quiet' : 'btn-primary'}`}><Edit /> {out ? 'Edit' : 'Check and publish'}</button>}
+                        <a href={`/seo/${project.slug}?report=${r._id}`} target="_blank" rel="noopener" className="btn btn-quiet btn-sm"><Eye /> Preview</a>
+                        {!readOnly && out && <button type="button" onClick={() => takeDown(r)} aria-label={`Take ${r.reportId} off the client page`} title="Take off the client page" className="icon-btn"><EyeOff size={16} /></button>}
+                        {!readOnly && <button type="button" onClick={() => remove(r)} aria-label={`Delete ${r.reportId}`} title="Delete" className="icon-btn icon-btn-danger"><Trash2 size={16} /></button>}
+                      </div>
                     </div>
-
-                    <div className="flex items-center gap-2 self-end sm:self-center">
-                      <Link
-                        href={`/seo/${project.slug || project._id}`}
-                        target="_blank"
-                        className="btn btn-quiet btn-sm"
-                      >
-                        <Eye size={13} /> Open
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditReport(report)}
-                        className="icon-btn"
-                        title="Edit Report"
-                      >
-                        <Edit size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteReport(report)}
-                        className="icon-btn icon-btn-danger"
-                        title="Delete Report"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
+                    {out && questions.length > 0 && (
+                      <div className="mt-3 border-t border-line pt-3">
+                        <p className="text-xs font-bold text-primary">{answered.length} of {questions.length} {questions.length === 1 ? 'question' : 'questions'} answered</p>
+                        {answered.length > 0 && (
+                          <dl className="mt-2 grid gap-2 text-xs">
+                            {answered.map((q: any) => (
+                              <div key={q.id} className="border-l-2 border-emerald-600 pl-3">
+                                <dt className="text-secondary">{q.title}, {when(q.answeredAt)}</dt>
+                                <dd className="whitespace-pre-line text-primary [overflow-wrap:anywhere]">{q.answer}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+                      </div>
+                    )}
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
-
         </div>
+      )}
+
+      {isNewReportOpen && !readOnly && (
+        <NewReportDialog
+          projectId={project._id}
+          lastReportDate={lastReportDate}
+          hasTasks={project.tasks?.length > 0}
+          onClose={() => setIsNewReportOpen(false)}
+          onMade={(next, reportId, notes) => {
+            setProject(next);
+            setIsNewReportOpen(false);
+            setEditing({ id: reportId, notes });
+          }}
+        />
+      )}
+      {sendingReport && (
+        <SendReportDialog
+          key={sendingReport._id}
+          project={project}
+          report={sendingReport}
+          onClose={() => setSending(null)}
+          onSent={(next) => {
+            setProject(next);
+            setSending(null);
+          }}
+        />
       )}
     </>
   );

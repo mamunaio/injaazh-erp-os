@@ -11,7 +11,6 @@ import AeoTab from './_workspace/AeoTab';
 import ReportsTab from './_workspace/ReportsTab';
 import TaskModal from './_workspace/TaskModal';
 import KeywordModal from './_workspace/KeywordModal';
-import ReportModal from './_workspace/ReportModal';
 import ObservationModal from './_workspace/ObservationModal';
 import AeoModal from './_workspace/AeoModal';
 import KeywordImportModal from './_workspace/KeywordImportModal';
@@ -23,11 +22,14 @@ import KeywordImportModal from './_workspace/KeywordImportModal';
  */
 export default function SeoProjectWorkspaceClient({
   initialProject,
+  userRole,
+  openReports = false,
 }: {
   initialProject: any;
   userRole?: string;
+  openReports?: boolean;
 }) {
-  const ws = useSeoWorkspace(initialProject);
+  const ws = useSeoWorkspace(initialProject, openReports ? 'reports' : 'tasks');
 
   return (
     <div className="relative min-h-screen text-primary font-sans selection:bg-brand selection:text-white pb-20">
@@ -49,15 +51,13 @@ export default function SeoProjectWorkspaceClient({
 
         <AeoTab ws={ws} />
 
-        <ReportsTab ws={ws} />
+        <ReportsTab ws={ws} readOnly={userRole === 'viewer'} />
 
       </div>
 
       <TaskModal ws={ws} />
 
       <KeywordModal ws={ws} />
-
-      <ReportModal ws={ws} />
 
       <ObservationModal ws={ws} />
 
