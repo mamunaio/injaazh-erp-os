@@ -118,8 +118,9 @@ for (const name of names) {
   const missingIndexes = b.indexes.filter((index) => !a.indexes.includes(index)).length;
   const extraIndexes = a.indexes.filter((index) => !b.indexes.includes(index)).length;
   if (missingIndexes || extraIndexes) {
+    // A deploy after the dump can add an index, so this is only a failure when nothing moved.
     print(`"${name}": ${missingIndexes} index(es) not in the backup, ${extraIndexes} only in the backup`);
-    problems.push(`indexes of ${name} differ`);
+    if (strict) problems.push(`indexes of ${name} differ`);
   }
 
   const row = { same: 0, changed: 0, added: 0, gone: 0, unexplained: 0 };
@@ -133,18 +134,20 @@ for (const name of names) {
   }
   for (const id of a.docs.keys()) if (!b.docs.has(id)) row.gone += 1;
   for (const key of Object.keys(row)) total[key] += row[key];
-  if (row.changed || row.added || row.gone) {
+  const differs = row.changed || row.added || row.gone;
+  // Ordinary changes since the dump are only counted in the totals below.
+  if (row.unexplained || row.gone || (strict && differs)) {
     print(
-      `"${name}": backup ${a.docs.size}, now ${b.docs.size}; changed ${row.changed}, new ${row.added}, ` +
-        `gone ${row.gone}${b.expires ? ' (this collection deletes old entries by itself)' : ''}; ` +
-        `changed or new without a later date: ${row.unexplained}`,
+      `"${name}": changed or new without a later date: ${row.unexplained}, ` +
+        `gone: ${row.gone}${b.expires ? ' (this collection deletes old entries by itself)' : ''}`,
     );
-    if (strict) problems.push(`${name} differs`);
   }
+  if (strict && differs) problems.push(`${name} differs`);
 }
 
 checkFiles(restoredDb, Object.keys(restored));
 
+if (!Object.keys(restored).some((name) => name.endsWith('.files'))) print('No uploaded files in the backup');
 print(`Collections: ${Object.keys(restored).length} in the backup, ${Object.keys(reference).length} in the reference`);
 print(`Documents in the backup: ${total.docs}, indexes: ${total.indexes}`);
 print(

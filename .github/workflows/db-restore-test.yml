@@ -7,6 +7,8 @@ name: Database restore test
 # The logs are public: print counts, sizes and pass or fail only, and upload nothing.
 
 on:
+  schedule:
+    - cron: '41 4 2 * *' # the 2nd of every month, 10:41 Asia/Dhaka
   workflow_dispatch:
   push:
     branches: [feat/backup-restore-test] # TEMPORARY
@@ -104,51 +106,6 @@ jobs:
         run: |
           docker exec -e DUMPED_AT -e REFERENCE_URI="$LIVE_URI" \
             -e RESTORED_URI="mongodb://127.0.0.1:27017/injaazh_restore_test" \
-            restore mongosh --quiet --nodb /scripts/db-restore-check.js 2>/dev/null
-
-      - name: Can the backup user write? (TEMPORARY)
-        if: always()
-        env:
-          LIVE_URI: ${{ secrets.BACKUP_MONGODB_URI }}
-        run: |
-          docker exec -e LIVE_URI restore mongosh --quiet --nodb --eval '
-            try {
-              const d = connect(process.env.LIVE_URI);
-              const p = d.runCommand({ connectionStatus: 1, showPrivileges: true }).authInfo.authenticatedUserPrivileges;
-              const w = ["insert", "update", "remove", "dropCollection", "dropDatabase", "createIndex"];
-              print("privileges listed: " + p.length + ", can write: " + p.some((x) => x.actions.some((a) => w.includes(a))));
-              print("server " + d.version());
-            } catch (e) { print("not checked: " + (e.codeName || e.name)); }' 2>/dev/null
-
-      - name: Fresh dump, restore and compare (TEMPORARY)
-        if: always()
-        env:
-          LIVE_URI: ${{ secrets.BACKUP_MONGODB_URI }}
-        run: |
-          set -uo pipefail
-          DUMPED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          docker exec -e LIVE_URI restore sh -c 'mongodump --uri="$LIVE_URI" --archive=/tmp/fresh.gz --gzip --quiet' > /dev/null 2>&1
-          echo "dump exit code $?"
-          docker exec restore mongorestore --archive=/tmp/fresh.gz --gzip --nsFrom='injaazh_os.*' --nsTo='fresh.*' 2>&1 \
-            | grep -oE '[0-9]+ document\(s\) (restored successfully|failed to restore)'
-          docker exec -e DUMPED_AT="$DUMPED_AT" -e REFERENCE_URI="$LIVE_URI" -e RESTORED_URI="mongodb://127.0.0.1:27017/fresh" \
-            restore mongosh --quiet --nodb /scripts/db-restore-check.js 2>/dev/null
-
-      - name: Replace a damaged database, as in step 5 of the guide (TEMPORARY)
-        if: always()
-        run: |
-          set -uo pipefail
-          A="--archive=/plain/injaazh-db.archive.gz --gzip"
-          docker exec restore mongorestore --uri=mongodb://127.0.0.1:27017 $A > /dev/null 2>&1
-          docker exec restore mongosh --quiet mongodb://127.0.0.1:27017/injaazh_os --eval '
-            for (const c of db.getCollectionNames().slice(0, 20)) {
-              db[c].deleteMany({ $expr: { $lt: [{ $rand: {} }, 0.5] } });
-              db[c].updateMany({}, { $set: { damaged: true } });
-            }' > /dev/null 2>&1
-          docker exec restore mongorestore --uri=mongodb://127.0.0.1:27017/injaazh_os $A --drop 2>&1 \
-            | grep -oE '[0-9]+ document\(s\) (restored successfully|failed to restore)'
-          docker exec -e STRICT=1 -e REFERENCE_URI="mongodb://127.0.0.1:27017/injaazh_restore_test" \
-            -e RESTORED_URI="mongodb://127.0.0.1:27017/injaazh_os" \
             restore mongosh --quiet --nodb /scripts/db-restore-check.js 2>/dev/null
 
       - name: Remove the plain copy
