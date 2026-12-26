@@ -46,7 +46,7 @@ export async function createDailyExpense(data: any) {
     // Create automated notification (strictly owner-restricted)
     await createNotification(
       'system',
-      `A new expense of $${data.amount} has been added under ${data.category}.`,
+      `A new expense of ৳${data.amount} has been added under ${data.category}.`,
       '/daily-expenses',
       { targetRoles: ['owner'] }
     );
