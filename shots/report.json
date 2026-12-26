@@ -1,0 +1,96 @@
+{
+ "errors": [],
+ "widths": {
+  "320": {
+   "page": 320,
+   "tabs": [
+    369,
+    296
+   ],
+   "ticks": [],
+   "figures": [
+    "Last 30 days | ২৬,৭৩০৳ | 26 expenses",
+    "Per day | ৮৯১৳ | Average of the last 30 days",
+    "Largest | ২,৫২০৳ | Single expense",
+    "Older than 30 days | ১১,৯৯০৳ | 10 expenses, in the archive"
+   ]
+  },
+  "360": {
+   "page": 360,
+   "tabs": [
+    369,
+    336
+   ],
+   "ticks": [],
+   "figures": [
+    "Last 30 days | ২৬,৭৩০৳ | 26 expenses",
+    "Per day | ৮৯১৳ | Average of the last 30 days",
+    "Largest | ২,৫২০৳ | Single expense",
+    "Older than 30 days | ১১,৯৯০৳ | 10 expenses, in the archive"
+   ]
+  },
+  "390": {
+   "page": 390,
+   "tabs": [
+    369,
+    366
+   ],
+   "ticks": [],
+   "figures": [
+    "Last 30 days | ২৬,৭৩০৳ | 26 expenses",
+    "Per day | ৮৯১৳ | Average of the last 30 days",
+    "Largest | ২,৫২০৳ | Single expense",
+    "Older than 30 days | ১১,৯৯০৳ | 10 expenses, in the archive"
+   ]
+  },
+  "768": {
+   "page": 768,
+   "tabs": [
+    728,
+    728
+   ],
+   "ticks": [],
+   "figures": [
+    "Last 30 days | ২৬,৭৩০৳ | 26 expenses",
+    "Per day | ৮৯১৳ | Average of the last 30 days",
+    "Largest | ২,৫২০৳ | Single expense",
+    "Older than 30 days | ১১,৯৯০৳ | 10 expenses, in the archive"
+   ]
+  },
+  "1024": {
+   "page": 1024,
+   "tabs": [
+    900,
+    900
+   ],
+   "ticks": [],
+   "figures": [
+    "Last 30 days | ২৬,৭৩০৳ | 26 expenses",
+    "Per day | ৮৯১৳ | Average of the last 30 days",
+    "Largest | ২,৫২০৳ | Single expense",
+    "Older than 30 days | ১১,৯৯০৳ | 10 expenses, in the archive"
+   ]
+  },
+  "1440": {
+   "page": 1440,
+   "tabs": [
+    1316,
+    1316
+   ],
+   "ticks": [],
+   "figures": [
+    "Last 30 days | ২৬,৭৩০৳ | 26 expenses",
+    "Per day | ৮৯১৳ | Average of the last 30 days",
+    "Largest | ২,৫২০৳ | Single expense",
+    "Older than 30 days | ১১,৯৯০৳ | 10 expenses, in the archive"
+   ]
+  }
+ },
+ "today": [
+  "Today | ১,০৫০৳ | 2 expenses",
+  "Per day | ১,০৫০৳ | Today",
+  "Largest | ৬৪০৳ | Single expense",
+  "Older than 30 days | ১১,৯৯০৳ | 10 expenses, in the archive"
+ ],
+ "archiveEditOpensForm": false
+}
