@@ -29,6 +29,7 @@ import { z } from 'zod';
 import { generateAuthToken } from '../../lib/auth';
 import { parseInput, objectId, optionalDateInput, modelFieldsSchema } from '../../lib/validation';
 import { DailyExpense } from '../../models/DailyExpense';
+import Notification from '../../models/Notification';
 import { Invoice } from '../../models/Invoice';
 import MarketplaceProject from '../../models/MarketplaceProject';
 import MarketplaceClient from '../../models/MarketplaceClient';
@@ -116,6 +117,7 @@ function mockWrites(model: any, name: string) {
   model.countDocuments = async () => 0;
 }
 mockWrites(DailyExpense, 'DailyExpense');
+mockWrites(Notification, 'Notification');
 mockWrites(Invoice, 'Invoice');
 mockWrites(MarketplaceProject, 'MarketplaceProject');
 mockWrites(MarketplaceClient, 'MarketplaceClient');
@@ -199,6 +201,9 @@ runner.test('2.1: createDailyExpense validates and converts the amount', async (
   const doc = lastWrite('DailyExpense')!.args[0];
   assert(doc.amount === 12.5 && doc.date instanceof Date, 'amount and date are converted');
   assert(!('_id' in doc) && !('createdAt' in doc), 'database-owned fields are dropped');
+  // Daily expenses are kept in taka, unlike Finance.
+  const note = lastWrite('Notification')!.args[0].message;
+  assert(note === 'A new expense of ৳12.5 has been added under Utilities.', `unexpected notification: ${note}`);
 });
 
 runner.test('2.2: createDailyExpense refuses a missing amount', async () => {
