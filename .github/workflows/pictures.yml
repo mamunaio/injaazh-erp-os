@@ -1,0 +1,38 @@
+# Throwaway: takes pictures of the Expenses page with made-up data. Never merge this branch.
+name: Pictures
+on:
+  push:
+    branches: [tmp/receipt-pictures]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/injaazh_e2e
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
+      CRON_SECRET: ci-only-cron-secret-not-used-anywhere-else-0123456789
+      NEXTAUTH_URL: http://localhost:3100
+      E2E_PORT: '3100'
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e:seed
+      - run: CI= npx playwright test receipt-pictures.spec.ts
+      - if: always()
+        run: |
+          mkdir -p shots && (cp -r test-results shots/; find shots -name "*.zip" -delete) || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f shots && git commit -m "Pictures [skip ci]" && git push
