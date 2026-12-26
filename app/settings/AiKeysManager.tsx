@@ -11,6 +11,7 @@ import type { FailureKind } from '@/lib/ai/chat';
 const WHY: Record<FailureKind, string> = {
   credit: 'No credit left at the provider.',
   key: 'The provider does not accept this key.',
+  place: 'The provider does not answer servers at the address the ERP runs on. The key may be fine.',
   model: 'The provider has no model of that name. Choose another one below.',
   limit: 'The limit of the provider is reached for now.',
   busy: 'The provider is overloaded.',

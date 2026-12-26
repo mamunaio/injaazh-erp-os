@@ -19,7 +19,7 @@ const MAX_KEYS = 4;
 /** So long the person waits at most before the last try begins. */
 const PATIENCE_MS = 90_000;
 /** A key that cannot answer right now comes after the others for a while. */
-const REST_MS: Partial<Record<FailureKind, number>> = { limit: 60_000, busy: 60_000, slow: 60_000, offline: 60_000 };
+const REST_MS: Partial<Record<FailureKind, number>> = { limit: 60_000, busy: 60_000, slow: 60_000, offline: 60_000, place: 600_000 };
 const resting = new Map<string, number>();
 const MAX_BLOCKS = 8;
 /** Characters of one look-up that go to the AI. */
@@ -202,6 +202,7 @@ const reason = (ctx: Ctx, { kind, who = 'AI', code }: Failure): string => {
     limit: say(ctx, `${who} says that its limit is reached.`, `${who} বলছে, তাদের সীমা শেষ হয়ে গেছে।`),
     key: say(ctx, `${who} does not accept the key. Check it under Settings.`, `${who} key-টা নিচ্ছে না। Settings-এ দেখে নিন।`),
     credit: say(ctx, `The key for ${who} has no credit left.`, `${who}-এর key-তে টাকা (credit) শেষ।`),
+    place: say(ctx, `${who} does not answer servers at this address. Move the ERP to another server or use a key of another provider.`, `ERP যে সার্ভারে চলছে, ${who} সেখান থেকে অনুরোধ নেয় না। ERP অন্য সার্ভারে নিন, বা অন্য সার্ভিসের key দিন।`),
     model: say(ctx, `${who} has no model of the name that is saved in Settings. Choose another one there.`, `${who}-এর জন্য Settings-এ যে মডেল সেভ করা আছে, সেই নামে কোনো মডেল নেই। ওখানে বদলে দিন।`),
     busy: say(ctx, `${who} is overloaded right now. Try again in a minute.`, `${who}-এর সার্ভারে এখন অনেক চাপ। এক মিনিট পরে আবার চেষ্টা করুন।`),
     slow: say(ctx, `${who} took too long to answer. Try again in a minute.`, `${who} সময়মতো উত্তর দেয়নি। এক মিনিট পরে আবার চেষ্টা করুন।`),
@@ -214,7 +215,7 @@ const reason = (ctx: Ctx, { kind, who = 'AI', code }: Failure): string => {
 };
 
 /** What passes by itself comes first: it says what to do now. A key that needs work is only for those who can see it in Settings. */
-const NEEDS_WORK: Failure['kind'][] = ['key', 'credit', 'model'];
+const NEEDS_WORK: Failure['kind'][] = ['key', 'credit', 'model', 'place'];
 const excuse = (ctx: Ctx, failures: Failure[], cards: boolean): string => {
   const inOrder = [...failures].sort((a, b) => Number(NEEDS_WORK.includes(a.kind)) - Number(NEEDS_WORK.includes(b.kind)));
   const why = [...new Set((isManager(ctx) ? inOrder : inOrder.slice(0, 1)).map((f) => reason(ctx, f)))].join(' ');
