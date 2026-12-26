@@ -40,6 +40,13 @@ export const E2E_MAIL = {
   imapPort: MAIL_PORT + 2000,
 };
 
+/** Invented daily expenses: one in the 7-day view, one only in the 30-day view, one older than both. */
+export const E2E_EXPENSES = [
+  { description: 'E2E tea for the team', amount: 120, category: 'Food & Dining', paymentMethod: 'Cash', daysAgo: 0 },
+  { description: 'E2E office chair', amount: 6000, category: 'Office Supplies', paymentMethod: 'Cash', daysAgo: 15 },
+  { description: 'E2E old internet bill', amount: 900, category: 'Utilities', paymentMethod: 'Mobile Banking', daysAgo: 45 },
+];
+
 /** Invented LinkedIn leads: invited, but without a follow-up date. */
 export const E2E_LEADS = ['Alex Sample', 'Bo Sample', 'Casey Sample'].map((contactName, i) => ({
   id: `E2E-LEAD-${i + 1}`,

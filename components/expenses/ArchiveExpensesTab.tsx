@@ -269,7 +269,7 @@ export default function ArchiveExpensesTab({
               </span>
             </div>
             <p className="text-xs text-secondary mt-0.5">
-              Expenses older than 7 days
+              The newest of these are also under 30 days
             </p>
           </div>
         </div>
@@ -303,7 +303,7 @@ export default function ArchiveExpensesTab({
       <Figures
         items={[
           { label: 'Total in archive', value: formatCurrency(globalTelemetry.total), note: `${globalTelemetry.count} expenses` },
-          { label: 'Shown below', value: formatCurrency(filteredTotal), note: `${filteredExpenses.length} expenses` },
+          { label: 'Shown below', value: formatCurrency(filteredTotal), note: `${filteredExpenses.length} expenses, without the last 7 days` },
           { label: 'Most spent on', value: globalTelemetry.topCategory.name, note: formatCurrency(globalTelemetry.topCategory.amount) },
           { label: 'Oldest expense', value: globalTelemetry.oldestDate ? format(globalTelemetry.oldestDate, 'MMM d, yyyy') : 'None yet' },
         ]}
