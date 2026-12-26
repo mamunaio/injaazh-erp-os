@@ -92,7 +92,8 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
 
   useEffect(() => { setExpenses(initialExpenses); }, [initialExpenses]);
 
-  // Sync route on popstate or URL
+  // The layout starts the page anew when the address changes between Archive and the rest,
+  // so the address alone says which tab is open.
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname;
@@ -101,9 +102,12 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
         setActiveTab('archive');
       } else if (searchParams.get('tab') === 'loans') {
         setActiveTab('loans');
-      } else if (searchParams.get('days') === '30') {
-        setView('30');
-        setRange('30');
+      } else {
+        setActiveTab('expenses');
+        if (searchParams.get('days') === '30') {
+          setView('30');
+          setRange('30');
+        }
       }
     }
   }, []);
@@ -244,7 +248,12 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
       setIsSlidePanelOpen(false);
       const res = await updateDailyExpense(editingExpense._id, payload);
       if (res.success) {
-        setExpenses(expenses.map(x => x._id === editingExpense._id ? { ...x, ...payload } : x));
+        setExpenses(prev => prev.map(x => x._id === editingExpense._id ? { ...x, ...payload } : x));
+        // A new date can move it to another tab, so say where it went.
+        const isRecent = rangeFilter('7');
+        if (isRecent(editingExpense) !== isRecent(payload)) {
+          toast(isRecent(payload) ? 'Moved out of the Archive, now under 7 days' : 'Moved to the Archive (> 7 days old)', { icon: '📦' });
+        }
       } else {
         notify.error(res.error || 'Failed to update');
       }
@@ -598,8 +607,28 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
             </table>
           </div>
         </motion.div>
-        
-        {/* ── Centered Modal (Add / Edit) ───────────────────────────────── */}
+
+          </>
+        ) : activeTab === 'archive' ? (
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+            <ArchiveExpensesTab
+              archivedExpenses={archivedExpensesList}
+              liveCount={lastSevenDays.length}
+              liveTotal={liveTotal}
+              onEditExpense={openEditPanel}
+              onDeleteExpense={handleDelete}
+              onBackToLive={() => handleTabChange('7')}
+              categoryColors={CATEGORY_COLORS}
+              formatCurrency={formatCurrency}
+            />
+          </motion.div>
+        ) : (
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+            <BorrowLendTab initialLoans={initialLoans} />
+          </motion.div>
+        )}
+
+        {/* ── Add / Edit, for the lists and the Archive ───────────────────────────────── */}
         <AnimatePresence>
           {isSlidePanelOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -680,26 +709,6 @@ export default function DailyExpensesClient({ initialExpenses, initialLoans, def
             </div>
           )}
         </AnimatePresence>
-
-          </>
-        ) : activeTab === 'archive' ? (
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-            <ArchiveExpensesTab
-              archivedExpenses={archivedExpensesList}
-              liveCount={lastSevenDays.length}
-              liveTotal={liveTotal}
-              onEditExpense={openEditPanel}
-              onDeleteExpense={handleDelete}
-              onBackToLive={() => handleTabChange('7')}
-              categoryColors={CATEGORY_COLORS}
-              formatCurrency={formatCurrency}
-            />
-          </motion.div>
-        ) : (
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-            <BorrowLendTab initialLoans={initialLoans} />
-          </motion.div>
-        )}
 
         {/* ── Receipt Modal ─────────────────────────────────────── */}
         <AnimatePresence>
