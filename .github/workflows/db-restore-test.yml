@@ -10,8 +10,6 @@ on:
   schedule:
     - cron: '41 4 2 * *' # the 2nd of every month, 10:41 Asia/Dhaka
   workflow_dispatch:
-  push:
-    branches: [feat/backup-restore-test] # TEMPORARY
 
 concurrency:
   group: db-restore-test
