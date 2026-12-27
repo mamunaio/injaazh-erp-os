@@ -375,6 +375,10 @@ test.describe('Outreach mailbox (editor)', () => {
     await context.addInitScript(listen);
     await page.goto('/tasks');
     await readyToPlay(page);
+    // What earlier tests left in the bell.
+    await page.getByRole('button', { name: /^Notifications, \d+ unread/ }).click();
+    await page.getByRole('button', { name: 'Mark all read' }).click();
+    await page.getByRole('button', { name: 'Notifications', exact: true }).click();
     const second = await context.newPage();
     await second.goto('/proposals');
     await readyToPlay(second);
