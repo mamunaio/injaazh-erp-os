@@ -313,6 +313,7 @@ export default function SettingsClient() {
     expenseLogged: 'expense1',
     itemDeleted: 'delete1',
     emailSent: 'mailSend1',
+    emailReceived: 'mailReceive1',
     errorAlert: 'error1'
   });
   const [openSoundDropdown, setOpenSoundDropdown] = useState<string | null>(null);
@@ -337,6 +338,7 @@ export default function SettingsClient() {
         expenseLogged: localStorage.getItem('sound_expenseLogged') || 'expense1',
         itemDeleted: localStorage.getItem('sound_itemDeleted') || 'delete1',
         emailSent: localStorage.getItem('sound_emailSent') || 'mailSend1',
+        emailReceived: localStorage.getItem('sound_emailReceived') || 'mailReceive1',
         errorAlert: localStorage.getItem('sound_errorAlert') || 'error1',
         uiClicks: localStorage.getItem('sound_uiClicks') || 'click'
       });
@@ -1042,11 +1044,22 @@ export default function SettingsClient() {
                           id: 'emailSent',
                           category: 'emailSent',
                           label: 'Email sent',
-                          desc: 'Plays when an email is sent',
+                          desc: 'Plays when a new mail or a reply in Outreach has gone out',
                           variants: [
                             { val: 'mailSend1', name: 'Air Sweep' },
                             { val: 'mailSend2', name: 'Digital Breeze' },
                             { val: 'mailSend3', name: 'Shimmer Sweep' }
+                          ]
+                        },
+                        {
+                          id: 'emailReceived',
+                          category: 'emailReceived',
+                          label: 'New mail',
+                          desc: 'Plays when someone writes to you in Outreach, on any open page of the ERP',
+                          variants: [
+                            { val: 'mailReceive1', name: 'Doorbell' },
+                            { val: 'mailReceive2', name: 'Marimba Trio' },
+                            { val: 'mailReceive3', name: 'Twin Bell' }
                           ]
                         },
                         {

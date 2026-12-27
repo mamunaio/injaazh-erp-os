@@ -45,10 +45,13 @@ All audio assets in this directory (`public/sounds/`) are 100% original, bespoke
 | `mailSend1.wav` | 320ms | 27.6 KB | `emailSent` | Gentle aerodynamic air sweep (filtered pink noise 420Hz -> 1250Hz) with delicate high bell undertone. |
 | `mailSend2.wav` | 280ms | 24.2 KB | `emailSent` | Crisp digital breeze aero curve (500Hz -> 1450Hz). |
 | `mailSend3.wav` | 340ms | 29.3 KB | `emailSent` | Shimmer air sweep (380Hz -> 1100Hz) with layered acoustic breath. |
+| `mailReceive1.wav` | 950ms | 81.9 KB | `emailReceived` | Falling glass doorbell (G5 784Hz -> D5 587Hz, 200ms apart), so it is not taken for the rising notification chime. |
+| `mailReceive2.wav` | 460ms | 39.7 KB | `emailReceived` | Rosewood marimba trio (C5 523Hz, G5 784Hz, E5 659Hz). |
+| `mailReceive3.wav` | 620ms | 53.4 KB | `emailReceived` | Two equal glass strokes (D6 1175Hz, 170ms apart). |
 | `error1.wav` | 320ms | 27.6 KB | `errorAlert` | Restrained acoustic dual-tone warning (F4 349Hz -> D4 294Hz descending minor third) with soft felt attack. |
 | `error2.wav` | 280ms | 24.2 KB | `errorAlert` | Pulsed warm acoustic notice (dual C4 262Hz sine pulses). |
 | `error3.wav` | 300ms | 25.9 KB | `errorAlert` | Warm minor dyad chord (D4 294Hz + F4 349Hz) with soft acoustic decay. |
 | `click.wav` | 35ms | 3.1 KB | `uiClicks` | Ultra-subtle tactile mechanical switch tap (dual contact transient 5ms apart, critically damped). |
 | `pop.wav` | 25ms | 2.2 KB | `uiClicks` | Soft tactile dock hover tick (crisp micro-pulse at 780Hz). |
 
-**Total Repository Footprint:** 863.8 KB across 27 audio files.
+**Total Repository Footprint:** 1038.8 KB across 30 audio files.

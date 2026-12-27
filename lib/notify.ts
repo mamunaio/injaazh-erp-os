@@ -1,5 +1,6 @@
 import toast, { ToastOptions } from 'react-hot-toast';
-import { sounds } from './sound';
+import { claimOncePerBrowser } from './oncePerBrowser';
+import { isSoundHeldBack, sounds } from './sound';
 
 export interface InstantNotificationPayload {
   id?: string;
@@ -130,6 +131,13 @@ export const notify = {
   mailSend: (message: string, options?: ToastOptions) => {
     safePlaySound(sounds.mailSend);
     return toast.success(message, options);
+  },
+
+  /** Rings for mails that arrived: once per mail, in one tab of this browser. Shows nothing. */
+  mailArrived: async (ids: string[]) => {
+    // A tab that may not play yet leaves the ringing to one that can.
+    if (!ids.length || isSoundHeldBack()) return;
+    if (await claimOncePerBrowser('mail_rang', ids)) safePlaySound(sounds.mailReceive);
   },
 
   edit: (message: string, options?: ToastOptions) => {

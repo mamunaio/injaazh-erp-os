@@ -9,6 +9,7 @@ import { usePopup } from '@/components/ui/usePopup';
 import { channelOf, statusesFor, statusPatch } from '@/lib/leadGen/channels';
 import { localDateStr } from '@/lib/leadGen/dates';
 import { undoPatch } from '@/lib/leadGen/steps';
+import { notify } from '@/lib/notify';
 import type { Interest, MailConversation, MailMessage, QueuedRow } from '@/lib/outreach/mailboxTypes';
 import { htmlToPlainText, renderTemplateString } from '@/lib/outreach/text';
 import type { ProspectStatus } from '@/types/leadGen';
@@ -215,7 +216,7 @@ function ReplyBox({ mail, templates, box, onSettings }: { mail: MailConversation
       await mailApi.reply(id, mail.replyTo, text);
       latest.current = saved.current = '';
       setText('');
-      toast.success('Reply sent');
+      notify.mailSend('Reply sent');
       await box.updated();
     } catch (e) {
       setError((e as Error).message);

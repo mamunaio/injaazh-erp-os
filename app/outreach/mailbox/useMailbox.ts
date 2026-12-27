@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { undoToast } from '@/components/leadGen/undoToast';
+import { notify } from '@/lib/notify';
 import type { ConversationRow, Folder, InboxTab, MailboxList, MailboxRow, MailConversation } from '@/lib/outreach/mailboxTypes';
 import { mailApi, type ConversationChange } from './api';
 
@@ -140,6 +141,8 @@ export function useMailbox({
         try {
           const res = await mailApi.check(now);
           newMails = res.newMails;
+          // The bell tells who wrote, and rings.
+          if (newMails) notify.triggerRefresh();
           if (res.checked) setCheckErrors(res.errors);
         } catch (e) {
           if (now) say(e);
@@ -163,6 +166,16 @@ export function useMailbox({
       document.removeEventListener('visibilitychange', visit);
     };
   }, [look]);
+
+  // The job on the server can find a mail first. The bell knows about it then, and this page shows it.
+  useEffect(() => {
+    const show = async () => {
+      await latest.current.load(true);
+      if (openNow.current) await latest.current.read(openNow.current).catch(() => {});
+    };
+    window.addEventListener('outreach-mail-arrived', show);
+    return () => window.removeEventListener('outreach-mail-arrived', show);
+  }, []);
 
   const refresh = async () => {
     const found = await look(true);

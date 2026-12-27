@@ -8,6 +8,7 @@ import type { MailDraft } from '@/lib/outreach/mailboxTypes';
 import { renderBody, wordsFor } from '@/lib/outreach/personalize';
 import { htmlToPlainText, isPlainHtml, renderTemplateString, textToHtml } from '@/lib/outreach/text';
 import { undoToast } from '@/components/leadGen/undoToast';
+import { notify } from '@/lib/notify';
 import { mailApi } from './api';
 import { MailFrame } from './parts';
 
@@ -209,7 +210,7 @@ export default function Composer({
     }).catch(() => ({ success: false, error: 'No answer from the server. Look in Sent before you send again.' }));
     setSending(false);
     if (!res.success) return setError(res.error || 'Not sent. Try again.');
-    toast.success(`Sent to ${email}`);
+    notify.mailSend(`Sent to ${email}`);
     await forget();
     onSent();
   };

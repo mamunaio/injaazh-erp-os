@@ -12,11 +12,12 @@ import { revalidatePath } from 'next/cache';
 
 import mongoose from 'mongoose';
 
-const ALLOWED_TYPES = ['payment', 'lead', 'system', 'proposal'] as const;
+const ALLOWED_TYPES = ['payment', 'lead', 'system', 'proposal', 'mail'] as const;
 type NotificationType = typeof ALLOWED_TYPES[number];
 
 const ALLOWED_ROLES = ['owner', 'admin', 'editor', 'marketplace_team', 'viewer'] as const;
 export type UserRole = typeof ALLOWED_ROLES[number];
+export const USER_ROLES: readonly UserRole[] = ALLOWED_ROLES;
 
 export interface CreateNotificationOptions {
   userId?: string | mongoose.Types.ObjectId | null;

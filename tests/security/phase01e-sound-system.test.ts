@@ -593,6 +593,7 @@ async function runTests() {
       'expense', 'expense1', 'expense2', 'expense3',
       'delete', 'delete1', 'delete2', 'delete3',
       'mailSend', 'mailSend1', 'mailSend2', 'mailSend3',
+      'mailReceive', 'mailReceive1', 'mailReceive2', 'mailReceive3',
       'error', 'error1', 'error2', 'error3',
       'pop', 'click'
     ];
@@ -668,7 +669,7 @@ async function runTests() {
   // -------------------------------------------------------------------------
   // Test 16: Physical Acoustic Audio Assets & License Manifest Verification
   // -------------------------------------------------------------------------
-  await runner.test('16.1: All 27 acoustic WAV assets exist with valid RIFF headers and documented manifest', () => {
+  await runner.test('16.1: All 30 acoustic WAV assets exist with valid RIFF headers and documented manifest', () => {
     const soundsDir = path.resolve(process.cwd(), 'public/sounds');
     if (!fs.existsSync(soundsDir)) {
       throw new Error(`Sounds directory does not exist at: ${soundsDir}`);
@@ -689,6 +690,7 @@ async function runTests() {
       'expense1.wav', 'expense2.wav', 'expense3.wav',
       'delete1.wav', 'delete2.wav', 'delete3.wav',
       'mailSend1.wav', 'mailSend2.wav', 'mailSend3.wav',
+      'mailReceive1.wav', 'mailReceive2.wav', 'mailReceive3.wav',
       'error1.wav', 'error2.wav', 'error3.wav',
       'click.wav', 'pop.wav'
     ];

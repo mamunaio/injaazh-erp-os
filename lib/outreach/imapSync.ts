@@ -10,6 +10,7 @@ import {
 } from '@/models/outreach';
 import { OutreachConversation, OutreachMessage } from '@/models/outreach/mailbox';
 import { syncOutreachToLeadGen } from './leadGenSync';
+import { tellAboutMail } from './mailAlert';
 import { keepBounce, keepMailSentElsewhere, keepReceivedMail, mailKeyOf, referencesOf } from './mailStore';
 import { addSuppression } from './suppression';
 
@@ -242,6 +243,7 @@ export async function syncSenderImapReplies(sender: IOutreachSender): Promise<Im
           (await OutreachRecipient.findOne({ email: fromAddress, lastSentAt: { $ne: null } }).sort({ lastSentAt: -1 }));
         if (!(await keepReceivedMail(parsed, sender, mailed))) continue;
         result.newMails += 1;
+        await tellAboutMail(parsed, sender);
       }
 
       if (!recipient) continue;
