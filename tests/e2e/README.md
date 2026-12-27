@@ -33,5 +33,5 @@ Shell variables take priority over `.env`, so the app under test uses the local 
 | `controls.spec.ts` | the shared dropdown, calendar, question before a delete and message: keyboard, Escape, colours |
 | `copilot.spec.ts` | answers with cards, changes only after a press, undo, rights per role, no contact details sent to the AI (`ai-mock.mjs` stands in for the providers) |
 | `outreach-campaigns.spec.ts` | one campaign from launch to last follow-up: accounts, names, daily limit, bounce, unsubscribe page, an answer that stops it, who is left out next time |
-| `outreach.spec.ts` | the mailbox: send, replies and answers in one conversation, lead status with undo, star, reminder, done, drafts, search, dangerous mail, suppression list, phone, rights per role (`mail-mock.mjs` stands in for the mail account) |
+| `outreach.spec.ts` | the mailbox: send, replies and answers in one conversation, lead status with undo, star, reminder, done, drafts, search, dangerous mail, suppression list, phone, the sounds for sent and new mail, rights per role (`mail-mock.mjs` stands in for the mail account) |
 | `seo-reports.spec.ts` | an SEO report from the tracker file to the client: draft, preview, publish, private link, email, WhatsApp text, the client's answer, a new link, rights per role (`xlsx-file.ts` makes the sample tracker) |

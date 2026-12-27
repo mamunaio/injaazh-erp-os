@@ -110,7 +110,8 @@ export async function getRecentNotifications() {
     console.error('Failed to fetch notifications:', error);
     return {
       notifications: [],
-      unreadCount: 0
+      unreadCount: 0,
+      failed: true
     };
   }
 }

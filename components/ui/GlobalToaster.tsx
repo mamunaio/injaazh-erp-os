@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import toast, { Toaster, ToastBar, useToasterStore, type DefaultToastOptions, type Toast } from 'react-hot-toast';
-import { AlertTriangle, Bell, Check, Info, Loader2, Receipt, Undo2, UserPlus, Wallet, X, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Bell, Check, Info, Loader2, Mail, Receipt, Undo2, UserPlus, Wallet, X, type LucideIcon } from 'lucide-react';
 import { isSignInPage } from '@/components/auth/signInPages';
 import { isPublicPage } from '@/components/layout/publicPages';
 
@@ -40,6 +40,7 @@ const ICONS: Record<string, [LucideIcon, keyof typeof TONES]> = {
   money: [Wallet, 'good'],
   expense: [Receipt, 'plain'],
   lead: [UserPlus, 'good'],
+  mail: [Mail, 'good'],
   undo: [Undo2, 'plain'],
   warning: [AlertTriangle, 'careful'],
 };

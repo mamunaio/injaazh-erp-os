@@ -122,6 +122,16 @@ function synthesizeGlassChime(
   return normalizeAndSoftClip(out, 0.75);
 }
 
+/** Notes after each other: [start in seconds, samples, loudness]. */
+function synthesizeNotes(durationSec: number, notes: [number, Float32Array, number][]): Float32Array {
+  const out = new Float32Array(Math.floor(SAMPLE_RATE * durationSec));
+  for (const [startSec, samples, gain] of notes) {
+    const start = Math.floor(startSec * SAMPLE_RATE);
+    for (let i = 0; i < samples.length && start + i < out.length; i++) out[start + i] += samples[i] * gain;
+  }
+  return normalizeAndSoftClip(out, 0.74);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. Rosewood Marimba Bar Synthesizer (Acoustic Marimba Tap)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -529,6 +539,11 @@ export function generateAllSoundAssets(targetDir: string) {
     'mailSend1.wav': synthesizeAirSweep(0.32, 420, 1250),
     'mailSend2.wav': synthesizeAirSweep(0.28, 500, 1450),
     'mailSend3.wav': synthesizeAirSweep(0.34, 380, 1100),
+
+    // Email Received (falling doorbell, marimba trio, twin bell)
+    'mailReceive1.wav': synthesizeNotes(0.95, [[0, synthesizeGlassChime(783.99, 0.6, 0.26), 0.7], [0.2, synthesizeGlassChime(587.33, 0.75, 0.34), 0.8]]),
+    'mailReceive2.wav': synthesizeNotes(0.46, [[0, synthesizeMarimbaTap(523.25, 0.22, 0.08), 0.7], [0.11, synthesizeMarimbaTap(783.99, 0.22, 0.08), 0.75], [0.22, synthesizeMarimbaTap(659.25, 0.24, 0.1), 0.8]]),
+    'mailReceive3.wav': synthesizeNotes(0.62, [[0, synthesizeGlassChime(1174.66, 0.3, 0.14), 0.7], [0.17, synthesizeGlassChime(1174.66, 0.45, 0.2), 0.8]]),
 
     // 9. Error Alert (restrained acoustic dual-tone warning)
     'error1.wav': synthesizeRestrainedWarning(349.23, 293.66, 0.32), // F4 -> D4

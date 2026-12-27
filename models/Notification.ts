@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface INotification extends Document {
-  type: 'payment' | 'lead' | 'system' | 'proposal';
+  type: 'payment' | 'lead' | 'system' | 'proposal' | 'mail';
   message: string;
   isRead: boolean;
   link?: string;
@@ -19,7 +19,7 @@ const NotificationSchema = new Schema(
     type: { 
       type: String, 
       required: true,
-      enum: ['payment', 'lead', 'system', 'proposal']
+      enum: ['payment', 'lead', 'system', 'proposal', 'mail']
     },
     message: { 
       type: String, 

@@ -3,7 +3,7 @@
 import { tellOtherTabs } from '@/lib/workTimer/client';
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Bell, ChevronDown, Settings, LogOut, CheckCircle2, DollarSign, Users, Sparkles, ArrowUpRight, Trash2 } from 'lucide-react';
+import { Search, Bell, ChevronDown, Settings, LogOut, CheckCircle2, DollarSign, Users, Sparkles, ArrowUpRight, Mail, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 
@@ -14,6 +14,10 @@ import { notify } from '@/lib/notify';
 import { sounds } from '@/lib/sound';
 import { useUser } from './UserContext';
 import { useAppearance } from './AppearanceContext';
+import { mailToast } from './mailToast';
+
+/** Someone who has the conversation open has read a new mail within a second. It rings all the same. */
+const JUST_NOW_MS = 2 * 60_000;
 
 // Helper to format relative time (e.g., "2m ago")
 const getRelativeTime = (dateString: string) => {
@@ -44,12 +48,15 @@ export default function Topbar() {
   const profileRef = useRef<HTMLDivElement>(null);
   const prevUnreadCountRef = useRef(-1);
   const seenNotificationIds = useRef<Set<string>>(new Set());
+  /** When the newest notification was made that this page knows of. Null until the first list is here. */
+  const newestKnownRef = useRef<string | null>(null);
 
   useEffect(() => {
     // Fetch notifications from server with deterministic deduplication
     const fetchNotifs = async () => {
       try {
         const res = await getRecentNotifications();
+        if ('failed' in res) return;
         const list = res.notifications || [];
         const count = typeof res.unreadCount === 'number' ? res.unreadCount : list.filter((n: any) => !n.isRead).length;
         
@@ -63,7 +70,7 @@ export default function Topbar() {
           });
         } else if (count > prevUnreadCountRef.current) {
           // Identify unread notifications that arrived from external sources and have not been alerted
-          const incomingUnread = list.filter((n: any) => !n.isRead && !seenNotificationIds.current.has(n._id));
+          const incomingUnread = list.filter((n: any) => n.type !== 'mail' && !n.isRead && !seenNotificationIds.current.has(n._id));
 
           incomingUnread.forEach((n: any) => {
             seenNotificationIds.current.add(n._id);
@@ -74,6 +81,23 @@ export default function Topbar() {
             }
           });
         }
+
+        // Mail has a sound of its own. Older ones can move up into this list, so only later ones count.
+        const known = newestKnownRef.current;
+        const mails = list.filter((n: any) =>
+          n.type === 'mail' && known !== null && n.createdAt > known && !seenNotificationIds.current.has(n._id) &&
+          (!n.isRead || Date.now() - new Date(n.createdAt).getTime() < JUST_NOW_MS)
+        );
+        if (mails.length) {
+          void notify.mailArrived(mails.map((n: any) => n._id));
+          // Oldest first, so the newest is on top.
+          [...mails].reverse().forEach((n: any) => mailToast(n._id, n.message, () => {
+            void markNotificationAsRead(n._id);
+            router.push(n.link);
+          }));
+          window.dispatchEvent(new CustomEvent('outreach-mail-arrived'));
+        }
+        newestKnownRef.current = [known || '', ...list.map((n: any) => n.createdAt as string)].sort().at(-1)!;
 
         // Keep seenNotificationIds populated
         list.forEach((n: any) => {
@@ -123,7 +147,7 @@ export default function Topbar() {
       window.removeEventListener('fetch-notifications', handleInstantFetch);
       window.removeEventListener('instant-notification', handleInstantNotification);
     };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -300,10 +324,10 @@ export default function Topbar() {
                       >
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${
                           notif.type === 'payment' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' :
-                          notif.type === 'lead' ? 'border-brand/30 bg-brand/10 text-brand-ink' :
+                          notif.type === 'lead' || notif.type === 'mail' ? 'border-brand/30 bg-brand/10 text-brand-ink' :
                           'border-line bg-surface-raised text-secondary'
                         }`}>
-                          {notif.type === 'payment' ? <DollarSign size={14} /> : notif.type === 'lead' ? <Users size={14} /> : <CheckCircle2 size={14} />}
+                          {notif.type === 'payment' ? <DollarSign size={14} /> : notif.type === 'lead' ? <Users size={14} /> : notif.type === 'mail' ? <Mail size={14} /> : <CheckCircle2 size={14} />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className={`text-xs leading-snug [overflow-wrap:anywhere] ${!notif.isRead ? 'font-bold text-primary' : 'font-medium text-secondary'}`}>

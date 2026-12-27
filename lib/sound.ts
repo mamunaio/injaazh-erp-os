@@ -33,6 +33,7 @@ export const ALL_SAMPLE_NAMES = [
   'expense1', 'expense2', 'expense3',
   'delete1', 'delete2', 'delete3',
   'mailSend1', 'mailSend2', 'mailSend3',
+  'mailReceive1', 'mailReceive2', 'mailReceive3',
   'error1', 'error2', 'error3',
   'click', 'pop'
 ] as const;
@@ -141,6 +142,15 @@ const getAudioContext = () => {
   }
   return { ctx: sharedAudioCtx, dest: masterGainNode || sharedAudioCtx?.destination };
 };
+
+/**
+ * Until the first click or key press on a page the browser holds sound back, and would then play
+ * everything that was asked for at once. Such a sound is left out instead.
+ */
+export const isSoundHeldBack = (): boolean =>
+  typeof navigator !== 'undefined' &&
+  navigator.userActivation?.hasBeenActive === false &&
+  sharedAudioCtx?.state !== 'running';
 
 // Rate limiter timestamps to prevent audio pileups
 const lastSoundTimestamps: Record<string, number> = {};
@@ -302,6 +312,7 @@ const playSample = (
   volMultiplier: number = 1.0
 ) => {
   if (!soundSettings.isSoundAllowed(category)) return;
+  if (isSoundHeldBack()) return;
   if (!checkRateLimit(soundKey, cooldownMs)) return;
 
   const audio = getAudioContext();
@@ -570,6 +581,35 @@ export const sounds = {
       (sounds as any)[choice]();
     } else {
       sounds.mailSend1();
+    }
+  },
+
+  // ── EMAIL RECEIVED: a doorbell, falling where the notification chime rises ──
+  mailReceive1: () => {
+    playSample('mailReceive1', 'emailReceived', 'mailReceive', 150, () => {
+      playRichTone(783.99, 'sine', 0.006, 0.10, 0.45, 0.55, 0.24, 0, undefined, undefined, 0, 'emailReceived', 2600);
+      playRichTone(587.33, 'sine', 0.006, 0.12, 0.45, 0.75, 0.24, 0, undefined, undefined, 0.2, 'emailReceived', 2400);
+    });
+  },
+  mailReceive2: () => {
+    playSample('mailReceive2', 'emailReceived', 'mailReceive', 150, () => {
+      playRichTone(523.25, 'sine', 0.004, 0.06, 0.3, 0.16, 0.24, 0, undefined, undefined, 0, 'emailReceived', 2200);
+      playRichTone(783.99, 'sine', 0.004, 0.06, 0.3, 0.16, 0.24, 0, undefined, undefined, 0.11, 'emailReceived', 2200);
+      playRichTone(659.25, 'sine', 0.004, 0.08, 0.3, 0.22, 0.24, 0, undefined, undefined, 0.22, 'emailReceived', 2200);
+    });
+  },
+  mailReceive3: () => {
+    playSample('mailReceive3', 'emailReceived', 'mailReceive', 150, () => {
+      playRichTone(1174.66, 'sine', 0.005, 0.06, 0.35, 0.30, 0.20, 0, undefined, undefined, 0, 'emailReceived', 2800);
+      playRichTone(1174.66, 'sine', 0.005, 0.08, 0.35, 0.45, 0.22, 0, undefined, undefined, 0.17, 'emailReceived', 2800);
+    });
+  },
+  mailReceive: () => {
+    const choice = getChoice('sound_emailReceived', null, 'mailReceive1');
+    if ((sounds as any)[choice]) {
+      (sounds as any)[choice]();
+    } else {
+      sounds.mailReceive1();
     }
   },
 

@@ -10,6 +10,7 @@ export type SoundCategory =
   | 'expenseLogged'
   | 'itemDeleted'
   | 'emailSent'
+  | 'emailReceived'
   | 'errorAlert'
   | 'notification'
   | 'uiClicks';
@@ -35,6 +36,7 @@ export const DEFAULT_SOUND_SETTINGS: SoundSettings = {
     expenseLogged: true,
     itemDeleted: true,
     emailSent: true,
+    emailReceived: true,
     errorAlert: true,
     notification: true,
     uiClicks: true,

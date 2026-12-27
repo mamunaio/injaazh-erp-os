@@ -4,6 +4,7 @@ import { canSee } from '@/lib/access';
 import { apiForbiddenResponse, requireApiAuth, requireApiWriteAuth } from '@/lib/auth';
 import connectToDatabase from '@/lib/mongodb';
 import { checkMail } from '@/lib/outreach/imapSync';
+import { mailWasSeen } from '@/lib/outreach/mailAlert';
 import { changeConversation, deleteDraft, listMailbox, readConversation, readLayout, saveDraft, sendReply, stopQueuedMail } from '@/lib/outreach/mailbox';
 import { formatRetryAfter, hitRateLimit } from '@/lib/rateLimit';
 import { QUICK_SEND_LIMIT } from '@/lib/outreach/quickSend';
@@ -104,7 +105,9 @@ export async function POST(req: NextRequest) {
       case 'change': {
         const { do: _do, id, remindAt, ...rest } = data;
         const change = { ...rest, ...(remindAt === undefined ? {} : { remindAt: remindAt ? new Date(remindAt) : null }) };
-        return (await changeConversation(id, change)) ? answer({ success: true }) : answer({ error: 'This conversation no longer exists.' }, 404);
+        if (!(await changeConversation(id, change))) return answer({ error: 'This conversation no longer exists.' }, 404);
+        if (change.unread === false || change.done) await mailWasSeen(id, user.id);
+        return answer({ success: true });
       }
       case 'reply': {
         const limit = await hitRateLimit(`outreach:quick:${user.id}`, QUICK_SEND_LIMIT.perHour, QUICK_SEND_LIMIT.windowSec);

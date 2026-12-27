@@ -70,6 +70,11 @@ function applyUpdate(doc: Doc, update: Doc, inserting: boolean) {
       Object.entries(fields as Doc).forEach(([k, v]) => setPath(doc, k, (getPath(doc, k) || 0) + (v as number)));
     } else if (op === '$unset') {
       Object.keys(fields as Doc).forEach((k) => setPath(doc, k, undefined));
+    } else if (op === '$addToSet') {
+      Object.entries(fields as Doc).forEach(([k, v]) => {
+        const had = getPath(doc, k) || [];
+        if (!had.some((x: any) => same(x, v))) setPath(doc, k, [...had, v]);
+      });
     } else if (op !== '$setOnInsert') {
       throw new Error(`Unsupported update ${op}`);
     }

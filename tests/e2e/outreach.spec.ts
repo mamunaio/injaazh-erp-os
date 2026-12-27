@@ -11,6 +11,55 @@ const header = (raw: string, name: string) => raw.replace(/\r\n[ \t]+/g, ' ').ma
 const bulk = /unsubscribe|track\/(open|click)|list-|precedence|x-mailer|display:none/i;
 const joined = (raw: string) => raw.replace(/=\r\n/g, '');
 
+/** The job on the server reads the accounts, with or without a page open. */
+const readByTheServer = async () => {
+  const res = await fetch(`http://localhost:${process.env.E2E_PORT || 3100}/api/outreach/cron/sync-replies`, { method: 'POST', headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` } });
+  expect(res.status).toBe(200);
+};
+
+/** Runs in the page: writes down which sound files are played. */
+function listen() {
+  const w = window as any;
+  w.played = [];
+  w.loaded = 0;
+  const names = new WeakMap<object, string>();
+  const get = w.fetch;
+  w.fetch = async (...args: any[]) => {
+    const res = await get(...args);
+    const name = String(args[0]?.url || args[0]).match(/\/sounds\/(\w+)\.wav/)?.[1];
+    if (name) {
+      const read = res.arrayBuffer.bind(res);
+      res.arrayBuffer = async () => {
+        const data = await read();
+        names.set(data, name);
+        return data;
+      };
+    }
+    return res;
+  };
+  const decode = AudioContext.prototype.decodeAudioData;
+  AudioContext.prototype.decodeAudioData = function (this: AudioContext, data: ArrayBuffer, done?: any, fail?: any) {
+    const name = names.get(data);
+    return decode.call(this, data, (buffer) => {
+      if (name) names.set(buffer, name);
+      w.loaded += 1;
+      done?.(buffer);
+    }, fail);
+  } as any;
+  const start = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...args: any[]) {
+    const name = this.buffer && names.get(this.buffer);
+    if (name) w.played.push(name);
+    return start.apply(this, args as any);
+  };
+}
+/** A browser plays nothing before the first press on a page. */
+const readyToPlay = async (page: Page) => {
+  await page.keyboard.press('Shift');
+  await expect.poll(() => page.evaluate(() => (window as any).loaded)).toBeGreaterThanOrEqual(30);
+};
+const heard = (page: Page, sound: string) => page.evaluate((s) => (window as any).played.filter((x: string) => x === s).length, sound);
+
 let counter = 0;
 /** Someone answers from their own mail program. */
 async function receive(mail: { from: string; subject: string; body: string; inReplyTo?: string; type?: string; folder?: string; to?: string }) {
@@ -295,6 +344,99 @@ test.describe('Outreach mailbox (editor)', () => {
     await expect(list(page).getByRole('button', { name: /Your homepage on phones/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
+
+  test('a mail that went out is heard, one that did not is not', async ({ page }) => {
+    await page.addInitScript(listen);
+    await page.goto('/outreach');
+    await readyToPlay(page);
+    let window = await write(page, { to: 'nobody@e2e-other.test', subject: 'Into the void', body: 'Hello?' });
+    await window.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(window.getByRole('alert')).toBeVisible();
+    expect(await heard(page, 'mailSend1')).toBe(0);
+    await window.getByRole('button', { name: 'Throw this mail away' }).click();
+
+    window = await write(page, { to: 'sound@e2e-other.test', name: 'Sam Sound', subject: 'Can you hear it', body: 'Hi Sam' });
+    await window.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(window).toBeHidden();
+    expect(await heard(page, 'mailSend1')).toBe(1);
+
+    // Two sounds within 300 ms are played as one, and this test is that quick.
+    await page.waitForTimeout(400);
+    await list(page).getByRole('button', { name: /Your homepage on phones/ }).click();
+    await reader(page).getByLabel('Reply', { exact: true }).fill('Heard as well');
+    await reader(page).getByRole('button', { name: 'Send reply' }).click();
+    await expect.poll(() => heard(page, 'mailSend1')).toBe(2);
+    expect(await heard(page, 'mailReceive1')).toBe(0);
+  });
+
+  test('a mail that the server finds rings once on any page, and its message opens it', async ({ page, context }) => {
+    // The bell looks every 15 seconds, and this waits for it several times.
+    test.setTimeout(150_000);
+    await context.addInitScript(listen);
+    await page.goto('/tasks');
+    await readyToPlay(page);
+    // What earlier tests left in the bell.
+    await page.getByRole('button', { name: /^Notifications, \d+ unread/ }).click();
+    await page.getByRole('button', { name: 'Mark all read' }).click();
+    await page.getByRole('button', { name: 'Notifications', exact: true }).click();
+    const second = await context.newPage();
+    await second.goto('/proposals');
+    await readyToPlay(second);
+
+    await receive({ from: 'Sam Sound <sound@e2e-other.test>', subject: 'Re: Can you hear it', body: 'Loud and clear' });
+    await readByTheServer();
+    const message = page.getByText('New mail from Sam Sound', { exact: true });
+    await expect(message).toBeVisible({ timeout: 25_000 });
+    await expect(second.getByText('New mail from Sam Sound', { exact: true })).toBeVisible({ timeout: 25_000 });
+    const rings = async () => (await heard(page, 'mailReceive1')) + (await heard(second, 'mailReceive1'));
+    await expect.poll(rings).toBe(1);
+    // Neither its subject nor its words are shown on other pages.
+    await expect(page.getByText(/Loud and clear|Can you hear it/)).toHaveCount(0);
+
+    await page.getByRole('status').filter({ hasText: 'Sam Sound' }).getByRole('button', { name: 'Open' }).click();
+    await expect(reader(page).getByText('Loud and clear')).toBeVisible();
+
+    // The same mail again, a reload, and time for one more look: still one ring.
+    await readByTheServer();
+    await second.reload();
+    await readyToPlay(second);
+    await second.waitForTimeout(16_000);
+    expect(await heard(second, 'mailReceive1')).toBe(0);
+    await expect(second.getByText('New mail from Sam Sound', { exact: true })).toHaveCount(0);
+    expect(await heard(page, 'mailReceive1')).toBeLessThanOrEqual(1);
+    await second.close();
+
+    // The next one comes in while the conversation is open: it rings and shows up by itself.
+    const before = await heard(page, 'mailReceive1');
+    await receive({ from: 'Sam Sound <sound@e2e-other.test>', subject: 'Re: Can you hear it', body: 'And once more' });
+    await readByTheServer();
+    await expect(reader(page).getByText('And once more')).toBeVisible({ timeout: 25_000 });
+    await expect.poll(() => heard(page, 'mailReceive1')).toBe(before + 1);
+    // Whoever has read it finds nothing new in the bell.
+    await page.reload();
+    await page.getByRole('button', { name: /^Notifications/ }).click();
+    await expect(page.getByText('New mail from Sam Sound', { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mark all read' })).toHaveCount(0);
+  });
+
+  test('the sound for new mail can be chosen and switched off', async ({ page }) => {
+    await page.addInitScript(listen);
+    await page.goto('/settings');
+    await page.getByRole('button', { name: 'Notifications', exact: true }).last().click();
+    await readyToPlay(page);
+    const row = page.locator('div.rounded-2xl').filter({ has: page.getByText('New mail', { exact: true }) }).last();
+    await row.getByRole('button', { name: 'Doorbell' }).click();
+    await row.getByRole('button', { name: 'Twin Bell' }).click();
+    await expect.poll(() => heard(page, 'mailReceive3')).toBe(1);
+    await row.getByRole('checkbox').uncheck({ force: true });
+
+    await page.goto('/outreach');
+    await readyToPlay(page);
+    await receive({ from: 'Sam Sound <sound@e2e-other.test>', subject: 'Re: Can you hear it', body: 'Quietly now' });
+    await look(page);
+    await expect(page.getByText('New mail from Sam Sound', { exact: true })).toBeVisible({ timeout: 25_000 });
+    expect((await heard(page, 'mailReceive1')) + (await heard(page, 'mailReceive3'))).toBe(0);
+  });
 });
 
 test.describe('Outreach mailbox (viewer)', () => {
@@ -305,5 +447,9 @@ test.describe('Outreach mailbox (viewer)', () => {
     expect(res.status()).toBe(403);
     await page.goto('/outreach');
     await expect(page.getByText('Your homepage on phones')).toHaveCount(0);
+    await page.goto('/dashboard');
+    await page.getByRole('button', { name: /^Notifications/ }).click();
+    await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+    await expect(page.getByText(/New mail from/)).toHaveCount(0);
   });
 });
