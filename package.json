@@ -78,6 +78,8 @@
     "framer-motion": "^12.40.0",
     "html2canvas": "^1.4.1",
     "html2canvas-pro": "^2.2.4",
+    "htmlparser2": "^10.1.0",
+    "hyparquet": "^1.35.3",
     "imap-simple": "^5.1.0",
     "jose": "^6.2.3",
     "jsonwebtoken": "^9.0.3",

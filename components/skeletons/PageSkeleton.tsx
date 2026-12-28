@@ -35,6 +35,7 @@ const SHAPES: Record<SkeletonName, React.ReactNode> = {
   settings: <pages.Settings />,
   lgDashboard: <pages.LeadGenDashboard />,
   lgProspects: <pages.LeadGenProspects />,
+  lgFindLeads: <pages.LeadGenFindLeads />,
   lgDailyOutreach: <pages.LeadGenList />,
   lgClients: <pages.LeadGenList figures={5} filters={2} />,
   lgTime: <pages.LeadGenList filters={2} />,

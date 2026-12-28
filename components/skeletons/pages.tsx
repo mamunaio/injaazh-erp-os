@@ -739,6 +739,32 @@ export function LeadGenProspects() {
   );
 }
 
+export function LeadGenFindLeads() {
+  return (
+    <div className="space-y-5">
+      <Header title="w-28" note="w-96" long />
+      <div className={`grid items-end gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_auto] ${card}`}>
+        <Field /><Field /><Field /><Block className="h-11 w-full lg:w-36" />
+      </div>
+      <div className={`flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-5 ${card}`}><Block className="h-11 w-72" /><div className="text-xs"><Line w="w-48" /></div></div>
+      <Pills widths={['w-14', 'w-20', 'w-20', 'w-24', 'w-14']} />
+      <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
+        <div className={`p-2.5 text-xs ${card}`}>
+          {times(7, (i) => <div key={i} className="mb-0.5 px-3 py-2.5"><div className="flex justify-between gap-3"><Line w={uneven(i)} className="flex-1" /><Line w="w-14" /></div><Line w="w-full" /><Line w={uneven(i + 2)} /></div>)}
+        </div>
+        <div className="hidden rounded-3xl border border-line bg-surface p-5 sm:p-7 lg:block">
+          <div className="text-xl leading-tight sm:text-2xl"><Line w="w-64" /></div>
+          <div className="mt-1 text-xs"><Line w="w-48" /></div>
+          <Block className="mt-5 h-24 rounded-2xl" />
+          <div className="mt-5 text-xs">{times(3, (i) => <Line key={i} w={uneven(i)} />)}</div>
+          <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2"><Field /><Field /></div>
+          <Block className="mt-4 h-11 w-44" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LeadGenDashboard() {
   const head = <div className="mb-4 flex items-start gap-2.5"><Block className="mt-1 h-5 w-5 shrink-0 rounded-md" /><div className="min-w-0 flex-1 text-sm"><Line w="w-40" /><Line w="w-56" className="text-[13px]" /></div></div>;
   const panel = (className: string, body: React.ReactNode) => <div className={`min-w-0 p-5 ${bigCard} ${className}`}>{head}{body}</div>;
