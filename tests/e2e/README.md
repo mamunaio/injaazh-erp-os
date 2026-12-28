@@ -32,7 +32,7 @@ Shell variables take priority over `.env`, so the app under test uses the local 
 | `page-skeletons.spec.ts` | the menu stays usable while a page loads, Lead Gen keeps its tabs |
 | `controls.spec.ts` | the shared dropdown, calendar, question before a delete and message: keyboard, Escape, colours |
 | `copilot.spec.ts` | answers with cards, changes only after a press, undo, rights per role, no contact details sent to the AI (`ai-mock.mjs` stands in for the providers) |
-| `find-leads.spec.ts` | found leads over made-up websites: what was read and where, doubtful findings kept out, adding to Prospects, rights per role |
+| `find-leads.spec.ts` | found leads over made-up websites: what was read and where, doubtful findings kept out, its place in the menu, adding to Prospects, from there to a campaign mail and its answer, rights per role |
 | `outreach-campaigns.spec.ts` | one campaign from launch to last follow-up: accounts, names, daily limit, bounce, unsubscribe page, an answer that stops it, who is left out next time |
 | `outreach.spec.ts` | the mailbox: send, replies and answers in one conversation, lead status with undo, star, reminder, done, drafts, search, dangerous mail, suppression list, phone, the sounds for sent and new mail, rights per role (`mail-mock.mjs` stands in for the mail account) |
 | `seo-reports.spec.ts` | an SEO report from the tracker file to the client: draft, preview, publish, private link, email, WhatsApp text, the client's answer, a new link, rights per role (`xlsx-file.ts` makes the sample tracker) |

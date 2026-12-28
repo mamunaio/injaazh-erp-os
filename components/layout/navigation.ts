@@ -1,6 +1,6 @@
 import {
   Briefcase, CheckSquare, ClipboardList, Clock, DollarSign, FileText, Flame, Globe, Home,
-  Map, Send, Settings, TrendingUp, Users, Wallet, type LucideIcon,
+  Map, Search, Send, Settings, TrendingUp, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { canSee } from '@/lib/access';
 
@@ -24,6 +24,7 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Flame,
     items: [
       { name: 'Lead Gen', href: '/lead-gen/dashboard', icon: Flame },
+      { name: 'Find leads', href: '/find-leads', icon: Search },
       { name: 'Outreach', href: '/outreach', icon: Send },
       { name: 'Marketplace', href: '/marketplace', icon: Globe },
       { name: 'Clients', href: '/marketplace/clients', icon: Users },

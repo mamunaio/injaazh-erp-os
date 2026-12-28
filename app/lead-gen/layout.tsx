@@ -15,7 +15,6 @@ const toolButton = 'btn btn-quiet px-3 xl:px-3.5';
 const tabRoutes = [
   { id: 'dashboard', label: 'Dashboard', href: '/lead-gen/dashboard' },
   { id: 'prospects', label: 'Prospects', href: '/lead-gen/prospects' },
-  { id: 'find-leads', label: 'Find leads', href: '/lead-gen/find-leads' },
   { id: 'daily-outreach', label: 'Daily outreach', href: '/lead-gen/daily-outreach' },
   { id: 'clients', label: 'Clients', href: '/lead-gen/clients' },
   { id: 'time-tracking', label: 'Time', href: '/lead-gen/time-tracking' },

@@ -739,9 +739,9 @@ export function LeadGenProspects() {
   );
 }
 
-export function LeadGenFindLeads() {
+export function FindLeads() {
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-[1600px] space-y-5">
       <Header title="w-28" note="w-96" long />
       <div className={`grid items-end gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_auto] ${card}`}>
         <Field /><Field /><Field /><Block className="h-11 w-full lg:w-36" />

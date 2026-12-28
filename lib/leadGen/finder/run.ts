@@ -172,6 +172,6 @@ async function finish(id: string, search: LeadSearchRecord): Promise<void> {
   await createNotification(
     'lead',
     `${tradeById(search.trade)?.label} in ${search.city}, ${search.state}: ${ready} ready, ${close} almost ready`,
-    `/lead-gen/find-leads?search=${id}`
+    `/find-leads?search=${id}`
   ).catch((error) => console.error('[find-leads] notification', (error as Error).message));
 }

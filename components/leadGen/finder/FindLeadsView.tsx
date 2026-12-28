@@ -32,7 +32,7 @@ const title = (s: SearchSummary) => `${TRADE_LABELS[s.trade] || s.trade} in ${s.
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const running = (s: SearchSummary | undefined) => Boolean(s && ACTIVE.includes(s.status));
 
-export default function FindLeadsView({ readOnly, wanted, onAdded }: { readOnly: boolean; wanted: string; onAdded: () => void }) {
+export default function FindLeadsView({ readOnly, wanted }: { readOnly: boolean; wanted: string }) {
   const { confirm } = useConfirm();
   const [searches, setSearches] = useState<SearchSummary[] | null>(null);
   const [failed, setFailed] = useState('');
@@ -103,7 +103,7 @@ export default function FindLeadsView({ readOnly, wanted, onAdded }: { readOnly:
     setGroup('');
     setLeadId('');
     setDetailOpen(false);
-    window.history.replaceState(null, '', `/lead-gen/find-leads?search=${id}`);
+    window.history.replaceState(null, '', `/find-leads?search=${id}`);
   };
 
   const add = async (list: { id: string; contactName: string; businessEmail: string; gap: string }[]) => {
@@ -118,7 +118,6 @@ export default function FindLeadsView({ readOnly, wanted, onAdded }: { readOnly:
       await loadLeads(openId);
       if (done.added.length) {
         notify.success(done.added.length === 1 ? `Added ${shown.find((l) => l.id === done.added[0].id)?.place.name} to Prospects` : `Added ${done.added.length} to Prospects`);
-        onAdded();
         if (list.length === 1 && next) setLeadId(next.id);
       }
       if (done.skipped.length) notify.error(done.skipped.length === 1 ? `${done.skipped[0].name}: ${done.skipped[0].reason}` : `${done.skipped.length} were left out. Open them to see why.`);
@@ -165,7 +164,7 @@ export default function FindLeadsView({ readOnly, wanted, onAdded }: { readOnly:
   };
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-[1600px] space-y-5">
       {/* On a phone an opened lead has the page to itself. */}
       <div className={`space-y-5 ${detailOpen && selected ? 'hidden lg:block' : ''}`}>
       <PageHeader title="Find leads" note="Businesses near a town, with the owner and a problem read on their own website." />

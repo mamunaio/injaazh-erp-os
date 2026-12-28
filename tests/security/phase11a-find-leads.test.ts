@@ -14,6 +14,8 @@
  * Run via: npx tsx tests/security/phase11a-find-leads.test.ts
  */
 
+import { isActivePath, NAV_GROUPS } from '../../components/layout/navigation';
+import { canSee } from '../../lib/access';
 import { boxAround, cityByName, findCities, milesBetween } from '../../lib/leadGen/finder/cities';
 import { emailsOnPages, listedEmail } from '../../lib/leadGen/finder/emails';
 import { blocksEveryone, fetchPage, isPublicAddress, PageError } from '../../lib/leadGen/finder/fetchPage';
@@ -188,6 +190,15 @@ async function main() {
     if (miles < 18 || miles > 26) throw new Error(`Raleigh to Durham is ${miles} miles`);
     const box = boxAround(raleigh, 10);
     equal([box.west < raleigh.lon, box.north > raleigh.lat, box.north < durham.lat + 0.2], [true, true, true], 'box');
+  });
+
+  await test('has its own place in the menu, for whoever sees Lead Gen', () => {
+    const sales = NAV_GROUPS.find((g) => g.name === 'Sales')!.items.map((i) => i.href);
+    equal(sales.indexOf('/find-leads'), sales.indexOf('/lead-gen/dashboard') + 1, 'right under Lead Gen');
+    const marked = (path: string) => NAV_GROUPS.flatMap((g) => g.items).filter((i) => isActivePath(i.href, path)).map((i) => i.name);
+    equal([marked('/find-leads'), marked('/lead-gen/prospects')], [['Find leads'], ['Lead Gen']], 'only the open page is marked');
+    const roles = ['owner', 'admin', 'editor', 'marketplace_team', 'viewer', 'team_member', undefined];
+    equal(roles.map((r) => canSee(r, '/find-leads')), roles.map((r) => canSee(r, '/lead-gen/dashboard')), 'same roles');
   });
 
   await test('reads an entry of the business list', () => {

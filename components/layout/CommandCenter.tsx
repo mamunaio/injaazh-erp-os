@@ -34,9 +34,9 @@ export default function CommandCenter() {
     // Navigation
     { id: 'nav-dashboard', name: 'Go to Dashboard & Insights', category: 'Navigation', icon: Layers, path: '/dashboard', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-lead-gen', name: 'Lead Gen', category: 'Navigation', icon: Flame, path: '/lead-gen/dashboard', color: 'text-brand-ink bg-brand/10' },
+    { id: 'nav-find-leads', name: 'Find leads', category: 'Navigation', icon: Search, path: '/find-leads', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-outreach', name: 'Outreach', category: 'Navigation', icon: Mail, path: '/outreach', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-lead-gen-prospects', name: 'Lead Gen: HVAC Prospects Pipeline', category: 'Navigation', icon: Users, path: '/lead-gen/prospects', color: 'text-brand-ink bg-brand/10' },
-    { id: 'nav-lead-gen-find', name: 'Lead Gen: Find Leads', category: 'Navigation', icon: Search, path: '/lead-gen/find-leads', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-lead-gen-daily', name: 'Lead Gen: Daily Outreach Logs', category: 'Navigation', icon: Mail, path: '/lead-gen/daily-outreach', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-lead-gen-clients', name: 'Lead Gen: Retainer Clients & MRR', category: 'Navigation', icon: Briefcase, path: '/lead-gen/clients', color: 'text-brand-ink bg-brand/10' },
     { id: 'nav-lead-gen-time', name: 'Lead Gen: Time Tracking & Hours', category: 'Navigation', icon: Clock, path: '/lead-gen/time-tracking', color: 'text-brand-ink bg-brand/10' },

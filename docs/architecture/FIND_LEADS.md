@@ -1,6 +1,6 @@
 # Find leads
 
-Lead Gen, Find leads (`/lead-gen/find-leads`): pick a town, a kind of business and a distance. The ERP takes the
+Sales, Find leads (`/find-leads`), under Lead Gen in the main menu: pick a town, a kind of business and a distance. The ERP takes the
 businesses from an open list, reads their websites, and sorts them. Nobody is written to, and nothing goes into
 Prospects until someone adds it.
 
@@ -35,6 +35,12 @@ For each website the home page and up to five pages about the people and the con
 
 `judge.ts` sorts: **Ready** (owner, email and problem all proven), **Almost ready** (problem and email, a person looks up the
 rest), **More to find**, **No problem found**, **Left out** (chains, repeats, closed, somebody else's website).
+
+## From a found lead to a client
+
+"Add to Prospects" makes an email lead with status New. A campaign picks it from "Lead Gen Prospects", `{{gap}}` puts the
+problem into the mail, and sending, answers and bounces change the status in Prospects (`lib/outreach/leadGenSync.ts`).
+The problem is a whole sentence, so `{{gap}}` belongs on a line of its own and not in the middle of a sentence.
 
 ## Rules to keep
 
