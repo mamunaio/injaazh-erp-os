@@ -112,7 +112,7 @@ export default function CampaignWizardModal({
       delayDays: 0,
       subject: 'Quick question about {{company|your website}}',
       bodyHtml:
-        'Hi {{firstName|there}},\n\nI noticed {{company|your business}} in {{city|your area}} and spotted a quick opportunity around {{gap|your online visibility}}.\n\nOpen to a quick 2-minute breakdown?',
+        'Hi {{firstName|there}},\n\nI noticed {{company|your business}} in {{city|your area}} and one thing stood out:\n\n{{gap|Your website could bring in more calls than it does now.}}\n\nOpen to a quick 2-minute breakdown?',
       sendIfNoReply: true,
     },
   ]);

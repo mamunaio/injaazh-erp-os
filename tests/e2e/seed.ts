@@ -26,6 +26,7 @@ async function main() {
   const { OutreachSender, OutreachTemplate } = await import('../../models/outreach');
   const { encrypt } = await import('../../lib/encryption');
   const { getLeadGenFullState } = await import('../../lib/leadGenStore');
+  const { seedFindLeads } = await import('./findLeadsSeed');
 
   await connectToDatabase();
   await mongoose.connection.db!.dropDatabase();
@@ -44,6 +45,8 @@ async function main() {
   for (const { daysAgo, ...expense } of E2E_EXPENSES) {
     await DailyExpense.create({ ...expense, date: new Date(Date.now() - daysAgo * 86_400_000) });
   }
+
+  await seedFindLeads();
 
   // Initialise Lead Gen defaults, then add a known prospect.
   await getLeadGenFullState();

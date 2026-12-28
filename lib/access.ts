@@ -1,8 +1,8 @@
 /** Which role may open which page. The menu and the Copilot both go by this list. */
 
 const ROLE_PAGES: Record<string, string[]> = {
-  editor: ['/dashboard', '/lead-gen/dashboard', '/outreach', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/tasks', '/roadmap', '/timesheets'],
-  marketplace_team: ['/dashboard', '/lead-gen/dashboard', '/outreach', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/tasks', '/timesheets'],
+  editor: ['/dashboard', '/lead-gen/dashboard', '/find-leads', '/outreach', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/tasks', '/roadmap', '/timesheets'],
+  marketplace_team: ['/dashboard', '/lead-gen/dashboard', '/find-leads', '/outreach', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/tasks', '/timesheets'],
 };
 
 /** Everyone's hours and the private expenses are for the owner alone. */

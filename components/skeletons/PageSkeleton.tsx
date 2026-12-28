@@ -32,6 +32,7 @@ const SHAPES: Record<SkeletonName, React.ReactNode> = {
   projectDetails: <pages.ProjectDetails />,
   clients: <pages.Clients />,
   outreach: <pages.Outreach />,
+  findLeads: <pages.FindLeads />,
   settings: <pages.Settings />,
   lgDashboard: <pages.LeadGenDashboard />,
   lgProspects: <pages.LeadGenProspects />,

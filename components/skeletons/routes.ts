@@ -5,7 +5,7 @@ export type SkeletonName =
   | 'dashboard' | 'expenses' | 'expenseArchive' | 'finance' | 'invoices' | 'invoiceForm'
   | 'projects' | 'tasks' | 'timesheets' | 'teamTime' | 'teamLogs' | 'roadmap'
   | 'seo' | 'seoWorkspace' | 'requirements' | 'requirementForm' | 'proposals' | 'proposalForm'
-  | 'marketplace' | 'platform' | 'projectDetails' | 'clients' | 'outreach' | 'settings'
+  | 'marketplace' | 'platform' | 'projectDetails' | 'clients' | 'outreach' | 'findLeads' | 'settings'
   | 'lgDashboard' | 'lgProspects' | 'lgDailyOutreach' | 'lgClients' | 'lgTime' | 'lgTasks'
   | 'lgDelivery' | 'lgFinancials' | 'lgSettings'
   | 'plain';
@@ -42,6 +42,7 @@ const ROUTES: [RegExp, SkeletonName, string[]?][] = [
   [/^\/marketplace\/[^/]+$/, 'platform', NOT_TEAM_MEMBER],
   [/^\/marketplace\/[^/]+\/[^/]+$/, 'projectDetails', NOT_TEAM_MEMBER],
   [/^\/outreach$/, 'outreach'],
+  [/^\/find-leads$/, 'findLeads'],
   [/^\/settings$/, 'settings'],
   [/^\/lead-gen(\/dashboard)?$/, 'lgDashboard'],
   [/^\/lead-gen\/prospects$/, 'lgProspects'],

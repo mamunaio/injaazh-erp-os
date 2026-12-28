@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, Users, Briefcase, DollarSign, Settings, Wallet, Map, Clock, Globe, CheckSquare, Sparkles, Command, Moon, Sun, FileText, ClipboardList, TrendingUp, Send } from 'lucide-react';
+import { LayoutDashboard, Users, Briefcase, DollarSign, Settings, Wallet, Map, Clock, Globe, CheckSquare, Sparkles, Command, Moon, Sun, FileText, ClipboardList, TrendingUp, Send, Search } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useUser } from './UserContext';
 import { sounds } from '@/lib/sound';
@@ -27,6 +27,7 @@ const navItems: DockItemProps[] = [
   { name: 'Proposals', href: '/proposals', icon: FileText, category: 'Operations' },
   { name: 'Requirements', href: '/requirements', icon: ClipboardList, category: 'Operations' },
   { name: 'SEO & Reports', href: '/seo', icon: TrendingUp, category: 'Operations' },
+  { name: 'Find leads', href: '/find-leads', icon: Search, category: 'Operations' },
   { name: 'Outreach', href: '/outreach', icon: Send, category: 'Operations' },
   { name: 'Tasks', href: '/tasks', icon: CheckSquare, category: 'Operations' },
   { name: 'Roadmap', href: '/roadmap', icon: Map, category: 'Operations' },
@@ -190,12 +191,12 @@ export default function AppleDock() {
     }
     
     if (user.role === 'editor') {
-      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/outreach', '/tasks', '/roadmap', '/timesheets'];
+      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/projects', '/proposals', '/requirements', '/seo', '/find-leads', '/outreach', '/tasks', '/roadmap', '/timesheets'];
       return allowed.includes(item.href);
     }
 
     if (user.role === 'marketplace_team') {
-      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/outreach', '/tasks', '/timesheets'];
+      const allowed = ['/dashboard', '/marketplace', '/marketplace/clients', '/proposals', '/requirements', '/seo', '/find-leads', '/outreach', '/tasks', '/timesheets'];
       return allowed.includes(item.href);
     }
     
